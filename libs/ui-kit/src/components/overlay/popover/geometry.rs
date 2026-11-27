@@ -1,26 +1,4 @@
 //! Screen-edge fitting helpers for overlays.
-//!
-//! GTK places a `Popover` relative to its parent widget using the widget's
-//! real bounds (or the pointing rectangle supplied by a caller) and relies on
-//! the compositor to keep the popup inside the *parent window*. Panels built
-//! with layer shell are short, screen-anchored windows, so a popover anchored
-//! in them can still end up outside the visible monitor. The helpers here use
-//! the monitor geometry reported by GDK to compute a rectangle that fits,
-//! optionally flip the popover to the opposite side, and shift GTK's native
-//! placement onto it with `Popover::set_offset()`.
-//!
-//! Widget-anchored popovers never set their own pointing rectangle: a rect
-//! derived from `widget_origin()` is unreliable when the widget-to-root
-//! translation is unavailable (layer-shell roots, unrealized popups) and used
-//! to collapse to (0,0), sending the popup to the window's top-left corner.
-//! GTK's native placement already puts a popover below its icon; only the
-//! screen-edge correction is applied here.
-//!
-//! Topbar/status anchors are special: opening upwards would cover the icon
-//! itself, so they use [`FitPolicy::KeepSide`] and are clamped/shifted instead
-//! of flipped. All geometry functions are pure and can be unit tested without
-//! a live display; the GDK helpers degrade gracefully when no display exists.
-
 use gtk4::gdk::Rectangle as GdkRectangle;
 use gtk4::prelude::*;
 use gtk4::{Orientation, Popover, PositionType, Widget};
@@ -404,18 +382,44 @@ pub struct PopoverFit {
     pub rect: ScreenRect,
 }
 
-/// Returns the GDK monitor rectangle containing `widget`, in screen coordinates.
+/// Returns the GDK monitor rectangle containing `widget`, in toplevel-relative
+/// coordinates `(0, 0, width, height)`.
 ///
 /// GDK4 does not expose a workarea API; the monitor geometry is the conservative
 /// bound available to toolkit clients (shells reserve space via exclusive
 /// zones). Popups are positioned in the toplevel's coordinate space, which for
 /// full-screen / edge-anchored layer surfaces coincides with the monitor up to
 /// the panel margin; the edge margin absorbs that small difference.
+///
+/// On Wayland layer-shell surfaces `monitor_at_surface()` can return `None`
+/// before the surface enters an output or on compositors that omit it; fall
+/// back to the primary monitor or the toplevel's own allocation so popups still
+/// clamp and flip instead of overflowing off-screen.
 pub fn monitor_rect_for(widget: &Widget) -> Option<ScreenRect> {
     let root = widget.root()?;
-    let surface = root.surface()?;
-    let monitor = gtk4::prelude::WidgetExt::display(&root).monitor_at_surface(&surface)?;
-    Some(ScreenRect::from_gdk(monitor.geometry()))
+    let display = gtk4::prelude::WidgetExt::display(&root);
+
+    let monitor = root
+        .surface()
+        .and_then(|surface| display.monitor_at_surface(&surface))
+        .or_else(|| {
+            display
+                .monitors()
+                .item(0)
+                .and_then(|obj| obj.downcast::<gtk4::gdk::Monitor>().ok())
+        });
+
+    if let Some(monitor) = monitor {
+        let geom = monitor.geometry();
+        return Some(ScreenRect::new(0, 0, geom.width(), geom.height()));
+    }
+
+    let (w, h) = (root.width(), root.height());
+    if w > 0 && h > 0 {
+        Some(ScreenRect::new(0, 0, w, h))
+    } else {
+        None
+    }
 }
 
 /// Returns the origin of `widget` in its toplevel's coordinate space.

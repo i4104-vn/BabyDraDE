@@ -17,7 +17,7 @@ thread_local! {
 }
 
 /// Panel offsets from the monitor edges, shared with SNI menu placement.
-pub(crate) const PANEL_MARGIN_X: i32 = 1;
+pub(crate) const PANEL_MARGIN_X: i32 = 8;
 pub(crate) const PANEL_MARGIN_Y: i32 = 8;
 
 /// Launches the BabyDraDE TopBar GTK4 Layer-Shell widget

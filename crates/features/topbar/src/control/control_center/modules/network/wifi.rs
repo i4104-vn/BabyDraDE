@@ -4,6 +4,7 @@ use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::network::{get_active_network_info, ActiveNetworkType};
 use std::rc::Rc;
+use ui_kit::components::overlay::popup_fit;
 use ui_kit::components::{
     create_color_btn, create_popover, create_toggle_tile, update_toggle_state,
 };
@@ -110,7 +111,6 @@ pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) 
         gtk4::PositionType::Right,
         "wifi-popover control-popover",
     );
-    popover.set_offset(0, 8);
 
     setup_wifi_popover(&popover);
 
@@ -118,7 +118,7 @@ pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) 
     let popover_c1 = popover.clone();
     let right_btn_c1 = right_btn.clone();
     right_btn.connect_clicked(move |_| {
-        popover_c1.popup();
+        popup_fit(&popover_c1, gtk4::PositionType::Right);
         if let Some(ref cb) = on_popover_toggled_c {
             cb(true);
         }

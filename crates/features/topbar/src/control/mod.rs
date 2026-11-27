@@ -12,7 +12,6 @@ pub fn create_right_section(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let container = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
         .spacing(12)
-        .hexpand(true)
         .halign(gtk4::Align::End)
         .valign(gtk4::Align::Center)
         .build();

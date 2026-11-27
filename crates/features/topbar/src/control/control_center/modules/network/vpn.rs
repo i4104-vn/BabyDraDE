@@ -4,6 +4,7 @@ use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::vpn::is_vpn_active;
 use std::rc::Rc;
+use ui_kit::components::overlay::popup_fit;
 use ui_kit::components::{create_color_btn, create_popover};
 use ui_kit::icons::get_icon_colored;
 
@@ -76,14 +77,13 @@ pub fn create_vpn_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) -
         gtk4::PositionType::Bottom,
         "vpn-popover media-popover control-popover",
     );
-    popover.set_offset(0, 8);
 
     setup_vpn_popover(&popover);
 
     let popover_c = popover.clone();
     let on_popover_toggled_c = on_popover_toggled.clone();
     btn.connect_clicked(move |_| {
-        popover_c.popup();
+        popup_fit(&popover_c, gtk4::PositionType::Bottom);
         if let Some(ref cb) = on_popover_toggled_c {
             cb(true);
         }
