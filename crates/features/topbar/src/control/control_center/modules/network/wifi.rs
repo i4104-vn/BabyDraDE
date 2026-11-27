@@ -4,7 +4,6 @@ use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::network::{get_active_network_info, ActiveNetworkType};
 use std::rc::Rc;
-use ui_kit::components::overlay::popup_fit;
 use ui_kit::components::{
     create_color_btn, create_popover, create_toggle_tile, update_toggle_state,
 };

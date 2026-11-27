@@ -1,10 +1,9 @@
 //! Popover overlay module for BabyDraDE UI Kit.
 
-pub mod base;
 pub mod geometry;
-pub mod tooltip;
 
-pub use base::{create_popover, FluentPopover};
+mod widgets;
+
 pub use geometry::{
     clamp_to_bounds, fit_popover, fit_popover_at_point, fit_popover_below, fit_popover_default,
     fit_popover_with_policy, fit_rect, fit_rect_with_policy, flip_position, max_popover_height,
@@ -12,4 +11,6 @@ pub use geometry::{
     popover_rect_from_pointing, popup_fit, popup_fit_below, rect_for_position, widget_rect,
     CrossAlign, FitPolicy, PopoverFit, ScreenRect, ANCHOR_GAP, EDGE_MARGIN,
 };
-pub use tooltip::{CardTooltip, TooltipPopover, TooltipRow};
+pub use widgets::base::{create_popover, FluentPopover};
+pub use widgets::tooltip::{CardTooltip, TooltipPopover, TooltipRow};
+pub use widgets::{base, tooltip};

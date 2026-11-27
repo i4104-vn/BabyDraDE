@@ -1,6 +1,6 @@
 //! Standardized Fluent Popover overlay component.
 
-use super::popup_fit;
+use crate::components::overlay::popover::popup_fit;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, Orientation, Popover, PositionType, Widget};
 use std::ops::Deref;

@@ -4,7 +4,6 @@ use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::vpn::is_vpn_active;
 use std::rc::Rc;
-use ui_kit::components::overlay::popup_fit;
 use ui_kit::components::{create_color_btn, create_popover};
 use ui_kit::icons::get_icon_colored;
 
