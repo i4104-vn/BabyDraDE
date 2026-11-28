@@ -107,9 +107,11 @@ pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) 
 
     let popover = create_popover(
         &container,
-        gtk4::PositionType::Right,
+        gtk4::PositionType::Bottom,
         "wifi-popover control-popover",
     );
+    popover.set_halign(gtk4::Align::Start);
+    popover.set_offset(0, 8);
 
     setup_wifi_popover(&popover);
 
@@ -117,7 +119,10 @@ pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) 
     let popover_c1 = popover.clone();
     let right_btn_c1 = right_btn.clone();
     right_btn.connect_clicked(move |_| {
-        popup_fit(&popover_c1, gtk4::PositionType::Right);
+        popover_c1.set_position(gtk4::PositionType::Bottom);
+        popover_c1.set_halign(gtk4::Align::Start);
+        popover_c1.set_offset(0, 8);
+        popover_c1.popup();
         if let Some(ref cb) = on_popover_toggled_c {
             cb(true);
         }

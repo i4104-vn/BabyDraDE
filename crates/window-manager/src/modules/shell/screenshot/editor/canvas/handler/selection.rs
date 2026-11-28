@@ -5,11 +5,7 @@ use crate::modules::shell::screenshot::editor::models::EditorState;
 /// Selects the topmost drawing under (`px`, `py`), returning `true` when one was hit.
 pub(super) fn pick_drawing(s: &mut EditorState, px: f64, py: f64) -> bool {
     let found = s.drawings.iter().rposition(|d| d.hit_test(px, py));
-    let changed = s.selected_drawing != found;
     s.selected_drawing = found;
-    if changed {
-        s.invalidate();
-    }
     found.is_some()
 }
 
@@ -18,7 +14,6 @@ pub(crate) fn delete_selected(s: &mut EditorState) {
     if let Some(idx) = s.selected_drawing.take() {
         if idx < s.drawings.len() {
             s.drawings.remove(idx);
-            s.invalidate();
         }
     }
 }
@@ -32,6 +27,5 @@ pub(super) fn erase_at(s: &mut EditorState, x: f64, y: f64) {
             Some(sel) if sel == idx => None,
             other => other,
         };
-        s.invalidate();
     }
 }

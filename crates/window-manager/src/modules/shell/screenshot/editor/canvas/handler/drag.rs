@@ -67,9 +67,7 @@ fn begin_drag(
         }
     }
 
-    if s.selected_drawing.take().is_some() {
-        s.invalidate();
-    }
+    s.selected_drawing = None;
 
     s.drag_start_x = start_x;
     s.drag_start_y = start_y;
@@ -83,7 +81,6 @@ fn begin_drag(
             s.crop_w = 0.0;
             s.crop_h = 0.0;
             toolbar.set_visible(false);
-            s.invalidate();
         }
         Tool::Pen => {
             s.active_stroke = Some(vec![(start_x, start_y)]);

@@ -112,13 +112,18 @@ pub fn create_clean_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>)
         gtk4::PositionType::Bottom,
         "clean-popover media-popover control-popover",
     );
+    popover.set_halign(gtk4::Align::End);
+    popover.set_offset(0, 8);
 
     setup_clean_popover(&popover);
 
     let popover_c = popover.clone();
     let on_popover_toggled_c = on_popover_toggled.clone();
     btn.connect_clicked(move |_| {
-        popup_fit(&popover_c, gtk4::PositionType::Bottom);
+        popover_c.set_position(gtk4::PositionType::Bottom);
+        popover_c.set_halign(gtk4::Align::End);
+        popover_c.set_offset(0, 8);
+        popover_c.popup();
         if let Some(ref cb) = on_popover_toggled_c {
             cb(true);
         }

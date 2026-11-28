@@ -3,8 +3,7 @@
 use super::models::{notify_visibility, wire_row_hover};
 use super::*;
 use crate::components::overlay::{
-    fit_popover_at_point, popup_fit_below, CrossAlign, FitPolicy, ScreenRect, ANCHOR_GAP,
-    EDGE_MARGIN,
+    fit_popover_at_point, CrossAlign, FitPolicy, ScreenRect, ANCHOR_GAP, EDGE_MARGIN,
 };
 
 impl ContextMenu {
@@ -37,10 +36,12 @@ impl ContextMenu {
                 ANCHOR_GAP,
                 FitPolicy::Flip,
             );
-            self.popover.popup();
         } else {
-            popup_fit_below(&self.popover);
+            self.popover.set_position(gtk4::PositionType::Bottom);
+            self.popover.set_halign(gtk4::Align::Start);
+            self.popover.set_offset(0, 8);
         }
+        self.popover.popup();
         notify_visibility(true);
     }
     /// Dismisses the context menu.

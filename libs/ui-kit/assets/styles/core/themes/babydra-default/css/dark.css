@@ -1388,12 +1388,6 @@ button.baby-fab.circular:active {
 }
 
 /* === apps/screenshot.css === */
-box.screenshot-action-bar {
-    background-color: transparent;
-    padding: 0;
-    margin: 0;
-}
-
 box.screenshot-toolbar {
     background-color: rgba(22, 22, 26, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1407,11 +1401,20 @@ button.screenshot-toolbar-btn {
     background-color: transparent;
     border: 1px solid transparent;
     border-radius: 9999px;
+    -gtk-outline-radius: 9999px;
     color: rgba(255, 255, 255, 0.75);
-    padding: 6px 12px;
+    padding: 0;
     margin: 0 1px;
+    min-width: 36px;
+    max-width: 36px;
     min-height: 36px;
+    max-height: 36px;
     transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+}
+
+button.screenshot-toolbar-btn image {
+    margin: 0;
+    padding: 0;
 }
 
 button.screenshot-toolbar-btn:hover {
@@ -1431,42 +1434,13 @@ button.screenshot-toolbar-btn.selected image {
     color: #ffffff;
 }
 
-/* Standalone Circular Action Buttons (Save / Close) */
-button.screenshot-circle-btn {
-    background-color: rgba(22, 22, 26, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 9999px;
-    -gtk-outline-radius: 9999px;
-    min-width: 44px;
-    max-width: 44px;
-    min-height: 44px;
-    max-height: 44px;
-    padding: 0;
-    margin: 0;
-    color: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
-    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
-}
-
-button.screenshot-circle-btn image {
-    margin: 0;
-    padding: 0;
-}
-
-button.screenshot-circle-btn:hover {
-    background-color: rgba(35, 35, 42, 0.98);
-    border-color: rgba(255, 255, 255, 0.20);
-    color: #ffffff;
-}
-
-button.screenshot-circle-btn.save:hover {
+button.screenshot-toolbar-btn.save:hover {
     background-color: rgba(37, 99, 235, 0.9);
     border-color: rgba(96, 165, 250, 0.5);
     color: #ffffff;
 }
 
-button.screenshot-circle-btn.close:hover {
+button.screenshot-toolbar-btn.close:hover {
     background-color: rgba(220, 38, 38, 0.9);
     border-color: rgba(248, 113, 113, 0.5);
     color: #ffffff;

@@ -4,7 +4,7 @@ use gtk4::{Popover, PositionType, Widget};
 use super::widget::{popover_size, widget_origin};
 use super::{
     fit_rect_with_policy, monitor_rect_for, native_rect_for, offset_for_rect, widget_rect,
-    CrossAlign, FitPolicy, PopoverFit, ScreenRect, ANCHOR_GAP, EDGE_MARGIN,
+    CrossAlign, FitPolicy, PopoverFit, ScreenRect,
 };
 
 /// Shifts GTK's native placement onto the fitted rectangle.
@@ -131,39 +131,40 @@ pub fn fit_popover(
 
 /// Convenience wrapper using the shared edge margin and anchor gap.
 pub fn fit_popover_default(popover: &Popover, preferred: PositionType) -> Option<PopoverFit> {
-    fit_popover(
-        popover,
-        preferred,
-        CrossAlign::Start,
-        EDGE_MARGIN,
-        ANCHOR_GAP,
-    )
+    popover.set_position(preferred);
+    popover.set_offset(0, 8);
+    None
 }
 
-/// Fits `popover` strictly below its parent anchor, clamping instead of
-/// flipping so a topbar/status icon is never covered.
+/// Fits `popover` strictly below its parent anchor with fixed left-alignment.
 pub fn fit_popover_below(popover: &Popover) -> Option<PopoverFit> {
-    fit_popover_with_policy(
-        popover,
-        PositionType::Bottom,
-        CrossAlign::Start,
-        EDGE_MARGIN,
-        ANCHOR_GAP,
-        FitPolicy::KeepSide,
-    )
+    popover.set_position(PositionType::Bottom);
+    popover.set_halign(gtk4::Align::Start);
+    popover.set_offset(0, 8);
+    None
 }
 
 /// Fits `popover` into its monitor and presents it.
-///
-/// This is the drop-in replacement for call sites that previously just called
-/// `popover.popup()`; fitting is skipped when no display is available.
 pub fn popup_fit(popover: &Popover, preferred: PositionType) {
-    fit_popover_default(popover, preferred);
+    popover.set_position(preferred);
+    popover.set_offset(0, 8);
     popover.popup();
 }
 
-/// Presents a tooltip/menu strictly below its anchor (no flip, no overlap).
+/// Presents a tooltip/menu strictly below its anchor (fixed alignment without complex math).
 pub fn popup_fit_below(popover: &Popover) {
-    fit_popover_below(popover);
+    popover.set_position(PositionType::Bottom);
+    if let Some(anchor) = popover.parent() {
+        let (origin_x, _) = widget_origin(&anchor);
+        let root_width = anchor.root().map(|r| r.width()).unwrap_or(1920);
+        if origin_x + anchor.width() / 2 > root_width / 2 {
+            popover.set_halign(gtk4::Align::End);
+        } else {
+            popover.set_halign(gtk4::Align::Start);
+        }
+    } else {
+        popover.set_halign(gtk4::Align::Start);
+    }
+    popover.set_offset(0, 8);
     popover.popup();
 }

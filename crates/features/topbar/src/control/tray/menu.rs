@@ -6,6 +6,7 @@
 //! `ContextMenu`, so every context menu in the system behaves identically.
 
 use gtk4::glib;
+use gtk4::prelude::*;
 use gtk4::PositionType;
 use services::system::{
     activate_dbus_menu_item, fetch_dbus_menu_with_prepared_submenus, DbusMenuItem,
@@ -34,6 +35,7 @@ pub(super) fn show_menu(item: &TrayItem, button: &gtk4::Button, x: i32, y: i32, 
     glib::timeout_add_local(Duration::from_millis(20), move || match rx.try_recv() {
         Ok(Some(items)) if !items.is_empty() => {
             let menu = ContextMenu::new(&button).with_position(PositionType::Bottom);
+            menu.widget().set_halign(gtk4::Align::End);
             present(populate(menu, &items, &service, &path));
             glib::ControlFlow::Break
         }

@@ -31,7 +31,6 @@ pub(super) fn finish_drag(
                 s.crop_w = 0.0;
                 s.crop_h = 0.0;
             }
-            s.invalidate();
         }
         Tool::Pen => {
             let color = s.current_color;
@@ -43,7 +42,6 @@ pub(super) fn finish_drag(
                         color,
                         width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -58,7 +56,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -73,7 +70,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -81,7 +77,6 @@ pub(super) fn finish_drag(
             if let Some((x, y, w, h)) = s.active_rect.take() {
                 if w > 5.0 && h > 5.0 {
                     s.drawings.push(Drawing::Blur { x, y, w, h });
-                    s.invalidate();
                 }
             }
         }
@@ -96,7 +91,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -111,7 +105,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }

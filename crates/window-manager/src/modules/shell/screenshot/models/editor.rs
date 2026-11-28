@@ -26,9 +26,6 @@ pub(crate) struct EditorState {
     pub(crate) active_stroke: Option<Vec<(f64, f64)>>,
     pub(crate) active_rect: Option<(f64, f64, f64, f64)>,
     pub(crate) active_line: Option<(f64, f64, f64, f64)>,
-    /// Incremented whenever static content (background/crop/drawings) changes so the
-    /// canvas render cache can detect invalidation cheaply.
-    pub(crate) render_version: u64,
 }
 
 impl EditorState {
@@ -55,12 +52,6 @@ impl EditorState {
             active_stroke: None,
             active_rect: None,
             active_line: None,
-            render_version: 0,
         }
-    }
-
-    /// Marks static content as changed so cached renders are invalidated.
-    pub(crate) fn invalidate(&mut self) {
-        self.render_version += 1;
     }
 }

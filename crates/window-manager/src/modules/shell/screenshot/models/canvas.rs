@@ -7,12 +7,15 @@ use std::rc::Rc;
 /// rectangle, dimming and annotations are drawn live so moving the crop never
 /// triggers an expensive full-surface rebuild (which showed up as a ~1s stall
 /// before the drag preview appeared).
+///
+/// The cache is keyed only on canvas size and scale factor. Editor state
+/// changes must never invalidate it: doing so repaints the whole screenshot
+/// with Cairo's high-quality filter at the top of the draw callback and stalls
+/// the live crop preview.
 pub(crate) struct LayerCache {
     pub(crate) width: i32,
     pub(crate) height: i32,
     pub(crate) scale: i32,
-    /// Editor state generation this background was rendered for.
-    pub(crate) version: u64,
     pub(crate) surface: cairo::ImageSurface,
 }
 

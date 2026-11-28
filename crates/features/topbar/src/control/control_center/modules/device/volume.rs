@@ -5,10 +5,7 @@ use services::i18n::trans;
 use services::system::volume::{get_active_output_name, get_volume_state, set_muted, set_volume};
 use std::cell::Cell;
 use std::rc::Rc;
-use ui_kit::components::overlay::{
-    fit_popover_with_policy, max_popover_height, max_popover_width, CrossAlign, FitPolicy,
-    ANCHOR_GAP, EDGE_MARGIN,
-};
+use ui_kit::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
 use ui_kit::components::{create_popover, create_slider_header, PillSlider};
 use ui_kit::icons::{get_icon, get_icon_colored, set_image_from_icon};
 
@@ -107,10 +104,10 @@ pub fn create_volume_row(
     let menu_icon = get_icon("go-up-symbolic", 12);
     menu_btn.set_child(Some(&menu_icon));
 
-    // Audio devices popover: Right preference flips to Left at the panel edge.
-    // `CrossAlign::End` keeps its bottom on the button; GTK's native placement
-    // stays intact and the fitter only applies an offset to stay on screen.
-    let popover = create_popover(&menu_btn, gtk4::PositionType::Right, "audio-menu-popover");
+    // Audio devices popover: opens below the button, aligned to the right inside the control center.
+    let popover = create_popover(&menu_btn, gtk4::PositionType::Bottom, "audio-menu-popover");
+    popover.set_halign(gtk4::Align::End);
+    popover.set_offset(0, 8);
     let side_padding = 8;
     let max_width =
         max_popover_width(menu_btn.upcast_ref::<gtk4::Widget>(), EDGE_MARGIN).unwrap_or(248);
@@ -172,14 +169,9 @@ pub fn create_volume_row(
             scrolled_c.set_max_content_width(width.min(max_width));
             dev_box_c.set_size_request(width.saturating_sub(side_padding).clamp(1, 240), -1);
         }
-        fit_popover_with_policy(
-            &popover_c,
-            gtk4::PositionType::Right,
-            CrossAlign::End,
-            EDGE_MARGIN,
-            ANCHOR_GAP,
-            FitPolicy::Flip,
-        );
+        popover_c.set_position(gtk4::PositionType::Bottom);
+        popover_c.set_halign(gtk4::Align::End);
+        popover_c.set_offset(0, 8);
         popover_c.popup();
         if let Some(ref cb) = on_popover_toggled_c {
             cb(true);

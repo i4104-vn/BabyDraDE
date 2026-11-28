@@ -11,7 +11,9 @@ impl ContextMenu {
             .has_arrow(false)
             .autohide(true)
             .position(PositionType::Bottom)
+            .halign(gtk4::Align::Start)
             .build();
+        popover.set_offset(0, 8);
         popover.set_parent(parent.as_ref());
         popover.add_css_class("context-menu-popover");
         popover.add_css_class("explore-popover");

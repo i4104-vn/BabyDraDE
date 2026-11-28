@@ -68,7 +68,6 @@ pub(crate) fn create_color_popover(
                 let mut s = state_c.borrow_mut();
                 s.current_color = rgb;
                 apply_color_to_selected(&mut s, rgb);
-                s.invalidate();
             }
             color_dot_c.queue_draw();
             canvas_c.queue_draw();
@@ -113,7 +112,6 @@ pub(crate) fn create_color_popover(
                 let mut s = state_w.borrow_mut();
                 s.current_width = w;
                 apply_width_to_selected(&mut s, w);
-                s.invalidate();
             }
             canvas_w.queue_draw();
             popover_w.popdown();

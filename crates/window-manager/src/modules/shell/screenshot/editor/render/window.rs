@@ -12,18 +12,51 @@ use crate::modules::shell::screenshot::editor::models::EditorState;
 use crate::modules::shell::screenshot::editor::setup_editor_keys;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
+/// Loads the captured image, preferring the uncompressed RGBA preview.
+fn load_pixbuf(
+    temp_path: &str,
+    raw_pixels: Option<(&str, i32, i32)>,
+) -> Option<gdk_pixbuf::Pixbuf> {
+    if let Some((path, width, height)) = raw_pixels {
+        if width > 0 && height > 0 {
+            let expected = (width as usize) * (height as usize) * 4;
+            if let Ok(bytes) = std::fs::read(path) {
+                if bytes.len() == expected {
+                    let _ = std::fs::remove_file(path);
+                    return Some(gdk_pixbuf::Pixbuf::from_mut_slice(
+                        bytes,
+                        gdk_pixbuf::Colorspace::Rgb,
+                        true,
+                        8,
+                        width,
+                        height,
+                        width * 4,
+                    ));
+                }
+            }
+            tracing::warn!("[screenshot] raw preview unusable, falling back to PNG");
+        }
+    }
+    gdk_pixbuf::Pixbuf::from_file(temp_path).ok()
+}
+
 /// Builds the screenshot editor window: overlay layout, cached canvas and toolbars.
 ///
 /// # Arguments
 /// * `app` - GTK application that owns the window.
 /// * `temp_path` - Path to the captured image to annotate.
+/// * `raw_pixels` - Optional raw RGBA preview `(path, width, height)`.
 ///
 /// # Returns
 /// The configured editor window, or a bare window when the image cannot be loaded.
-pub fn build_editor_ui(app: &gtk4::Application, temp_path: &str) -> gtk4::ApplicationWindow {
-    let pixbuf = match gdk_pixbuf::Pixbuf::from_file(temp_path) {
-        Ok(pb) => pb,
-        Err(_) => return gtk4::ApplicationWindow::new(app),
+pub fn build_editor_ui(
+    app: &gtk4::Application,
+    temp_path: &str,
+    raw_pixels: Option<(&str, i32, i32)>,
+) -> gtk4::ApplicationWindow {
+    let pixbuf = match load_pixbuf(temp_path, raw_pixels) {
+        Some(pb) => pb,
+        None => return gtk4::ApplicationWindow::new(app),
     };
 
     let state = Rc::new(RefCell::new(EditorState::new(pixbuf)));

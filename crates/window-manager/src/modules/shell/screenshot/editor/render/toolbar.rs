@@ -3,7 +3,7 @@
 use animation_gtk::{slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
 
-use super::buttons::{append_separator, circle_action_button, toolbar_button};
+use super::buttons::{append_separator, toolbar_button};
 use super::{ToolbarContext, ToolbarParts};
 use crate::modules::shell::screenshot::editor::handle::clipboard::copy_to_clipboard;
 use crate::modules::shell::screenshot::editor::handle::drawing::trigger_save;
@@ -33,7 +33,6 @@ fn wire_reset(ctx: &ToolbarContext, button: &gtk4::Button) {
         s.active_rect = None;
         s.active_line = None;
         s.current_tool = Tool::Select;
-        s.invalidate();
         drop(s);
 
         let next_gen = gen.get() + 1;
@@ -92,8 +91,8 @@ fn wire_actions(
     });
 }
 
-/// Builds and assembles the complete action bar: tools capsule on the left,
-/// standalone circular save and close buttons on the right.
+/// Builds and assembles the complete control bar: every tool and action lives
+/// in the same capsule, including the circular save and close buttons.
 ///
 /// # Arguments
 ///
@@ -101,11 +100,8 @@ fn wire_actions(
 ///
 /// # Returns
 ///
-/// The assembled action bar container plus the widgets needed by canvas gestures.
+/// The assembled control bar plus the widgets needed by canvas gestures.
 pub(super) fn build(ctx: &ToolbarContext) -> ToolbarParts {
-    let action_bar = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    action_bar.add_css_class("screenshot-action-bar");
-
     let toolbar = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
     toolbar.add_css_class("screenshot-toolbar");
 
@@ -134,16 +130,10 @@ pub(super) fn build(ctx: &ToolbarContext) -> ToolbarParts {
     );
 
     let btn_copy = toolbar_button("copy", &services::trans("screenshot.copy_tooltip"));
-    let btn_save = circle_action_button(
-        "download",
-        &services::trans("screenshot.save_tooltip"),
-        "save",
-    );
-    let btn_cancel = circle_action_button(
-        "close",
-        &services::trans("screenshot.cancel_tooltip"),
-        "close",
-    );
+    let btn_save = toolbar_button("download", &services::trans("screenshot.save_tooltip"));
+    btn_save.add_css_class("save");
+    let btn_cancel = toolbar_button("close", &services::trans("screenshot.cancel_tooltip"));
+    btn_cancel.add_css_class("close");
     wire_actions(ctx, &btn_copy, &btn_save, &btn_cancel);
 
     toolbar.append(&btn_reset);
@@ -155,17 +145,11 @@ pub(super) fn build(ctx: &ToolbarContext) -> ToolbarParts {
     toolbar.append(&color_btn);
     append_separator(&toolbar);
     toolbar.append(&btn_copy);
-
-    action_bar.append(&toolbar);
-
-    let right_actions = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    right_actions.append(&btn_save);
-    right_actions.append(&btn_cancel);
-
-    action_bar.append(&right_actions);
+    toolbar.append(&btn_save);
+    toolbar.append(&btn_cancel);
 
     ToolbarParts {
-        action_bar,
+        action_bar: toolbar,
         pen: btn_pen,
         color_popover,
     }
