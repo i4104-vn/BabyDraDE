@@ -29,7 +29,7 @@ pub fn is_enabled() -> bool {
 
 /// Content revision used to detect history changes between ticks.
 ///
-/// The underlying hash is cached for [`REVISION_TTL`] so the island's periodic
+/// The underlying hash is cached for `REVISION_TTL` so the island's periodic
 /// tick does not read and hash the whole history every 250 ms.
 pub fn revision() -> u64 {
     REVISION_CACHE.with(|cache| {

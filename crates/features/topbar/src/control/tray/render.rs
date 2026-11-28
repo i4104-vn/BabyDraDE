@@ -1,10 +1,10 @@
 //! Widget construction and pure layout rules for the panel tray.
 //!
-//! The tray is one capsule that grows downward in place: its first row holds
-//! at most [`TRAY_ICONS_PER_ROW`] icons plus the temperature widget, and any
-//! remaining icons are revealed in rows of three below it. When three or fewer
-//! icons are registered the capsule keeps its compact height. There is no
-//! popover and no second bordered box inside the capsule.
+//! The panel capsule holds at most [`TRAY_ICONS_PER_ROW`] icons followed by the
+//! temperature widget. Extra icons live in a popover anchored to the capsule:
+//! a separate surface, so revealing them never changes the panel's height or
+//! moves any other panel widget. With three or fewer icons the popover stays
+//! hidden and the capsule keeps its compact size.
 
 use gtk4::prelude::*;
 use services::tray::TrayItem;
@@ -13,11 +13,15 @@ use ui_kit::icons::get_theme_or_svg_icon;
 
 const TRAY_ICON_SIZE: i32 = 16;
 
-/// Icons per row in both the compact row and the revealed rows.
+/// Icons per row in the expanded grid (the temperature occupies a fourth column).
 pub(crate) const TRAY_ICONS_PER_ROW: usize = 3;
 
-/// Grace period after the pointer (or the last context menu) leaves the tray
-/// before the extra rows are folded back up.
+/// SNI icons shown in the compact row. Together with the always-present
+/// temperature widget that makes exactly three visible icons by default.
+pub(crate) const COMPACT_ICON_COUNT: usize = TRAY_ICONS_PER_ROW - 1;
+
+/// Grace period after the pointer (or the last context menu) leaves both the
+/// panel capsule and its popover before the rows fold back up.
 pub(crate) const AUTO_CLOSE_GRACE: Duration = Duration::from_millis(300);
 
 /// Interaction state used to decide whether the extra rows stay visible.
@@ -26,21 +30,23 @@ pub(crate) const AUTO_CLOSE_GRACE: Duration = Duration::from_millis(300);
 /// unit tested without a running GTK main loop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TrayVisibility {
-    /// Pointer is anywhere on the tray capsule, including revealed rows.
+    /// Pointer is on the compact row inside the panel.
     pub pointer_in_tray: bool,
+    /// Pointer is on the popover holding the extra rows.
+    pub pointer_in_extension: bool,
     /// A shared context menu is currently open somewhere in the shell.
     pub menu_open: bool,
-    /// Moment the pointer left the tray, if it has left at all.
+    /// Moment the pointer left both surfaces, if it has left at all.
     pub left_at: Option<Instant>,
 }
 
-/// Whether the tray should stay open for `visibility` at `now`.
+/// Whether the extra rows should stay open for `visibility` at `now`.
 ///
-/// Hovering the capsule or an open context menu keeps it open. Once both are
-/// gone it survives for [`AUTO_CLOSE_GRACE`] so a menu can take focus without
-/// folding the rows away mid-transition.
+/// Hovering either surface or an open context menu keeps them open. Once both
+/// are left and no menu is open, they survive for [`AUTO_CLOSE_GRACE`] so that
+/// crossing the gap between the panel and the popover does not cause a flicker.
 pub(crate) fn should_show_expanded(visibility: &TrayVisibility, now: Instant) -> bool {
-    if visibility.pointer_in_tray || visibility.menu_open {
+    if visibility.pointer_in_tray || visibility.pointer_in_extension || visibility.menu_open {
         return true;
     }
 
@@ -49,10 +55,11 @@ pub(crate) fn should_show_expanded(visibility: &TrayVisibility, now: Instant) ->
         .is_some_and(|left| now.saturating_duration_since(left) < AUTO_CLOSE_GRACE)
 }
 
-/// Expansion only makes sense when there are more icons than fit in one row.
-/// With three or fewer icons the capsule stays fixed, even while hovered.
+/// Expansion is only needed when the icons no longer fit in the compact row.
+/// With two or fewer SNI icons (three visible including temperature) the
+/// capsule stays fixed, even while hovered.
 pub(crate) fn should_expand(item_count: usize, visibility: &TrayVisibility, now: Instant) -> bool {
-    item_count > TRAY_ICONS_PER_ROW && should_show_expanded(visibility, now)
+    item_count > COMPACT_ICON_COUNT && should_show_expanded(visibility, now)
 }
 
 /// Splits tray items into rows of at most [`TRAY_ICONS_PER_ROW`] icons.
@@ -60,21 +67,16 @@ pub(crate) fn chunk_tray_items<T>(items: &[T]) -> Vec<&[T]> {
     items.chunks(TRAY_ICONS_PER_ROW).collect()
 }
 
-/// Icons displayed in the always-visible first row. The caller appends the
-/// temperature widget separately so it stays pinned to the top-right.
-pub(crate) fn collapsed_tray_items<T>(items: &[T]) -> &[T] {
-    &items[..items.len().min(TRAY_ICONS_PER_ROW)]
+/// Icons displayed in the compact row. The caller appends the temperature
+/// widget separately so it stays pinned to the right.
+pub(crate) fn compact_tray_items<T>(items: &[T]) -> &[T] {
+    &items[..items.len().min(COMPACT_ICON_COUNT)]
 }
 
-/// Icons that need the extra rows below the first one.
-pub(crate) fn overflow_tray_items<T>(items: &[T]) -> &[T] {
-    &items[items.len().min(TRAY_ICONS_PER_ROW)..]
-}
-
-/// The tray capsule itself. The revealed rows are direct descendants (through
-/// a `Revealer`), so the whole widget grows downward as one bordered surface.
+/// The always-visible capsule in the panel. Only this box keeps the
+/// `panel-tray-box` class: the popover is a separate, borderless surface.
 pub fn build_tray_container() -> gtk4::Box {
-    let tray_container = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    let tray_container = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     tray_container.add_css_class("panel-tray-box");
     tray_container.set_valign(gtk4::Align::Center);
     tray_container.set_halign(gtk4::Align::Center);
@@ -82,17 +84,24 @@ pub fn build_tray_container() -> gtk4::Box {
     tray_container
 }
 
-/// Four-column grid shared by the compact row and the revealed rows. The
-/// fourth column is reserved for the temperature widget in the first row and
-/// keeps every row the same width.
-pub(crate) fn build_tray_grid() -> gtk4::Grid {
+/// Compact row box holding the compact icons and the temperature widget.
+/// Adapts dynamically to the number of icons present without fixed blank spacing.
+pub(crate) fn build_compact_box() -> gtk4::Box {
+    let b = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+    b.set_valign(gtk4::Align::Center);
+    b.set_halign(gtk4::Align::Center);
+    b
+}
+
+/// Grid for the popover holding all icons in rows of 3, plus temperature at top-right.
+pub(crate) fn build_expanded_grid() -> gtk4::Grid {
     let grid = gtk4::Grid::new();
-    grid.set_column_spacing(6);
-    grid.set_row_spacing(6);
+    grid.set_column_spacing(4);
+    grid.set_row_spacing(4);
     grid.set_column_homogeneous(true);
     grid.set_row_homogeneous(true);
-    grid.set_halign(gtk4::Align::End);
-    grid.set_valign(gtk4::Align::Start);
+    grid.set_halign(gtk4::Align::Center);
+    grid.set_valign(gtk4::Align::Center);
     grid
 }
 
@@ -144,13 +153,13 @@ mod tests {
     }
 
     #[test]
-    fn compact_and_overflow_rows_partition_the_items() {
-        assert_eq!(collapsed_tray_items(&items(2)), &[0, 1]);
-        assert!(overflow_tray_items(&items(2)).is_empty());
-        assert_eq!(collapsed_tray_items(&items(3)), &[0, 1, 2]);
-        assert!(overflow_tray_items(&items(3)).is_empty());
-        assert_eq!(collapsed_tray_items(&items(7)), &[0, 1, 2]);
-        assert_eq!(overflow_tray_items(&items(7)), &[3, 4, 5, 6]);
+    fn compact_row_shows_two_icons_before_temperature() {
+        assert!(compact_tray_items::<usize>(&[]).is_empty());
+        assert_eq!(compact_tray_items(&items(1)), &[0]);
+        assert_eq!(compact_tray_items(&items(2)), &[0, 1]);
+        assert_eq!(compact_tray_items(&items(3)), &[0, 1]);
+        assert_eq!(compact_tray_items(&items(7)), &[0, 1]);
+        assert_eq!(COMPACT_ICON_COUNT + 1, TRAY_ICONS_PER_ROW);
     }
 
     #[test]
@@ -158,6 +167,12 @@ mod tests {
         let now = Instant::now();
         let state = TrayVisibility {
             pointer_in_tray: true,
+            ..Default::default()
+        };
+        assert!(should_show_expanded(&state, now));
+
+        let state = TrayVisibility {
+            pointer_in_extension: true,
             ..Default::default()
         };
         assert!(should_show_expanded(&state, now));
@@ -190,18 +205,18 @@ mod tests {
     }
 
     #[test]
-    fn only_more_than_three_icons_can_expand_the_tray() {
+    fn only_more_than_two_icons_can_expand_the_tray() {
         let now = Instant::now();
         let hovered = TrayVisibility {
             pointer_in_tray: true,
             ..Default::default()
         };
 
-        for count in 0..=TRAY_ICONS_PER_ROW {
+        for count in 0..=COMPACT_ICON_COUNT {
             assert!(!should_expand(count, &hovered, now));
         }
 
-        for count in TRAY_ICONS_PER_ROW + 1..=9 {
+        for count in COMPACT_ICON_COUNT + 1..=9 {
             assert!(should_expand(count, &hovered, now));
         }
 

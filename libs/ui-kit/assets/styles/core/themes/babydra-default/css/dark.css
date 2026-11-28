@@ -141,6 +141,13 @@ popover.tray-context-menu>contents {
     margin: 0;
 }
 
+.tray-dropdown-card {
+    background-color: rgb(14, 14, 18);
+    opacity: 1.0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.50);
+}
+
 /* === panel/taskbar.css === */
 .taskbar-parent-box {
     background-color: rgb(14, 14, 18);
