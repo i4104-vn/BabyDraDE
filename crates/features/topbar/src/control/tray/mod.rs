@@ -1,17 +1,31 @@
 use std::cell::{Cell, RefCell};
+
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+
+use std::time::Duration;
 
 use gtk4::glib;
+
 use gtk4::prelude::*;
+
 use services::tray::{get_tray_items, TrayItem};
 
-use render::TrayVisibility;
+use render::{
+    build_tray_button, build_tray_container, compact_row_width, compact_tray_items, full_row_width,
+    COMPACT_ICON_COUNT,
+};
 
-mod extension;
+mod ime;
+
 mod menu;
+
 mod render;
+
 mod temperature;
+
+const EXPAND_DURATION_MS: u64 = 260;
+
+const COLLAPSE_DURATION_MS: u64 = 200;
 
 thread_local! {
     static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
@@ -27,128 +41,199 @@ fn active_window_changed() -> bool {
     })
 }
 
-/// Builds the tray, its visibility state and the handlers that refresh or expand it.
-pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
-    let tray_container = render::build_tray_container();
-    tray_container.set_visible(true);
+fn natural_width<W: IsA<gtk4::Widget>>(widget: &W) -> i32 {
+    widget.measure(gtk4::Orientation::Horizontal, -1).1
+}
 
-    let collapsed_temperature = temperature::create_temperature_widget();
-    let compact_box = render::build_compact_box();
-    tray_container.append(&compact_box);
+#[derive(Clone)]
+pub(super) struct TrayController {
+    widget: gtk4::Box,
+    window: gtk4::ApplicationWindow,
+    snapshot: Rc<RefCell<Vec<TrayItem>>>,
+    buttons: Rc<RefCell<Vec<gtk4::Button>>>,
+    temperature: gtk4::Button,
+    ime: gtk4::Button,
+    item_count: Rc<Cell<usize>>,
+    icon_width: Rc<Cell<i32>>,
+    temperature_width: Rc<Cell<i32>>,
+    ime_width: Rc<Cell<i32>>,
+    compact_width: Rc<Cell<i32>>,
+    full_width: Rc<Cell<i32>>,
+    target_width: Rc<Cell<i32>>,
+    visible_count: Rc<Cell<usize>>,
+    generation: Rc<Cell<u64>>,
+}
 
-    let state = Rc::new(RefCell::new(TrayVisibility::default()));
-    let app = window
-        .application()
-        .expect("Window must have an application");
-    let extension = extension::TrayExtension::new(&app, state.clone());
-
-    let last_snapshot: Rc<RefCell<Option<Vec<TrayItem>>>> = Rc::new(RefCell::new(None));
-    let icon_count = Rc::new(Cell::new(0usize));
-
-    let tray_motion = gtk4::EventControllerMotion::new();
-    let tray_state = state.clone();
-    tray_motion.connect_enter(move |_, _, _| {
-        let mut state = tray_state.borrow_mut();
-        state.pointer_in_tray = true;
-        state.left_at = None;
-    });
-    let tray_state = state.clone();
-    tray_motion.connect_leave(move |_| {
-        let mut state = tray_state.borrow_mut();
-        state.pointer_in_tray = false;
-        state.left_at = Some(Instant::now());
-    });
-    tray_container.add_controller(tray_motion);
-
-    let window_for_refresh = window.clone();
-    let snapshot_for_refresh = last_snapshot.clone();
-    let compact_for_refresh = compact_box.clone();
-    let extension_for_refresh = extension.clone();
-    let collapsed_temp_for_refresh = collapsed_temperature.clone();
-    let count_for_refresh = icon_count.clone();
-
-    glib::timeout_add_local(Duration::from_millis(500), move || {
-        if active_window_changed() {
-            ui_kit::overlay::context_menu::dismiss_all();
-        }
-
-        let current_items = get_tray_items();
-        let needs_rebuild = snapshot_for_refresh.borrow().as_ref() != Some(&current_items);
-
-        if needs_rebuild {
-            while let Some(child) = compact_for_refresh.first_child() {
-                compact_for_refresh.remove(&child);
+impl TrayController {
+    pub(super) fn new(window: &gtk4::ApplicationWindow) -> Self {
+        let widget = build_tray_container();
+        let temperature = temperature::create_temperature_widget();
+        let ime = ime::create_ime_widget();
+        widget.append(&ime);
+        widget.append(&temperature);
+        let controller = Self {
+            widget,
+            window: window.clone(),
+            snapshot: Rc::new(RefCell::new(Vec::new())),
+            buttons: Rc::new(RefCell::new(Vec::new())),
+            temperature,
+            ime,
+            item_count: Rc::new(Cell::new(0)),
+            icon_width: Rc::new(Cell::new(0)),
+            temperature_width: Rc::new(Cell::new(0)),
+            ime_width: Rc::new(Cell::new(0)),
+            compact_width: Rc::new(Cell::new(0)),
+            full_width: Rc::new(Cell::new(0)),
+            target_width: Rc::new(Cell::new(0)),
+            visible_count: Rc::new(Cell::new(0)),
+            generation: Rc::new(Cell::new(0)),
+        };
+        let initial_items = get_tray_items();
+        controller.rebuild(&initial_items);
+        let compact = controller.compact_width();
+        controller.widget.set_width_request(compact);
+        controller.target_width.set(compact);
+        let refresh = controller.clone();
+        glib::timeout_add_local(Duration::from_millis(500), move || {
+            if active_window_changed() {
+                ui_kit::overlay::context_menu::dismiss_all();
             }
-            for item in render::compact_tray_items(&current_items) {
-                let btn = render::build_tray_button(item);
-                menu::attach_tray_click_gesture(&btn, item, &window_for_refresh);
-                compact_for_refresh.append(&btn);
+            let items = get_tray_items();
+            if *refresh.snapshot.borrow() != items {
+                refresh.rebuild(&items);
             }
-            compact_for_refresh.append(&collapsed_temp_for_refresh);
-
-            // The popover owns its rows so the first row can appear instantly and
-            // only the overflow rows animate in.
-            extension_for_refresh.rebuild(&current_items, &window_for_refresh);
-
-            count_for_refresh.set(current_items.len());
-            *snapshot_for_refresh.borrow_mut() = Some(current_items);
+            glib::ControlFlow::Continue
+        });
+        controller
+    }
+    pub(super) fn widget(&self) -> &gtk4::Box {
+        &self.widget
+    }
+    pub(super) fn icon_count(&self) -> usize {
+        self.item_count.get()
+    }
+    pub(super) fn compact_width(&self) -> i32 {
+        self.compact_width.get()
+    }
+    pub(super) fn reserved_width(&self) -> i32 {
+        let fixed = self.temperature_width.get() + render::TRAY_CELL_SPACING + self.ime_width.get();
+        compact_row_width(COMPACT_ICON_COUNT, self.icon_width.get(), fixed)
+    }
+    pub(super) fn full_width(&self) -> i32 {
+        self.full_width.get()
+    }
+    pub(super) fn set_target_width(&self, width: i32) {
+        let width = width.max(0);
+        let from = self.target_width.get();
+        if from == width {
+            return;
         }
-
-        glib::ControlFlow::Continue
-    });
-
-    let state_for_toggle = state.clone();
-    let count_for_toggle = icon_count.clone();
-    let window_for_toggle = window.clone();
-    let tray_for_toggle = tray_container.clone();
-    let extension_for_toggle = extension.clone();
-    let is_expanded = Rc::new(Cell::new(false));
-    let was_menu_open = Rc::new(RefCell::new(false));
-
-    glib::timeout_add_local(Duration::from_millis(40), move || {
-        let mut state = state_for_toggle.borrow_mut();
-
-        // Clicking another application window changes active window: dismiss menus and close popover immediately.
-        if active_window_changed() {
-            ui_kit::overlay::context_menu::dismiss_all();
-            state.pointer_in_tray = false;
-            state.pointer_in_extension = false;
-            state.left_at = None;
+        let expanding = width > from;
+        let visible = self.visible_icon_count(width);
+        if !expanding {
+            self.visible_count.set(visible);
+            self.apply_visible_count(visible);
         }
-
-        let menu_open = ui_kit::overlay::context_menu::any_open();
-
-        if menu_open != *was_menu_open.borrow() {
-            if *was_menu_open.borrow()
-                && !menu_open
-                && !state.pointer_in_tray
-                && !state.pointer_in_extension
-            {
-                state.left_at = Some(Instant::now());
-            }
-            *was_menu_open.borrow_mut() = menu_open;
+        let generation = self.generation.get().wrapping_add(1);
+        self.generation.set(generation);
+        self.target_width.set(width);
+        let buttons = self.buttons.clone();
+        let visible_count = self.visible_count.clone();
+        let generation_state = self.generation.clone();
+        let duration = if expanding {
+            EXPAND_DURATION_MS
+        } else {
+            COLLAPSE_DURATION_MS
+        };
+        animation_gtk::animate_width(
+            self.widget.upcast_ref::<gtk4::Widget>(),
+            from,
+            width,
+            duration,
+            move || {
+                if generation_state.get() != generation {
+                    return;
+                }
+                visible_count.set(visible);
+                for (index, btn) in buttons.borrow().iter().enumerate() {
+                    btn.set_visible(index < visible);
+                }
+            },
+        );
+    }
+    fn visible_icon_count(&self, width: i32) -> usize {
+        let count = self.item_count.get();
+        let compact_count = count.min(COMPACT_ICON_COUNT);
+        if width >= self.full_width.get() {
+            return count;
         }
-        state.menu_open = menu_open;
-
-        let expand = render::should_expand(count_for_toggle.get(), &state, Instant::now());
-        drop(state);
-
-        if expand != is_expanded.get() {
-            is_expanded.set(expand);
-            if expand {
-                tray_for_toggle.set_opacity(0.0);
-                extension_for_toggle.show(&window_for_toggle, &tray_for_toggle);
+        if width <= self.compact_width.get() {
+            return compact_count;
+        }
+        let fixed_width =
+            self.temperature_width.get() + render::TRAY_CELL_SPACING + self.ime_width.get();
+        let budget = width - render::TRAY_BOX_H_PADDING - fixed_width;
+        let per_icon = self.icon_width.get() + render::TRAY_CELL_SPACING;
+        if budget <= 0 || per_icon <= 0 {
+            return compact_count;
+        }
+        ((budget / per_icon) as usize).clamp(compact_count, count)
+    }
+    fn apply_visible_count(&self, visible: usize) {
+        for (index, btn) in self.buttons.borrow().iter().enumerate() {
+            btn.set_visible(index < visible);
+        }
+    }
+    fn rebuild(&self, items: &[TrayItem]) {
+        for btn in self.buttons.borrow_mut().drain(..) {
+            self.widget.remove(&btn);
+        }
+        let mut created = Vec::with_capacity(items.len());
+        for item in items {
+            let btn = build_tray_button(item);
+            menu::attach_tray_click_gesture(&btn, item, &self.window);
+            created.push(btn);
+        }
+        for btn in created.iter().rev() {
+            self.widget.prepend(btn);
+        }
+        *self.buttons.borrow_mut() = created;
+        let buttons = self.buttons.borrow();
+        let icon_width = compact_tray_items(buttons.as_slice())
+            .first()
+            .map(natural_width)
+            .filter(|width| *width > 0)
+            .unwrap_or(render::FALLBACK_CELL_WIDTH);
+        let temperature_width = {
+            let width = natural_width(&self.temperature);
+            if width > 0 {
+                width
             } else {
-                tray_for_toggle.set_opacity(1.0);
-                extension_for_toggle.hide();
-                let mut state = state_for_toggle.borrow_mut();
-                state.pointer_in_extension = false;
-                state.pointer_in_tray = false;
+                render::FALLBACK_CELL_WIDTH
             }
+        };
+        let ime_width = {
+            let width = natural_width(&self.ime);
+            if width > 0 {
+                width
+            } else {
+                render::FALLBACK_CELL_WIDTH
+            }
+        };
+        drop(buttons);
+        let fixed_width = temperature_width + render::TRAY_CELL_SPACING + ime_width;
+        self.icon_width.set(icon_width);
+        self.temperature_width.set(temperature_width);
+        self.ime_width.set(ime_width);
+        self.compact_width
+            .set(compact_row_width(items.len(), icon_width, fixed_width));
+        self.full_width
+            .set(full_row_width(items.len(), icon_width, fixed_width));
+        self.item_count.set(items.len());
+        *self.snapshot.borrow_mut() = items.to_vec();
+        if self.target_width.get() == 0 {
+            self.visible_count.set(items.len().min(COMPACT_ICON_COUNT));
         }
-
-        glib::ControlFlow::Continue
-    });
-
-    tray_container
+        self.apply_visible_count(self.visible_count.get().min(items.len()));
+    }
 }

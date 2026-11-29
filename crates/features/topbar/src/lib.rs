@@ -74,7 +74,11 @@ pub fn run() {
         center_box.set_start_widget(Some(left_pill.widget()));
         let dynamic_island = DynamicIsland::new();
         center_box.set_center_widget(Some(dynamic_island.widget()));
-        let right_section = create_right_section(&window);
+        let island_widget = dynamic_island.widget().clone().upcast::<gtk4::Widget>();
+        let island_check = dynamic_island.clone();
+        let island_open: std::rc::Rc<dyn Fn() -> bool> =
+            std::rc::Rc::new(move || island_check.is_open());
+        let right_section = create_right_section(&window, island_widget, island_open);
         center_box.set_end_widget(Some(&right_section));
 
         window.set_child(Some(&center_box));

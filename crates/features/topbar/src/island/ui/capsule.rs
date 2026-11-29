@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use crate::island::engine::IslandEngine;
 
+#[derive(Clone)]
 pub struct IslandCapsule {
     root: gtk4::Box,
     _engine: Rc<RefCell<IslandEngine>>,
@@ -48,6 +49,10 @@ impl IslandCapsule {
 
     pub fn widget(&self) -> &gtk4::Box {
         &self.root
+    }
+
+    pub fn is_open(&self) -> bool {
+        self._engine.borrow().displayed.is_some()
     }
 }
 
