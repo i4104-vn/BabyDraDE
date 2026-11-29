@@ -78,6 +78,12 @@ pub enum Request {
     SystemAction {
         target: ShortcutTarget,
     },
+    ImeSetLanguage {
+        language: String,
+    },
+    ImeSetMethod {
+        method: String,
+    },
     Ping,
 }
 
@@ -129,6 +135,7 @@ pub enum Event {
     CompositorReady,
     Shutdown,
     ConfigReloaded,
+    ImeStateChanged { language: String, method: String },
 }
 
 #[cfg(test)]

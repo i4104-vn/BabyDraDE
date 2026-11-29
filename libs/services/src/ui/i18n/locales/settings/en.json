@@ -185,7 +185,7 @@
   "settings.startup_select_app_label": "Select Application",
   "settings.startup_select_app_placeholder": "-- Select an application --",
   "settings.startup_command_label": "Command",
-  "settings.startup_cmd_entry_placeholder": "e.g. fcitx5 -d &, export PATH=...",
+  "settings.startup_cmd_entry_placeholder": "e.g. my-daemon -d &, export PATH=...",
   "settings.startup_badge_app": "APP",
   "settings.startup_badge_cmd": "CMD",
   "settings.startup_added_title": "Startup Applications",

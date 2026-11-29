@@ -8,6 +8,7 @@ members = [
     "libs/animation",
     "libs/animation-gtk",
     "libs/common",
+    "libs/ime",
     "libs/services",
     "libs/ui-kit",
 ]
