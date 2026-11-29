@@ -24,6 +24,7 @@ use smithay::{
 };
 
 use common::{Action, ShortcutTarget};
+use ime::{EngineRegistry, EngineUpdate};
 
 use crate::core::shortcuts::Mods;
 use crate::shared::ports::GesturePolicy;
@@ -209,6 +210,11 @@ pub(crate) trait SeatSink {
     fn gesture_pinch_end(&mut self, event: &GesturePinchEndEvent);
     fn gesture_hold_begin(&mut self, event: &GestureHoldBeginEvent);
     fn gesture_hold_end(&mut self, event: &GestureHoldEndEvent);
+    fn ime_mut(&mut self) -> &mut EngineRegistry;
+    fn has_active_text_input(&self) -> bool;
+    fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;
+    fn toggle_ime_language(&mut self);
+    fn cycle_ime_method(&mut self);
 }
 
 pub(crate) trait InputContext:

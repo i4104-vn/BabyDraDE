@@ -58,8 +58,12 @@ pub(crate) fn export_toolkit_env() {
     std::env::set_var("XDG_SESSION_DESKTOP", process::DISPLAY_NAME);
     std::env::set_var("XDG_SESSION_TYPE", "wayland");
     export_local_bin();
-
-    super::input_method::export_defaults();
+    std::env::remove_var("GTK_IM_MODULE");
+    std::env::remove_var("QT_IM_MODULE");
+    std::env::remove_var("QT_IM_MODULES");
+    std::env::remove_var("SDL_IM_MODULE");
+    std::env::remove_var("INPUT_METHOD");
+    std::env::remove_var("XMODIFIERS");
 }
 
 fn export_local_bin() {

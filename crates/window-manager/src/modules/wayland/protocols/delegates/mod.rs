@@ -1,3 +1,3 @@
-mod input_method;
 mod seat;
 mod selection;
+mod text_input;

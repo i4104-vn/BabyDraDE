@@ -65,6 +65,7 @@ mod state {
     pub(crate) struct BabydraState {
         pub(crate) bus: BusSender,
         pub(crate) wayland: WaylandRuntime,
+        pub(crate) ime: ime::EngineRegistry,
         pub(crate) clipboard: ClipboardState,
         pub(crate) config: ConfigSnapshot,
         pub(crate) input: InputState,

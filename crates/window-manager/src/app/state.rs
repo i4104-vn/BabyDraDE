@@ -44,6 +44,7 @@ impl BabydraState {
         Ok(Self {
             bus,
             wayland,
+            ime: ime::builtin_registry(),
             clipboard: ClipboardState::default(),
             config,
             input: InputState::new(),

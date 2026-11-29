@@ -4,7 +4,6 @@ use smithay::{
     wayland::{
         compositor::CompositorState,
         cursor_shape::CursorShapeManagerState,
-        input_method::InputMethodManagerState,
         output::OutputManagerState,
         pointer_gestures::PointerGesturesState,
         selection::data_device::DataDeviceState,
@@ -14,7 +13,6 @@ use smithay::{
         },
         shm::ShmState,
         text_input::TextInputManagerState,
-        virtual_keyboard::VirtualKeyboardManagerState,
     },
 };
 
@@ -36,8 +34,6 @@ pub(crate) struct ProtocolExtensions {
     pub(crate) _cursor_shape_state: CursorShapeManagerState,
     pub(crate) _output_manager_state: OutputManagerState,
     pub(crate) _text_input_state: TextInputManagerState,
-    pub(crate) _input_method_state: InputMethodManagerState,
-    pub(crate) _virtual_keyboard_state: VirtualKeyboardManagerState,
 }
 
 pub(crate) struct SeatRuntime {
@@ -59,10 +55,6 @@ impl WaylandRuntime {
             OutputManagerState::new_with_xdg_output::<BabydraState>(display_handle);
         let data_device_state = DataDeviceState::new::<BabydraState>(display_handle);
         let text_input_state = TextInputManagerState::new::<BabydraState>(display_handle);
-        let input_method_state =
-            InputMethodManagerState::new::<BabydraState, _>(display_handle, |_| true);
-        let virtual_keyboard_state =
-            VirtualKeyboardManagerState::new::<BabydraState, _>(display_handle, |_| true);
         let mut seat_state = SeatState::new();
         let mut seat = seat_state.new_wl_seat(display_handle, "babydrade");
 
@@ -83,8 +75,6 @@ impl WaylandRuntime {
                 _cursor_shape_state: cursor_shape_state,
                 _output_manager_state: output_manager_state,
                 _text_input_state: text_input_state,
-                _input_method_state: input_method_state,
-                _virtual_keyboard_state: virtual_keyboard_state,
             },
             seat: SeatRuntime {
                 seat,

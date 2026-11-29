@@ -47,6 +47,9 @@ pub(crate) fn handle_keyboard<B: InputBackend, K: KeyboardKeyEvent<B>>(
             if filters::handle_shortcuts(&mut ctx, &handle) {
                 return FilterResult::Intercept(());
             }
+            if filters::handle_ime(&mut ctx, &handle) {
+                return FilterResult::Intercept(());
+            }
             FilterResult::Forward
         },
     );

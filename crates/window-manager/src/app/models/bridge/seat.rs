@@ -16,6 +16,9 @@ use smithay::{
     utils::{Logical, Point, Serial},
 };
 
+use ime::{EngineId, EngineRegistry, EngineUpdate, MethodId};
+use smithay::wayland::text_input::TextInputSeat;
+
 use crate::app::models::runtime::BabydraState;
 use crate::shared::ports::SeatSink;
 
@@ -193,5 +196,71 @@ impl SeatSink for BabydraState {
         if let Some(pointer) = self.wayland.seat().get_pointer() {
             pointer.gesture_hold_end(self, event);
         }
+    }
+
+    fn ime_mut(&mut self) -> &mut EngineRegistry {
+        &mut self.ime
+    }
+
+    fn has_active_text_input(&self) -> bool {
+        let handle = self.wayland.seat().text_input().clone();
+        let mut found = false;
+        handle.with_active_text_input(|_, _| found = true);
+        found
+    }
+
+    fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
+        let handle = self.wayland.seat().text_input().clone();
+        let mut applied = false;
+        if update.commit.is_some() || update.delete_before > 0 {
+            handle.with_active_text_input(|text_input, _| {
+                applied = true;
+                if update.delete_before > 0 {
+                    text_input.delete_surrounding_text(update.delete_before, 0);
+                }
+                if let Some(text) = &update.commit {
+                    text_input.commit_string(Some(text.clone()));
+                }
+            });
+            if applied {
+                handle.done(false);
+            }
+        }
+        !update.forward && applied
+    }
+
+    fn toggle_ime_language(&mut self) {
+        let next = if self.ime.active_id() == Some(EngineId::VI) {
+            EngineId::EN
+        } else {
+            EngineId::VI
+        };
+        if self.ime.activate(next).is_ok() {
+            self.ime.reset_active();
+        }
+        tracing::info!("input language switched to {next}");
+        crate::app::bridge::publish_ime_state(self);
+    }
+
+    fn cycle_ime_method(&mut self) {
+        if self.ime.active_id() != Some(EngineId::VI) {
+            let _ = self.ime.activate(EngineId::VI);
+            tracing::info!("input language switched to {}", EngineId::VI);
+            crate::app::bridge::publish_ime_state(self);
+            return;
+        }
+        let current = self
+            .ime
+            .active()
+            .and_then(|engine| engine.active_method())
+            .unwrap_or(MethodId::TELEX);
+        let next = if current == MethodId::TELEX {
+            MethodId::VNI
+        } else {
+            MethodId::TELEX
+        };
+        let _ = self.ime.select_method(EngineId::VI, next);
+        tracing::info!("typing method switched to {next}");
+        crate::app::bridge::publish_ime_state(self);
     }
 }

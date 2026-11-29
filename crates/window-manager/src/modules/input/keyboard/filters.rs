@@ -4,6 +4,7 @@ use smithay::{
 };
 
 use common::ShortcutTarget;
+use ime::KeyEvent;
 
 pub(crate) use crate::modules::input::models::KeyContext;
 use crate::modules::input::{
@@ -186,6 +187,39 @@ pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> b
     }
 
     false
+}
+
+pub(crate) fn handle_ime<C: InputContext>(
+    ctx: &mut KeyContext<'_, C>,
+    handle: &KeysymHandle<'_>,
+) -> bool {
+    let sym: u32 = handle.modified_sym().into();
+
+    if ctx.key_state == KeyState::Pressed && sym == keysyms::KEY_space && ctx.modifiers.logo {
+        if ctx.modifiers.shift {
+            ctx.state.cycle_ime_method();
+        } else {
+            ctx.state.toggle_ime_language();
+        }
+        return true;
+    }
+
+    if ctx.key_state != KeyState::Pressed {
+        return false;
+    }
+    if ctx.modifiers.ctrl
+        || ctx.modifiers.alt
+        || ctx.modifiers.logo
+        || ctx.modifiers.iso_level3_shift
+    {
+        return false;
+    }
+    if !ctx.state.has_active_text_input() {
+        return false;
+    }
+
+    let update = ctx.state.ime_mut().process(KeyEvent::pressed(sym));
+    ctx.state.apply_ime_update(update)
 }
 
 pub(crate) fn handle_shortcuts<C: InputContext>(

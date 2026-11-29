@@ -1,6 +1,10 @@
+use std::time::Duration;
+
 use crate::protocol::{
-    Message, MessageId, ProtocolError, Request, Response, WindowAction, WindowTarget,
+    Event, Message, MessageId, ProtocolError, Request, Response, WindowAction, WindowTarget,
+    IME_TOPIC,
 };
+use ime::{EngineId, MethodId};
 use smithay::{desktop::Window, utils::SERIAL_COUNTER};
 
 use crate::{
@@ -21,6 +25,8 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
         Request::ShortcutList => list_shortcuts(id),
         Request::RunCommand { command } => handle_command(id, command, state),
         Request::SystemAction { target } => handle_system(id, target, state),
+        Request::ImeSetLanguage { language } => handle_ime_set_language(id, language, state),
+        Request::ImeSetMethod { method } => handle_ime_set_method(id, method, state),
         Request::Ping => Response::Ok { request_id: id },
     }
 }
@@ -117,6 +123,75 @@ fn handle_system(
         }
     }
     Response::Ok { request_id: id }
+}
+
+fn handle_ime_set_language(id: MessageId, language: String, state: &mut BabydraState) -> Response {
+    let engine = match language.as_str() {
+        "en" => EngineId::EN,
+        "vi" => EngineId::VI,
+        _ => {
+            return Response::Error {
+                request_id: id,
+                error: ProtocolError::Failed(format!("unsupported input language: {language}")),
+            };
+        }
+    };
+    if let Err(error) = state.ime.activate(engine) {
+        return Response::Error {
+            request_id: id,
+            error: ProtocolError::Failed(error.to_string()),
+        };
+    }
+    state.ime.reset_active();
+    publish_ime_state(state);
+    Response::Ok { request_id: id }
+}
+
+fn handle_ime_set_method(id: MessageId, method: String, state: &mut BabydraState) -> Response {
+    let method_id = match method.as_str() {
+        "telex" => MethodId::TELEX,
+        "vni" => MethodId::VNI,
+        _ => {
+            return Response::Error {
+                request_id: id,
+                error: ProtocolError::Failed(format!("unsupported typing method: {method}")),
+            };
+        }
+    };
+    if state.ime.active_id() != Some(EngineId::VI) {
+        if let Err(error) = state.ime.activate(EngineId::VI) {
+            return Response::Error {
+                request_id: id,
+                error: ProtocolError::Failed(error.to_string()),
+            };
+        }
+    }
+    if let Err(error) = state.ime.select_method(EngineId::VI, method_id) {
+        return Response::Error {
+            request_id: id,
+            error: ProtocolError::Failed(error.to_string()),
+        };
+    }
+    publish_ime_state(state);
+    Response::Ok { request_id: id }
+}
+
+pub(crate) fn publish_ime_state(state: &mut BabydraState) {
+    let language = state
+        .ime
+        .active_id()
+        .map(|id| id.to_string())
+        .unwrap_or_default();
+    let method = state
+        .ime
+        .active()
+        .and_then(|engine| engine.active_method())
+        .map(|id| id.to_string())
+        .unwrap_or_default();
+    let event = Event::ImeStateChanged { language, method };
+    let _ = state
+        .bus
+        .publish_retained(IME_TOPIC, &event, Duration::from_secs(60));
 }
 
 pub(crate) fn dispatch(message: Message, state: &mut BabydraState) {
