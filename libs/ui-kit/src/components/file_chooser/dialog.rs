@@ -140,7 +140,6 @@ pub fn show(
     window.present();
 }
 
-#[allow(clippy::too_many_arguments)]
 fn create_navigator(
     state: &Rc<RefCell<DialogState>>,
     render: &RenderSlot,

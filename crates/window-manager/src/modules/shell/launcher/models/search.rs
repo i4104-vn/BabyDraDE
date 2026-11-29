@@ -1,4 +1,4 @@
-use gtk4::gio::{prelude::*, AppInfo, File as GioFile};
+use gtk4::gio::{prelude::*, AppInfo};
 use smithay::utils::{Logical, Point};
 
 use super::LauncherState;
@@ -36,7 +36,7 @@ impl LauncherState {
         match action {
             SearchAction::App(index) => self.launch(index),
             SearchAction::Path(path) => {
-                let uri = GioFile::for_path(&path).uri().to_string();
+                let uri = gtk4::gio::File::for_path(&path).uri().to_string();
                 let _ = AppInfo::launch_default_for_uri(&uri, None::<&gtk4::gio::AppLaunchContext>);
                 self.close();
             }

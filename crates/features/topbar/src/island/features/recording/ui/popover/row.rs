@@ -1,12 +1,12 @@
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Label, Orientation};
+use gtk4::{Align, Label, Orientation};
 use ui_kit::icons::get_icon;
 
-pub fn setting_row(icon_name: &str, label: &str, widget: &impl IsA<gtk4::Widget>) -> GtkBox {
-    let row = GtkBox::new(Orientation::Horizontal, 10);
+pub fn setting_row(icon_name: &str, label: &str, widget: &impl IsA<gtk4::Widget>) -> gtk4::Box {
+    let row = gtk4::Box::new(Orientation::Horizontal, 10);
     row.add_css_class("recording-setting-row");
 
-    let left_box = GtkBox::new(Orientation::Horizontal, 8);
+    let left_box = gtk4::Box::new(Orientation::Horizontal, 8);
     left_box.set_hexpand(true);
     left_box.set_halign(Align::Start);
     left_box.set_valign(Align::Center);

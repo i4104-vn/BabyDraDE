@@ -111,7 +111,6 @@ pub fn slide_out_cb<F>(
 }
 
 /// Slides a widget out with generation cancellation and a completion callback.
-#[allow(clippy::too_many_arguments)]
 pub fn slide_out_cb_cancelable<F>(
     widget: &gtk4::Widget,
     direction: SlideDirection,

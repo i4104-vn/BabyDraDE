@@ -1,13 +1,8 @@
-#[allow(unused_imports)]
 use cairo::Context;
-#[allow(unused_imports)]
 use ui_kit::components::dock::{draw_dock, DockLayout, DockSide};
-#[allow(unused_imports)]
 use ui_kit::drawing::{fit_text, set_bold_font};
 
-#[allow(unused_imports)]
 use super::backdrop::{render_backdrop, BackdropContext};
-#[allow(unused_imports)]
 use super::LABEL_FONT_SIZE;
 
 #[test]

@@ -3,7 +3,7 @@ use std::ops::Deref;
 use std::rc::Rc;
 
 use gtk4::prelude::*;
-use gtk4::{Box as GtkBox, Label};
+use gtk4::Label;
 
 use crate::island::features::recording::controller::{
     connect_popover_actions, PopoverActionsContext,
@@ -33,9 +33,9 @@ pub struct RecordingPopover {
     pub btn_stop: crate::island::features::recording::ui::RecordingButtonWidget,
     pub btn_mute_audio: crate::island::features::recording::ui::RecordingButtonWidget,
     pub btn_mute_mic: crate::island::features::recording::ui::RecordingButtonWidget,
-    settings: GtkBox,
-    action_row: GtkBox,
-    live_row: GtkBox,
+    settings: gtk4::Box,
+    action_row: gtk4::Box,
+    live_row: gtk4::Box,
 }
 
 impl Deref for RecordingPopover {
@@ -47,7 +47,7 @@ impl Deref for RecordingPopover {
 }
 
 impl RecordingPopover {
-    pub fn new(capsule: &GtkBox) -> Self {
+    pub fn new(capsule: &gtk4::Box) -> Self {
         let base = IslandPopover::new_modal(
             capsule,
             "recording-popover control-popover",

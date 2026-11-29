@@ -1,4 +1,3 @@
-#[allow(clippy::module_inception)]
 pub(crate) mod autostart;
 pub(crate) mod commands;
 pub(crate) mod init;

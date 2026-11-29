@@ -1,7 +1,7 @@
 use std::ops::Deref;
 
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Label, Orientation};
+use gtk4::{Align, Label, Orientation};
 use ui_kit::icons::get_icon;
 
 use super::row::ClipboardItemRow;
@@ -14,7 +14,7 @@ pub struct ClipboardPopover {
     pub base: IslandPopover,
     pub counter_label: Label,
     pub empty_label: Label,
-    pub list_box: GtkBox,
+    pub list_box: gtk4::Box,
     pub rows: Vec<ClipboardItemRow>,
 }
 
@@ -27,7 +27,7 @@ impl Deref for ClipboardPopover {
 }
 
 impl ClipboardPopover {
-    pub fn new(capsule: &GtkBox) -> Self {
+    pub fn new(capsule: &gtk4::Box) -> Self {
         let base = IslandPopover::new_modal(
             capsule,
             "clipboard-popover control-popover",
@@ -35,7 +35,7 @@ impl ClipboardPopover {
             400,
         );
 
-        let header = GtkBox::new(Orientation::Horizontal, 8);
+        let header = gtk4::Box::new(Orientation::Horizontal, 8);
         header.add_css_class("clipboard-popover-header");
         header.set_valign(Align::Center);
 
@@ -65,7 +65,7 @@ impl ClipboardPopover {
         empty_label.set_margin_bottom(14);
         base.popover_box.append(&empty_label);
 
-        let list_box = GtkBox::new(Orientation::Vertical, 4);
+        let list_box = gtk4::Box::new(Orientation::Vertical, 4);
         list_box.add_css_class("clipboard-popover-list");
         list_box.set_halign(Align::Fill);
         list_box.set_hexpand(true);

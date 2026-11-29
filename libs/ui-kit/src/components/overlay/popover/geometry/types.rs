@@ -1,4 +1,3 @@
-use gtk4::gdk::Rectangle as GdkRectangle;
 use gtk4::PositionType;
 
 pub const EDGE_MARGIN: i32 = 8;
@@ -36,7 +35,7 @@ impl ScreenRect {
         }
     }
 
-    pub fn from_gdk(rect: GdkRectangle) -> Self {
+    pub fn from_gdk(rect: gtk4::gdk::Rectangle) -> Self {
         Self::new(rect.x(), rect.y(), rect.width(), rect.height())
     }
 

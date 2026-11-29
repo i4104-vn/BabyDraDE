@@ -119,7 +119,6 @@ pub(crate) struct BlurPipeline {
 }
 
 impl BlurPipeline {
-    #[allow(clippy::too_many_arguments)]
     pub(crate) unsafe fn render_blur(
         &mut self,
         gl: &glow::Context,

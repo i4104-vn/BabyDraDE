@@ -166,7 +166,6 @@ pub(crate) unsafe fn run_blur(
     run_downsample(gl, pipeline, cache, region_w, region_h, params);
     run_upsample(gl, pipeline, cache, region_w, region_h, params);
 }
-#[allow(clippy::too_many_arguments)]
 pub(crate) unsafe fn run_composite(
     gl: &glow::Context,
     pipeline: &BlurPipeline,

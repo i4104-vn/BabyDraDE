@@ -3,7 +3,7 @@ pub(crate) use crate::modules::window::animation::{
     start_window_restoring, start_window_transition, window_animation_frame,
 };
 
-#[allow(clippy::module_inception)]
+#[expect(clippy::module_inception, reason = "historical module name kept for path compatibility")]
 pub(crate) mod ops {
 
     use crate::protocol::{ActiveWindowInfo, Event};

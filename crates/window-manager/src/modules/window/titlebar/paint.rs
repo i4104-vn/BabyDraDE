@@ -2,11 +2,11 @@ use cairo::Context;
 use common::constants::{CORNER_RADIUS, TITLEBAR_HEIGHT};
 use smithay::utils::{Logical, Point};
 
-use crate::shared::types::geometry::Point as PurePoint;
-
 pub(crate) use crate::modules::window::models::titlebar::{Controls, PaintStyle};
-pub(crate) fn to_pure_location(location: Point<i32, Logical>) -> PurePoint<i32> {
-    PurePoint::from((location.x, location.y))
+pub(crate) fn to_pure_location(
+    location: Point<i32, Logical>,
+) -> crate::shared::types::geometry::Point<i32> {
+    crate::shared::types::geometry::Point::from((location.x, location.y))
 }
 
 pub(crate) fn draw_background(ctx: &Context, width: f64, style: &PaintStyle) -> Option<()> {

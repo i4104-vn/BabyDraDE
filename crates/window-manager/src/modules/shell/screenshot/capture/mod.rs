@@ -22,15 +22,12 @@ mod render;
 
 mod transform;
 
+#[cfg(test)]
 mod tests {
-    #[allow(unused_imports)]
     use smithay::utils::{Size, Transform};
 
-    #[allow(unused_imports)]
     use super::transform::transform_matrix;
-    #[allow(unused_imports)]
     use super::*;
-    #[allow(unused_imports)]
     use smithay::utils::{Physical, Point};
 
     #[test]

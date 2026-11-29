@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::fmt;
 
-use smithay::reexports::calloop::{channel::Event, Error as CalloopError};
+use smithay::reexports::calloop::channel::Event;
 use tracing::info;
 
 use crate::{
@@ -12,7 +12,7 @@ use crate::{
 use super::{bootstrap, wiring::Wiring};
 
 #[derive(Debug)]
-struct ClipboardChannelError(CalloopError);
+struct ClipboardChannelError(smithay::reexports::calloop::Error);
 
 impl fmt::Display for ClipboardChannelError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

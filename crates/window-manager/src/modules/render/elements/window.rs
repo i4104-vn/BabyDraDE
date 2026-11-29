@@ -13,13 +13,14 @@ use smithay::{
 use crate::modules::blur::{BlurEngine, BlurRenderElement};
 use crate::modules::window::animation::{render_animated_window, WindowAnimationRenderParams};
 use crate::modules::window::titlebar;
-use crate::shared::types::geometry::Rectangle as PureRectangle;
 use crate::shared::types::WindowVisualState;
 use common::TITLEBAR_HEIGHT;
 
 use super::{CustomRenderElements, WindowBlurId};
 
-fn to_smithay_rect(rect: PureRectangle<f64>) -> Rectangle<f64, Logical> {
+fn to_smithay_rect(
+    rect: crate::shared::types::geometry::Rectangle<f64>,
+) -> Rectangle<f64, Logical> {
     Rectangle::new(
         Point::from((rect.loc.x, rect.loc.y)),
         smithay::utils::Size::from((rect.size.w, rect.size.h)),

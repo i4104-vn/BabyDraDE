@@ -42,7 +42,6 @@ pub fn rounded_rect(context: &Context, x: f64, y: f64, width: f64, height: f64, 
     context.close_path();
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn paint_rounded(
     context: &Context,
     x: f64,
@@ -129,7 +128,6 @@ pub fn app_color(name: &str) -> (f64, f64, f64) {
     (red + offset, green + offset, blue + offset)
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn docked_panel_path(
     context: &Context,
     x: f64,
@@ -192,7 +190,7 @@ pub fn docked_panel_path(
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "argument count mirrors the existing public API")]
 pub fn draw_docked_panel(
     context: &Context,
     x: f64,

@@ -1,18 +1,18 @@
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Button, DropDown, Label, Orientation, Switch};
+use gtk4::{Align, Button, DropDown, Label, Orientation, Switch};
 use ui_kit::components::create_icon_button;
 use ui_kit::icons::get_icon;
 
 use super::row::setting_row;
 
 pub struct SettingsCardWidgets {
-    pub card: GtkBox,
-    pub action_row: GtkBox,
+    pub card: gtk4::Box,
+    pub action_row: gtk4::Box,
     pub mode_dropdown: DropDown,
     pub output_dropdown: DropDown,
-    pub display_output_row: GtkBox,
+    pub display_output_row: gtk4::Box,
     pub output_names: Vec<String>,
-    pub area_row: GtkBox,
+    pub area_row: gtk4::Box,
     pub area_label: Label,
     pub area_button: Button,
     pub resolution: DropDown,
@@ -20,7 +20,7 @@ pub struct SettingsCardWidgets {
     pub format: DropDown,
     pub hdr: Switch,
     pub audio: Switch,
-    pub audio_device_row: GtkBox,
+    pub audio_device_row: gtk4::Box,
     pub audio_device: DropDown,
     pub audio_device_names: Vec<String>,
     pub codec: DropDown,
@@ -29,7 +29,7 @@ pub struct SettingsCardWidgets {
 }
 
 pub fn create_settings_card() -> SettingsCardWidgets {
-    let settings = GtkBox::new(Orientation::Vertical, 4);
+    let settings = gtk4::Box::new(Orientation::Vertical, 4);
     settings.add_css_class("recording-settings-card");
 
     let mode_dropdown = DropDown::from_strings(&[
@@ -42,7 +42,7 @@ pub fn create_settings_card() -> SettingsCardWidgets {
     let output_refs: Vec<&str> = output_names.iter().map(String::as_str).collect();
     let output_dropdown = DropDown::from_strings(&output_refs);
 
-    let area_button_box = GtkBox::new(Orientation::Horizontal, 6);
+    let area_button_box = gtk4::Box::new(Orientation::Horizontal, 6);
     area_button_box.set_valign(Align::Center);
     let area_icon = get_icon("rect", 13);
     area_icon.set_valign(Align::Center);
@@ -56,7 +56,7 @@ pub fn create_settings_card() -> SettingsCardWidgets {
     area_button.add_css_class("recording-area-btn");
     let area_label = Label::new(Some(&services::i18n::trans("recorder.no_area_selected")));
     area_label.add_css_class("recording-area-label");
-    let area_box = GtkBox::new(Orientation::Horizontal, 8);
+    let area_box = gtk4::Box::new(Orientation::Horizontal, 8);
     area_box.set_valign(Align::Center);
     area_box.append(&area_button);
     area_box.append(&area_label);
@@ -138,7 +138,7 @@ pub fn create_settings_card() -> SettingsCardWidgets {
     ));
     settings.append(&audio_device_row);
 
-    let action_row = GtkBox::new(Orientation::Horizontal, 8);
+    let action_row = gtk4::Box::new(Orientation::Horizontal, 8);
     action_row.add_css_class("recording-action-row");
     action_row.set_halign(Align::End);
     action_row.set_margin_top(8);

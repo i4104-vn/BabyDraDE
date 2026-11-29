@@ -1,10 +1,10 @@
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Label, Orientation};
+use gtk4::{Align, Label, Orientation};
 
 use crate::island::features::recording::ui::RecordingButtonWidget;
 
 pub struct LiveCardWidgets {
-    pub card: GtkBox,
+    pub card: gtk4::Box,
     pub timer_label: Label,
     pub mode_label: Label,
     pub quality_label: Label,
@@ -15,12 +15,12 @@ pub struct LiveCardWidgets {
 }
 
 pub fn create_live_card() -> LiveCardWidgets {
-    let live_row = GtkBox::new(Orientation::Horizontal, 12);
+    let live_row = gtk4::Box::new(Orientation::Horizontal, 12);
     live_row.add_css_class("recording-live-row");
     live_row.set_visible(false);
     live_row.set_margin_top(4);
 
-    let left_box = GtkBox::new(Orientation::Vertical, 8);
+    let left_box = gtk4::Box::new(Orientation::Vertical, 8);
     left_box.set_hexpand(true);
     left_box.set_valign(Align::Center);
 
@@ -29,7 +29,7 @@ pub fn create_live_card() -> LiveCardWidgets {
     timer_label.set_halign(Align::Center);
     left_box.append(&timer_label);
 
-    let meta_card = GtkBox::new(Orientation::Horizontal, 12);
+    let meta_card = gtk4::Box::new(Orientation::Horizontal, 12);
     meta_card.add_css_class("recording-meta-card");
     meta_card.set_homogeneous(true);
     meta_card.set_valign(Align::Center);
@@ -42,7 +42,7 @@ pub fn create_live_card() -> LiveCardWidgets {
     left_box.append(&meta_card);
     live_row.append(&left_box);
 
-    let buttons_box = GtkBox::new(Orientation::Vertical, 6);
+    let buttons_box = gtk4::Box::new(Orientation::Vertical, 6);
     buttons_box.set_valign(Align::Center);
     buttons_box.set_halign(Align::End);
 
@@ -67,10 +67,10 @@ pub fn create_live_card() -> LiveCardWidgets {
         "",
     );
 
-    let row1 = GtkBox::new(Orientation::Horizontal, 6);
+    let row1 = gtk4::Box::new(Orientation::Horizontal, 6);
     row1.append(&btn_pause.button);
     row1.append(&btn_stop.button);
-    let row2 = GtkBox::new(Orientation::Horizontal, 6);
+    let row2 = gtk4::Box::new(Orientation::Horizontal, 6);
     row2.append(&btn_mute_audio.button);
     row2.append(&btn_mute_mic.button);
     buttons_box.append(&row1);
