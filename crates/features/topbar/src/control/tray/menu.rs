@@ -55,6 +55,49 @@ fn present(menu: ContextMenu) {
     menu.popup();
 }
 
+/// Attaches a click gesture that routes tray items to their menu or activation handler.
+pub(super) fn attach_tray_click_gesture(
+    btn: &gtk4::Button,
+    item: &TrayItem,
+    window: &gtk4::ApplicationWindow,
+) {
+    let item = item.clone();
+    let btn_c = btn.clone();
+    let win_c = window.clone();
+
+    let gesture = gtk4::GestureClick::new();
+    gesture.set_button(0);
+
+    gesture.connect_pressed(move |g, _, click_x, click_y| {
+        let button_num = g.current_button();
+        if button_num == 0 {
+            return;
+        }
+
+        let root_win = btn_c.root().and_then(|r| r.downcast::<gtk4::Window>().ok());
+        let (window_x, window_y) = if let Some(ref r) = root_win {
+            btn_c
+                .translate_coordinates(r, click_x, click_y)
+                .unwrap_or((click_x, click_y))
+        } else {
+            btn_c
+                .translate_coordinates(&win_c, click_x, click_y)
+                .unwrap_or((click_x, click_y))
+        };
+        let x = window_x as i32 + crate::PANEL_MARGIN_X;
+        let y = window_y as i32 + crate::PANEL_MARGIN_Y;
+
+        let click = ClickContext { x, y, button_num };
+        if !item.menu_path.is_empty() && button_num != 2 {
+            show_menu(&item, &btn_c, click);
+        } else {
+            activate_item(&item, click.x, click.y, click.button_num);
+        }
+    });
+
+    btn.add_controller(gesture);
+}
+
 fn populate(
     mut menu: ContextMenu,
     items: &[DbusMenuItem],

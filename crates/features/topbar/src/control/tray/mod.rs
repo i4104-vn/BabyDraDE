@@ -4,9 +4,8 @@ use std::time::{Duration, Instant};
 
 use gtk4::glib;
 use gtk4::prelude::*;
-use services::tray::{activate_item, get_tray_items, TrayItem};
+use services::tray::{get_tray_items, TrayItem};
 
-use menu::ClickContext;
 use render::TrayVisibility;
 
 mod extension;
@@ -85,7 +84,7 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
             }
             for item in render::compact_tray_items(&current_items) {
                 let btn = render::build_tray_button(item);
-                attach_tray_click_gesture(&btn, item, &window_for_refresh);
+                menu::attach_tray_click_gesture(&btn, item, &window_for_refresh);
                 compact_for_refresh.append(&btn);
             }
             compact_for_refresh.append(&collapsed_temp_for_refresh);
@@ -99,7 +98,7 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
                 .enumerate()
             {
                 let btn = render::build_tray_button(item);
-                attach_tray_click_gesture(&btn, item, &window_for_refresh);
+                menu::attach_tray_click_gesture(&btn, item, &window_for_refresh);
                 grid_for_refresh.attach(&btn, col as i32, 0, 1, 1);
             }
             grid_for_refresh.attach(
@@ -119,7 +118,7 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
                     let grid_row = (row_idx + 1) as i32;
                     for (col, item) in chunk.iter().enumerate() {
                         let btn = render::build_tray_button(item);
-                        attach_tray_click_gesture(&btn, item, &window_for_refresh);
+                        menu::attach_tray_click_gesture(&btn, item, &window_for_refresh);
                         grid_for_refresh.attach(&btn, col as i32, grid_row, 1, 1);
                     }
                 }
@@ -186,46 +185,4 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     });
 
     tray_container
-}
-
-fn attach_tray_click_gesture(
-    btn: &gtk4::Button,
-    item: &TrayItem,
-    window: &gtk4::ApplicationWindow,
-) {
-    let item = item.clone();
-    let btn_c = btn.clone();
-    let win_c = window.clone();
-
-    let gesture = gtk4::GestureClick::new();
-    gesture.set_button(0);
-
-    gesture.connect_pressed(move |g, _, click_x, click_y| {
-        let button_num = g.current_button();
-        if button_num == 0 {
-            return;
-        }
-
-        let root_win = btn_c.root().and_then(|r| r.downcast::<gtk4::Window>().ok());
-        let (window_x, window_y) = if let Some(ref r) = root_win {
-            btn_c
-                .translate_coordinates(r, click_x, click_y)
-                .unwrap_or((click_x, click_y))
-        } else {
-            btn_c
-                .translate_coordinates(&win_c, click_x, click_y)
-                .unwrap_or((click_x, click_y))
-        };
-        let x = window_x as i32 + crate::PANEL_MARGIN_X;
-        let y = window_y as i32 + crate::PANEL_MARGIN_Y;
-
-        let click = ClickContext { x, y, button_num };
-        if !item.menu_path.is_empty() && button_num != 2 {
-            menu::show_menu(&item, &btn_c, click);
-        } else {
-            activate_item(&item, click.x, click.y, click.button_num);
-        }
-    });
-
-    btn.add_controller(gesture);
 }
