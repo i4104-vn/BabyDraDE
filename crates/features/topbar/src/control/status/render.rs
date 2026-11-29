@@ -40,15 +40,15 @@ pub fn build_status_row() -> (
     inner_layout.append(&net_container);
     inner_layout.append(&vol_icon);
 
+    let monitor_icon = crate::control::system_monitor::create_monitor_icon();
+    monitor_icon.add_css_class("status-icon");
+    inner_layout.append(&monitor_icon);
+
     let bat_widget = create_battery_w();
     if let Some(ref bat_area) = bat_widget {
         bat_area.add_css_class("status-icon");
         inner_layout.append(bat_area);
     }
-
-    let monitor_icon = crate::control::system_monitor::create_monitor_icon();
-    monitor_icon.add_css_class("status-icon");
-    inner_layout.append(&monitor_icon);
 
     status_button.set_child(Some(&inner_layout));
 
