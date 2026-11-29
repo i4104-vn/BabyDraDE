@@ -16,6 +16,8 @@ const POLL_INTERVAL: Duration = Duration::from_millis(100);
 
 const ISLAND_RESTORE_DELAY: Duration = Duration::from_millis(200);
 
+const ISLAND_GAP: f64 = 4.0;
+
 thread_local! {
     static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
 }
@@ -30,8 +32,8 @@ fn active_window_changed() -> bool {
     })
 }
 
-fn overlaps_island(full_width: i32, reserved_width: i32) -> bool {
-    full_width > reserved_width
+fn projected_left_edge(current_x: f64, current_width: i32, target_width: i32) -> f64 {
+    current_x - (target_width - current_width) as f64
 }
 
 type Signature = (usize, i32, i32, i32);
@@ -39,6 +41,7 @@ type Signature = (usize, i32, i32, i32);
 struct Inner {
     tray: TrayController,
     container: gtk4::Box,
+    panel: gtk4::ApplicationWindow,
     island: gtk4::Widget,
     island_open: Rc<dyn Fn() -> bool>,
     pointer_in_tray: Cell<bool>,
@@ -60,6 +63,7 @@ impl LayoutCoordinator {
     pub(super) fn new(
         tray: TrayController,
         container: gtk4::Box,
+        panel: gtk4::ApplicationWindow,
         island: gtk4::Widget,
         island_open: Rc<dyn Fn() -> bool>,
     ) -> Rc<Self> {
@@ -67,6 +71,7 @@ impl LayoutCoordinator {
         let inner = Rc::new(Inner {
             tray,
             container,
+            panel,
             island,
             island_open,
             pointer_in_tray: Cell::new(false),
@@ -196,12 +201,30 @@ impl LayoutCoordinator {
         }
     }
 
+    fn tray_touches_island(&self) -> bool {
+        let tray_widget = self.inner.tray.widget();
+        let (tray_x, _) = match tray_widget.translate_coordinates(&self.inner.panel, 0.0, 0.0) {
+            Some(position) => position,
+            None => return false,
+        };
+        let left = projected_left_edge(tray_x, tray_widget.width(), self.inner.tray.full_width());
+        let (island_x, _) =
+            match self
+                .inner
+                .island
+                .translate_coordinates(&self.inner.panel, 0.0, 0.0)
+            {
+                Some(position) => position,
+                None => return false,
+            };
+        let island_right = island_x + self.inner.island.width() as f64;
+        left <= island_right + ISLAND_GAP
+    }
+
     fn apply_island(&self) {
-        let overlapping = overlaps_island(
-            self.inner.tray.full_width(),
-            self.inner.tray.reserved_width(),
-        );
-        let hide = self.inner.expanded.get() && overlapping && (self.inner.island_open)();
+        let hide = self.inner.expanded.get()
+            && (self.inner.island_open)()
+            && (self.inner.island_hidden.get() || self.tray_touches_island());
         if hide == self.inner.island_hidden.get() {
             return;
         }
@@ -229,20 +252,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn width_within_reserved_does_not_overlap() {
-        assert!(!overlaps_island(120, 120));
-        assert!(!overlaps_island(80, 120));
+    fn projected_left_moves_left_only_when_growing() {
+        assert_eq!(projected_left_edge(500.0, 100, 100), 500.0);
+        assert_eq!(projected_left_edge(500.0, 100, 160), 440.0);
+        assert_eq!(projected_left_edge(500.0, 100, 60), 540.0);
     }
 
     #[test]
-    fn width_beyond_reserved_overlaps() {
-        assert!(overlaps_island(121, 120));
-        assert!(overlaps_island(300, 60));
-    }
-
-    #[test]
-    fn equal_nonpositive_widths_do_not_overlap() {
-        assert!(!overlaps_island(0, 0));
-        assert!(!overlaps_island(-5, -5));
+    fn projected_left_handles_zero_and_negative_delta() {
+        assert_eq!(projected_left_edge(0.0, 0, 0), 0.0);
+        assert_eq!(projected_left_edge(12.5, 30, 10), 32.5);
     }
 }

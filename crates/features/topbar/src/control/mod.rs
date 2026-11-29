@@ -92,6 +92,12 @@ pub fn create_right_section(
     let (_, natural_w, _, _) = container.measure(gtk4::Orientation::Horizontal, -1);
     tray.widget().set_width_request(actual);
     container.set_width_request(natural_w.max(1));
-    let _coordinator = layout::LayoutCoordinator::new(tray, container.clone(), island, island_open);
+    let _coordinator = layout::LayoutCoordinator::new(
+        tray,
+        container.clone(),
+        window.clone(),
+        island,
+        island_open,
+    );
     container
 }
