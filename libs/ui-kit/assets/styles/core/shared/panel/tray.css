@@ -5,6 +5,7 @@
     padding: 2px 6px;
     min-height: 26px;
     box-shadow: none;
+    transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 button.panel-tray-item-btn {
@@ -20,11 +21,8 @@ button.panel-tray-item-btn {
     transition: all 150ms ease;
 }
 
-.tray-dropdown-card {
-    border-radius: 16px;
-    padding: 2px 6px;
-    min-height: 26px;
-    background-image: none;
-    box-shadow: none;
+window.panel-window .status-indicators-box,
+window.panel-window .sys-monitor-box,
+window.panel-window .panel-clock-btn {
+    transition: opacity 180ms ease, background-color 150ms ease;
 }
-
