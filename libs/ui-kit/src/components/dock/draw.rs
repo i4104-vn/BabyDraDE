@@ -10,7 +10,10 @@ use crate::drawing::{
 
 use super::{visual_center, DockLayout, DockSide};
 
-#[expect(clippy::too_many_arguments, reason = "argument count mirrors the existing public API")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "argument count mirrors the existing public API"
+)]
 pub fn draw_dock<F>(
     context: &Context,
     layout: &DockLayout,
@@ -50,7 +53,10 @@ where
     drawn
 }
 
-#[expect(clippy::too_many_arguments, reason = "argument count mirrors the existing public API")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "argument count mirrors the existing public API"
+)]
 fn draw_capsule_content<F>(
     context: &Context,
     layout: &DockLayout,

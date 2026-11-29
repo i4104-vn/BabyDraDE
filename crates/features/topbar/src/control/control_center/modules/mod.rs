@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use gtk4::prelude::*;
-use ui_kit::components::{create_color_btn, create_popover};
+use ui_kit::components::{create_color_btn, create_popover, ColorButtonContext};
 
 pub use crate::control::control_center::sections::{header, toggle_grid};
 pub use device::{backlight, clean, storage, volume};
@@ -21,14 +21,14 @@ pub(super) struct PopoverTileContext {
 
 /// Builds a square tile that pops up its configured popover and reports open/closed state.
 pub(super) fn create_popover_tile(context: PopoverTileContext) -> gtk4::Button {
-    let btn = create_color_btn(
-        context.icon_name,
-        18,
-        context.initial_color,
-        &["control-square-tile"],
-        None,
-        || {},
-    );
+    let btn = create_color_btn(ColorButtonContext {
+        icon_name: context.icon_name,
+        size: 18,
+        color: context.initial_color,
+        classes: &["control-square-tile"],
+        tooltip: None,
+        on_click: || {},
+    });
     btn.set_size_request(56, 56);
     btn.set_halign(gtk4::Align::Center);
     btn.set_valign(gtk4::Align::Center);

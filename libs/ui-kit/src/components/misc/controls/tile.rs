@@ -3,14 +3,26 @@ use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-pub fn create_toggle_tile(
-    icon_name: &str,
-    title: &str,
-    subtitle: &str,
-    extra_css: &str,
-    active: bool,
-    on_toggle: impl Fn(bool) + 'static,
+pub struct ToggleTileContext<'a, F> {
+    pub icon_name: &'a str,
+    pub title: &'a str,
+    pub subtitle: &'a str,
+    pub extra_css: &'a str,
+    pub active: bool,
+    pub on_toggle: F,
+}
+
+pub fn create_toggle_tile<F: Fn(bool) + 'static>(
+    context: ToggleTileContext<'_, F>,
 ) -> (gtk4::Button, gtk4::Label) {
+    let ToggleTileContext {
+        icon_name,
+        title,
+        subtitle,
+        extra_css,
+        active,
+        on_toggle,
+    } = context;
     let button = gtk4::Button::new();
     button.add_css_class("control-tile-left-btn");
     if !extra_css.is_empty() {
@@ -163,14 +175,24 @@ pub fn create_square_tile(
     button
 }
 
-pub fn create_color_btn(
-    icon_name: &str,
-    size: i32,
-    color: &str,
-    classes: &[&str],
-    tooltip: Option<&str>,
-    on_click: impl Fn() + 'static,
-) -> gtk4::Button {
+pub struct ColorButtonContext<'a, F> {
+    pub icon_name: &'a str,
+    pub size: i32,
+    pub color: &'a str,
+    pub classes: &'a [&'a str],
+    pub tooltip: Option<&'a str>,
+    pub on_click: F,
+}
+
+pub fn create_color_btn<F: Fn() + 'static>(context: ColorButtonContext<'_, F>) -> gtk4::Button {
+    let ColorButtonContext {
+        icon_name,
+        size,
+        color,
+        classes,
+        tooltip,
+        on_click,
+    } = context;
     let button = gtk4::Button::new();
     for cls in classes {
         button.add_css_class(cls);
@@ -190,13 +212,22 @@ pub fn create_color_btn(
     button
 }
 
-pub fn create_icon_button(
-    icon_name: &str,
-    size: i32,
-    classes: &[&str],
-    tooltip: Option<&str>,
-    on_click: impl Fn() + 'static,
-) -> gtk4::Button {
+pub struct IconButtonContext<'a, F> {
+    pub icon_name: &'a str,
+    pub size: i32,
+    pub classes: &'a [&'a str],
+    pub tooltip: Option<&'a str>,
+    pub on_click: F,
+}
+
+pub fn create_icon_button<F: Fn() + 'static>(context: IconButtonContext<'_, F>) -> gtk4::Button {
+    let IconButtonContext {
+        icon_name,
+        size,
+        classes,
+        tooltip,
+        on_click,
+    } = context;
     let button = gtk4::Button::new();
     for cls in classes {
         button.add_css_class(cls);

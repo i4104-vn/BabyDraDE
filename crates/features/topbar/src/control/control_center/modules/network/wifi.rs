@@ -3,7 +3,8 @@ use services::i18n::trans;
 use services::system::network::{get_active_network_info, ActiveNetworkType};
 use std::rc::Rc;
 use ui_kit::components::{
-    create_color_btn, create_popover, create_toggle_tile, update_toggle_state,
+    create_color_btn, create_popover, create_toggle_tile, update_toggle_state, ColorButtonContext,
+    ToggleTileContext,
 };
 use ui_kit::icons::get_icon_colored;
 
@@ -82,24 +83,24 @@ pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) 
         trans("control.off")
     };
 
-    let (left_btn, sub_label) = create_toggle_tile(
-        "wifi",
-        &trans("control.network"),
-        &initial_name,
-        "control-tile-left-btn",
-        active_info.is_connected,
-        |_| {},
-    );
+    let (left_btn, sub_label) = create_toggle_tile(ToggleTileContext {
+        icon_name: "wifi",
+        title: &trans("control.network"),
+        subtitle: &initial_name,
+        extra_css: "control-tile-left-btn",
+        active: active_info.is_connected,
+        on_toggle: |_| {},
+    });
     left_btn.set_hexpand(false);
 
-    let right_btn = create_color_btn(
-        "go-next-symbolic",
-        12,
-        "rgba(255, 255, 255, 0.7)",
-        &["control-tile-right-btn"],
-        None,
-        || {},
-    );
+    let right_btn = create_color_btn(ColorButtonContext {
+        icon_name: "go-next-symbolic",
+        size: 12,
+        color: "rgba(255, 255, 255, 0.7)",
+        classes: &["control-tile-right-btn"],
+        tooltip: None,
+        on_click: || {},
+    });
 
     let popover = create_popover(
         &container,

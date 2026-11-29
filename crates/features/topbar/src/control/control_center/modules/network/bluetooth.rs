@@ -3,7 +3,7 @@ use services::i18n::trans;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use ui_kit::components::{create_toggle_tile, update_toggle_state};
+use ui_kit::components::{create_toggle_tile, update_toggle_state, ToggleTileContext};
 
 fn is_bluetooth_enabled() -> bool {
     if let Ok(output) = Command::new("bluetoothctl").arg("show").output() {
@@ -24,19 +24,19 @@ pub fn create_bt_tile() -> gtk4::Button {
     let initial_on = Arc::new(AtomicBool::new(false));
 
     let initial_on_clone = initial_on.clone();
-    let (btn, sub_label) = create_toggle_tile(
-        "bluetooth",
-        &title,
-        &trans("control.off"),
-        "",
-        false,
-        move |new_active| {
+    let (btn, sub_label) = create_toggle_tile(ToggleTileContext {
+        icon_name: "bluetooth",
+        title: &title,
+        subtitle: &trans("control.off"),
+        extra_css: "",
+        active: false,
+        on_toggle: move |new_active| {
             initial_on_clone.store(new_active, Ordering::SeqCst);
             std::thread::spawn(move || {
                 set_bluetooth_enabled(new_active);
             });
         },
-    );
+    });
 
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<(bool, String)>();
     let sub_lbl_c = sub_label;

@@ -1,6 +1,6 @@
 use gtk4::prelude::*;
 use gtk4::{Align, Button, DropDown, Label, Orientation, Switch};
-use ui_kit::components::create_icon_button;
+use ui_kit::components::{create_icon_button, IconButtonContext};
 use ui_kit::icons::get_icon;
 
 use super::row::setting_row;
@@ -143,20 +143,20 @@ pub fn create_settings_card() -> SettingsCardWidgets {
     action_row.set_halign(Align::End);
     action_row.set_margin_top(8);
 
-    let open_folder = create_icon_button(
-        "folder",
-        18,
-        &["connect-pill-btn"],
-        Some(&services::i18n::trans("recorder.open_folder")),
-        || {},
-    );
-    let start_button = create_icon_button(
-        "camera",
-        18,
-        &["suggested-action"],
-        Some(&services::i18n::trans("recorder.start")),
-        || {},
-    );
+    let open_folder = create_icon_button(IconButtonContext {
+        icon_name: "folder",
+        size: 18,
+        classes: &["connect-pill-btn"],
+        tooltip: Some(&services::i18n::trans("recorder.open_folder")),
+        on_click: || {},
+    });
+    let start_button = create_icon_button(IconButtonContext {
+        icon_name: "camera",
+        size: 18,
+        classes: &["suggested-action"],
+        tooltip: Some(&services::i18n::trans("recorder.start")),
+        on_click: || {},
+    });
     action_row.append(&open_folder);
     action_row.append(&start_button);
 

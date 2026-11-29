@@ -1,6 +1,7 @@
 use gtk4::prelude::*;
 use gtk4::{Align, ApplicationWindow, Orientation, Overlay, Picture};
-use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
+use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
 use super::widgets::{login, splash, top_bar};
 use super::widgets::{login::LoginWidget, splash::SplashWidget, top_bar::TopBarWidget};
@@ -35,20 +36,6 @@ fn build_wallpaper() -> Picture {
     picture
 }
 
-fn init_layer_window(window: &ApplicationWindow) {
-    if !gtk4_layer_shell::is_supported() {
-        return;
-    }
-    window.init_layer_shell();
-    window.set_namespace(Some("babydra-greeter"));
-    window.set_layer(Layer::Overlay);
-    window.set_keyboard_mode(KeyboardMode::Exclusive);
-    window.set_exclusive_zone(-1);
-    for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
-        window.set_anchor(edge, true);
-    }
-}
-
 /// Builds the greeter window with wallpaper, top bar, splash, and login panels.
 pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     ui_kit::init_theme();
@@ -59,7 +46,22 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
         .decorated(false)
         .build();
 
-    init_layer_window(&window);
+    init_layer_window(
+        &window,
+        &LayerWindowConfig {
+            layer: Layer::Overlay,
+            keyboard_mode: KeyboardMode::Exclusive,
+            exclusive_zone: -1,
+            anchors: &[
+                (Edge::Top, true),
+                (Edge::Bottom, true),
+                (Edge::Left, true),
+                (Edge::Right, true),
+            ],
+            margin_bottom: 0,
+            namespace: Some("babydra-greeter"),
+        },
+    );
     window.fullscreen();
     load_css();
 

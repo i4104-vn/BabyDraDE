@@ -190,7 +190,10 @@ pub fn docked_panel_path(
     Ok(())
 }
 
-#[expect(clippy::too_many_arguments, reason = "argument count mirrors the existing public API")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "argument count mirrors the existing public API"
+)]
 pub fn draw_docked_panel(
     context: &Context,
     x: f64,

@@ -49,7 +49,10 @@ impl DiskReader {
     }
 
     #[cfg(unix)]
-    #[expect(clippy::unnecessary_cast, reason = "cast kept for cross-platform type clarity")]
+    #[expect(
+        clippy::unnecessary_cast,
+        reason = "cast kept for cross-platform type clarity"
+    )]
     pub fn read_path(path: &Path) -> Option<DiskInfo> {
         use std::ffi::CString;
         use std::mem::MaybeUninit;

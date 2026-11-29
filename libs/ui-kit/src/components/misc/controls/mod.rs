@@ -8,5 +8,6 @@ pub use pill::PillBox;
 pub use slider::{create_slider_header, PillSlider};
 pub use tile::{
     create_color_btn, create_icon_button, create_square_tile, create_toggle_tile,
-    create_wifi_net_icon, update_toggle_state,
+    create_wifi_net_icon, update_toggle_state, ColorButtonContext, IconButtonContext,
+    ToggleTileContext,
 };
