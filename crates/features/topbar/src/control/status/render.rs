@@ -46,6 +46,10 @@ pub fn build_status_row() -> (
         inner_layout.append(bat_area);
     }
 
+    let monitor_icon = crate::control::system_monitor::create_monitor_icon();
+    monitor_icon.add_css_class("status-icon");
+    inner_layout.append(&monitor_icon);
+
     status_button.set_child(Some(&inner_layout));
 
     let separator = gtk4::Label::new(Some("│"));
