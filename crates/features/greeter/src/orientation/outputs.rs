@@ -1,17 +1,15 @@
-
-use std::{collections::HashMap, error::Error, time::Instant};
-
 use services::config::models::{DisplayConfig, MonitorOrientation};
+use std::{collections::HashMap, error::Error, time::Instant};
 use wayland_client::{
     globals::{registry_queue_init, GlobalListContents},
     protocol::{wl_output::Transform, wl_registry},
     Connection, Dispatch, EventQueue, QueueHandle,
 };
 use wayland_protocols_wlr::output_management::v1::client::{
-    zwlr_output_configuration_head_v1::{Event as ConfigHeadEvent, ZwlrOutputConfigurationHeadV1},
-    zwlr_output_configuration_v1::{Event as ConfigEvent, ZwlrOutputConfigurationV1},
-    zwlr_output_head_v1::{self, Event as HeadEvent, ZwlrOutputHeadV1},
-    zwlr_output_manager_v1::{self, Event as ManagerEvent, ZwlrOutputManagerV1},
+    zwlr_output_configuration_head_v1::{self, ZwlrOutputConfigurationHeadV1},
+    zwlr_output_configuration_v1::{self, ZwlrOutputConfigurationV1},
+    zwlr_output_head_v1::{self, ZwlrOutputHeadV1},
+    zwlr_output_manager_v1::{self, ZwlrOutputManagerV1},
     zwlr_output_mode_v1::ZwlrOutputModeV1,
 };
 
@@ -41,21 +39,22 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputManagerV1, ()> for OutputState {
+    /// Collects announced output heads and the current configuration serial.
     fn event(
         state: &mut OutputState,
         _manager: &ZwlrOutputManagerV1,
-        event: ManagerEvent,
+        event: zwlr_output_manager_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
         match event {
-            ManagerEvent::Head { head } => state.pending_head = Some(head),
-            ManagerEvent::Done { serial } => {
+            zwlr_output_manager_v1::Event::Head { head } => state.pending_head = Some(head),
+            zwlr_output_manager_v1::Event::Done { serial } => {
                 state.serial = Some(serial);
                 state.done = true;
             }
-            ManagerEvent::Finished => state.done = true,
+            zwlr_output_manager_v1::Event::Finished => state.done = true,
             _ => {}
         }
     }
@@ -66,22 +65,23 @@ impl Dispatch<ZwlrOutputManagerV1, ()> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputHeadV1, ()> for OutputState {
+    /// Pairs each head's name with the transform reported by the compositor.
     fn event(
         state: &mut OutputState,
         _head: &ZwlrOutputHeadV1,
-        event: HeadEvent,
+        event: zwlr_output_head_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
         match event {
-            HeadEvent::Name { name } => {
+            zwlr_output_head_v1::Event::Name { name } => {
                 if let Some(head) = state.pending_head.take() {
                     state.pending_name = Some(name.clone());
                     state.heads.push((name, head));
                 }
             }
-            HeadEvent::Transform { transform } => {
+            zwlr_output_head_v1::Event::Transform { transform } => {
                 let transform = transform.into_result().unwrap_or(Transform::Normal);
                 if let Some(name) = state.pending_name.take() {
                     state.transforms.insert(name, transform);
@@ -112,7 +112,7 @@ impl Dispatch<ZwlrOutputConfigurationHeadV1, ()> for OutputState {
     fn event(
         _state: &mut OutputState,
         _head: &ZwlrOutputConfigurationHeadV1,
-        _event: ConfigHeadEvent,
+        _event: zwlr_output_configuration_head_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
@@ -121,17 +121,19 @@ impl Dispatch<ZwlrOutputConfigurationHeadV1, ()> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputConfigurationV1, ()> for OutputState {
+    /// Records whether the compositor accepted or rejected the applied configuration.
     fn event(
         state: &mut OutputState,
         _config: &ZwlrOutputConfigurationV1,
-        event: ConfigEvent,
+        event: zwlr_output_configuration_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
         state.result = Some(match event {
-            ConfigEvent::Succeeded => true,
-            ConfigEvent::Failed | ConfigEvent::Cancelled => false,
+            zwlr_output_configuration_v1::Event::Succeeded => true,
+            zwlr_output_configuration_v1::Event::Failed
+            | zwlr_output_configuration_v1::Event::Cancelled => false,
             _ => return,
         });
     }
@@ -146,6 +148,10 @@ pub(super) struct OutputConnection {
     pub(super) serial: u32,
 }
 
+/// Connects to the output manager and waits for the compositor's initial head list.
+///
+/// # Errors
+/// Returns a transport error or a timeout when the compositor never finishes its announcement.
 pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     let connection = Connection::connect_to_env()?;
     let (globals, mut queue) = registry_queue_init::<OutputState>(&connection)?;
@@ -174,6 +180,13 @@ pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     })
 }
 
+/// Applies configured transforms to all outputs and waits for compositor acceptance.
+///
+/// # Returns
+/// The number of outputs given a configured transform.
+///
+/// # Errors
+/// Returns a transport error or rejection when the compositor refuses the configuration.
 pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Error>> {
     let mut outputs = connect_outputs()?;
     let serial = outputs.serial;
@@ -201,6 +214,7 @@ pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Er
     }
 }
 
+/// Flushes and drains one round of Wayland events for the output state machine.
 fn dispatch(
     connection: &Connection,
     queue: &mut EventQueue<OutputState>,

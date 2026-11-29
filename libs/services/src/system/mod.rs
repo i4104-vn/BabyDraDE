@@ -1,4 +1,3 @@
-
 pub mod clipboard;
 pub mod dbus_menu;
 pub mod filedialog;

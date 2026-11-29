@@ -13,7 +13,7 @@ fn test_blur_engine_rules_and_matching() {
 
     assert!(engine.matches_app_or_title(Some("foot"), None));
     assert!(engine.matches_app_or_title(Some("alacritty"), None));
-    assert!(engine.matches_app_or_title(Some("Kitty"), None)); 
+    assert!(engine.matches_app_or_title(Some("Kitty"), None));
     assert!(engine.matches_app_or_title(None, Some("foot terminal")));
     assert!(!engine.matches_app_or_title(Some("unknown-app"), Some("game")));
 

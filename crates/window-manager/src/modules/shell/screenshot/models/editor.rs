@@ -1,4 +1,3 @@
-
 use super::drawing::{Drawing, Tool, STROKE_WIDTHS};
 
 pub(crate) struct EditorState {

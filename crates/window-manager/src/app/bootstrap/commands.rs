@@ -1,4 +1,3 @@
-
 pub(crate) fn dispatch() -> bool {
     let args: Vec<String> = std::env::args().collect();
 

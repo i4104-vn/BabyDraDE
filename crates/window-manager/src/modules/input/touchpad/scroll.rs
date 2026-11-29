@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::{Axis, AxisRelativeDirection, AxisSource, InputBackend, PointerAxisEvent},
     input::pointer::AxisFrame,

@@ -1,4 +1,3 @@
-
 use smithay::{
     input::pointer::CursorIcon,
     reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge,

@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::TouchSlot,
     utils::{Logical, Point, SERIAL_COUNTER},
@@ -6,29 +5,20 @@ use smithay::{
 
 use crate::modules::input::{InputContext, OverlayTouchState};
 
+/// Captures a touch contact for the switcher or launcher when either overlay is active.
 pub(super) fn handle_overlay_touch_down<C: InputContext>(
     state: &mut C,
     slot: TouchSlot,
     position: Point<f64, Logical>,
 ) -> bool {
-    if !state.switcher_is_active() && state.launcher_is_visible() {
+    let is_switcher = state.switcher_is_active();
+    if is_switcher || state.launcher_is_visible() {
         *state.overlay_touch_mut() = Some(OverlayTouchState {
             slot,
             start_pos: position,
             last_pos: position,
             has_dragged: false,
-            is_switcher: false,
-        });
-        return true;
-    }
-
-    if state.switcher_is_active() {
-        *state.overlay_touch_mut() = Some(OverlayTouchState {
-            slot,
-            start_pos: position,
-            last_pos: position,
-            has_dragged: false,
-            is_switcher: true,
+            is_switcher,
         });
         return true;
     }
@@ -36,6 +26,7 @@ pub(super) fn handle_overlay_touch_down<C: InputContext>(
     false
 }
 
+/// Drags the active overlay or updates launcher hover for a captured touch contact.
 pub(super) fn handle_overlay_motion<C: InputContext>(
     state: &mut C,
     slot: TouchSlot,
@@ -69,6 +60,7 @@ pub(super) fn handle_overlay_motion<C: InputContext>(
     false
 }
 
+/// Commits a tap or drag on the active overlay and releases the captured contact.
 pub(super) fn handle_overlay_up<C: InputContext>(state: &mut C, slot: TouchSlot) -> bool {
     if let Some(touch) = state.overlay_touch_mut().take() {
         if touch.slot == slot {
@@ -108,6 +100,7 @@ pub(super) fn handle_overlay_up<C: InputContext>(state: &mut C, slot: TouchSlot)
     false
 }
 
+/// Abandons a captured overlay touch, finishing a drag without selecting anything.
 pub(super) fn handle_overlay_cancel<C: InputContext>(state: &mut C, slot: TouchSlot) -> bool {
     if let Some(touch) = state.overlay_touch_mut().take() {
         if touch.slot == slot {

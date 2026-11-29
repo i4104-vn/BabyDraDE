@@ -1,4 +1,3 @@
-
 use std::ffi::CString;
 use std::os::raw::{c_char, c_int, c_void};
 use std::sync::OnceLock;
@@ -56,45 +55,43 @@ unsafe impl Sync for PamLib {}
 static PAM: OnceLock<Option<PamLib>> = OnceLock::new();
 
 fn pam() -> Option<&'static PamLib> {
-    PAM.get_or_init(|| {
-        unsafe {
-            let lib_names = [c"libpam.so.0".as_ptr(), c"libpam.so".as_ptr()];
+    PAM.get_or_init(|| unsafe {
+        let lib_names = [c"libpam.so.0".as_ptr(), c"libpam.so".as_ptr()];
 
-            let mut handle = std::ptr::null_mut();
-            for name in lib_names {
-                handle = libc::dlopen(name, libc::RTLD_LAZY);
-                if !handle.is_null() {
-                    break;
-                }
+        let mut handle = std::ptr::null_mut();
+        for name in lib_names {
+            handle = libc::dlopen(name, libc::RTLD_LAZY);
+            if !handle.is_null() {
+                break;
             }
-
-            if handle.is_null() {
-                let err = libc::dlerror();
-                let msg = if !err.is_null() {
-                    std::ffi::CStr::from_ptr(err).to_string_lossy().into_owned()
-                } else {
-                    "unknown dlopen error".to_string()
-                };
-                tracing::warn!("Failed to dynamic-load PAM library: {}", msg);
-                return None;
-            }
-
-            let start_sym = libc::dlsym(handle, c"pam_start".as_ptr());
-            let auth_sym = libc::dlsym(handle, c"pam_authenticate".as_ptr());
-            let end_sym = libc::dlsym(handle, c"pam_end".as_ptr());
-
-            if start_sym.is_null() || auth_sym.is_null() || end_sym.is_null() {
-                tracing::warn!("Failed to resolve PAM symbols from library");
-                libc::dlclose(handle);
-                return None;
-            }
-
-            Some(PamLib {
-                pam_start: std::mem::transmute::<*mut c_void, PamStartFn>(start_sym),
-                pam_authenticate: std::mem::transmute::<*mut c_void, PamAuthenticateFn>(auth_sym),
-                pam_end: std::mem::transmute::<*mut c_void, PamEndFn>(end_sym),
-            })
         }
+
+        if handle.is_null() {
+            let err = libc::dlerror();
+            let msg = if !err.is_null() {
+                std::ffi::CStr::from_ptr(err).to_string_lossy().into_owned()
+            } else {
+                "unknown dlopen error".to_string()
+            };
+            tracing::warn!("Failed to dynamic-load PAM library: {}", msg);
+            return None;
+        }
+
+        let start_sym = libc::dlsym(handle, c"pam_start".as_ptr());
+        let auth_sym = libc::dlsym(handle, c"pam_authenticate".as_ptr());
+        let end_sym = libc::dlsym(handle, c"pam_end".as_ptr());
+
+        if start_sym.is_null() || auth_sym.is_null() || end_sym.is_null() {
+            tracing::warn!("Failed to resolve PAM symbols from library");
+            libc::dlclose(handle);
+            return None;
+        }
+
+        Some(PamLib {
+            pam_start: std::mem::transmute::<*mut c_void, PamStartFn>(start_sym),
+            pam_authenticate: std::mem::transmute::<*mut c_void, PamAuthenticateFn>(auth_sym),
+            pam_end: std::mem::transmute::<*mut c_void, PamEndFn>(end_sym),
+        })
     })
     .as_ref()
 }

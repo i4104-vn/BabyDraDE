@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::KeyState,
     input::keyboard::{keysyms, xkb, KeysymHandle},

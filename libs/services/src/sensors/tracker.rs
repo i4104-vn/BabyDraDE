@@ -1,4 +1,3 @@
-
 pub(crate) const REQUIRED_STABLE_READINGS: u8 = 3;
 const FLAT_THRESHOLD: f64 = 0.35;
 

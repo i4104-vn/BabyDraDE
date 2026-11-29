@@ -1,4 +1,3 @@
-
 pub(crate) const QUAD_VERTICES: [f32; 8] = [-1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, 1.0];
 
 pub(crate) const VERTEX_SHADER_SRC: &str = r#"

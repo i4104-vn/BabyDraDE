@@ -1,4 +1,3 @@
-
 use common::constants::launcher::{BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO};
 use smithay::{
     backend::allocator::Fourcc,
@@ -13,7 +12,7 @@ use smithay::{
 };
 
 use crate::modules::render::CustomRenderElements;
-use crate::modules::shell::launcher::backdrop::render_backdrop;
+use crate::modules::shell::launcher::backdrop::{render_backdrop, BackdropContext};
 
 use super::SwitcherOverlay;
 
@@ -35,7 +34,14 @@ pub(super) fn update(
         || overlay.backdrop_size != Some(backdrop_size)
         || overlay.backdrop_tick != Some(presence_tick)
     {
-        if let Some(pixels) = render_backdrop(backdrop_w, height, scale, gradient_w, presence) {
+        if let Some(pixels) = render_backdrop(&BackdropContext {
+            width: backdrop_w,
+            height,
+            scale,
+            gradient_w,
+            presence,
+            gradient_from_right: true,
+        }) {
             let mut buffer = MemoryRenderBuffer::new(
                 Fourcc::Argb8888,
                 backdrop_size,

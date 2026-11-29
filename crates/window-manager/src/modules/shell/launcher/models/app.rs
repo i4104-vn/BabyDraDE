@@ -1,4 +1,3 @@
-
 use gtk4::{gdk_pixbuf::Pixbuf, gio::AppInfo};
 
 pub(crate) type BufferRegion = (i32, i32, i32, i32);

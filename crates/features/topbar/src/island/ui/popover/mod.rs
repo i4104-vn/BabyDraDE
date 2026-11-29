@@ -1,14 +1,20 @@
+use std::cell::Cell;
+use std::rc::Rc;
+
+use gtk4::prelude::*;
+
+pub use registry::{dismiss_all_popovers, dismiss_outside};
 
 mod animation;
 mod lifecycle;
 mod registry;
 
-pub use registry::{dismiss_all_popovers, dismiss_outside};
-
-use std::cell::Cell;
-use std::rc::Rc;
-
-use gtk4::prelude::*;
+pub struct PopoverStyle<'a> {
+    pub css_class: &'a str,
+    pub box_css_class: &'a str,
+    pub duration_ms: u64,
+    pub modal: bool,
+}
 
 #[derive(Clone)]
 pub struct IslandPopover {
@@ -26,21 +32,15 @@ impl IslandPopover {
         box_css_class: &str,
         duration_ms: u64,
     ) -> Self {
-        let popover =
-            ui_kit::components::create_popover(capsule, gtk4::PositionType::Bottom, css_class);
-        popover.set_has_arrow(false);
-        popover.set_offset(0, 10);
-        popover.set_autohide(true);
-        popover.set_focusable(false);
-        popover.set_can_focus(false);
-
-        let popover_box = Self::content_box(box_css_class, false);
-        popover.set_child(Some(&popover_box));
-        popover.add_controller(registry::escape_controller(&popover));
-        registry::track(&popover, capsule);
-        lifecycle::slide(&popover, capsule, &popover_box, duration_ms);
-
-        Self::assemble(popover, popover_box, duration_ms)
+        Self::new(
+            capsule,
+            PopoverStyle {
+                css_class,
+                box_css_class,
+                duration_ms,
+                modal: false,
+            },
+        )
     }
 
     pub fn new_modal(
@@ -49,20 +49,44 @@ impl IslandPopover {
         box_css_class: &str,
         duration_ms: u64,
     ) -> Self {
-        let popover =
-            ui_kit::components::create_popover(capsule, gtk4::PositionType::Bottom, css_class);
+        Self::new(
+            capsule,
+            PopoverStyle {
+                css_class,
+                box_css_class,
+                duration_ms,
+                modal: true,
+            },
+        )
+    }
+
+    fn new(capsule: &gtk4::Box, style: PopoverStyle<'_>) -> Self {
+        let popover = ui_kit::components::create_popover(
+            capsule,
+            gtk4::PositionType::Bottom,
+            style.css_class,
+        );
         popover.set_has_arrow(false);
         popover.set_offset(0, 10);
         popover.set_autohide(true);
-        popover.set_focusable(true);
+        popover.set_focusable(style.modal);
+        if !style.modal {
+            popover.set_can_focus(false);
+        }
 
-        let popover_box = Self::content_box(box_css_class, true);
+        let popover_box = Self::content_box(style.box_css_class, style.modal);
         popover.set_child(Some(&popover_box));
         popover.add_controller(registry::escape_controller(&popover));
         registry::track(&popover, capsule);
-        lifecycle::modal(&popover, capsule, &popover_box, duration_ms);
+        lifecycle::configure(
+            &popover,
+            capsule,
+            &popover_box,
+            style.duration_ms,
+            style.modal,
+        );
 
-        Self::assemble(popover, popover_box, duration_ms)
+        Self::assemble(popover, popover_box, style.duration_ms)
     }
 
     fn content_box(css_class: &str, focusable: bool) -> gtk4::Box {
@@ -110,6 +134,7 @@ impl IslandPopover {
         }
     }
 
+    /// Toggles the popover, running the open/close animation when it is not already in progress.
     pub fn toggle(&self) {
         animation::toggle(
             &self.popover,

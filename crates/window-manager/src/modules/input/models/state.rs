@@ -1,4 +1,3 @@
-
 use smithay::backend::input::KeyState;
 use smithay::input::keyboard::ModifiersState;
 

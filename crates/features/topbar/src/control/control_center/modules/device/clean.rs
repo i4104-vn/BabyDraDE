@@ -1,10 +1,12 @@
+use std::rc::Rc;
 
 use gtk4::prelude::*;
 use services::i18n::trans;
-use std::rc::Rc;
-use ui_kit::components::{create_color_btn, create_popover};
 use ui_kit::icons::get_icon_colored;
 
+use super::super::{create_popover_tile, PopoverTileContext};
+
+/// Fills the cleaner popover with its targets and cleanup button.
 fn setup_clean_popover(popover: &gtk4::Popover) {
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     popover_box.add_css_class("media-popover-box");
@@ -87,47 +89,14 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
     popover.set_child(Some(&popover_box));
 }
 
+/// Builds the cleaner square tile with its cleanup popover.
 pub fn create_clean_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) -> gtk4::Button {
-    let btn = create_color_btn(
-        "broom",
-        18,
-        "rgba(255, 255, 255, 0.8)",
-        &["control-square-tile"],
-        None,
-        || {},
-    );
-    btn.set_size_request(56, 56);
-    btn.set_halign(gtk4::Align::Center);
-    btn.set_valign(gtk4::Align::Center);
-
-    let popover = create_popover(
-        &btn,
-        gtk4::PositionType::Bottom,
-        "clean-popover media-popover control-popover",
-    );
-    popover.set_halign(gtk4::Align::End);
-    popover.set_offset(0, 8);
-
-    setup_clean_popover(&popover);
-
-    let popover_c = popover.clone();
-    let on_popover_toggled_c = on_popover_toggled.clone();
-    btn.connect_clicked(move |_| {
-        popover_c.set_position(gtk4::PositionType::Bottom);
-        popover_c.set_halign(gtk4::Align::End);
-        popover_c.set_offset(0, 8);
-        popover_c.popup();
-        if let Some(ref cb) = on_popover_toggled_c {
-            cb(true);
-        }
-    });
-
-    let on_popover_toggled_c2 = on_popover_toggled;
-    popover.connect_closed(move |_| {
-        if let Some(ref cb) = on_popover_toggled_c2 {
-            cb(false);
-        }
-    });
-
-    btn
+    create_popover_tile(PopoverTileContext {
+        icon_name: "broom",
+        initial_color: "rgba(255, 255, 255, 0.8)",
+        active: false,
+        popover_css_class: "clean-popover media-popover control-popover",
+        setup_popover: setup_clean_popover,
+        on_popover_toggled,
+    })
 }

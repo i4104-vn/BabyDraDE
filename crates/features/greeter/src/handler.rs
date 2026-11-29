@@ -1,14 +1,13 @@
-
+use common::PowerAction;
 use gtk4::prelude::*;
 use std::sync::mpsc;
 use std::time::Duration;
-
-use common::PowerAction;
 
 use super::auth;
 use super::render::GreeterWidgets;
 use super::widgets::{save_last_user, top_bar::TopBarWidget};
 
+/// Wires the clock, splash, power, and login callbacks into the greeter UI.
 pub(crate) fn setup_handlers(greeter: &GreeterWidgets) {
     setup_clock(&greeter.top_bar);
     setup_splash_transition(greeter);
@@ -23,25 +22,26 @@ fn format_date(fmt: &str, now: &chrono::DateTime<chrono::Local>) -> String {
         .replace("{year}", &now.format("%Y").to_string())
 }
 
+fn update_clock_labels(clock: &gtk4::Label, date: &gtk4::Label, date_format: &str) {
+    let now = chrono::Local::now();
+    clock.set_text(&now.format("%H:%M").to_string());
+    date.set_text(&format_date(date_format, &now));
+}
+
+/// Shows the current time and refreshes both labels once per second.
 fn setup_clock(top_bar: &TopBarWidget) {
     let date_format = services::trans("greeter.date_format");
-    let update = |clock: &gtk4::Label, date: &gtk4::Label| {
-        let now = chrono::Local::now();
-        clock.set_text(&now.format("%H:%M").to_string());
-        date.set_text(&format_date(&date_format, &now));
-    };
-    update(&top_bar.clock_label, &top_bar.date_label);
+    update_clock_labels(&top_bar.clock_label, &top_bar.date_label, &date_format);
 
     let clock_label = top_bar.clock_label.clone();
     let date_label = top_bar.date_label.clone();
     glib::timeout_add_seconds_local(1, move || {
-        let now = chrono::Local::now();
-        clock_label.set_text(&now.format("%H:%M").to_string());
-        date_label.set_text(&format_date(&date_format, &now));
+        update_clock_labels(&clock_label, &date_label, &date_format);
         glib::ControlFlow::Continue
     });
 }
 
+/// Hides the login form behind the splash for two seconds, then focuses the password field.
 fn setup_splash_transition(greeter: &GreeterWidgets) {
     greeter.login.container.set_opacity(0.0);
     greeter.login.container.set_visible(false);
@@ -61,6 +61,9 @@ fn setup_splash_transition(greeter: &GreeterWidgets) {
     });
 }
 
+/// Spawns the `systemctl` command for a greeter power action.
+///
+/// Unsupported actions are ignored; spawn failures are logged.
 fn power_action(action: PowerAction) {
     let Some(arg) = action.systemctl_arg() else {
         return;
@@ -70,6 +73,7 @@ fn power_action(action: PowerAction) {
     }
 }
 
+/// Connects the shutdown, reboot, and suspend buttons to their power actions.
 fn setup_power_buttons(top_bar: &TopBarWidget) {
     top_bar
         .power_btn
@@ -124,6 +128,7 @@ impl LoginRefs {
     }
 }
 
+/// Restores the login form and displays an authentication failure to the user.
 fn show_login_error(refs: &LoginRefs, message: &str) {
     refs.btn_spinner.stop();
     refs.login_btn.set_child(Option::<&gtk4::Widget>::None);
@@ -140,6 +145,7 @@ fn show_login_error(refs: &LoginRefs, message: &str) {
     });
 }
 
+/// Wires button-click and Enter-key submission to a background authentication attempt.
 fn setup_login_flow(greeter: &GreeterWidgets) {
     let refs = LoginRefs::from_greeter(greeter);
 

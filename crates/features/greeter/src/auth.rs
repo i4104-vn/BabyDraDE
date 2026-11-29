@@ -1,8 +1,11 @@
-
 use greetd_ipc::{AuthMessageType, Request, Response};
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
 
+/// Sends a length-prefixed greetd request over the socket.
+///
+/// # Errors
+/// Returns the serialization or write failure as a string.
 fn write_req(stream: &mut UnixStream, req: &Request) -> Result<(), String> {
     let body = serde_json::to_vec(req).map_err(|err| err.to_string())?;
     let len = (body.len() as u32).to_ne_bytes();
@@ -14,6 +17,10 @@ fn write_req(stream: &mut UnixStream, req: &Request) -> Result<(), String> {
 
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 
+/// Reads one length-prefixed greetd response, rejecting oversized payloads.
+///
+/// # Errors
+/// Returns a string on truncated input, oversized length, or invalid JSON.
 fn read_res(stream: &mut UnixStream) -> Result<Response, String> {
     let mut len_bytes = [0u8; 4];
     stream
@@ -30,19 +37,25 @@ fn read_res(stream: &mut UnixStream) -> Result<Response, String> {
     serde_json::from_slice(&body).map_err(|err| err.to_string())
 }
 
+fn error_message(stage: &str, error_type: impl std::fmt::Debug, description: &str) -> String {
+    format!("{stage} failed: {error_type:?}: {description}")
+}
+
+/// Logs and formats a greetd response that does not fit the expected protocol step.
 fn unexpected(stage: &str, response: Response) -> String {
     let message = format!("Unexpected response from greetd after {stage}: {response:?}");
     tracing::error!("{message}");
     message
 }
 
+/// Logs and formats a greetd error, falling back to `unexpected` for other responses.
 fn status_error(stage: &str, response: Response) -> String {
     match response {
         Response::Error {
             error_type,
             description,
         } => {
-            let message = format!("{stage} failed: {error_type:?}: {description}");
+            let message = error_message(stage, error_type, &description);
             tracing::error!("{message}");
             message
         }
@@ -71,12 +84,14 @@ fn auth_step(stage: &str, response: Response) -> AuthStep {
         Response::Error {
             error_type,
             description,
-        } => AuthStep::Failed(format!("{stage} failed: {error_type:?}: {description}")),
+        } => AuthStep::Failed(error_message(stage, error_type, &description)),
     }
 }
 
 const MAX_AUTH_STEPS: usize = 8;
+const TOO_MANY_PROMPTS: &str = "Too many authentication prompts from greetd";
 
+/// Cancels a stale greetd session and logs any unexpected reply.
 fn cancel_session(stream: &mut UnixStream) {
     if let Err(err) = write_req(stream, &Request::CancelSession) {
         tracing::warn!("could not cancel stale greetd session: {err}");
@@ -100,6 +115,13 @@ fn session_command() -> Vec<String> {
         .collect()
 }
 
+/// Drives the greetd create/auth/start exchange and starts the configured session.
+///
+/// # Returns
+/// `Ok(())` once greetd confirms the session started.
+///
+/// # Errors
+/// Returns a protocol failure, an excessive prompt count, or a missing session command.
 fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(), String> {
     write_req(
         stream,
@@ -118,7 +140,7 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
                 tracing::debug!("greetd asks for a secret: {message}");
                 steps += 1;
                 if steps > MAX_AUTH_STEPS {
-                    return Err("Too many authentication prompts from greetd".to_string());
+                    return Err(TOO_MANY_PROMPTS.to_string());
                 }
                 write_req(
                     stream,
@@ -131,7 +153,7 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
                 tracing::debug!("greetd message: {message}");
                 steps += 1;
                 if steps > MAX_AUTH_STEPS {
-                    return Err("Too many authentication prompts from greetd".to_string());
+                    return Err(TOO_MANY_PROMPTS.to_string());
                 }
                 write_req(stream, &Request::PostAuthMessageResponse { response: None })?;
             }
@@ -162,6 +184,10 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
     }
 }
 
+/// Opens the greetd socket and performs a full login for the given user.
+///
+/// # Errors
+/// Returns a string when the socket is unavailable or authentication fails.
 pub(crate) fn do_login(user: String, password: String) -> Result<(), String> {
     let socket_path = std::env::var("GREETD_SOCK")
         .map_err(|_| "GREETD_SOCK is not set; the greeter must run under greetd".to_string())?;

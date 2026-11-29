@@ -1,4 +1,3 @@
-
 use std::sync::{Arc, RwLock};
 
 use crate::core::shortcuts::{command_for, Mods, Shortcut};
@@ -33,11 +32,13 @@ impl ShortcutService {
         &self.shortcuts
     }
 
+    /// Looks up the command bound to a modifier and keysym combination.
     pub(crate) fn command_for(&self, mods: Mods, keysym: u32) -> Option<String> {
         let guard = self.shortcuts.read().unwrap_or_else(|e| e.into_inner());
         command_for(mods, keysym, &guard)
     }
 
+    /// Reloads the shortcut table, keeping the previous one if loading fails.
     pub(crate) fn reload(&self) {
         match self.repository.load() {
             Ok(shortcuts) => {
@@ -47,6 +48,7 @@ impl ShortcutService {
         }
     }
 
+    /// Launches a shortcut command, logging failures instead of propagating them.
     pub(crate) fn launch(&self, command: String) {
         if let Err(e) = self.launcher.launch(&command) {
             tracing::warn!("failed to launch shortcut command {command:?}: {e}");

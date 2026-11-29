@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::{Event, InputBackend, KeyboardKeyEvent},
     input::keyboard::FilterResult,

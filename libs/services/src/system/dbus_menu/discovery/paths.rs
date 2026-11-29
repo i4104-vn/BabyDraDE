@@ -1,13 +1,8 @@
-
 use gio::glib::Variant;
 
-const INTROSPECT_TIMEOUT_MS: i32 = 200;
+use super::super::parse::extract_string;
 
-pub(in crate::system::dbus_menu) fn variant_string(var: &Variant) -> Option<String> {
-    var.str()
-        .map(str::to_string)
-        .or_else(|| var.get::<String>())
-}
+const INTROSPECT_TIMEOUT_MS: i32 = 200;
 
 pub(super) fn parse_registered_menu_entry(entry: &Variant) -> Option<(String, String)> {
     if !entry.is_container() {
@@ -18,8 +13,8 @@ pub(super) fn parse_registered_menu_entry(entry: &Variant) -> Option<(String, St
         return None;
     }
     let (service_index, path_index) = if children >= 3 { (1, 2) } else { (0, 1) };
-    let service = variant_string(&entry.child_value(service_index))?;
-    let path = variant_string(&entry.child_value(path_index))?;
+    let service = extract_string(&entry.child_value(service_index))?;
+    let path = extract_string(&entry.child_value(path_index))?;
     if service.is_empty() || !path.starts_with('/') {
         return None;
     }

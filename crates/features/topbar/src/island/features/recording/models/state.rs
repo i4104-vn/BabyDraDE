@@ -1,4 +1,3 @@
-
 #[derive(Clone, Debug, Default)]
 pub struct IslandRecordingState {
     pub is_recording: bool,

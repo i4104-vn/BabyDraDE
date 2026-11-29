@@ -1,4 +1,3 @@
-
 use crate::protocol::{Request, WindowAction, WindowTarget};
 
 use super::active::send_request;

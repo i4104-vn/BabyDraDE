@@ -68,6 +68,7 @@ pub(crate) fn build_expanded_grid() -> gtk4::Grid {
     grid
 }
 
+/// Builds a non-focusable icon button with a tooltip for a tray item.
 pub fn build_tray_button(item: &TrayItem) -> gtk4::Button {
     let btn = gtk4::Button::new();
     btn.add_css_class("panel-tray-item-btn");

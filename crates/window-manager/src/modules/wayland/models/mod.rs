@@ -1,4 +1,3 @@
-
 pub(crate) use clipboard::ClipboardState;
 pub(crate) use runtime::WaylandRuntime;
 

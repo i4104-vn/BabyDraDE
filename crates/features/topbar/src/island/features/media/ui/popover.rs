@@ -1,4 +1,3 @@
-
 use std::ops::Deref;
 
 use gtk4::prelude::*;

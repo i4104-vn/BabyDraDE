@@ -1,4 +1,3 @@
-
 use services::system::hardware::BacklightReader;
 
 pub fn read() -> f64 {

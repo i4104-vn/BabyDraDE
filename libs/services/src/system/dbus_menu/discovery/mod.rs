@@ -1,3 +1,12 @@
+use super::atspi::{encode_atspi_source, find_atspi_menubar};
+use super::fetch::probe_dbus_menu;
+use bus_names::{find_registered_appmenus, LIST_NAMES_TIMEOUT_MS};
+use candidates::{build_candidates, candidate_paths, MenuResult, MAX_SERVICES};
+use paths::find_dbusmenu_paths;
+
+pub(super) use app_id::{connection_process_id, service_matches_app_id};
+pub(crate) use bus_names::list_bus_names;
+pub(super) use quality::menu_quality;
 
 mod app_id;
 mod bus_names;
@@ -5,23 +14,13 @@ mod candidates;
 mod paths;
 mod quality;
 
-use super::atspi::{encode_atspi_source, find_atspi_menubar};
-use super::fetch::probe_dbus_menu;
-use bus_names::{find_registered_appmenus, list_bus_names};
-use candidates::{build_candidates, candidate_paths, MenuResult, MAX_SERVICES};
-use paths::find_dbusmenu_paths;
-
-pub(super) use app_id::{connection_process_id, service_matches_app_id};
-pub(super) use paths::variant_string;
-pub(super) use quality::menu_quality;
-
 pub fn find_app_menu_service(app_id: &str, process_id: Option<u32>) -> Option<(String, String)> {
     if app_id.trim().is_empty() && process_id.is_none() {
         return None;
     }
 
     let conn = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
-    let names = list_bus_names(&conn);
+    let names = list_bus_names(&conn, LIST_NAMES_TIMEOUT_MS);
     let registered = find_registered_appmenus(&conn);
     let candidates = build_candidates(&names, &registered, app_id, process_id, &conn);
 

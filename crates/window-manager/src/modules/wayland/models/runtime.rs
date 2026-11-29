@@ -1,4 +1,3 @@
-
 use smithay::{
     input::{Seat, SeatState},
     reexports::wayland_server::DisplayHandle,

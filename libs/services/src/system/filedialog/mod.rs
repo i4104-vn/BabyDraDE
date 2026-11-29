@@ -1,4 +1,3 @@
-
 mod browse;
 pub mod open;
 

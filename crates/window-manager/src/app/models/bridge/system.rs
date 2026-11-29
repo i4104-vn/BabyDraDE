@@ -1,4 +1,3 @@
-
 use common::ShortcutTarget;
 
 use crate::app::models::runtime::BabydraState;

@@ -1,4 +1,3 @@
-
 use animation::Easing;
 use cairo::{Context, FontSlant, FontWeight};
 use common::constants::launcher::{

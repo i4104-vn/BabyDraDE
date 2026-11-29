@@ -1,15 +1,18 @@
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+use gtk4::glib;
+use gtk4::prelude::*;
+use services::tray::{activate_item, get_tray_items, TrayItem};
+
+use menu::ClickContext;
+use render::TrayVisibility;
+
 mod extension;
 mod menu;
 mod render;
 mod temperature;
-
-use gtk4::glib;
-use gtk4::prelude::*;
-use render::TrayVisibility;
-use services::tray::{activate_item, get_tray_items, TrayItem};
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-use std::time::{Duration, Instant};
 
 thread_local! {
     static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
@@ -25,6 +28,7 @@ fn active_window_changed() -> bool {
     })
 }
 
+/// Builds the tray, its visibility state and the handlers that refresh or expand it.
 pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let tray_container = render::build_tray_container();
     tray_container.set_visible(true);
@@ -139,15 +143,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     glib::timeout_add_local(Duration::from_millis(100), move || {
         let mut state = state_for_toggle.borrow_mut();
 
-        if active_window_changed() {
-            ui_kit::overlay::context_menu::dismiss_all();
-            state.pointer_in_tray = false;
-            state.pointer_in_extension = false;
-            state.left_at = None;
-        }
-
-        let menu_open = ui_kit::overlay::context_menu::any_open();
-
         // Clicking another application window changes active window: dismiss menus and close popover immediately.
         if active_window_changed() {
             ui_kit::overlay::context_menu::dismiss_all();
@@ -224,10 +219,11 @@ fn attach_tray_click_gesture(
         let x = window_x as i32 + crate::PANEL_MARGIN_X;
         let y = window_y as i32 + crate::PANEL_MARGIN_Y;
 
+        let click = ClickContext { x, y, button_num };
         if !item.menu_path.is_empty() && button_num != 2 {
-            menu::show_menu(&item, &btn_c, x, y, button_num);
+            menu::show_menu(&item, &btn_c, click);
         } else {
-            activate_item(&item, x, y, button_num);
+            activate_item(&item, click.x, click.y, click.button_num);
         }
     });
 

@@ -1,4 +1,3 @@
-
 use super::{Mods, ResolvedShortcut, Shortcut};
 
 pub(crate) fn command_for(mods: Mods, keysym: u32, shortcuts: &[Shortcut]) -> Option<String> {

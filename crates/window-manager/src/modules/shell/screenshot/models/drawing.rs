@@ -1,4 +1,3 @@
-
 #[derive(Clone)]
 pub(crate) enum Drawing {
     Stroke {
@@ -38,7 +37,12 @@ pub(crate) enum Drawing {
         color: (f64, f64, f64),
         width: f64,
     },
-    Blur { x: f64, y: f64, w: f64, h: f64 },
+    Blur {
+        x: f64,
+        y: f64,
+        w: f64,
+        h: f64,
+    },
 }
 
 impl Drawing {

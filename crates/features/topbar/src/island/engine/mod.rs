@@ -1,14 +1,3 @@
-
-mod arbitration;
-mod builder;
-mod context;
-mod feature;
-mod handle;
-
-pub use context::IslandCtx;
-pub use feature::{IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
-pub use handle::IslandViewHandle;
-
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Instant;
@@ -16,6 +5,16 @@ use std::time::Instant;
 use gtk4::prelude::*;
 
 use handle::ViewState;
+
+pub use context::IslandCtx;
+pub use feature::{IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
+pub use handle::IslandViewHandle;
+
+mod arbitration;
+mod builder;
+mod context;
+mod feature;
+mod handle;
 
 pub(crate) struct ViewRecord {
     pub(crate) feature: Rc<RefCell<dyn IslandFeature>>,
@@ -99,6 +98,7 @@ impl IslandEngine {
         handle
     }
 
+    /// Dispatches a capsule click to the currently displayed feature.
     pub fn handle_click(&mut self) {
         if let Some(index) = self.displayed {
             if let Some(view) = self.views.get_mut(index) {
@@ -107,6 +107,7 @@ impl IslandEngine {
         }
     }
 
+    /// Advances feature state, arbitration and capsule geometry for one tick.
     pub fn tick(&mut self, engine_rc: &Rc<RefCell<IslandEngine>>) {
         let now = Instant::now();
         let hovered = self.hovered.get();

@@ -1,4 +1,3 @@
-
 pub(crate) use geometry::{Rect, SwitcherLayout};
 pub(crate) use overlay::{RenderKey, SwitcherOverlay};
 pub(crate) use switcher::{step_target, AltTabEntry, AltTabSwitcher};

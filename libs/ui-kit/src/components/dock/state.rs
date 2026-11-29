@@ -1,4 +1,3 @@
-
 use animation::{
     animation_tick, Easing, Tween, FADE_IN_DURATION, FADE_OUT_DURATION, HOVER_DURATION,
     SCROLL_DURATION,

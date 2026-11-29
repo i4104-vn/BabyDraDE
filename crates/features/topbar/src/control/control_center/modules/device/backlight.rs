@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::hardware::backlight::BacklightReader;

@@ -1,4 +1,3 @@
-
 const DEFAULTS: &[(&str, &str)] = &[
     ("QT_IM_MODULE", "fcitx"),
     ("SDL_IM_MODULE", "fcitx"),

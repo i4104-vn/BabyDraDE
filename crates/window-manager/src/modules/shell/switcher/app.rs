@@ -1,4 +1,3 @@
-
 const SLOT_WIDTH: f64 = 60.0;
 
 pub(crate) fn scrub_index(start_x: f64, current_x: f64, base_index: usize, count: usize) -> usize {

@@ -13,20 +13,36 @@ thread_local! {
     static CACHED_WALLPAPER: RefCell<Option<CachedWallpaperEntry>> = const { RefCell::new(None) };
 }
 
-pub fn render_wallpaper_background(
-    cr: &cairo::Context,
-    width: f64,
-    height: f64,
-    wallpaper_path: Option<&Path>,
-) {
-    let target_w = width.round() as i32;
-    let target_h = height.round() as i32;
-    if target_w <= 0 || target_h <= 0 {
+/// Drawing size and wallpaper path shared by the wallpaper rendering helpers.
+#[derive(Clone, Copy)]
+pub struct WallpaperRenderContext<'a> {
+    pub width: f64,
+    pub height: f64,
+    pub wallpaper_path: Option<&'a Path>,
+}
+
+impl WallpaperRenderContext<'_> {
+    fn target_w(self) -> i32 {
+        self.width.round() as i32
+    }
+
+    fn target_h(self) -> i32 {
+        self.height.round() as i32
+    }
+
+    fn has_area(self) -> bool {
+        self.target_w() > 0 && self.target_h() > 0
+    }
+}
+
+/// Paints the wallpaper centered in the drawing area, or a dark gradient when unavailable.
+pub fn render_wallpaper_background(cr: &cairo::Context, ctx: WallpaperRenderContext<'_>) {
+    if !ctx.has_area() {
         return;
     }
 
-    let Some(pixbuf) = wallpaper_pixbuf(wallpaper_path, target_w, target_h) else {
-        let gradient = cairo::LinearGradient::new(0.0, 0.0, width, height);
+    let Some(pixbuf) = wallpaper_pixbuf(ctx) else {
+        let gradient = cairo::LinearGradient::new(0.0, 0.0, ctx.width, ctx.height);
         gradient.add_color_stop_rgb(0.0, 0.08, 0.09, 0.12);
         gradient.add_color_stop_rgb(1.0, 0.04, 0.05, 0.07);
         cr.set_source(&gradient).ok();
@@ -36,8 +52,8 @@ pub fn render_wallpaper_background(
 
     let img_w = pixbuf.width() as f64;
     let img_h = pixbuf.height() as f64;
-    let offset_x = (width - img_w) / 2.0;
-    let offset_y = (height - img_h) / 2.0;
+    let offset_x = (ctx.width - img_w) / 2.0;
+    let offset_y = (ctx.height - img_h) / 2.0;
 
     let _ = cr.save();
     cr.set_source_pixbuf(&pixbuf, offset_x, offset_y);
@@ -45,25 +61,28 @@ pub fn render_wallpaper_background(
     let _ = cr.restore();
 }
 
-pub fn prepare_wallpaper_background(width: f64, height: f64, wallpaper_path: Option<&Path>) {
-    let target_w = width.round() as i32;
-    let target_h = height.round() as i32;
-    if target_w > 0 && target_h > 0 {
-        let _ = wallpaper_pixbuf(wallpaper_path, target_w, target_h);
+/// Warms the wallpaper cache for the given drawing size.
+pub fn prepare_wallpaper_background(ctx: WallpaperRenderContext<'_>) {
+    if ctx.has_area() {
+        let _ = wallpaper_pixbuf(ctx);
     }
 }
 
-pub fn cache_wallpaper(wallpaper_path: Option<PathBuf>, target_w: i32, target_h: i32, pb: Pixbuf) {
+pub fn cache_wallpaper(ctx: WallpaperRenderContext<'_>, pb: Pixbuf) {
     CACHED_WALLPAPER.with(|c| {
-        *c.borrow_mut() = Some((wallpaper_path, (target_w, target_h), pb));
+        *c.borrow_mut() = Some((
+            ctx.wallpaper_path.map(Path::to_path_buf),
+            (ctx.target_w(), ctx.target_h()),
+            pb,
+        ));
     });
 }
 
-fn wallpaper_pixbuf(wallpaper_path: Option<&Path>, target_w: i32, target_h: i32) -> Option<Pixbuf> {
-    let current_path = wallpaper_path.map(Path::to_path_buf);
+fn wallpaper_pixbuf(ctx: WallpaperRenderContext<'_>) -> Option<Pixbuf> {
+    let current_path = ctx.wallpaper_path.map(Path::to_path_buf);
     let cached = CACHED_WALLPAPER.with(|c| {
         if let Some((ref p, (w, h), ref pixbuf)) = *c.borrow() {
-            if *p == current_path && w == target_w && h == target_h {
+            if *p == current_path && w == ctx.target_w() && h == ctx.target_h() {
                 return Some(pixbuf.clone());
             }
         }
@@ -73,30 +92,38 @@ fn wallpaper_pixbuf(wallpaper_path: Option<&Path>, target_w: i32, target_h: i32)
     if let Some(pb) = cached {
         Some(pb)
     } else {
-        let loaded = load_wallpaper_pixbuf(current_path.as_deref(), target_w, target_h);
+        let loaded = load_wallpaper_pixbuf(ctx);
         if let Some(ref pb) = loaded {
             CACHED_WALLPAPER.with(|c| {
-                *c.borrow_mut() = Some((current_path, (target_w, target_h), pb.clone()));
+                *c.borrow_mut() =
+                    Some((current_path, (ctx.target_w(), ctx.target_h()), pb.clone()));
             });
         }
         loaded
     }
 }
 
+/// Paints a circular reveal of the wallpaper around a center point.
+///
+/// # Params
+/// - `progress`: reveal radius as a fraction of the maximum distance from `center`.
 pub fn render_wallpaper_reveal(
     cr: &cairo::Context,
-    width: f64,
-    height: f64,
-    wallpaper_path: Option<&Path>,
+    ctx: WallpaperRenderContext<'_>,
     center: (f64, f64),
     progress: f64,
 ) {
     cr.set_source_rgb(0.02, 0.025, 0.04);
     let _ = cr.paint();
-    let max_radius = [center.0, width - center.0, center.1, height - center.1]
-        .into_iter()
-        .map(|v| v.abs())
-        .fold(0.0_f64, f64::max)
+    let max_radius = [
+        center.0,
+        ctx.width - center.0,
+        center.1,
+        ctx.height - center.1,
+    ]
+    .into_iter()
+    .map(|v| v.abs())
+    .fold(0.0_f64, f64::max)
         * 1.45;
     let _ = cr.save();
     cr.arc(
@@ -107,23 +134,26 @@ pub fn render_wallpaper_reveal(
         std::f64::consts::TAU,
     );
     cr.clip();
-    render_wallpaper_background(cr, width, height, wallpaper_path);
+    render_wallpaper_background(cr, ctx);
     let _ = cr.restore();
 }
 
-pub fn load_wallpaper_pixbuf(path: Option<&Path>, target_w: i32, target_h: i32) -> Option<Pixbuf> {
-    if let Some(p) = path {
+/// Loads the configured wallpaper scaled to the target size, with a built-in fallback.
+pub fn load_wallpaper_pixbuf(ctx: WallpaperRenderContext<'_>) -> Option<Pixbuf> {
+    if let Some(p) = ctx.wallpaper_path {
         if p.exists() {
             let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");
             match true {
                 _ if ext.eq_ignore_ascii_case("svg") => {
-                    if let Ok(pb) = Pixbuf::from_file_at_scale(p, target_w, target_h, false) {
+                    if let Ok(pb) =
+                        Pixbuf::from_file_at_scale(p, ctx.target_w(), ctx.target_h(), false)
+                    {
                         return Some(pb);
                     }
                 }
                 _ => {
                     if let Ok(pb) = Pixbuf::from_file(p) {
-                        return scale_aspect_fill(&pb, target_w, target_h);
+                        return scale_aspect_fill(&pb, ctx);
                     }
                 }
             }
@@ -134,21 +164,21 @@ pub fn load_wallpaper_pixbuf(path: Option<&Path>, target_w: i32, target_h: i32) 
     let bytes = glib::Bytes::from(wallpaper_bytes);
     let stream = MemoryInputStream::from_bytes(&bytes);
     if let Ok(pb) = Pixbuf::from_stream(&stream, gtk4::gio::Cancellable::NONE) {
-        return scale_aspect_fill(&pb, target_w, target_h);
+        return scale_aspect_fill(&pb, ctx);
     }
 
     None
 }
 
-fn scale_aspect_fill(src: &Pixbuf, target_w: i32, target_h: i32) -> Option<Pixbuf> {
+fn scale_aspect_fill(src: &Pixbuf, ctx: WallpaperRenderContext<'_>) -> Option<Pixbuf> {
     let src_w = src.width() as f64;
     let src_h = src.height() as f64;
     if src_w <= 0.0 || src_h <= 0.0 {
         return None;
     }
 
-    let scale_x = target_w as f64 / src_w;
-    let scale_y = target_h as f64 / src_h;
+    let scale_x = ctx.target_w() as f64 / src_w;
+    let scale_y = ctx.target_h() as f64 / src_h;
     let scale = scale_x.max(scale_y);
 
     let new_w = (src_w * scale).round() as i32;

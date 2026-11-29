@@ -1,4 +1,3 @@
-
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RecordingArea {
     pub x: i32,

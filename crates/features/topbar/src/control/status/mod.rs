@@ -1,11 +1,13 @@
+use gtk4::prelude::*;
+
+use crate::control::control_center::{close_all_panels, create_cc_window, WindowSlot};
+use popover::{setup_status_popover, StatusPopoverContext};
+
 pub mod indicators;
 pub mod popover;
 pub mod render;
 
-use crate::control::control_center::{close_all_panels, create_cc_window, WindowSlot};
-use gtk4::prelude::*;
-use popover::{setup_status_popover, StatusPopoverContext};
-
+/// Builds the top-bar status section and wires its popovers and control-center toggle.
 pub fn create_status_icons(
     app: &gtk4::Application,
     cc_slot: WindowSlot,

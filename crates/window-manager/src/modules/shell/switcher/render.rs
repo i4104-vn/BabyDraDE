@@ -1,4 +1,3 @@
-
 use cairo::{Context, Operator};
 use common::constants::launcher::{SLOT, VISIBLE_SLOTS};
 use ui_kit::components::dock::{draw_dock, visual_center, DockLayout, DockSide};

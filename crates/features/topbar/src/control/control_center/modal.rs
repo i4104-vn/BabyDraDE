@@ -1,8 +1,9 @@
-
-use gtk4::prelude::*;
-use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::RefCell;
 use std::rc::Rc;
+
+use gtk4::prelude::*;
+
+use crate::control::{build_panel_window, PanelWindowContext};
 
 use super::modules::backlight;
 use super::modules::header::create_header_row;
@@ -69,6 +70,7 @@ fn clear_cc_sync() {
     });
 }
 
+/// Closes the panel on clicks outside its content box or on Escape.
 pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4::Box) {
     let click = gtk4::GestureClick::new();
     let win_c = win.clone();
@@ -100,40 +102,19 @@ pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4:
 fn build_control_center(
     app: &gtk4::Application,
 ) -> (gtk4::ApplicationWindow, gtk4::Box, gtk4::Box) {
-    let q_win = gtk4::ApplicationWindow::builder()
-        .application(app)
-        .title("BabyDraDE Control Center")
-        .decorated(false)
-        .build();
-
-    q_win.init_layer_shell();
-    q_win.set_layer(Layer::Overlay);
-    q_win.set_namespace(Some("babydra-control-center"));
-    q_win.set_anchor(Edge::Top, true);
-    q_win.set_anchor(Edge::Bottom, true);
-    q_win.set_anchor(Edge::Left, true);
-    q_win.set_anchor(Edge::Right, true);
-    q_win.set_keyboard_mode(KeyboardMode::OnDemand);
-
-    q_win.add_css_class("control-center-window");
-
-    let blur_host = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    blur_host.add_css_class("control-center-blur-host");
-    blur_host.set_halign(gtk4::Align::End);
-    blur_host.set_valign(gtk4::Align::Start);
-    blur_host.set_size_request(360, 480);
-    blur_host.set_margin_top(6);
-    blur_host.set_margin_end(12);
-
-    let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
-    main_box.add_css_class("control-center-box");
-    main_box.set_vexpand(true);
-    main_box.set_hexpand(true);
-
-    blur_host.append(&main_box);
-    q_win.set_child(Some(&blur_host));
-
-    (q_win, blur_host, main_box)
+    build_panel_window(
+        app,
+        PanelWindowContext {
+            title: "BabyDraDE Control Center",
+            namespace: "babydra-control-center",
+            window_css_class: "control-center-window",
+            blur_css_class: "control-center-blur-host",
+            box_css_class: "control-center-box",
+            spacing: 14,
+            width: 360,
+            height: 480,
+        },
+    )
 }
 
 fn rebuild_cc_contents(
@@ -160,6 +141,7 @@ fn rebuild_cc_contents(
     main_box.append(&storage::create_disk_list_box());
 }
 
+/// Builds, populates and presents the control-center panel and registers it as open.
 pub fn create_cc_window(
     app: &gtk4::Application,
     control_center_window: WindowSlot,

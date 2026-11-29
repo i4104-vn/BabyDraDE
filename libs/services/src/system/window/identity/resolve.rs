@@ -1,8 +1,8 @@
-
 use super::catalogue::{
     basename, clean_app_id, executable_name, icon_token, normalise, push_unique, short_app_id,
     AppEntry,
 };
+use super::WindowContext;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct WindowIdentity {
@@ -80,10 +80,11 @@ pub(super) fn entry_identity(entry: &AppEntry) -> WindowIdentity {
 
 pub(crate) fn resolve_identity(
     entries: &[AppEntry],
-    app_id: &str,
-    title: &str,
+    context: &WindowContext,
     process_executable: Option<&str>,
 ) -> WindowIdentity {
+    let app_id = context.app_id.as_str();
+    let title = context.title.as_str();
     if let Some(exe) = process_executable {
         if let Some(entry) = find_by_executable(entries, exe, app_id) {
             return entry_identity(&entry);

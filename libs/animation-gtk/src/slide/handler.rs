@@ -1,4 +1,4 @@
-
+use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -59,6 +59,34 @@ pub enum SlideDirection {
     Up,
     Left,
     Right,
+}
+
+#[derive(Clone)]
+pub(crate) struct SlideContext {
+    pub(crate) direction: SlideDirection,
+    pub(crate) distance_px: i32,
+    pub(crate) duration_ms: u64,
+    pub(crate) visibility: VisibilityAfter,
+    pub(crate) cancellation: Option<(AnimationGeneration, GenerationToken)>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SlideMargins {
+    pub(crate) top: i32,
+    pub(crate) bottom: i32,
+    pub(crate) start: i32,
+    pub(crate) end: i32,
+}
+
+impl SlideMargins {
+    pub(crate) fn from_widget(widget: &gtk4::Widget) -> Self {
+        Self {
+            top: widget.margin_top(),
+            bottom: widget.margin_bottom(),
+            start: widget.margin_start(),
+            end: widget.margin_end(),
+        }
+    }
 }
 
 pub(crate) fn start_margin(original: i32, distance: i32) -> i32 {

@@ -1,12 +1,65 @@
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use gtk4::prelude::*;
+use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+
 pub mod clock;
 pub mod control_center;
 pub mod status;
 pub mod system_monitor;
 pub mod tray;
 
-use gtk4::prelude::*;
-use std::cell::RefCell;
-use std::rc::Rc;
+pub(crate) struct PanelWindowContext {
+    pub title: &'static str,
+    pub namespace: &'static str,
+    pub window_css_class: &'static str,
+    pub blur_css_class: &'static str,
+    pub box_css_class: &'static str,
+    pub spacing: i32,
+    pub width: i32,
+    pub height: i32,
+}
+
+/// Builds a full-screen overlay panel and returns its window, blur host and content box.
+pub(crate) fn build_panel_window(
+    app: &gtk4::Application,
+    context: PanelWindowContext,
+) -> (gtk4::ApplicationWindow, gtk4::Box, gtk4::Box) {
+    let window = gtk4::ApplicationWindow::builder()
+        .application(app)
+        .title(context.title)
+        .decorated(false)
+        .build();
+
+    window.init_layer_shell();
+    window.set_layer(Layer::Overlay);
+    window.set_namespace(Some(context.namespace));
+    window.set_anchor(Edge::Top, true);
+    window.set_anchor(Edge::Bottom, true);
+    window.set_anchor(Edge::Left, true);
+    window.set_anchor(Edge::Right, true);
+    window.set_keyboard_mode(KeyboardMode::OnDemand);
+    window.add_css_class(context.window_css_class);
+
+    let blur_host = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    blur_host.add_css_class(context.blur_css_class);
+    blur_host.set_halign(gtk4::Align::End);
+    blur_host.set_valign(gtk4::Align::Start);
+    blur_host.set_size_request(context.width, context.height);
+    blur_host.set_margin_top(6);
+    blur_host.set_margin_end(12);
+
+    let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, context.spacing);
+    main_box.add_css_class(context.box_css_class);
+    main_box.set_vexpand(true);
+    main_box.set_hexpand(true);
+
+    blur_host.append(&main_box);
+    window.set_child(Some(&blur_host));
+
+    (window, blur_host, main_box)
+}
 
 pub fn create_right_section(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let container = gtk4::Box::builder()

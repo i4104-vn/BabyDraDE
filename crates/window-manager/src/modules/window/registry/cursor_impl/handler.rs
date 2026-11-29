@@ -42,9 +42,9 @@ impl Cursor {
         let mut rgba = Vec::with_capacity(CURSOR_PIXELS.len() * 4);
         for &pixel_type in CURSOR_PIXELS {
             let pixel = match pixel_type {
-                1 => [0, 0, 0, 255],       
-                2 => [230, 248, 255, 255], 
-                _ => [0, 0, 0, 0],         
+                1 => [0, 0, 0, 255],
+                2 => [230, 248, 255, 255],
+                _ => [0, 0, 0, 0],
             };
             rgba.extend_from_slice(&pixel);
         }

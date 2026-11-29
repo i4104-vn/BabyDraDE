@@ -1,4 +1,3 @@
-
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
@@ -196,10 +195,7 @@ pub enum Incoming {
     Request(Message),
     Response(Message),
     Event(Message),
-    Timeout {
-        id: MessageId,
-        target: PeerName,
-    },
+    Timeout { id: MessageId, target: PeerName },
     Error(BusError),
     Disconnected,
 }

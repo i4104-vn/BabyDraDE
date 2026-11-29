@@ -1,8 +1,8 @@
-
 use super::super::service::format_time;
 use super::super::MediaFeature;
 
 impl MediaFeature {
+    /// Refreshes track labels, play icon and cover art from the cached metadata.
     pub(crate) fn update_view(&mut self) {
         let base = {
             let meta = &self.cached;
@@ -90,6 +90,7 @@ impl MediaFeature {
         }
     }
 
+    /// Updates the progress bar and position labels from the playback clock.
     pub(crate) fn update_progress(&self) {
         let binding = self.popover.borrow();
         let Some(popover) = binding.as_ref() else {

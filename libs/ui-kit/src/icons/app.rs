@@ -1,4 +1,3 @@
-
 use super::*;
 
 fn clean_app_id(app_id: &str) -> &str {

@@ -1,4 +1,3 @@
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -35,6 +34,7 @@ enum Command {
     Retry,
 }
 
+/// Registers a callback to run when the given island trigger topic fires.
 pub fn register_trigger(topic: &'static str, callback: impl Fn() + 'static) {
     TRIGGERS.with(|triggers| {
         triggers
@@ -45,6 +45,7 @@ pub fn register_trigger(topic: &'static str, callback: impl Fn() + 'static) {
     });
 }
 
+/// Fires all callbacks registered for the topic.
 pub fn trigger(topic: &'static str) {
     fire(topic);
 }
@@ -61,6 +62,7 @@ fn fire(topic: &str) {
     });
 }
 
+/// Registers the island D-Bus interface, retrying up to three times before giving up.
 pub fn init() {
     if INITIALIZED
         .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)

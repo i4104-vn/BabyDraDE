@@ -1,4 +1,3 @@
-
 pub mod curves;
 pub mod spring;
 pub mod stagger;

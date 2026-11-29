@@ -1,4 +1,3 @@
-
 use std::{collections::HashSet, time::Instant};
 
 use smithay::{

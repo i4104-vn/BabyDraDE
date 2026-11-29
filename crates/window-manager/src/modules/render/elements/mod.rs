@@ -1,4 +1,3 @@
-
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::modules::blur::BlurEngine;

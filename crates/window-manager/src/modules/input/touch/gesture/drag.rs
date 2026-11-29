@@ -1,4 +1,3 @@
-
 use smithay::utils::Point;
 
 use crate::modules::input::InputContext;

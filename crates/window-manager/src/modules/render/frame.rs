@@ -1,4 +1,3 @@
-
 use smithay::{backend::renderer::glow::GlowRenderer, wayland::shell::wlr_layer::Layer};
 
 use super::elements::{render_layer_surfaces, render_window, CustomRenderElements};

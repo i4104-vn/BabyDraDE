@@ -1,4 +1,3 @@
-
 mod shortcut_service;
 
 #[cfg(test)]

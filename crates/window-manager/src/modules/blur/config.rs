@@ -1,4 +1,3 @@
-
 pub(crate) use super::models::BlurParams;
 
 pub(crate) fn load() -> BlurParams {

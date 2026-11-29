@@ -1,9 +1,8 @@
-
 pub(crate) use cache::BlurCache;
 pub(crate) use element::BlurRenderElement;
 pub(crate) use engine::BlurEngine;
 pub(crate) use gl_state::GlStateSnapshot;
-pub(crate) use shaders::{CompositeProgram, DownsampleProgram, UpsampleProgram};
+pub(crate) use shaders::{CompositeProgram, DownsampleProgram, PassProgram, UpsampleProgram};
 
 pub(crate) type BlurParams = services::models::BlurConfig;
 

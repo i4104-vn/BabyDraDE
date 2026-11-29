@@ -12,6 +12,7 @@ fn get_speed_color_class(bytes_per_sec: f64) -> &'static str {
     }
 }
 
+/// Builds a callback that refreshes the network popover with connection and speed data.
 pub fn build_network_update(net_popover: &gtk4::Popover) -> Rc<dyn Fn()> {
     let net_popover_c = net_popover.clone();
     let net_reader = Rc::new(RefCell::new(NetworkReader::new()));

@@ -1,4 +1,3 @@
-
 pub(crate) use super::InputContext;
 
 pub(crate) fn spawn_command(state: &impl InputContext, command: String) {

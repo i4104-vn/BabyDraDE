@@ -1,4 +1,3 @@
-
 use std::path::{Path, PathBuf};
 
 pub const DEFAULT_WALLPAPER_BYTES: &[u8] = include_bytes!(concat!(

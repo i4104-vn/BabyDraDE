@@ -7,6 +7,7 @@ use crate::app::state::BabydraState;
 use crate::modules::shell::switcher::models::{step_target, AltTabEntry, AltTabSwitcher};
 
 impl BabydraState {
+    /// Opens the switcher or advances its selection, pruning windows that no longer exist.
     pub(crate) fn cycle_alt_tab(&mut self, backwards: bool) {
         if self
             .overlays

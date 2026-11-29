@@ -1,4 +1,3 @@
-
 pub use services::system::volume::get_volume_state;
 
 #[derive(Debug, Clone, Copy, PartialEq)]

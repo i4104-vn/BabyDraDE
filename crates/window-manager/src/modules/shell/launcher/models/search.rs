@@ -1,4 +1,3 @@
-
 use gtk4::gio::{prelude::*, AppInfo, File as GioFile};
 use smithay::utils::{Logical, Point};
 
@@ -8,7 +7,6 @@ use crate::modules::shell::launcher::search::index::url_encode;
 use crate::modules::shell::launcher::search::{SearchAction, SearchText};
 
 impl LauncherState {
-
     pub(crate) fn search_is_active(&self) -> bool {
         self.visible && self.search.is_active()
     }

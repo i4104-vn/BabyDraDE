@@ -1,4 +1,3 @@
-
 use std::time::Instant;
 
 use animation::{FADE_OUT_DURATION, SEARCH_REVEAL_DURATION};
@@ -18,6 +17,7 @@ pub(super) fn caret_phase() -> u64 {
 }
 
 impl SearchState {
+    /// Rebuilds results when the query changed and drives the panel reveal animation.
     pub(crate) fn sync(&mut self, apps: &[LauncherApp]) {
         let query = self.text().to_string();
         if query == self.query {

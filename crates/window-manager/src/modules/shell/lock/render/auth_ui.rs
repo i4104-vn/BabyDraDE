@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use std::rc::Rc;
 use std::time::Duration;

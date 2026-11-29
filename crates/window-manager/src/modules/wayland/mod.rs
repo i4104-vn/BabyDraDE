@@ -1,4 +1,3 @@
-
 pub(crate) mod clipboard;
 pub(crate) mod models;
 pub(crate) mod protocols;

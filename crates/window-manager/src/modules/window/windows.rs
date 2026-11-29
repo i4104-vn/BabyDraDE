@@ -1,4 +1,3 @@
-
 use crate::shared::types::geometry::{Point, Rectangle, Size};
 
 pub(crate) fn default_position() -> Point<i32> {

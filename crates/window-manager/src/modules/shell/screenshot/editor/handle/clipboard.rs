@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use services::screenshot::{copy_to_clipboard as copy_png, notify};
 

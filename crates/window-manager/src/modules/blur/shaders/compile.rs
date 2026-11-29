@@ -1,8 +1,7 @@
-
 use glow::HasContext;
 
 use super::{
-    CompositeProgram, DownsampleProgram, UpsampleProgram, COMPOSITE_SHADER_SRC,
+    CompositeProgram, DownsampleProgram, PassProgram, UpsampleProgram, COMPOSITE_SHADER_SRC,
     DOWNSAMPLE_SHADER_SRC, UPSAMPLE_SHADER_SRC, VERTEX_SHADER_SRC,
 };
 
@@ -70,8 +69,8 @@ unsafe fn link_program(
     Ok(prog)
 }
 
-pub(crate) unsafe fn compile_downsample(gl: &glow::Context) -> Result<DownsampleProgram, String> {
-    let prog = link_program(gl, VERTEX_SHADER_SRC, DOWNSAMPLE_SHADER_SRC)?;
+unsafe fn compile_pass(gl: &glow::Context, fs_src: &str) -> Result<PassProgram, String> {
+    let prog = link_program(gl, VERTEX_SHADER_SRC, fs_src)?;
     let u_texture = gl
         .get_uniform_location(prog, "u_texture")
         .ok_or("u_texture not found")?;
@@ -88,7 +87,7 @@ pub(crate) unsafe fn compile_downsample(gl: &glow::Context) -> Result<Downsample
         .get_attrib_location(prog, "a_position")
         .ok_or("a_position not found")?;
 
-    Ok(DownsampleProgram {
+    Ok(PassProgram {
         program: prog,
         u_texture,
         u_halfpixel,
@@ -98,32 +97,12 @@ pub(crate) unsafe fn compile_downsample(gl: &glow::Context) -> Result<Downsample
     })
 }
 
-pub(crate) unsafe fn compile_upsample(gl: &glow::Context) -> Result<UpsampleProgram, String> {
-    let prog = link_program(gl, VERTEX_SHADER_SRC, UPSAMPLE_SHADER_SRC)?;
-    let u_texture = gl
-        .get_uniform_location(prog, "u_texture")
-        .ok_or("u_texture not found")?;
-    let u_halfpixel = gl
-        .get_uniform_location(prog, "u_halfpixel")
-        .ok_or("u_halfpixel not found")?;
-    let u_offset = gl
-        .get_uniform_location(prog, "u_offset")
-        .ok_or("u_offset not found")?;
-    let u_scale_uv = gl
-        .get_uniform_location(prog, "u_scale_uv")
-        .ok_or("u_scale_uv not found")?;
-    let a_position = gl
-        .get_attrib_location(prog, "a_position")
-        .ok_or("a_position not found")?;
+pub(crate) unsafe fn compile_downsample(gl: &glow::Context) -> Result<DownsampleProgram, String> {
+    compile_pass(gl, DOWNSAMPLE_SHADER_SRC)
+}
 
-    Ok(UpsampleProgram {
-        program: prog,
-        u_texture,
-        u_halfpixel,
-        u_offset,
-        u_scale_uv,
-        a_position,
-    })
+pub(crate) unsafe fn compile_upsample(gl: &glow::Context) -> Result<UpsampleProgram, String> {
+    compile_pass(gl, UPSAMPLE_SHADER_SRC)
 }
 
 pub(crate) unsafe fn compile_composite(gl: &glow::Context) -> Result<CompositeProgram, String> {

@@ -1,3 +1,6 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
 pub mod cursor;
 pub mod gtk;
 pub mod icons;
@@ -13,6 +16,29 @@ pub use gtk::{
 };
 pub use icons::{find_icon_theme_path, get_icon_search_paths, list_available_icon_themes};
 pub use model::{DesktopTheme, GtkThemeConfig};
+
+pub(crate) fn list_themes(paths: Vec<PathBuf>, marker: impl Fn(&Path) -> bool) -> Vec<String> {
+    let mut themes = Vec::new();
+    for base in paths {
+        let Ok(entries) = fs::read_dir(base) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !marker(&path) {
+                continue;
+            }
+            if let Some(name) = path.file_name() {
+                let name = name.to_string_lossy().into_owned();
+                if !themes.contains(&name) {
+                    themes.push(name);
+                }
+            }
+        }
+    }
+    themes.sort();
+    themes
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct GtkThemeReader;

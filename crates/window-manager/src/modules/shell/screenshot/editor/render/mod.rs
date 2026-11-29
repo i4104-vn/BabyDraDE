@@ -1,4 +1,3 @@
-
 mod buttons;
 mod color;
 mod toolbar;

@@ -1,4 +1,3 @@
-
 mod paths;
 mod sections;
 mod setup;

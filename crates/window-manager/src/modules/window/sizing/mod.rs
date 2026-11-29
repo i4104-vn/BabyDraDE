@@ -20,7 +20,6 @@ use crate::{
     },
 };
 
-
 fn to_pure_point(point: Point<i32, Logical>) -> PurePoint<i32> {
     PurePoint::from((point.x, point.y))
 }

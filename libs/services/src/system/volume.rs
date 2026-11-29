@@ -1,4 +1,3 @@
-
 use std::process::Command;
 
 const DEFAULT_VOLUME_PERCENT: f64 = 80.0;

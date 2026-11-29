@@ -1,4 +1,3 @@
-
 pub use services::system::network::{get_active_network_info, ActiveNetworkType};
 
 #[derive(Debug, Clone, PartialEq, Eq)]

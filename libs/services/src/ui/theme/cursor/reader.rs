@@ -1,3 +1,5 @@
+use crate::theme::list_themes;
+
 use std::fs;
 use std::path::PathBuf;
 
@@ -78,30 +80,9 @@ pub fn find_cursor_theme_path(name: &str) -> Option<PathBuf> {
 }
 
 pub fn list_available_cursor_themes() -> Vec<String> {
-    let mut themes = Vec::new();
-    let search_paths = cursor_theme_search_paths();
-
-    for base in search_paths {
-        let entries = match fs::read_dir(base) {
-            Ok(e) => e,
-            Err(_) => continue,
-        };
-
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.join("cursors").is_dir() {
-                if let Some(name) = path.file_name() {
-                    let name_str = name.to_string_lossy().to_string();
-                    if !themes.contains(&name_str) {
-                        themes.push(name_str);
-                    }
-                }
-            }
-        }
-    }
-
-    themes.sort();
-    themes
+    list_themes(cursor_theme_search_paths(), |path| {
+        path.join("cursors").is_dir()
+    })
 }
 
 pub(crate) fn cursor_theme_search_paths() -> Vec<PathBuf> {

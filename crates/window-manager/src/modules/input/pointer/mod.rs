@@ -1,4 +1,3 @@
-
 pub(crate) use button::handle_pointer_button;
 pub(crate) use gesture::motion::{handle_absolute_motion, handle_pointer_motion};
 

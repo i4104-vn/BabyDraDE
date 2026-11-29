@@ -1,10 +1,10 @@
-
 use common::constants::launcher::SEARCH_ROWS_PER_CATEGORY;
 
 use super::super::SearchItem;
 use super::models::FileIndex;
 use crate::modules::shell::launcher::LauncherApp;
 
+/// Ranks a substring match above a subsequence match, returning `None` when neither fits.
 pub(super) fn score(haystack: &str, needle: &str) -> Option<usize> {
     if needle.is_empty() {
         return Some(0);
@@ -33,6 +33,7 @@ fn subsequence_score(haystack: &str, needle: &str) -> Option<usize> {
     Some(500 + gaps)
 }
 
+/// Builds ranked app, file, and web results for a launcher query.
 pub(crate) fn build_results(
     query: &str,
     apps: &[LauncherApp],

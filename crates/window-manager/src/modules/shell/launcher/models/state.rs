@@ -1,4 +1,3 @@
-
 use gtk4::gio::{prelude::*, AppInfo};
 use smithay::backend::renderer::element::memory::MemoryRenderBuffer;
 

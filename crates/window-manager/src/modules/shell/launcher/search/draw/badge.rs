@@ -1,4 +1,3 @@
-
 use super::*;
 
 pub(super) fn draw_badge(

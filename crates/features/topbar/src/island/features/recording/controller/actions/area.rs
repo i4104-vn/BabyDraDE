@@ -1,4 +1,3 @@
-
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -9,11 +8,13 @@ use crate::island::features::recording::models::{RecordingArea, RecordingConfig,
 use crate::island::features::recording::service;
 use crate::island::ui::IslandPopover;
 
+/// Opens the recordings directory in the system file manager.
 pub fn open_recordings_dir_action() {
     let _ =
         services::filedialog::open::open_target(&service::get_recordings_dir().to_string_lossy());
 }
 
+/// Prompts for a screen region and stores it as the recording area or window target.
 pub fn select_recording_area_action(
     popover: &IslandPopover,
     area_label: &Label,

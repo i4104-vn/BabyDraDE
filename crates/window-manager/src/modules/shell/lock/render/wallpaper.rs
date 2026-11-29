@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};

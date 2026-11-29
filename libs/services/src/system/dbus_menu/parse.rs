@@ -1,4 +1,3 @@
-
 use std::borrow::Cow;
 use std::collections::HashMap;
 
@@ -174,7 +173,7 @@ fn parse_layout_variant_inner(var: &Variant, depth: usize) -> Option<DbusMenuIte
     })
 }
 
-fn extract_string(var: &Variant) -> Option<String> {
+pub(super) fn extract_string(var: &Variant) -> Option<String> {
     if let Some(s) = var.get::<String>() {
         return Some(s);
     }

@@ -1,4 +1,3 @@
-
 use cairo::{Context, Format, ImageSurface};
 use smithay::{
     backend::{

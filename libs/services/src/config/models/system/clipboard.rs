@@ -1,4 +1,3 @@
-
 use serde::{Deserialize, Serialize};
 
 fn default_clipboard_max_items() -> usize {

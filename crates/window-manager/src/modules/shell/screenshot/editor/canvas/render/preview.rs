@@ -1,4 +1,3 @@
-
 use super::annotations::draw_blur_on_canvas;
 use crate::modules::shell::screenshot::editor::handle::drawing::render_shape;
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};

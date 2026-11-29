@@ -1,7 +1,8 @@
-
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
+
+use crate::island::poller::spawn_cached_poller;
 
 const METADATA_FORMAT: &str = "{{ status }}|//|{{ title }}|//|{{ artist }}|//|{{ playerName }}|//|{{ mpris:artUrl }}|//|{{ position }}|//|{{ mpris:length }}";
 
@@ -20,43 +21,29 @@ pub fn format_time(secs: f64) -> String {
     }
 }
 
-pub fn spawn_playerctl_polling() -> Rc<RefCell<Option<String>>> {
-    let cache = Rc::new(RefCell::new(None));
-    let (sender, mut receiver) = tokio::sync::mpsc::channel::<Option<String>>(1);
-
-    std::thread::Builder::new()
-        .name("island-playerctl-poll".into())
-        .spawn(move || loop {
-            let metadata = std::process::Command::new("playerctl")
-                .args(["metadata", "--format", METADATA_FORMAT])
-                .output()
-                .ok()
-                .filter(|out| out.status.success())
-                .and_then(|out| {
-                    let line = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                    (!line.is_empty()).then_some(line)
-                });
-            if sender.try_send(metadata).is_err() && sender.is_closed() {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(1000));
+fn read_metadata() -> Option<String> {
+    std::process::Command::new("playerctl")
+        .args(["metadata", "--format", METADATA_FORMAT])
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .and_then(|out| {
+            let line = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            (!line.is_empty()).then_some(line)
         })
-        .ok();
-
-    let main_cache = cache.clone();
-    glib::MainContext::default().spawn_local(async move {
-        while let Some(metadata) = receiver.recv().await {
-            let mut latest = metadata;
-            while let Ok(newer) = receiver.try_recv() {
-                latest = newer;
-            }
-            *main_cache.borrow_mut() = latest;
-        }
-    });
-
-    cache
 }
 
+/// Polls `playerctl` metadata on a background thread and caches the latest line for the UI.
+pub fn spawn_playerctl_polling() -> Rc<RefCell<Option<String>>> {
+    spawn_cached_poller(
+        "island-playerctl-poll",
+        Duration::from_millis(1000),
+        None,
+        read_metadata,
+    )
+}
+
+/// Runs a `playerctl` command without waiting for it to finish.
 pub fn playerctl(command: &str) {
     let _ = std::process::Command::new("playerctl").arg(command).spawn();
 }

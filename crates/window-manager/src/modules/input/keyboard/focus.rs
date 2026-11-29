@@ -1,4 +1,3 @@
-
 use smithay::{desktop::Window, utils::Serial};
 
 use super::super::InputContext;

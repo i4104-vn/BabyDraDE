@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::TouchSlot,
     input::pointer::ButtonEvent,

@@ -1,4 +1,3 @@
-
 use smithay::{
     delegate_input_method_manager, delegate_text_input_manager, delegate_virtual_keyboard_manager,
     desktop::{PopupKind, PopupManager},
@@ -20,8 +19,7 @@ impl InputMethodHandler for BabydraState {
         }
     }
 
-    fn popup_repositioned(&mut self, _surface: PopupSurface) {
-    }
+    fn popup_repositioned(&mut self, _surface: PopupSurface) {}
 
     fn parent_geometry(&self, parent: &WlSurface) -> Rectangle<i32, Logical> {
         self.windows

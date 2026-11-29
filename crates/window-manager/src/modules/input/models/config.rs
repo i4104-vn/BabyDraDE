@@ -1,19 +1,8 @@
-
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct MouseConfig {
     pub(crate) natural_scroll: bool,
     pub(crate) speed: Option<f64>,
     pub(crate) middle_emulation: bool,
-}
-
-impl Default for MouseConfig {
-    fn default() -> Self {
-        Self {
-            natural_scroll: false,
-            speed: None,
-            middle_emulation: false,
-        }
-    }
 }
 
 impl From<services::models::MouseConfig> for MouseConfig {
@@ -32,7 +21,6 @@ impl MouseConfig {
         Self::from(shared_cfg)
     }
 }
-
 
 pub(crate) struct TouchpadConfig {
     pub(crate) tap_to_click: bool,

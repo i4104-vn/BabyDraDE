@@ -1,4 +1,3 @@
-
 use smithay::{
     input::pointer::MotionEvent,
     utils::{Point, SERIAL_COUNTER},

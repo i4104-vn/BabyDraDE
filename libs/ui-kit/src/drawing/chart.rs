@@ -1,4 +1,3 @@
-
 use gtk4::cairo;
 
 fn hex_to_rgb(hex: &str) -> (f64, f64, f64) {

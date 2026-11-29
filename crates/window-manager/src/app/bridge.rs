@@ -1,4 +1,3 @@
-
 use crate::protocol::{
     Message, MessageId, ProtocolError, Request, Response, WindowAction, WindowTarget,
 };

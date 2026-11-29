@@ -1,4 +1,3 @@
-
 mod render;
 
 use gtk4::glib;

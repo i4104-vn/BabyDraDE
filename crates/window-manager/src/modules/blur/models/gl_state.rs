@@ -1,4 +1,3 @@
-
 use glow::HasContext;
 
 pub(crate) fn gl_object<T>(

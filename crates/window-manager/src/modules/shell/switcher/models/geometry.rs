@@ -1,4 +1,3 @@
-
 use ui_kit::components::dock::DockLayout;
 
 #[derive(Clone, Copy, Debug, PartialEq)]

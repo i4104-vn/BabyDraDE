@@ -1,4 +1,3 @@
-
 use gtk4::cairo;
 
 const GREEN: (f64, f64, f64) = (0.13, 0.77, 0.36);

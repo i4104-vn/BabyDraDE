@@ -1,4 +1,3 @@
-
 use serde::{Deserialize, Serialize};
 
 use super::MessageId;
@@ -125,13 +124,8 @@ impl Response {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Event {
-    ActiveWindowChanged {
-        info: ActiveWindowInfo,
-    },
-    ShortcutsChanged {
-        owner: String,
-        revision: u64,
-    },
+    ActiveWindowChanged { info: ActiveWindowInfo },
+    ShortcutsChanged { owner: String, revision: u64 },
     CompositorReady,
     Shutdown,
     ConfigReloaded,

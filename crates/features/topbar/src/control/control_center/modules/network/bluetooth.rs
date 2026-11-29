@@ -1,4 +1,3 @@
-
 use gtk4::glib;
 use services::i18n::trans;
 use std::process::Command;

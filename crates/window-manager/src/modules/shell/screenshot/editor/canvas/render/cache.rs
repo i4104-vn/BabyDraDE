@@ -1,4 +1,3 @@
-
 use gtk4::gdk::prelude::GdkCairoContextExt;
 
 use super::super::{LayerCache, SharedCache};

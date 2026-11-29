@@ -1,9 +1,8 @@
+use crate::system::window::{refresh_due, ActiveWindowInfo};
 
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
-
-use crate::system::window::ActiveWindowInfo;
 
 use super::probe::{probe_wlrctl, ProbeResult};
 use super::watcher::ensure_active_watcher;
@@ -11,10 +10,6 @@ use super::watcher::ensure_active_watcher;
 const FALLBACK_INTERVAL: Duration = Duration::from_secs(1);
 const UNAVAILABLE_BACKOFF: Duration = Duration::from_secs(30);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
-
-pub(crate) fn throttle_due(last: Option<Instant>, now: Instant, interval: Duration) -> bool {
-    last.is_none_or(|started| now.saturating_duration_since(started) >= interval)
-}
 
 pub(crate) fn fallback_probe_due(
     watcher_pending: bool,
@@ -25,7 +20,7 @@ pub(crate) fn fallback_probe_due(
 ) -> bool {
     !watcher_pending
         && !probe_pending
-        && throttle_due(
+        && refresh_due(
             last_probe,
             now,
             if unavailable {

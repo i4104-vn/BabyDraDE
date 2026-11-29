@@ -1,4 +1,3 @@
-
 use std::fmt;
 
 use serde::Serialize;
@@ -44,14 +43,8 @@ pub fn decode(line: &[u8]) -> Result<Envelope, CodecError> {
 pub enum CodecError {
     InvalidJson(String),
     Io(String),
-    UnsupportedVersion {
-        found: u16,
-        expected: u16,
-    },
-    TooLarge {
-        size: usize,
-        limit: usize,
-    },
+    UnsupportedVersion { found: u16, expected: u16 },
+    TooLarge { size: usize, limit: usize },
 }
 
 impl fmt::Display for CodecError {

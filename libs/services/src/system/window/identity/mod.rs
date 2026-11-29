@@ -1,13 +1,29 @@
+use cache::resolve_window_identity;
+use catalogue::{clean_app_id, installed_apps};
+use process::process_executable_hints;
+use resolve::find_by_id;
 
 pub(crate) mod cache;
 pub(crate) mod catalogue;
 pub(crate) mod process;
 pub(crate) mod resolve;
 
-use cache::resolve_window_identity;
-use catalogue::{clean_app_id, installed_apps};
-use process::process_executable_hints;
-use resolve::find_by_id;
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct WindowContext {
+    pub(crate) app_id: String,
+    pub(crate) title: String,
+    pub(crate) process_id: Option<u32>,
+}
+
+impl WindowContext {
+    pub(crate) fn new(app_id: &str, title: &str, process_id: Option<u32>) -> Self {
+        Self {
+            app_id: app_id.to_string(),
+            title: title.to_string(),
+            process_id,
+        }
+    }
+}
 
 pub fn get_title_app_part(title: &str) -> Option<String> {
     let normalised = title.replace(['—', '–'], "-");
@@ -31,7 +47,7 @@ pub fn get_window_app_candidates(
     title: &str,
     process_id: Option<u32>,
 ) -> Vec<String> {
-    resolve_window_identity(app_id, title, process_id).candidates
+    resolve_window_identity(WindowContext::new(app_id, title, process_id)).candidates
 }
 
 pub fn get_window_icon_id(app_id: &str, title: &str, process_id: Option<u32>) -> String {
@@ -46,7 +62,7 @@ pub fn get_window_desktop_entry_id(
     title: &str,
     process_id: Option<u32>,
 ) -> Option<String> {
-    resolve_window_identity(app_id, title, process_id).desktop_entry_id
+    resolve_window_identity(WindowContext::new(app_id, title, process_id)).desktop_entry_id
 }
 
 pub fn get_app_display_name(app_id: &str, title: &str) -> String {
@@ -54,5 +70,5 @@ pub fn get_app_display_name(app_id: &str, title: &str) -> String {
 }
 
 pub fn get_app_display_name_with_pid(app_id: &str, title: &str, process_id: Option<u32>) -> String {
-    resolve_window_identity(app_id, title, process_id).name
+    resolve_window_identity(WindowContext::new(app_id, title, process_id)).name
 }

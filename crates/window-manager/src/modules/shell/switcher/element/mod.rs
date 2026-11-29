@@ -1,4 +1,3 @@
-
 use smithay::{backend::renderer::glow::GlowRenderer, utils::Scale};
 
 use crate::modules::render::CustomRenderElements;

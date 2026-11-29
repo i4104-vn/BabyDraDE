@@ -1,20 +1,19 @@
-
+use common::Action;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge;
 
-use crate::modules::input::{InputContext, MoveState, ResizeState};
-use common::Action;
-
+use crate::modules::input::dispatch::{dismiss_popups, raise_and_focus};
 use crate::modules::input::pointer::button::ButtonContext;
+use crate::modules::input::{InputContext, MoveState, ResizeState};
 
 use super::super::focus;
-use super::{layer, shared};
+use super::layer;
 
 pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     if ctx.button_code == common::BTN_LEFT {
         if let Some((window, loc, edge)) =
             ctx.state.window_border_under(ctx.state.pointer_location())
         {
-            shared::raise_and_focus(ctx, &window);
+            raise_and_focus(&mut *ctx.state, &window, ctx.serial, true);
             ctx.state.update_active_window(Some(&window));
             focus::clear(ctx);
             ctx.consume();
@@ -32,8 +31,8 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     }
 
     if let Some((window, location)) = ctx.state.window_under(ctx.state.pointer_location()) {
-        shared::dismiss_popups(ctx);
-        shared::raise_and_focus(ctx, &window);
+        dismiss_popups(&*ctx.state);
+        raise_and_focus(&mut *ctx.state, &window, ctx.serial, true);
         ctx.state.update_active_window(Some(&window));
 
         if let Some(action) =

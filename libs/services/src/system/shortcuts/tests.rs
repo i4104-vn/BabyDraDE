@@ -1,4 +1,3 @@
-
 use common::protocol::{ProtocolError, Response};
 use common::{ShortcutBinding, ShortcutTarget};
 

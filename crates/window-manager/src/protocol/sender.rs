@@ -1,4 +1,3 @@
-
 use std::io::{self, ErrorKind};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
@@ -9,6 +8,26 @@ use common::protocol::{Control, Envelope, Kind, Message, MessageId, PeerName, Ta
 
 fn to_value<T: Serialize>(body: &T) -> io::Result<serde_json::Value> {
     serde_json::to_value(body).map_err(|error| io::Error::new(ErrorKind::InvalidInput, error))
+}
+
+struct FrameContext {
+    target: Target,
+    kind: Kind,
+    payload: serde_json::Value,
+    id: Option<MessageId>,
+    retained: bool,
+    ttl_ms: Option<u64>,
+}
+
+impl FrameContext {
+    fn write(self, writer: &Writer) -> io::Result<MessageId> {
+        let id = self.id.unwrap_or_else(|| writer.allocate_id());
+        let mut envelope = Envelope::new(id, self.target, self.kind, self.payload);
+        envelope.retained = self.retained;
+        envelope.ttl_ms = self.ttl_ms;
+        writer.write_frame(&envelope)?;
+        Ok(envelope.id)
+    }
 }
 
 #[derive(Clone)]
@@ -36,10 +55,15 @@ impl BusSender {
         payload: serde_json::Value,
         id: Option<MessageId>,
     ) -> io::Result<MessageId> {
-        let id = id.unwrap_or_else(|| self.writer.allocate_id());
-        let envelope = Envelope::new(id, target, kind, payload);
-        self.writer.write_frame(&envelope)?;
-        Ok(id)
+        FrameContext {
+            target,
+            kind,
+            payload,
+            id,
+            retained: false,
+            ttl_ms: None,
+        }
+        .write(&self.writer)
     }
 
     pub fn send<T: Serialize>(&self, target: impl Into<Target>, body: &T) -> io::Result<MessageId> {
@@ -71,16 +95,15 @@ impl BusSender {
         ttl_ms: Option<u64>,
     ) -> io::Result<MessageId> {
         let id = self.writer.allocate_id();
-        let mut envelope = Envelope::new(
-            id,
-            Target::Topic(topic.to_string()),
-            Kind::Event,
-            to_value(body)?,
-        );
-        envelope.retained = retained;
-        envelope.ttl_ms = ttl_ms;
-        self.writer.write_frame(&envelope)?;
-        Ok(envelope.id)
+        FrameContext {
+            target: Target::Topic(topic.to_string()),
+            kind: Kind::Event,
+            payload: to_value(body)?,
+            id: Some(id),
+            retained,
+            ttl_ms,
+        }
+        .write(&self.writer)
     }
 
     pub fn publish<T: Serialize>(&self, topic: &str, body: &T) -> io::Result<MessageId> {

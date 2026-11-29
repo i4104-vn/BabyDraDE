@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
 use std::cell::{Cell, RefCell};
@@ -78,7 +77,7 @@ pub fn build_editor_ui(
     toolbar_wrapper.set_halign(gtk4::Align::Center);
     toolbar_wrapper.set_valign(gtk4::Align::End);
     toolbar_wrapper.set_margin_bottom(30);
-    toolbar_wrapper.set_visible(false); 
+    toolbar_wrapper.set_visible(false);
 
     let anim_generation = Rc::new(Cell::new(0u64));
 

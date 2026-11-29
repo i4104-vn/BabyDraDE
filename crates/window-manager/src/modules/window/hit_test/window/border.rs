@@ -1,4 +1,3 @@
-
 use common::BORDER_MARGIN;
 use smithay::{
     desktop::Window,

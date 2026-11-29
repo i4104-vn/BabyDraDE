@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::{AbsolutePositionEvent, InputBackend, PointerMotionEvent},
     input::pointer::MotionEvent,

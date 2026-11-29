@@ -1,4 +1,3 @@
-
 use std::path::Path;
 
 use serde::{de::DeserializeOwned, Serialize};
@@ -6,10 +5,12 @@ use serde::{de::DeserializeOwned, Serialize};
 use super::io::{read_doc, write_doc};
 use super::{empty_doc, table_mut};
 
+/// Reports whether the document at `path` contains the named section.
 pub fn has_section(path: &Path, section: &str) -> bool {
     read_doc(path).get(section).is_some()
 }
 
+/// Deserializes one section, falling back to `T::default()` when absent or invalid.
 pub fn load_section<T>(path: &Path, section: &str) -> T
 where
     T: DeserializeOwned + Default,
@@ -21,6 +22,7 @@ where
         .unwrap_or_default()
 }
 
+/// Deserializes a whole document, falling back to `T::default()` when invalid.
 pub fn load_root<T>(path: &Path) -> T
 where
     T: DeserializeOwned + Default,
@@ -28,6 +30,11 @@ where
     read_doc(path).try_into().unwrap_or_default()
 }
 
+/// Serializes `value` into one section of the document at `path`.
+///
+/// # Errors
+///
+/// Returns an error when serialization or the document write fails.
 pub fn save_section<T>(path: &Path, section: &str, value: &T) -> std::io::Result<()>
 where
     T: Serialize,
@@ -37,6 +44,7 @@ where
     write_section_value(path, section, value)
 }
 
+/// Inserts a raw TOML value as one section and writes the document.
 pub fn write_section_value(path: &Path, section: &str, value: toml::Value) -> std::io::Result<()> {
     let mut doc = read_doc(path);
     if !doc.is_table() {
@@ -46,6 +54,11 @@ pub fn write_section_value(path: &Path, section: &str, value: toml::Value) -> st
     write_doc(path, &doc)
 }
 
+/// Overwrites known root keys while leaving unknown keys in the document intact.
+///
+/// # Errors
+///
+/// Returns an error when serialization or the document write fails.
 pub fn save_root_preserving_unknown<T>(path: &Path, value: &T) -> std::io::Result<()>
 where
     T: Serialize,
@@ -67,6 +80,11 @@ where
     write_doc(path, &doc)
 }
 
+/// Moves listed sections from a legacy document into target documents.
+///
+/// # Errors
+///
+/// Returns an error when a target write or the legacy rewrite fails.
 pub fn migrate_sections(legacy_path: &Path, targets: &[(&str, &Path)]) -> std::io::Result<bool> {
     let mut legacy = read_doc(legacy_path);
     let Some(table) = legacy.as_table_mut() else {

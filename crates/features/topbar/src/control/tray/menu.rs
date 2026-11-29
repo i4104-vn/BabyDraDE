@@ -9,7 +9,14 @@ use std::sync::mpsc;
 use std::time::Duration;
 use ui_kit::overlay::context_menu::ContextMenu;
 
-pub(super) fn show_menu(item: &TrayItem, button: &gtk4::Button, x: i32, y: i32, button_num: u32) {
+pub(super) struct ClickContext {
+    pub x: i32,
+    pub y: i32,
+    pub button_num: u32,
+}
+
+/// Shows the item's D-Bus menu, falling back to activating the item when unavailable.
+pub(super) fn show_menu(item: &TrayItem, button: &gtk4::Button, click: ClickContext) {
     let service = item.service.clone();
     let path = item.menu_path.clone();
     let fallback_item = item.clone();
@@ -33,12 +40,12 @@ pub(super) fn show_menu(item: &TrayItem, button: &gtk4::Button, x: i32, y: i32, 
             glib::ControlFlow::Break
         }
         Ok(_) => {
-            activate_item(&fallback_item, x, y, button_num);
+            activate_item(&fallback_item, click.x, click.y, click.button_num);
             glib::ControlFlow::Break
         }
         Err(mpsc::TryRecvError::Empty) => glib::ControlFlow::Continue,
         Err(mpsc::TryRecvError::Disconnected) => {
-            activate_item(&fallback_item, x, y, button_num);
+            activate_item(&fallback_item, click.x, click.y, click.button_num);
             glib::ControlFlow::Break
         }
     });

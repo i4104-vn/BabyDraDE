@@ -1,4 +1,3 @@
-
 mod desktop_entry;
 mod launch;
 mod target;

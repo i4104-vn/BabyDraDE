@@ -1,4 +1,3 @@
-
 use std::path::{Path, PathBuf};
 
 use cairo::{Context, Format, ImageSurface, Matrix};

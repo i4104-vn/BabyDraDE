@@ -1,4 +1,3 @@
-
 use cairo::Context;
 use common::constants::{CORNER_RADIUS, TITLEBAR_HEIGHT};
 use smithay::utils::{Logical, Point};

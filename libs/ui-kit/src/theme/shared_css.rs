@@ -1,4 +1,3 @@
-
 pub const SHARED_CSS: &str = concat!(
     include_str!("../../assets/styles/babydrade/shared.css"),
     "\n",

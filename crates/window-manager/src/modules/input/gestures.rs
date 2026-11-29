@@ -1,4 +1,3 @@
-
 use common::SwipeDirection;
 
 use crate::shared::ports::GesturePolicy;

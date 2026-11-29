@@ -1,4 +1,3 @@
-
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
 pub(super) fn pick_drawing(s: &mut EditorState, px: f64, py: f64) -> bool {

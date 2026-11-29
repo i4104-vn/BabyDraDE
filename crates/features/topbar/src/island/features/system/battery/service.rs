@@ -1,4 +1,3 @@
-
 use std::path::Path;
 
 use services::system::hardware::BatteryReader;

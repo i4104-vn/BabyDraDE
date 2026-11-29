@@ -1,4 +1,3 @@
-
 #[derive(Default, Clone, Debug)]
 pub struct PlayerMeta {
     pub playing: bool,

@@ -1,4 +1,3 @@
-
 use std::{error::Error, ffi::OsString, sync::Arc, time::Instant};
 
 use smithay::{
@@ -17,7 +16,6 @@ pub(crate) use crate::app::models::{
 };
 pub(crate) use crate::modules::window::cursor::resize_cursor_icon;
 pub(crate) use crate::modules::window::ops::{is_window_exiting, start_window_opening};
-
 
 impl BabydraState {
     pub(crate) fn process_input_event<I: smithay::backend::input::InputBackend>(
@@ -79,7 +77,6 @@ impl BabydraState {
     }
 }
 
-
 impl BabydraState {
     pub(super) fn init_wayland_listener(
         display: Display<Self>,
@@ -118,7 +115,6 @@ impl BabydraState {
         Ok(socket_name)
     }
 }
-
 
 impl BabydraState {
     pub(crate) fn reload_input_config(&mut self) {

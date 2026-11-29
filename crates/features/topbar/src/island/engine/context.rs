@@ -1,4 +1,3 @@
-
 use std::cell::RefCell;
 use std::rc::Weak;
 use std::time::Duration;
@@ -49,7 +48,6 @@ impl IslandCtx {
         self.hovered
     }
 
-
     pub fn show(&self) {
         self.handle.show();
     }
@@ -69,7 +67,6 @@ impl IslandCtx {
     pub fn release_override(&self) {
         self.handle.release_override();
     }
-
 
     pub fn tick(&self) {
         if let Some(engine) = self.engine.upgrade() {

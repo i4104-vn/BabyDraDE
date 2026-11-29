@@ -1,4 +1,3 @@
-
 use animation_gtk::{slide_in_cancelable, slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -6,6 +5,7 @@ use std::rc::Rc;
 
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};
 
+/// Commits the in-progress annotation and toggles the toolbar after a drag ends.
 pub(super) fn finish_drag(
     state: &Rc<RefCell<EditorState>>,
     canvas: &gtk4::DrawingArea,

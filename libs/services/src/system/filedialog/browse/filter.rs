@@ -1,4 +1,3 @@
-
 use std::path::Path;
 
 use gio::content_type_guess;

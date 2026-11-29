@@ -1,4 +1,3 @@
-
 use std::path::PathBuf;
 
 pub const MAX_ENTRIES: usize = 400;

@@ -1,4 +1,3 @@
-
 use smithay::input::keyboard::{keysyms, ModifiersState};
 use smithay::utils::Serial;
 use tracing::info;

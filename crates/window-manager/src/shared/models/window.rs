@@ -1,4 +1,3 @@
-
 use crate::shared::types::geometry::Rectangle;
 
 #[derive(Clone, Copy, Debug, PartialEq)]

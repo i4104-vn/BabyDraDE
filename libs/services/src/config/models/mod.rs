@@ -1,4 +1,3 @@
-
 pub mod appearance {
     #[path = "blur.rs"]
     pub mod blur;

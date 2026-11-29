@@ -1,4 +1,3 @@
-
 use crate::sensors::{Gravity, RotationDriver};
 
 use super::proxy::ProxyClient;

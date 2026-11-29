@@ -1,4 +1,3 @@
-
 use super::{premultiply, CursorImage};
 
 const HEADER_MAGIC: &[u8; 4] = b"Xcur";
@@ -124,7 +123,7 @@ mod tests {
         let mut bytes = Vec::new();
         bytes.extend_from_slice(HEADER_MAGIC);
         write_u32(&mut bytes, HEADER_LEN as u32);
-        write_u32(&mut bytes, 1 << 16); 
+        write_u32(&mut bytes, 1 << 16);
         write_u32(&mut bytes, sizes.len() as u32);
 
         let mut offsets = Vec::new();
@@ -145,12 +144,12 @@ mod tests {
             write_u32(&mut bytes, IMAGE_HEADER_LEN as u32);
             write_u32(&mut bytes, IMAGE_TYPE);
             write_u32(&mut bytes, *size);
-            write_u32(&mut bytes, 1); 
+            write_u32(&mut bytes, 1);
             write_u32(&mut bytes, width);
             write_u32(&mut bytes, height);
-            write_u32(&mut bytes, 1); 
-            write_u32(&mut bytes, 1); 
-            write_u32(&mut bytes, 0); 
+            write_u32(&mut bytes, 1);
+            write_u32(&mut bytes, 1);
+            write_u32(&mut bytes, 0);
             for _ in 0..width * height {
                 write_u32(&mut bytes, argb(*size as u8, 20, 30, 255));
             }

@@ -1,4 +1,3 @@
-
 pub(crate) mod auto_rotate;
 pub(crate) mod blur;
 pub(crate) mod input;

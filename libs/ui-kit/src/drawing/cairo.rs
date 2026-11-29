@@ -1,4 +1,3 @@
-
 use cairo::{Context, FontSlant, FontWeight};
 use common::DockSide;
 

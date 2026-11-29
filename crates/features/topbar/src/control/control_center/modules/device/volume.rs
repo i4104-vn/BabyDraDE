@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::volume::{get_active_output_name, get_volume_state, set_muted, set_volume};

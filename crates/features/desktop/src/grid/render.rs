@@ -2,11 +2,13 @@ use gtk4::gio;
 use gtk4::prelude::*;
 use gtk4::{Box, GestureClick, Label, Orientation};
 use services::desktop::DesktopEntry;
-use std::process::Command;
-use std::rc::Rc;
 use ui_kit::icons::get_theme_or_svg_icon;
 use ui_kit::overlay::context_menu::ContextMenu;
 
+use std::process::Command;
+use std::rc::Rc;
+
+/// Builds one desktop icon with selection, activation, and context-menu handling.
 pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
     let icon_box = Box::builder()
         .orientation(Orientation::Vertical)
@@ -65,42 +67,39 @@ pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
     click.connect_pressed(move |gesture, n_press, _, _| {
         let btn = gesture.current_button();
         match true {
-            _ if btn == 1 => {
-                match true {
-                    _ if n_press == 1 => {
-                        if box_click.has_css_class("selected") {
-                            box_click.remove_css_class("selected");
-                        } else {
-                            box_click.add_css_class("selected");
-                        }
+            _ if btn == 1 => match true {
+                _ if n_press == 1 => {
+                    if box_click.has_css_class("selected") {
+                        box_click.remove_css_class("selected");
+                    } else {
+                        box_click.add_css_class("selected");
                     }
-                    _ if n_press >= 2 => {
-                        if is_dir {
-                            let opened = Command::new("alacritty")
-                                .arg("--working-directory")
-                                .arg(&path_clone)
-                                .spawn()
-                                .or_else(|_| {
-                                    Command::new("foot")
-                                        .arg("--working-directory")
-                                        .arg(&path_clone)
-                                        .spawn()
-                                })
-                                .is_ok();
-                            if !opened {
-                                let _ = services::filedialog::open::open_target(
-                                    &path_clone.to_string_lossy(),
-                                );
-                            }
-                        } else {
+                }
+                _ if n_press >= 2 => {
+                    if is_dir {
+                        let opened = Command::new("alacritty")
+                            .arg("--working-directory")
+                            .arg(&path_clone)
+                            .spawn()
+                            .or_else(|_| {
+                                Command::new("foot")
+                                    .arg("--working-directory")
+                                    .arg(&path_clone)
+                                    .spawn()
+                            })
+                            .is_ok();
+                        if !opened {
                             let _ = services::filedialog::open::open_target(
                                 &path_clone.to_string_lossy(),
                             );
                         }
+                    } else {
+                        let _ =
+                            services::filedialog::open::open_target(&path_clone.to_string_lossy());
                     }
-                    _ => {}
                 }
-            }
+                _ => {}
+            },
             _ if btn == 3 => {
                 menu_click.popup();
             }

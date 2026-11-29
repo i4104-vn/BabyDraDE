@@ -1,4 +1,3 @@
-
 use std::time::Duration;
 
 use smithay::{output::Output, reexports::wayland_server::DisplayHandle};

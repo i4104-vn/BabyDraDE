@@ -1,4 +1,3 @@
-
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -6,16 +5,10 @@ use std::time::{Duration, Instant};
 use super::catalogue::installed_apps;
 use super::process::resolve_identity_for_pid;
 use super::resolve::WindowIdentity;
+use super::WindowContext;
 
 const IDENTITY_TTL: Duration = Duration::from_secs(2);
 const IDENTITY_CACHE_LIMIT: usize = 128;
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct IdentityKey {
-    pub(crate) app_id: String,
-    pub(crate) title: String,
-    pub(crate) process_id: Option<u32>,
-}
 
 #[derive(Debug, Clone)]
 pub(crate) struct CachedIdentity {
@@ -25,13 +18,13 @@ pub(crate) struct CachedIdentity {
 
 #[derive(Default, Debug)]
 pub(crate) struct IdentityCache {
-    pub(crate) entries: HashMap<IdentityKey, CachedIdentity>,
+    pub(crate) entries: HashMap<WindowContext, CachedIdentity>,
 }
 
 impl IdentityCache {
     pub(crate) fn get(
         &self,
-        key: &IdentityKey,
+        key: &WindowContext,
         now: Instant,
         ttl: Duration,
     ) -> Option<WindowIdentity> {
@@ -43,7 +36,7 @@ impl IdentityCache {
 
     pub(crate) fn insert(
         &mut self,
-        key: IdentityKey,
+        key: WindowContext,
         identity: WindowIdentity,
         now: Instant,
         ttl: Duration,
@@ -73,16 +66,7 @@ impl IdentityCache {
 
 static IDENTITY_CACHE: OnceLock<Mutex<IdentityCache>> = OnceLock::new();
 
-pub(super) fn resolve_window_identity(
-    app_id: &str,
-    title: &str,
-    process_id: Option<u32>,
-) -> WindowIdentity {
-    let key = IdentityKey {
-        app_id: app_id.to_string(),
-        title: title.to_string(),
-        process_id,
-    };
+pub(super) fn resolve_window_identity(context: WindowContext) -> WindowIdentity {
     let now = Instant::now();
     let cache = IDENTITY_CACHE.get_or_init(|| Mutex::new(IdentityCache::default()));
     {
@@ -90,18 +74,18 @@ pub(super) fn resolve_window_identity(
             tracing::warn!("identity cache lock poisoned; recovering");
             err.into_inner()
         });
-        if let Some(hit) = cache.get(&key, now, IDENTITY_TTL) {
+        if let Some(hit) = cache.get(&context, now, IDENTITY_TTL) {
             return hit;
         }
     }
-    let identity = resolve_identity_for_pid(installed_apps().as_slice(), app_id, title, process_id);
+    let identity = resolve_identity_for_pid(installed_apps().as_slice(), &context);
     {
         let mut cache = cache.lock().unwrap_or_else(|err| {
             tracing::warn!("identity cache lock poisoned; recovering");
             err.into_inner()
         });
         cache.insert(
-            key,
+            context,
             identity.clone(),
             now,
             IDENTITY_TTL,

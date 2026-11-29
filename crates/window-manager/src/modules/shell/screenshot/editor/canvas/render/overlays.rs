@@ -1,4 +1,3 @@
-
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
 pub(super) fn draw_dimming(

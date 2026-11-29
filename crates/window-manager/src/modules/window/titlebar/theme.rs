@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::allocator::{Buffer, Fourcc},
     desktop::Window,

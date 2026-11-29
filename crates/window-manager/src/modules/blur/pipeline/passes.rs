@@ -1,4 +1,3 @@
-
 use common::constants::MAX_BLUR_PASSES;
 use glow::HasContext;
 

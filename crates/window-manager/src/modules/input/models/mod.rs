@@ -1,4 +1,3 @@
-
 pub(crate) use config::{MouseConfig, TouchpadConfig};
 pub(crate) use gesture::WindowIntent;
 pub(crate) use state::{ButtonContext, KeyContext};

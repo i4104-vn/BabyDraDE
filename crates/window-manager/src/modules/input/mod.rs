@@ -1,4 +1,3 @@
-
 pub(crate) use crate::{
     modules::window::interaction::{
         MoveState, OverlayTouchState, ResizeState, TouchSlotData, TrackpadSwipeBuffer,

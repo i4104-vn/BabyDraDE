@@ -1,4 +1,3 @@
-
 use smithay::utils::Transform;
 
 pub(crate) fn rotate(transform: Transform, steps: u8) -> Transform {

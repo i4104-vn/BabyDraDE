@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use ui_kit::components::create_icon_button;

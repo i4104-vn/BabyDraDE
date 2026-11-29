@@ -1,9 +1,9 @@
-
 use std::fs;
 use std::path::Path;
 
 use super::models::FileEntry;
 
+/// Collects files under the user's home directory, sorted by lowercase name.
 pub fn scan_home(limit: usize, depth: usize, skip_dirs: &[&str]) -> Vec<FileEntry> {
     let Some(home) = dirs::home_dir() else {
         return Vec::new();
@@ -11,6 +11,7 @@ pub fn scan_home(limit: usize, depth: usize, skip_dirs: &[&str]) -> Vec<FileEntr
     scan_root(&home, limit, depth, skip_dirs)
 }
 
+/// Walks one root directory, skipping hidden and excluded directories at depth.
 pub(super) fn scan_root(
     root: &Path,
     limit: usize,

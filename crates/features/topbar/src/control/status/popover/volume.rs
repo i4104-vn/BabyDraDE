@@ -19,6 +19,7 @@ fn compact_device_name(name: &str) -> String {
     shortened
 }
 
+/// Builds a callback that refreshes the volume icon and the audio output popover.
 pub fn build_volume_update(vol_icon: &gtk4::Image, vol_popover: &gtk4::Popover) -> Rc<dyn Fn()> {
     let vol_icon_c = vol_icon.clone();
     let vol_popover_c = vol_popover.clone();

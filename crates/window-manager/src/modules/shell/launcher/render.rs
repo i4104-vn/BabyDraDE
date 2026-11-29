@@ -1,4 +1,3 @@
-
 use cairo::Context;
 use common::constants::launcher::{HAIRLINE, PANEL_SURFACE};
 use gtk4::gdk::prelude::GdkCairoContextExt;
@@ -109,30 +108,33 @@ fn draw_label(
     )
 }
 
-#[allow(clippy::too_many_arguments)]
+pub(crate) struct DockSceneContext<'a> {
+    pub(crate) apps: &'a [LauncherApp],
+    pub(crate) panel: &'a DockLayout,
+    pub(crate) position: f64,
+    pub(crate) highlight_position: f64,
+    pub(crate) selected: Option<usize>,
+    pub(crate) logical_w: f64,
+    pub(crate) presence: f64,
+    pub(crate) slide_x: f64,
+}
+
 pub(crate) fn draw_scene(
     context: &Context,
-    apps: &[LauncherApp],
-    panel: &DockLayout,
-    position: f64,
-    highlight_position: f64,
-    selected: Option<usize>,
-    logical_w: f64,
-    presence: f64,
-    slide_x: f64,
+    scene: &DockSceneContext<'_>,
 ) -> Result<(), cairo::Error> {
     draw_dock(
         context,
-        panel,
-        apps.len(),
-        position,
-        highlight_position,
-        selected,
-        presence,
-        slide_x,
+        scene.panel,
+        scene.apps.len(),
+        scene.position,
+        scene.highlight_position,
+        scene.selected,
+        scene.presence,
+        scene.slide_x,
         DockSide::Left,
         |ctx, index, cx, cy, size, _| {
-            if let Some(app) = apps.get(index) {
+            if let Some(app) = scene.apps.get(index) {
                 draw_icon(ctx, app, cx, cy, size)
             } else {
                 Ok(())
@@ -140,17 +142,17 @@ pub(crate) fn draw_scene(
         },
     )?;
 
-    if let Some(index) = selected {
-        if let Some(app) = apps.get(index) {
-            let visual = visual_center(apps.len(), position);
-            let active_rel = highlight_position - visual;
-            let active_y = panel.center_y + active_rel * SLOT;
+    if let Some(index) = scene.selected {
+        if let Some(app) = scene.apps.get(index) {
+            let visual = visual_center(scene.apps.len(), scene.position);
+            let active_rel = scene.highlight_position - visual;
+            let active_y = scene.panel.center_y + active_rel * SLOT;
             draw_label(
                 context,
                 &app.name,
-                panel.x + slide_x + panel.width + LABEL_GAP,
+                scene.panel.x + scene.slide_x + scene.panel.width + LABEL_GAP,
                 active_y,
-                logical_w,
+                scene.logical_w,
             )?;
         }
     }

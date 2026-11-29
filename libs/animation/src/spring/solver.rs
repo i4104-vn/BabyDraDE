@@ -1,4 +1,3 @@
-
 use common::SpringConfig;
 
 #[inline]

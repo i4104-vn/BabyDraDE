@@ -1,4 +1,3 @@
-
 pub(super) fn byte_at(text: &str, index: usize) -> usize {
     text.char_indices()
         .nth(index)

@@ -1,4 +1,3 @@
-
 use gtk4_layer_shell::{Edge, LayerShell};
 
 use super::LayerWindowConfig;

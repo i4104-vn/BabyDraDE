@@ -1,4 +1,3 @@
-
 use smithay::{
     desktop::{layer_map_for_output, WindowSurfaceType},
     reexports::wayland_server::protocol::wl_surface::WlSurface,

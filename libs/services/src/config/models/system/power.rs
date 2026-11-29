@@ -1,4 +1,3 @@
-
 use serde::{Deserialize, Serialize};
 
 fn default_power_profile() -> String {

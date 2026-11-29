@@ -1,4 +1,3 @@
-
 use smithay::backend::renderer::glow::GlowRenderer;
 use smithay::utils::Scale;
 

@@ -1,6 +1,5 @@
-
 use gtk4::prelude::*;
-use gtk4::{Align, ApplicationWindow, Box as GtkBox, Orientation, Overlay, Picture};
+use gtk4::{Align, ApplicationWindow, Orientation, Overlay, Picture};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 
 use super::widgets::{login, splash, top_bar};
@@ -50,6 +49,7 @@ fn init_layer_window(window: &ApplicationWindow) {
     }
 }
 
+/// Builds the greeter window with wallpaper, top bar, splash, and login panels.
 pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     ui_kit::init_theme();
 
@@ -66,7 +66,7 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     let overlay = Overlay::new();
     overlay.set_child(Some(&build_wallpaper()));
 
-    let tint = GtkBox::new(Orientation::Vertical, 0);
+    let tint = gtk4::Box::new(Orientation::Vertical, 0);
     tint.add_css_class("greeter-tint");
     overlay.add_overlay(&tint);
 
@@ -75,7 +75,7 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     let login_widget = login::build();
     overlay.add_overlay(&top_bar_widget.container);
 
-    let center = GtkBox::new(Orientation::Vertical, 0);
+    let center = gtk4::Box::new(Orientation::Vertical, 0);
     center.set_valign(Align::Center);
     center.set_halign(Align::Center);
     center.append(&splash_widget.container);

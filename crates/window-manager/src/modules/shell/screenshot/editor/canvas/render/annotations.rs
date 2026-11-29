@@ -1,4 +1,3 @@
-
 use crate::modules::shell::screenshot::editor::handle::drawing::{
     draw_pixelated_rect, render_shape,
 };

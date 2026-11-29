@@ -1,16 +1,8 @@
-
-pub mod animation;
-pub mod clipboard;
 pub mod input;
-pub mod launcher;
-pub mod rendering;
-pub mod switcher;
-pub mod window;
+pub mod visual;
 
-pub use animation::*;
-pub use clipboard::*;
 pub use input::*;
-pub use launcher::*;
-pub use rendering::*;
-pub use switcher::*;
-pub use window::*;
+pub use visual::*;
+
+pub use input::{clipboard, launcher, switcher};
+pub use visual::{animation, rendering, window};

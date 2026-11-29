@@ -1,4 +1,3 @@
-
 use super::*;
 
 pub fn get_theme_icon_pixbuf(name: &str, size: i32) -> Option<Pixbuf> {

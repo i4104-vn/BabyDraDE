@@ -1,4 +1,3 @@
-
 use cairo::Context;
 use common::constants::launcher::{
     HAIRLINE, INDICATOR_HEIGHT, INDICATOR_WIDTH, PANEL_CORNER_RADIUS, PANEL_FILLET_RADIUS,

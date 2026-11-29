@@ -1,7 +1,5 @@
-
-use std::cell::RefCell;
-
 use services::protocol::{Bus, Event, Incoming, CONFIG_RELOAD_TOPIC};
+use std::cell::RefCell;
 
 const OWNER: &str = "org.babydrade.desktop";
 
@@ -30,6 +28,7 @@ fn ensure_bus() -> bool {
     })
 }
 
+/// Drains pending bus events and reports whether a config reload was requested.
 pub fn take_reload() -> bool {
     if !ensure_bus() {
         return false;

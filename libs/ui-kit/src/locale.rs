@@ -1,4 +1,3 @@
-
 use gtk4::glib::{self, ControlFlow};
 use std::time::Duration;
 

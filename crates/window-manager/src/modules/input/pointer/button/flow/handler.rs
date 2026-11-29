@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::{ButtonState, InputBackend, PointerButtonEvent},
     input::pointer::ButtonEvent,
@@ -10,6 +9,7 @@ use crate::modules::input::InputContext;
 
 use super::release;
 
+/// Dispatches a pointer button press or release and forwards it when no handler consumed it.
 pub(crate) fn handle_pointer_button<B: InputBackend, P: PointerButtonEvent<B>>(
     state: &mut impl InputContext,
     event: P,

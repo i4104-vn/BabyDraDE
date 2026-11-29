@@ -1,4 +1,3 @@
-
 use serde::{Deserialize, Serialize};
 
 use crate::core::shortcuts::parser::{parse_modifiers, to_keysym};

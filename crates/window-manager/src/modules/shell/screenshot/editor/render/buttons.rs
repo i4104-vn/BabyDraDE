@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 
 pub(super) fn toolbar_button(icon: &str, tooltip: &str) -> gtk4::Button {

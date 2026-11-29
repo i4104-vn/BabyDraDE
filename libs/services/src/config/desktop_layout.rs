@@ -1,4 +1,3 @@
-
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -48,6 +47,7 @@ pub fn get_position(name: &str) -> Option<(i32, i32)> {
     read_map().get(name).copied()
 }
 
+/// Updates one icon position and marks the layout dirty on change.
 pub fn set_position(name: String, x: i32, y: i32) {
     let mut map = write_map();
     if map.get(&name) != Some(&(x, y)) {
@@ -56,10 +56,12 @@ pub fn set_position(name: String, x: i32, y: i32) {
     }
 }
 
+/// Applies a batch of icon positions from an owned vector.
 pub fn set_positions(batch: Vec<(String, i32, i32)>) {
     set_positions_slice(&batch);
 }
 
+/// Applies a batch of icon positions from a borrowed slice.
 pub fn set_positions_slice(batch: &[(String, i32, i32)]) {
     let mut map = write_map();
     let mut changed = false;
@@ -74,6 +76,7 @@ pub fn set_positions_slice(batch: &[(String, i32, i32)]) {
     }
 }
 
+/// Removes positions for icons that no longer exist.
 pub fn cleanup_stale(existing_names: &[impl AsRef<str>]) {
     let mut map = write_map();
     let set: std::collections::HashSet<&str> =
@@ -85,12 +88,14 @@ pub fn cleanup_stale(existing_names: &[impl AsRef<str>]) {
     }
 }
 
+/// Removes all stored icon positions.
 pub fn clear() {
     let mut map = write_map();
     map.clear();
     DIRTY.store(true, Ordering::Relaxed);
 }
 
+/// Writes the cached layout to disk asynchronously when changes are pending.
 pub fn flush_if_dirty() {
     if DIRTY
         .compare_exchange(true, false, Ordering::Relaxed, Ordering::Relaxed)

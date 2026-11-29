@@ -1,3 +1,4 @@
+use crate::system::window::refresh_due;
 
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -80,10 +81,6 @@ struct CachedCatalogue {
 
 static CATALOGUE: OnceLock<Mutex<Option<CachedCatalogue>>> = OnceLock::new();
 
-pub(crate) fn catalogue_due(loaded_at: Option<Instant>, now: Instant, ttl: Duration) -> bool {
-    loaded_at.is_none_or(|at| now.saturating_duration_since(at) >= ttl)
-}
-
 pub(super) fn installed_apps() -> Arc<Vec<AppEntry>> {
     let slot = CATALOGUE.get_or_init(|| Mutex::new(None));
     let mut guard = slot.lock().unwrap_or_else(|err| {
@@ -91,7 +88,7 @@ pub(super) fn installed_apps() -> Arc<Vec<AppEntry>> {
         err.into_inner()
     });
     let now = Instant::now();
-    if catalogue_due(
+    if refresh_due(
         guard.as_ref().map(|cached| cached.loaded_at),
         now,
         CATALOGUE_TTL,

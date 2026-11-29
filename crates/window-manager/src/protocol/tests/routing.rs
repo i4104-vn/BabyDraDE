@@ -1,4 +1,3 @@
-
 use common::protocol::{BusError, BusErrorCode, Control, Kind, Message, Target, PROTOCOL_VERSION};
 
 use crate::protocol::Router;

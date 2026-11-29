@@ -1,7 +1,5 @@
-
 use crate::shared::types::geometry::Point;
 use common::{Action, CORNER_RADIUS, TITLEBAR_BUTTON_RADIUS, TITLEBAR_HEIGHT};
-
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct FrameInput {

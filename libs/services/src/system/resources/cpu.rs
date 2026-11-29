@@ -122,7 +122,7 @@ impl CpuReader {
 
     fn parse_cpu_line(line: &str) -> Option<CpuStatSnapshot> {
         let mut parts = line.split_whitespace();
-        parts.next()?; 
+        parts.next()?;
 
         let mut values = Vec::new();
         for val_str in parts {

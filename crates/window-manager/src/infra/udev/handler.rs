@@ -1,4 +1,3 @@
-
 use std::{cell::RefCell, error::Error, rc::Rc};
 
 use smithay::{
@@ -13,6 +12,10 @@ use tracing::{error, info, warn};
 
 use crate::{app::state::CalloopData, infra::models::UdevState};
 
+/// Registers the libseat session source, suspending and resuming scanout on VT switches.
+///
+/// # Errors
+/// Returns an error if the event source cannot be inserted into the loop.
 pub(crate) fn register_session_notifier(
     event_loop: &mut EventLoop<'_, CalloopData>,
     state: Rc<RefCell<UdevState>>,
@@ -43,6 +46,10 @@ pub(crate) fn register_session_notifier(
     Ok(())
 }
 
+/// Registers the DRM source, acknowledging submitted frames and logging device errors.
+///
+/// # Errors
+/// Returns an error if the event source cannot be inserted into the loop.
 pub(crate) fn register_drm_notifier(
     event_loop: &mut EventLoop<'_, CalloopData>,
     state: Rc<RefCell<UdevState>>,
@@ -67,6 +74,10 @@ pub(crate) fn register_drm_notifier(
     Ok(())
 }
 
+/// Registers the udev source that logs GPU hotplug events.
+///
+/// # Errors
+/// Returns an error if the event source cannot be inserted into the loop.
 pub(crate) fn register_udev_monitor(
     event_loop: &mut EventLoop<'_, CalloopData>,
     udev_backend: UdevBackend,

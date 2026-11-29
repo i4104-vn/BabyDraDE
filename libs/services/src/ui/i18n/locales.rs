@@ -1,4 +1,3 @@
-
 use std::collections::HashMap;
 
 fn parse_locale_map(json_str: &str, target: &mut HashMap<String, String>) {

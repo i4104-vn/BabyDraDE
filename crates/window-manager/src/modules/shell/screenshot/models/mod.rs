@@ -1,4 +1,3 @@
-
 pub(crate) use canvas::{LayerCache, SharedCache};
 pub(crate) use capture::CaptureState;
 pub(crate) use editor::EditorState;

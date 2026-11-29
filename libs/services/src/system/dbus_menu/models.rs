@@ -1,4 +1,3 @@
-
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MenuActionRef {
     pub bus_name: String,

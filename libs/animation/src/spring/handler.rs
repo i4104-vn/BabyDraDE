@@ -1,7 +1,5 @@
-
-use std::time::Instant;
-
 use common::SpringConfig;
+use std::time::Instant;
 
 use super::solver::solve_spring;
 
@@ -93,6 +91,7 @@ impl Spring {
         self.retarget_at(to, Instant::now());
     }
 
+    /// Restarts from the current value and velocity toward a new target at a given instant.
     #[inline]
     pub fn retarget_at(&mut self, to: f64, now: Instant) {
         let current_value = self.value_at(now);

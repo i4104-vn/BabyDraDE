@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;

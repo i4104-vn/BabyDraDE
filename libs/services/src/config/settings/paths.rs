@@ -1,4 +1,3 @@
-
 use std::path::PathBuf;
 
 pub fn get_home_dir() -> PathBuf {

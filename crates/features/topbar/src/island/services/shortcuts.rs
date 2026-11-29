@@ -1,4 +1,3 @@
-
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use services::system::shortcuts::{ShortcutClient, ShortcutTarget};

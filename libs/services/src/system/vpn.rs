@@ -1,4 +1,3 @@
-
 use std::fs;
 
 pub fn is_vpn_active() -> bool {

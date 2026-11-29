@@ -1,4 +1,3 @@
-
 pub const LIGHT_CSS: &str = concat!(
     include_str!("../../assets/styles/babydrade/light.css"),
     "\n",

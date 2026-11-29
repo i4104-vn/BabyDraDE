@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use gtk4::{Align, Box as GtkBox, GestureClick, Label, Orientation};
 

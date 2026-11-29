@@ -1,4 +1,3 @@
-
 use common::PowerAction;
 use gtk4::prelude::*;
 use gtk4::{Button, GestureClick};
@@ -49,7 +48,7 @@ impl LogoButton {
         );
 
         let click = GestureClick::new();
-        click.set_button(0); 
+        click.set_button(0);
 
         let menu_handle = menu.clone();
         click.connect_pressed(move |gesture, _, _, _| {

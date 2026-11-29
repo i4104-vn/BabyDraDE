@@ -1,4 +1,3 @@
-
 use std::path::PathBuf;
 
 use gtk4::gdk_pixbuf::Pixbuf;

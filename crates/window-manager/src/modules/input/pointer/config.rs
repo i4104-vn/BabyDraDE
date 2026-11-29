@@ -1,4 +1,3 @@
-
 use tracing::{info, warn};
 
 pub(crate) use crate::modules::input::models::MouseConfig;

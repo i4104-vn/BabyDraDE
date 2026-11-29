@@ -1,15 +1,15 @@
-
-use smithay::backend::{
-    allocator::Fourcc,
-    renderer::element::{
-        memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
-        Kind,
+use common::constants::launcher::SEARCH_BACKDROP_ALPHA;
+use smithay::{
+    backend::{
+        allocator::Fourcc,
+        renderer::element::{
+            memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
+            Kind,
+        },
     },
+    utils::{Physical, Point, Transform},
 };
-use smithay::utils::{Physical, Point, Transform};
 
-use super::context::SurfaceContext;
-use super::LauncherState;
 use crate::modules::render::buffer::render_pixels;
 use crate::modules::render::CustomRenderElements;
 use crate::modules::shell::launcher::search::buffer::{
@@ -18,7 +18,9 @@ use crate::modules::shell::launcher::search::buffer::{
 };
 use crate::modules::shell::launcher::search::draw::draw_panel;
 use crate::modules::shell::launcher::search::layout::SearchLayout;
-use common::constants::launcher::SEARCH_BACKDROP_ALPHA;
+
+use super::context::SurfaceContext;
+use super::LauncherState;
 
 pub(super) fn render_search(state: &mut LauncherState, ctx: &SurfaceContext<'_>) {
     let layout = SearchLayout::compute(ctx.logical.0, ctx.logical.1, state.search.content_height());

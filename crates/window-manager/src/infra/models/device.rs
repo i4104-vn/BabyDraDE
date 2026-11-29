@@ -1,4 +1,3 @@
-
 use std::{error::Error, path::PathBuf};
 
 use smithay::{

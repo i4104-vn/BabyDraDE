@@ -1,4 +1,3 @@
-
 use super::selection::DriverEntry;
 use super::{DriverManager, DriverSelection, RotationDriver};
 use crate::sensors::drivers;

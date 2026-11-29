@@ -1,4 +1,3 @@
-
 pub(crate) use config::{handle_device_added, handle_device_removed};
 pub(crate) use gestures::{
     handle_hold_begin, handle_hold_end, handle_pinch_begin, handle_pinch_end, handle_pinch_update,

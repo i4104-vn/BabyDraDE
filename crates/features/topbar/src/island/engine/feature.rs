@@ -1,4 +1,3 @@
-
 pub const CAPSULE_WIDTH: i32 = 180;
 pub const PLAYER_CAPSULE_WIDTH: i32 = 200;
 pub const CAPSULE_HEIGHT: i32 = 30;

@@ -1,4 +1,3 @@
-
 use super::popover::{ClipboardPopover, MAX_VISIBLE_ITEMS};
 use gtk4::prelude::*;
 use services::system::clipboard::ClipboardEntry;
@@ -30,6 +29,7 @@ fn format_more_lines(count: usize) -> String {
     }
 }
 
+/// Fills the visible clipboard rows with entries around the selected index.
 pub fn render_popover(
     popover: &ClipboardPopover,
     entries: &[ClipboardEntry],

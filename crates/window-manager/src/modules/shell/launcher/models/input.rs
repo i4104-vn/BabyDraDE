@@ -1,4 +1,3 @@
-
 use animation::NAVIGATION_DURATION;
 use smithay::utils::{Logical, Point};
 

@@ -1,10 +1,13 @@
-
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState};
 use gtk4::gdk::prelude::GdkCairoContextExt;
 use services::screenshot::{get_screenshot_path, notify, save_png};
 
 use super::drawing_render::{draw_pixelated_rect, render_shape};
 
+/// Saves the cropped annotations to disk and shows a notification.
+///
+/// # Returns
+/// `true` when the PNG was written and the user was notified.
 pub(crate) fn trigger_save(state: &EditorState) -> bool {
     let Some(surface) = save_cropped_surface(state) else {
         return false;
@@ -20,6 +23,10 @@ pub(crate) fn trigger_save(state: &EditorState) -> bool {
     true
 }
 
+/// Renders the selected crop of the screenshot with its annotations into a Cairo surface.
+///
+/// # Returns
+/// `None` when no usable selection exists or Cairo cannot create the surface.
 pub(crate) fn save_cropped_surface(state: &EditorState) -> Option<cairo::ImageSurface> {
     if !state.has_selection || state.crop_w <= 5.0 || state.crop_h <= 5.0 {
         return None;

@@ -1,10 +1,10 @@
-
 use std::collections::HashSet;
 
 use super::catalogue::{basename, push_unique, AppEntry};
 use super::resolve::{
     entry_for_executable_hints, entry_identity, resolve_identity, WindowIdentity,
 };
+use super::WindowContext;
 
 const MAX_PARENT_DEPTH: usize = 8;
 
@@ -72,12 +72,11 @@ fn resolve_entry_for_pid(entries: &[AppEntry], process_id: u32, app_id: &str) ->
 
 pub(super) fn resolve_identity_for_pid(
     entries: &[AppEntry],
-    app_id: &str,
-    title: &str,
-    process_id: Option<u32>,
+    context: &WindowContext,
 ) -> WindowIdentity {
-    process_id
-        .and_then(|pid| resolve_entry_for_pid(entries, pid, app_id))
+    context
+        .process_id
+        .and_then(|pid| resolve_entry_for_pid(entries, pid, &context.app_id))
         .map(|entry| entry_identity(&entry))
-        .unwrap_or_else(|| resolve_identity(entries, app_id, title, None))
+        .unwrap_or_else(|| resolve_identity(entries, context, None))
 }

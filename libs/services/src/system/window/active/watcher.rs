@@ -1,11 +1,11 @@
+use crate::protocol::{Bus, Event, Incoming, Request};
+use crate::system::window::refresh_due;
 
 use std::io;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
-use crate::protocol::{Bus, Event, Incoming, Request};
-
-use super::state::{active_state, throttle_due, ActiveState};
+use super::state::{active_state, ActiveState};
 
 const CONNECT_INTERVAL: Duration = Duration::from_secs(2);
 
@@ -19,7 +19,7 @@ fn bus() -> io::Result<&'static Bus> {
 }
 
 pub(super) fn ensure_active_watcher(state: &mut ActiveState, now: Instant) {
-    if state.watcher_pending || !throttle_due(state.watcher_at, now, CONNECT_INTERVAL) {
+    if state.watcher_pending || !refresh_due(state.watcher_at, now, CONNECT_INTERVAL) {
         return;
     }
     state.watcher_at = Some(now);

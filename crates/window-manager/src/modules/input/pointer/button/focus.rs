@@ -1,4 +1,3 @@
-
 use smithay::{
     input::pointer::MotionEvent,
     reexports::wayland_server::protocol::wl_surface::WlSurface,

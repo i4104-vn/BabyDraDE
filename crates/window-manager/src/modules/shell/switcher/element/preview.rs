@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::renderer::{
         element::utils::{ConstrainAlign, ConstrainScaleBehavior, CropRenderElement},

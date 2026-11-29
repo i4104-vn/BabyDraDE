@@ -1,4 +1,3 @@
-
 use crate::modules::shell::screenshot::models::CaptureState;
 
 static CAPTURE_REQUESTED: CaptureState = CaptureState::new();
@@ -37,8 +36,7 @@ mod tests {
     #[test]
     fn rgba_conversion_keeps_rows_top_down() {
         let mut rgba = vec![
-            255, 0, 0, 255, 0, 255, 0, 255, 
-            0, 0, 255, 255, 255, 255, 255, 255, 
+            255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255,
         ];
         rgba_to_argb32(&mut rgba);
 

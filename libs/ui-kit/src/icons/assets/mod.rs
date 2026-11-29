@@ -1,3 +1,4 @@
+pub mod image;
 
 macro_rules! svg_pairs {
     ($($stem:literal => $dark:ident, $light:ident;)*) => {

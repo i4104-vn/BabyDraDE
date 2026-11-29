@@ -1,7 +1,9 @@
-
 use cairo::{Context, Format, ImageSurface};
 use common::constants::launcher::SEARCH_BUFFER_PAD;
-use smithay::utils::{Buffer, Rectangle, Scale};
+use smithay::utils::Scale;
+
+pub(crate) use crate::modules::shell::launcher::backdrop::buffer_damage;
+use crate::modules::shell::launcher::backdrop::padded_buffer_region;
 
 use super::layout::SearchLayout;
 use super::SearchRegion;
@@ -12,25 +14,18 @@ pub(crate) fn panel_region(
     screen_w: i32,
     screen_h: i32,
 ) -> SearchRegion {
-    let pad = SEARCH_BUFFER_PAD;
-    let x0 = ((layout.x - pad) * scale.x)
-        .floor()
-        .clamp(0.0, screen_w as f64) as i32;
-    let y0 = ((layout.y - pad) * scale.y)
-        .floor()
-        .clamp(0.0, screen_h as f64) as i32;
-    let x1 = ((layout.x + layout.width + pad) * scale.x)
-        .ceil()
-        .clamp(0.0, screen_w as f64) as i32;
-    let y1 = ((layout.y + layout.height + pad) * scale.y)
-        .ceil()
-        .clamp(0.0, screen_h as f64) as i32;
-
-    (x0, y0, (x1 - x0).max(1), (y1 - y0).max(1))
-}
-
-pub(crate) fn buffer_damage(width: i32, height: i32) -> Vec<Rectangle<i32, Buffer>> {
-    vec![Rectangle::<i32, Buffer>::from_size((width, height).into())]
+    padded_buffer_region(
+        (layout.x, layout.y),
+        (layout.width, layout.height),
+        (
+            SEARCH_BUFFER_PAD,
+            SEARCH_BUFFER_PAD,
+            SEARCH_BUFFER_PAD,
+            SEARCH_BUFFER_PAD,
+        ),
+        scale,
+        (screen_w, screen_h),
+    )
 }
 
 pub(crate) fn render_backdrop_pixels(

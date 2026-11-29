@@ -1,4 +1,3 @@
-
 use animation_gtk::{slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
 

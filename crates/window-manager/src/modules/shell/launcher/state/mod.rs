@@ -1,4 +1,3 @@
-
 pub(crate) use crate::modules::shell::launcher::models::LauncherState;
 
 mod context;

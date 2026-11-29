@@ -1,4 +1,3 @@
-
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
 
 #[derive(Debug, Clone, Copy)]

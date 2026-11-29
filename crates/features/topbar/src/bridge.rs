@@ -1,4 +1,3 @@
-
 use std::io;
 use std::sync::OnceLock;
 
@@ -13,12 +12,14 @@ fn bus() -> io::Result<&'static Bus> {
         .map_err(|error| io::Error::new(error.kind(), error.to_string()))
 }
 
+/// Sends a window action request to the window manager over the bus.
 pub fn window_action(action: WindowAction) {
     if let Ok(bus) = bus() {
         let _ = bus.request("wm", &Request::WindowAction { action });
     }
 }
 
+/// Drains bus messages and decodes those carrying topbar events.
 pub fn poll_events() -> Vec<Event> {
     let Ok(bus) = bus() else {
         return Vec::new();
@@ -32,6 +33,7 @@ pub fn poll_events() -> Vec<Event> {
         .collect()
 }
 
+/// Discards all pending bus messages.
 pub fn drain() {
     if let Ok(bus) = bus() {
         let _ = bus.drain();

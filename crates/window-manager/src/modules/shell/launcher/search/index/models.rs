@@ -1,4 +1,3 @@
-
 use services::files::index::{scan_home, FileEntry, MAX_DEPTH, MAX_ENTRIES, SKIP_DIRS};
 
 use super::super::SearchItem;

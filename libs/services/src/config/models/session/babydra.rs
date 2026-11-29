@@ -1,4 +1,3 @@
-
 use serde::{Deserialize, Serialize};
 
 use crate::models::{AutostartConfig, NotificationConfig, PowerConfig, WallpaperConfig};

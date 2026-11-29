@@ -1,4 +1,3 @@
-
 use std::borrow::Cow;
 
 use gio::glib::Variant;
@@ -13,9 +12,24 @@ const FETCH_TIMEOUT_MS: i32 = 400;
 const ABOUT_TO_SHOW_TIMEOUT_MS: i32 = 300;
 const ACTIVATE_TIMEOUT_MS: i32 = 500;
 
+#[derive(Debug, Clone)]
+pub(crate) struct MenuTarget {
+    pub(crate) service: String,
+    pub(crate) path: String,
+}
+
+impl MenuTarget {
+    pub(crate) fn new(service: &str, path: &str) -> Self {
+        Self {
+            service: service.to_string(),
+            path: path.to_string(),
+        }
+    }
+}
+
 pub fn fetch_dbus_menu(service: &str, path: &str) -> Option<Vec<DbusMenuItem>> {
     let conn = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
-    fetch_dbus_menu_with_connection(&conn, service, path)
+    fetch_with_conn(&conn, &MenuTarget::new(service, path), FETCH_TIMEOUT_MS)
 }
 
 pub fn fetch_dbus_menu_with_prepared_submenus(
@@ -23,39 +37,34 @@ pub fn fetch_dbus_menu_with_prepared_submenus(
     path: &str,
 ) -> Option<Vec<DbusMenuItem>> {
     let conn = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
-    let _ = about_to_show_with_connection(&conn, service, path, 0);
-    let initial_items = fetch_dbus_menu_with_connection(&conn, service, path)?;
+    let target = MenuTarget::new(service, path);
+    let _ = about_to_show_with_connection(&conn, &target, 0);
+    let initial_items = fetch_with_conn(&conn, &target, FETCH_TIMEOUT_MS)?;
 
     let mut submenu_ids = Vec::new();
     collect_submenu_ids(&initial_items, &mut submenu_ids);
     for item_id in submenu_ids.into_iter().take(SUBMENU_PREPARE_LIMIT) {
-        let _ = about_to_show_with_connection(&conn, service, path, item_id);
+        let _ = about_to_show_with_connection(&conn, &target, item_id);
     }
 
-    fetch_dbus_menu_with_connection(&conn, service, path).or(Some(initial_items))
+    fetch_with_conn(&conn, &target, FETCH_TIMEOUT_MS).or(Some(initial_items))
 }
 
 pub(super) fn probe_dbus_menu(service: &str, path: &str) -> Option<Vec<DbusMenuItem>> {
     let conn = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
-    let reply = get_layout(&conn, service, path, PROBE_TIMEOUT_MS)?;
-    parse_layout_reply(&reply)
+    fetch_with_conn(&conn, &MenuTarget::new(service, path), PROBE_TIMEOUT_MS)
 }
 
-fn fetch_dbus_menu_with_connection(
+fn fetch_with_conn(
     conn: &gio::DBusConnection,
-    service: &str,
-    path: &str,
-) -> Option<Vec<DbusMenuItem>> {
-    let reply = get_layout(conn, service, path, FETCH_TIMEOUT_MS)?;
-    parse_layout_reply(&reply)
-}
-
-fn get_layout(
-    conn: &gio::DBusConnection,
-    service: &str,
-    path: &str,
+    target: &MenuTarget,
     timeout_ms: i32,
-) -> Option<Variant> {
+) -> Option<Vec<DbusMenuItem>> {
+    let reply = get_layout(conn, target, timeout_ms)?;
+    parse_layout_reply(&reply)
+}
+
+fn get_layout(conn: &gio::DBusConnection, target: &MenuTarget, timeout_ms: i32) -> Option<Variant> {
     let params = Variant::from((
         0i32,
         -1i32,
@@ -71,8 +80,8 @@ fn get_layout(
     ));
 
     conn.call_sync(
-        Some(service),
-        path,
+        Some(&target.service),
+        &target.path,
         "com.canonical.dbusmenu",
         "GetLayout",
         Some(&params),
@@ -121,14 +130,13 @@ pub fn activate_app_menu_item(
 
 fn about_to_show_with_connection(
     conn: &gio::DBusConnection,
-    service: &str,
-    path: &str,
+    target: &MenuTarget,
     item_id: i32,
 ) -> bool {
     let params = Variant::from((item_id,));
     conn.call_sync(
-        Some(service),
-        path,
+        Some(&target.service),
+        &target.path,
         "com.canonical.dbusmenu",
         "AboutToShow",
         Some(&params),
@@ -150,8 +158,7 @@ fn collect_submenu_ids(items: &[DbusMenuItem], ids: &mut Vec<i32>) {
 }
 
 pub fn activate_dbus_menu_item(service: &str, path: &str, item_id: i32) {
-    let service = service.to_string();
-    let path = path.to_string();
+    let target = MenuTarget::new(service, path);
 
     std::thread::spawn(move || {
         if let Ok(conn) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) {
@@ -159,8 +166,8 @@ pub fn activate_dbus_menu_item(service: &str, path: &str, item_id: i32) {
             let params = Variant::from((item_id, "clicked", empty_val, 0u32));
 
             let _ = conn.call_sync(
-                Some(&service),
-                &path,
+                Some(&target.service),
+                &target.path,
                 "com.canonical.dbusmenu",
                 "Event",
                 Some(&params),

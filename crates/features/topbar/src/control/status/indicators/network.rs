@@ -1,4 +1,3 @@
-
 use gtk4::glib;
 use gtk4::prelude::*;
 use services::system::{get_active_network_info, ActiveNetworkType};

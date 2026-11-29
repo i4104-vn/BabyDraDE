@@ -1,4 +1,3 @@
-
 use std::sync::{Arc, Mutex};
 
 use common::ShortcutTarget;
@@ -11,7 +10,6 @@ use crate::shared::ports::LoadGesturePolicy;
 pub(crate) use crate::modules::wayland::clipboard::ClipboardState;
 pub(crate) use crate::modules::wayland::WaylandRuntime;
 pub(crate) use crate::modules::window::WindowRegistry;
-
 
 use std::collections::HashSet;
 use std::time::Instant;
@@ -62,7 +60,6 @@ impl InputState {
     }
 }
 
-
 pub(crate) use state::OverlayState;
 
 mod state {
@@ -84,7 +81,6 @@ mod state {
         }
     }
 }
-
 
 use crate::modules::blur::BlurEngine;
 

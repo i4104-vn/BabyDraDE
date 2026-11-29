@@ -1,4 +1,3 @@
-
 use smithay::utils::{Physical, Rectangle};
 
 pub(crate) fn project_rect_to_gl(

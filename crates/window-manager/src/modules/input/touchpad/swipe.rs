@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::input::{GestureBeginEvent, GestureEndEvent, InputBackend},
     input::pointer::{GestureSwipeBeginEvent, GestureSwipeEndEvent, GestureSwipeUpdateEvent},

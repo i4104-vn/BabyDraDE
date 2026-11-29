@@ -1,4 +1,3 @@
-
 use std::collections::HashMap;
 use std::io::{self, ErrorKind, Write};
 use std::sync::atomic::AtomicBool;

@@ -1,4 +1,3 @@
-
 use crate::components::overlay::popover::popup_fit_below;
 use gtk4::prelude::*;
 use gtk4::{Box, Label, Orientation, Popover, PositionType, Widget};

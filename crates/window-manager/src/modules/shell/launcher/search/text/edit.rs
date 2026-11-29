@@ -1,4 +1,3 @@
-
 use super::words::{byte_at, word_end, word_start};
 use super::SearchText;
 use crate::shared::ports::{CaretSelection, CaretUnit};

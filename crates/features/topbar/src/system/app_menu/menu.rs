@@ -1,4 +1,3 @@
-
 use gtk4::Button;
 use services::protocol::WindowAction;
 use services::system::{close_window_by_app, get_app_display_name, ActiveWindowInfo};

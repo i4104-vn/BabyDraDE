@@ -1,4 +1,3 @@
-
 use common::Action;
 use smithay::{
     desktop::Window,

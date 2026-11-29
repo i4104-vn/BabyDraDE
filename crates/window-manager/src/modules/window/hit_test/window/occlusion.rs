@@ -1,4 +1,3 @@
-
 use smithay::{
     desktop::{Window, WindowSurfaceType},
     utils::{Logical, Point},

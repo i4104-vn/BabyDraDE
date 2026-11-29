@@ -1,8 +1,13 @@
+use cursor_icon::CursorIcon;
 
 use std::fs;
 
-mod png {
+use self::png::parse_png;
+use super::reader::{cursor_theme_search_paths, valid_theme_name};
+use super::xcursor::parse_xcursor;
+use super::CursorImage;
 
+mod png {
     use super::CursorImage;
 
     pub(super) fn parse_png(bytes: &[u8], hotspot_x: u32, hotspot_y: u32) -> Option<CursorImage> {
@@ -60,16 +65,14 @@ mod png {
     }
 }
 
-use cursor_icon::CursorIcon;
-
-use super::{
-    reader::{cursor_theme_search_paths, valid_theme_name},
-    xcursor::parse_xcursor,
-    CursorImage,
-};
-use png::parse_png;
-
 const MAX_INHERIT_DEPTH: usize = 8;
+
+#[derive(Debug, Clone, Copy)]
+struct CursorRenderContext {
+    size: u32,
+    hotspot_x: u32,
+    hotspot_y: u32,
+}
 
 pub fn load_cursor_image(
     theme: &str,
@@ -87,6 +90,11 @@ pub fn load_cursor_icon(
     hotspot_x: u32,
     hotspot_y: u32,
 ) -> Option<CursorImage> {
+    let context = CursorRenderContext {
+        size,
+        hotspot_x,
+        hotspot_y,
+    };
     let theme = theme.trim();
     if !valid_theme_name(theme) {
         return None;
@@ -104,7 +112,7 @@ pub fn load_cursor_icon(
         }
         visited.push(name.clone());
 
-        if let Some(image) = load_from_theme(&name, &names, size, hotspot_x, hotspot_y) {
+        if let Some(image) = load_from_theme(&name, &names, &context) {
             return Some(image);
         }
 
@@ -122,9 +130,7 @@ pub fn load_cursor_icon(
 fn load_from_theme(
     theme: &str,
     names: &[&str],
-    size: u32,
-    hotspot_x: u32,
-    hotspot_y: u32,
+    context: &CursorRenderContext,
 ) -> Option<CursorImage> {
     if !valid_theme_name(theme) {
         return None;
@@ -137,14 +143,14 @@ fn load_from_theme(
         for name in names {
             let xcursor_path = dir.join(name);
             if let Ok(bytes) = fs::read(&xcursor_path) {
-                if let Some(image) = parse_xcursor(&bytes, size) {
+                if let Some(image) = parse_xcursor(&bytes, context.size) {
                     return Some(image);
                 }
             }
 
             let png_path = dir.join(format!("{name}.png"));
             if let Ok(bytes) = fs::read(&png_path) {
-                if let Some(image) = parse_png(&bytes, hotspot_x, hotspot_y) {
+                if let Some(image) = parse_png(&bytes, context.hotspot_x, context.hotspot_y) {
                     return Some(image);
                 }
             }

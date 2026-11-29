@@ -1,14 +1,15 @@
-
 use std::time::{Duration, Instant};
 
-use crate::system::window::active::{fallback_probe_due, parse_wlrctl_line, throttle_due};
+use crate::system::window::active::{fallback_probe_due, parse_wlrctl_line};
 use crate::system::window::get_title_app_part;
-use crate::system::window::identity::cache::{IdentityCache, IdentityKey};
-use crate::system::window::identity::catalogue::{catalogue_due, AppEntry};
+use crate::system::window::identity::cache::IdentityCache;
+use crate::system::window::identity::catalogue::AppEntry;
 use crate::system::window::identity::process::app_name_from_cmdline_bytes;
 use crate::system::window::identity::resolve::{
     entry_for_executable_hints, find_by_executable, resolve_identity, WindowIdentity,
 };
+use crate::system::window::identity::WindowContext;
+use crate::system::window::refresh_due;
 
 fn entry(id: &str, name: &str, executable: &str, visible: bool) -> AppEntry {
     AppEntry {
@@ -42,12 +43,8 @@ fn catalog() -> Vec<AppEntry> {
 
 #[test]
 fn process_entry_beats_title_and_app_id() {
-    let identity = resolve_identity(
-        &catalog(),
-        "chromium",
-        "main.rs - Chromium Browser",
-        Some("/opt/beta/beta"),
-    );
+    let context = WindowContext::new("chromium", "main.rs - Chromium Browser", None);
+    let identity = resolve_identity(&catalog(), &context, Some("/opt/beta/beta"));
     assert_eq!(identity.name, "Beta Editor");
     assert_eq!(
         identity.candidates.first().map(String::as_str),
@@ -58,21 +55,17 @@ fn process_entry_beats_title_and_app_id() {
 
 #[test]
 fn title_cannot_override_a_matching_process_entry() {
-    let identity = resolve_identity(
-        &catalog(),
-        "chromium",
-        "Some page - Chromium",
-        Some("/usr/bin/antigravity-ide"),
-    );
+    let context = WindowContext::new("chromium", "Some page - Chromium", None);
+    let identity = resolve_identity(&catalog(), &context, Some("/usr/bin/antigravity-ide"));
     assert_eq!(identity.name, "Antigravity IDE");
 }
 
 #[test]
 fn url_handler_suffix_is_never_injected() {
+    let context = WindowContext::new("antigravity-ide", "notes.md - URL Handler", None);
     let identity = resolve_identity(
         &catalog(),
-        "antigravity-ide",
-        "notes.md - URL Handler",
+        &context,
         Some("/opt/antigravity-ide/antigravity-ide"),
     );
     assert_eq!(identity.name, "Antigravity IDE");
@@ -85,13 +78,15 @@ fn url_handler_suffix_is_never_injected() {
 
 #[test]
 fn exact_installed_name_is_preserved_verbatim() {
-    let identity = resolve_identity(&catalog(), "", "", Some("/usr/bin/odd-casing"));
+    let context = WindowContext::new("", "", None);
+    let identity = resolve_identity(&catalog(), &context, Some("/usr/bin/odd-casing"));
     assert_eq!(identity.name, "bEtA   editor!");
 }
 
 #[test]
 fn app_id_fallback_uses_exact_entry_name() {
-    let identity = resolve_identity(&catalog(), "beta.desktop", "untitled", None);
+    let context = WindowContext::new("beta.desktop", "untitled", None);
+    let identity = resolve_identity(&catalog(), &context, None);
     assert_eq!(identity.name, "Beta Editor");
 }
 
@@ -99,24 +94,31 @@ fn app_id_fallback_uses_exact_entry_name() {
 fn title_fallback_only_matches_the_whole_title() {
     let apps = catalog();
     assert_eq!(
-        resolve_identity(&apps, "", "Beta Editor", None).name,
+        resolve_identity(&apps, &WindowContext::new("", "Beta Editor", None), None).name,
         "Beta Editor"
     );
     assert_eq!(
-        resolve_identity(&apps, "", "main.rs - Beta Editor", None).name,
+        resolve_identity(
+            &apps,
+            &WindowContext::new("", "main.rs - Beta Editor", None),
+            None
+        )
+        .name,
         "main.rs - Beta Editor"
     );
 }
 
 #[test]
 fn unknown_app_keeps_raw_id_without_capitalising() {
-    let identity = resolve_identity(&catalog(), "org.example.gamma", "user@host: ~", None);
+    let context = WindowContext::new("org.example.gamma", "user@host: ~", None);
+    let identity = resolve_identity(&catalog(), &context, None);
     assert_eq!(identity.name, "org.example.gamma");
 }
 
 #[test]
 fn empty_id_uses_raw_title() {
-    let identity = resolve_identity(&catalog(), "", "Some Raw Title", None);
+    let context = WindowContext::new("", "Some Raw Title", None);
+    let identity = resolve_identity(&catalog(), &context, None);
     assert_eq!(identity.name, "Some Raw Title");
     assert_eq!(identity.desktop_entry_id, None);
 }
@@ -164,12 +166,9 @@ fn executable_hints_skip_proc_self_exe_alias() {
 fn identity_cache_serves_fresh_hits_and_expires() {
     let now = Instant::now();
     let ttl = Duration::from_secs(2);
-    let key = IdentityKey {
-        app_id: "beta".to_string(),
-        title: "doc".to_string(),
-        process_id: Some(42),
-    };
-    let identity = resolve_identity(&catalog(), "beta", "doc", None);
+    let key = WindowContext::new("beta", "doc", Some(42));
+    let context = WindowContext::new("beta", "doc", None);
+    let identity = resolve_identity(&catalog(), &context, None);
     let mut cache = IdentityCache::default();
     assert_eq!(cache.get(&key, now, ttl), None);
     cache.insert(key.clone(), identity.clone(), now, ttl, 2);
@@ -183,11 +182,7 @@ fn identity_cache_is_bounded() {
     let ttl = Duration::from_secs(2);
     let mut cache = IdentityCache::default();
     for pid in 1..=4u32 {
-        let key = IdentityKey {
-            app_id: String::new(),
-            title: String::new(),
-            process_id: Some(pid),
-        };
+        let key = WindowContext::new("", "", Some(pid));
         cache.insert(
             key,
             WindowIdentity {
@@ -217,10 +212,10 @@ fn cmdline_parser_extracts_executable_basename() {
 fn fallback_throttle_waits_between_probes() {
     let now = Instant::now();
     let interval = Duration::from_secs(1);
-    assert!(throttle_due(None, now, interval));
-    assert!(!throttle_due(Some(now), now + interval / 2, interval));
-    assert!(throttle_due(Some(now), now + interval, interval));
-    assert!(!throttle_due(Some(now + interval), now, interval));
+    assert!(refresh_due(None, now, interval));
+    assert!(!refresh_due(Some(now), now + interval / 2, interval));
+    assert!(refresh_due(Some(now), now + interval, interval));
+    assert!(!refresh_due(Some(now + interval), now, interval));
 }
 
 #[test]
@@ -263,9 +258,9 @@ fn fallback_probe_never_duplicates_work() {
 fn catalogue_refresh_uses_its_ttl() {
     let now = Instant::now();
     let ttl = Duration::from_secs(30);
-    assert!(catalogue_due(None, now, ttl));
-    assert!(!catalogue_due(Some(now), now + ttl / 2, ttl));
-    assert!(catalogue_due(Some(now), now + ttl, ttl));
+    assert!(refresh_due(None, now, ttl));
+    assert!(!refresh_due(Some(now), now + ttl / 2, ttl));
+    assert!(refresh_due(Some(now), now + ttl, ttl));
 }
 
 #[test]

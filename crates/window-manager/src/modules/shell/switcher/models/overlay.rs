@@ -1,4 +1,3 @@
-
 use std::time::Instant;
 
 use smithay::backend::renderer::element::memory::MemoryRenderBuffer;

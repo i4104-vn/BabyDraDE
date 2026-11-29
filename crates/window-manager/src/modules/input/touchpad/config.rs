@@ -1,4 +1,3 @@
-
 use self::models::TouchpadConfig;
 use smithay::reexports::input::ClickMethod;
 use tracing::{debug, info, warn};

@@ -1,11 +1,10 @@
-
+use services::config::{load_display_config_from, models::DisplayConfig};
 use std::{
     path::{Path, PathBuf},
     time::SystemTime,
 };
 
-use services::config::{load_display_config_from, models::DisplayConfig};
-
+/// Finds the most recently modified readable display configuration across user homes.
 pub(super) fn find_config() -> Option<PathBuf> {
     let mut candidates = Vec::new();
     if let Some(user) = crate::widgets::get_last_user() {

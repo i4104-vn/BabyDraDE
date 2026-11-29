@@ -1,4 +1,3 @@
-
 pub(crate) mod gesture_state;
 pub(crate) mod overlay;
 

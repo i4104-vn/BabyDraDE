@@ -1,4 +1,3 @@
-
 pub const DARK_CSS: &str = concat!(
     include_str!("../../assets/styles/babydrade/dark.css"),
     "\n",

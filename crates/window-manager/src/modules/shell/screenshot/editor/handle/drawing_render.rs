@@ -1,4 +1,3 @@
-
 use crate::modules::shell::screenshot::editor::models::Drawing;
 use gtk4::gdk::prelude::GdkCairoContextExt;
 

@@ -1,4 +1,3 @@
-
 use serde::{Deserialize, Serialize};
 
 fn default_blur_radius() -> f32 {

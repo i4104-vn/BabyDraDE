@@ -1,22 +1,22 @@
-
 use smithay::{
     backend::input::{
         InputBackend, TouchCancelEvent, TouchDownEvent, TouchFrameEvent, TouchMotionEvent,
         TouchUpEvent,
     },
-    desktop::{layer_map_for_output, PopupManager, Window},
     input::touch::{DownEvent, MotionEvent, UpEvent},
-    utils::{Serial, SERIAL_COUNTER},
+    utils::SERIAL_COUNTER,
 };
 
 use common::Action;
 
+use crate::modules::input::dispatch::{dismiss_popups, raise_and_focus};
 use crate::modules::input::{
     touch::drag, transform_absolute_position, InputContext, MoveState, ResizeState,
 };
 
 use super::{gesture_state, overlay};
 
+/// Starts a contact, updates focus, and routes it to an overlay, window action, or client surface.
 pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
     state: &mut impl InputContext,
     event: T,
@@ -38,7 +38,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
     let serial = SERIAL_COUNTER.next_serial();
 
     if let Some((window, loc, edge)) = state.window_border_under(position) {
-        raise_and_focus(state, &window, serial);
+        raise_and_focus(state, &window, serial, false);
         state.update_active_window(Some(&window));
         let size = window.geometry().size;
         *state.resize_state_mut() = Some(ResizeState {
@@ -54,7 +54,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
 
     if let Some((window, location)) = state.window_under(position) {
         dismiss_popups(state);
-        raise_and_focus(state, &window, serial);
+        raise_and_focus(state, &window, serial, false);
         state.update_active_window(Some(&window));
 
         if let Some(action) = state.titlebar_action(&window, location, position) {
@@ -119,33 +119,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
     state.touch_frame();
 }
 
-fn raise_and_focus(state: &mut impl InputContext, window: &Window, serial: Serial) {
-    state.space_mut().raise_element(window, true);
-    state.raise_window(window);
-    if let Some(toplevel) = window.toplevel() {
-        state.set_keyboard_focus(Some(toplevel.wl_surface().clone()), serial);
-        state.space().elements().for_each(|w| {
-            let active = w == window;
-            w.set_activated(active);
-            if let Some(top) = w.toplevel() {
-                top.send_pending_configure();
-            }
-        });
-    }
-}
-
-fn dismiss_popups(state: &impl InputContext) {
-    for output in state.space().outputs() {
-        let layer_map = layer_map_for_output(output);
-        for layer in layer_map.layers() {
-            let surface = layer.wl_surface();
-            for (popup, _) in PopupManager::popups_for_surface(surface) {
-                let _ = PopupManager::dismiss_popup(surface, &popup);
-            }
-        }
-    }
-}
-
+/// Tracks motion and forwards it through overlay, resize, drag, or the focused client surface.
 pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
     state: &mut impl InputContext,
     event: T,
@@ -183,6 +157,7 @@ pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
     state.touch_frame();
 }
 
+/// Ends a contact, finalizing gestures when no contacts remain, then forwards the release.
 pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
     state: &mut impl InputContext,
     event: T,
@@ -208,6 +183,7 @@ pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
     state.touch_frame();
 }
 
+/// Cancels a contact and finalizes gestures when it was the last active one.
 pub(crate) fn handle_touch_cancel<B: InputBackend, T: TouchCancelEvent<B>>(
     state: &mut impl InputContext,
     event: T,
@@ -226,6 +202,7 @@ pub(crate) fn handle_touch_cancel<B: InputBackend, T: TouchCancelEvent<B>>(
     state.touch_frame();
 }
 
+/// Marks the end of a batch of touch events.
 pub(crate) fn handle_touch_frame<B: InputBackend, T: TouchFrameEvent<B>>(
     state: &mut impl InputContext,
     _event: T,

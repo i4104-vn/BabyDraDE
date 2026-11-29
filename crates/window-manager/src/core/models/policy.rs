@@ -1,4 +1,3 @@
-
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct GesturePolicy {
     pub(crate) swipe_threshold: f64,

@@ -1,4 +1,3 @@
-
 use gtk4::prelude::*;
 use std::process::Command;
 use std::rc::Rc;

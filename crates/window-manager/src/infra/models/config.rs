@@ -1,4 +1,3 @@
-
 use std::cell::RefMut;
 
 use smithay::backend::{

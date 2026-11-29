@@ -1,6 +1,5 @@
-
 mod atspi;
-mod discovery;
+pub(crate) mod discovery;
 mod fetch;
 mod models;
 mod parse;

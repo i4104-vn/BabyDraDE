@@ -1,4 +1,3 @@
-
 mod compositor;
 mod delegates;
 mod layer_shell;

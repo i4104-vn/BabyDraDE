@@ -1,12 +1,13 @@
+use std::collections::BTreeSet;
+use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
+
+use self::watcher::run;
 
 mod discovery;
 mod items;
 mod registration;
 mod watcher;
-
-use std::collections::BTreeSet;
-use std::sync::{Mutex, OnceLock};
-use std::time::Duration;
 
 pub(super) const ITEM_IFACE: &str = "org.kde.StatusNotifierItem";
 
@@ -56,8 +57,6 @@ pub(super) fn snapshot() -> &'static Mutex<Vec<TrayItem>> {
     SNAPSHOT.get_or_init(|| Mutex::new(Vec::new()))
 }
 
-pub(super) use watcher::run;
-
 pub fn start_tray_host() {
     static STARTED: OnceLock<()> = OnceLock::new();
     STARTED.get_or_init(|| {
@@ -79,6 +78,7 @@ pub fn get_tray_items() -> Vec<TrayItem> {
         .unwrap_or_default()
 }
 
+/// Sends an activation or context-menu request for a tray item in a background thread.
 pub fn activate_item(item: &TrayItem, x: i32, y: i32, button: u32) {
     let service = item.service.clone();
     let path = item.path.clone();

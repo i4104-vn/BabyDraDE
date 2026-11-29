@@ -1,12 +1,10 @@
-
 use smithay::wayland::shell::wlr_layer::Layer;
 
+use crate::modules::input::dispatch::dismiss_popups;
+use crate::modules::input::pointer::button::ButtonContext;
 use crate::modules::input::InputContext;
 
-use crate::modules::input::pointer::button::ButtonContext;
-
 use super::super::focus;
-use super::shared;
 
 pub(super) fn handle<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     let clicked_layer = ctx.state.layer_under(ctx.state.pointer_location());
@@ -19,7 +17,7 @@ pub(super) fn handle<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     focus::refresh(ctx);
 
     if !is_top_or_overlay {
-        shared::dismiss_popups(ctx);
+        dismiss_popups(&*ctx.state);
 
         ctx.state.space().elements().for_each(|window| {
             window.set_activated(false);

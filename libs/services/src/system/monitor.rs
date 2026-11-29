@@ -1,4 +1,3 @@
-
 use super::SystemService;
 
 const MIB_PER_GIB: f64 = 1024.0;

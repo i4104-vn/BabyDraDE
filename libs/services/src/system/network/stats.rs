@@ -16,15 +16,15 @@ pub struct InterfaceStats {
 pub struct NetworkInfo {
     pub total_rx_bytes: u64,
     pub total_tx_bytes: u64,
-    pub rx_speed_bps: f32, 
-    pub tx_speed_bps: f32, 
+    pub rx_speed_bps: f32,
+    pub tx_speed_bps: f32,
     pub interfaces: Vec<InterfaceStats>,
 }
 
 #[derive(Debug, Clone)]
 pub struct NetworkReader {
     last_read_time: Option<Instant>,
-    last_totals: Option<(u64, u64)>, 
+    last_totals: Option<(u64, u64)>,
 }
 
 impl Default for NetworkReader {

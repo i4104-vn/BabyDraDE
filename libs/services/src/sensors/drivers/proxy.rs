@@ -1,4 +1,3 @@
-
 use gio::glib::Variant;
 
 use crate::sensors::Gravity;

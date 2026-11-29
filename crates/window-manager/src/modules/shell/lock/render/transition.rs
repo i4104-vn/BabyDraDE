@@ -1,4 +1,3 @@
-
 use animation::{Easing, Tween};
 use gtk4::prelude::*;
 use std::cell::Cell;

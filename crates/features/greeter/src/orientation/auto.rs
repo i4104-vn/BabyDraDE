@@ -1,9 +1,7 @@
-
-use std::{cell::RefCell, collections::HashMap, error::Error, rc::Rc};
-
 use services::sensors::rotation::{
     DriverFactory, DriverSelection, RotationDriver, RotationTracker, RotationWorker,
 };
+use std::{cell::RefCell, collections::HashMap, error::Error, rc::Rc};
 use wayland_client::protocol::wl_output::Transform;
 
 use super::outputs::{connect_outputs, OutputConnection};
@@ -27,6 +25,7 @@ impl RotationSession {
         })
     }
 
+    /// Applies the latest gravity delta to every output when the driver has new data.
     fn poll(&mut self) {
         let _ = self.outputs.queue.dispatch_pending(&mut self.outputs.state);
         let Some(gravity) = self.driver.read() else {
@@ -60,6 +59,7 @@ impl RotationSession {
     }
 }
 
+/// Starts a periodic auto-rotation loop when an accelerometer driver is available.
 pub(super) fn start_auto_rotate() {
     let manager = DriverFactory::with_builtins().create(DriverSelection::Auto);
     if manager.name() == "none" {

@@ -1,4 +1,3 @@
-
 use std::collections::HashMap;
 
 use smithay::backend::renderer::element::Id;

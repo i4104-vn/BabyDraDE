@@ -1,4 +1,3 @@
-
 pub(crate) use crate::modules::wayland::models::ClipboardState;
 
 pub(crate) mod policy {

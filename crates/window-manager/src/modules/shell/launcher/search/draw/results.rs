@@ -1,4 +1,3 @@
-
 use super::badge::draw_badge;
 use super::*;
 

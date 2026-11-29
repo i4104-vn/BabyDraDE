@@ -1,4 +1,3 @@
-
 use smithay::{
     backend::renderer::element::Id,
     utils::{Physical, Rectangle},

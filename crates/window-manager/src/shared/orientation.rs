@@ -1,4 +1,3 @@
-
 use services::config::{load_display_config, models::MonitorOrientation};
 use smithay::utils::Transform;
 

@@ -1,4 +1,3 @@
-
 use serde::{Deserialize, Serialize};
 
 const FCITX5_COMMAND: &str = "if pgrep -x fcitx5 >/dev/null 2>&1 && command -v dbus-run-session >/dev/null 2>&1; then exec dbus-run-session -- fcitx5; else exec fcitx5; fi";

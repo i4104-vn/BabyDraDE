@@ -1,4 +1,3 @@
-
 use std::time::Duration;
 
 use animation_gtk::slide_in;
@@ -30,46 +29,34 @@ fn other_popover_open(capsule: &gtk4::Box, current: &gtk4::Popover) -> bool {
     false
 }
 
-pub(super) fn slide(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4::Box, ms: u64) {
-    let box_slide = content.clone();
+/// Wires popover map/unmap handling: slide-in animation, capsule CSS state and, for modal
+/// popovers, keyboard mode and deferred focus.
+pub(super) fn configure(
+    popover: &gtk4::Popover,
+    capsule: &gtk4::Box,
+    content: &gtk4::Box,
+    ms: u64,
+    modal: bool,
+) {
+    let content_map = content.clone();
     let capsule_map = capsule.clone();
+    let focus_popover = modal.then(|| popover.clone());
     popover.connect_map(move |_| {
         capsule_map.add_css_class("popover-open");
-        slide_in(
-            box_slide.upcast_ref(),
-            animation_gtk::SlideDirection::Down,
-            15,
-            ms,
-        );
-    });
-
-    let capsule_unmap = capsule.clone();
-    popover.connect_unmap(move |popover| {
-        if !other_popover_open(&capsule_unmap, popover) {
-            capsule_unmap.remove_css_class("popover-open");
+        if let Some(focus_popover) = &focus_popover {
+            set_layer_keyboard_mode(focus_popover, KeyboardMode::OnDemand);
+            let focus_box = content_map.clone();
+            let focus_popover_c = focus_popover.clone();
+            gtk4::glib::timeout_add_local_once(Duration::from_millis(40), move || {
+                if !focus_popover_c.is_visible() {
+                    return;
+                }
+                focus_popover_c.grab_focus();
+                focus_box.grab_focus();
+            });
         }
-    });
-}
-
-pub(super) fn modal(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4::Box, ms: u64) {
-    let box_focus = content.clone();
-    let box_slide = content.clone();
-    let capsule_map = capsule.clone();
-    let pop_focus = popover.clone();
-    popover.connect_map(move |_| {
-        capsule_map.add_css_class("popover-open");
-        set_layer_keyboard_mode(&pop_focus, KeyboardMode::OnDemand);
-        let focus_box = box_focus.clone();
-        let focus_popover = pop_focus.clone();
-        gtk4::glib::timeout_add_local_once(Duration::from_millis(40), move || {
-            if !focus_popover.is_visible() {
-                return;
-            }
-            focus_popover.grab_focus();
-            focus_box.grab_focus();
-        });
         slide_in(
-            box_slide.upcast_ref(),
+            content_map.upcast_ref(),
             animation_gtk::SlideDirection::Down,
             15,
             ms,
@@ -82,11 +69,13 @@ pub(super) fn modal(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4
         if !other_open {
             capsule_unmap.remove_css_class("popover-open");
         }
-        let mode = if other_open {
-            KeyboardMode::OnDemand
-        } else {
-            KeyboardMode::None
-        };
-        set_layer_keyboard_mode(&capsule_unmap, mode);
+        if modal {
+            let mode = if other_open {
+                KeyboardMode::OnDemand
+            } else {
+                KeyboardMode::None
+            };
+            set_layer_keyboard_mode(&capsule_unmap, mode);
+        }
     });
 }

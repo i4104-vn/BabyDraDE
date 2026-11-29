@@ -9,6 +9,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use self::render::WallpaperRenderContext;
+
 #[derive(Clone)]
 pub struct WallpaperFreeze(Rc<dyn Fn(bool)>);
 
@@ -22,6 +24,7 @@ fn needs_apply(ready: bool, current: &Option<PathBuf>, next: &Option<PathBuf>) -
     !ready || current != next
 }
 
+/// Builds the wallpaper drawing area and wires its draw, tick, and reload callbacks.
 pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
     let container = gtk4::Overlay::new();
     container.set_hexpand(true);
@@ -57,7 +60,11 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         }
         let path_ref = path_for_draw.borrow();
         if !prepared_for_draw.get() {
-            render::prepare_wallpaper_background(width as f64, height as f64, path_ref.as_deref());
+            render::prepare_wallpaper_background(WallpaperRenderContext {
+                width: width as f64,
+                height: height as f64,
+                wallpaper_path: path_ref.as_deref(),
+            });
             prepared_for_draw.set(true);
             tween_for_draw.set(Some(Tween::new(
                 0.0,
@@ -83,9 +90,11 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         let progress = progress_for_draw.get();
         render::render_wallpaper_reveal(
             cr,
-            width as f64,
-            height as f64,
-            path_ref.as_deref(),
+            WallpaperRenderContext {
+                width: width as f64,
+                height: height as f64,
+                wallpaper_path: path_ref.as_deref(),
+            },
             center,
             progress,
         );
