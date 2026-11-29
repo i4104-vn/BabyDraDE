@@ -81,17 +81,8 @@ pub fn create_right_section(
     let cal_slot = Rc::new(RefCell::new(None));
     let tray = tray::TrayController::new(window);
     let status = status::create_status_icons(&app, cc_slot, cal_slot);
-    let spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    spacer.set_hexpand(true);
-    container.append(&spacer);
     container.append(tray.widget());
     container.append(&status.widget);
-    let reserved = tray.reserved_width();
-    let actual = tray.compact_width();
-    tray.widget().set_width_request(reserved);
-    let (_, natural_w, _, _) = container.measure(gtk4::Orientation::Horizontal, -1);
-    tray.widget().set_width_request(actual);
-    container.set_width_request(natural_w.max(1));
     let _coordinator = layout::LayoutCoordinator::new(
         tray,
         container.clone(),

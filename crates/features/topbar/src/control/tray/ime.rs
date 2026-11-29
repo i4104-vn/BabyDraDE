@@ -31,32 +31,68 @@ fn label_text(state: &ImeState) -> &'static str {
     }
 }
 
-fn build_ime_menu(button: &gtk4::Button, state: &ImeState) -> ContextMenu {
+fn apply_local_state(
+    state: &Rc<RefCell<ImeState>>,
+    label: &gtk4::Label,
+    language: &str,
+    method: Option<&str>,
+) {
+    {
+        let mut current = state.borrow_mut();
+        current.language = language.to_string();
+        if let Some(method) = method {
+            current.method = method.to_string();
+        }
+    }
+    label.set_text(label_text(&state.borrow()));
+}
+
+fn build_ime_menu(
+    button: &gtk4::Button,
+    state: &ImeState,
+    local: &Rc<RefCell<ImeState>>,
+    label: &gtk4::Label,
+) -> ContextMenu {
     let vietnamese = state.language == "vi";
     let telex = state.method == "telex";
-    let english = if vietnamese { "✓ English" } else { "English" };
-    let vietnamese_entry = if vietnamese {
+    let english = if vietnamese { "English" } else { "✓ English" };
+    let vietnamese_item = if vietnamese {
         "✓ Tiếng Việt"
     } else {
         "Tiếng Việt"
     };
-    let telex_entry = if telex { "✓ Telex" } else { "Telex" };
-    let vni_entry = if telex { "VNI" } else { "✓ VNI" };
+    let telex_item = if telex { "✓ Telex" } else { "Telex" };
+    let vni_item = if telex { "VNI" } else { "✓ VNI" };
+
+    let en_state = local.clone();
+    let en_label = label.clone();
+    let vi_state = local.clone();
+    let vi_label = label.clone();
+    let telex_state = local.clone();
+    let telex_label = label.clone();
+    let vni_state = local.clone();
+    let vni_label = label.clone();
 
     ContextMenu::new(button)
         .with_position(PositionType::Bottom)
-        .item(english, "", || crate::bridge::ime_set_language("en"))
-        .item(vietnamese_entry, "", || {
-            crate::bridge::ime_set_language("vi")
+        .item(english, "", move || {
+            crate::bridge::ime_set_language("en");
+            apply_local_state(&en_state, &en_label, "en", None);
         })
-        .submenu(vietnamese_entry, None, move |menu| {
-            menu.item(telex_entry, "", || {
+        .item(vietnamese_item, "", move || {
+            crate::bridge::ime_set_language("vi");
+            apply_local_state(&vi_state, &vi_label, "vi", None);
+        })
+        .submenu("Kiểu gõ", None, move |menu| {
+            menu.item(telex_item, "", move || {
                 crate::bridge::ime_set_language("vi");
                 crate::bridge::ime_set_method("telex");
+                apply_local_state(&telex_state, &telex_label, "vi", Some("telex"));
             })
-            .item(vni_entry, "", || {
+            .item(vni_item, "", move || {
                 crate::bridge::ime_set_language("vi");
                 crate::bridge::ime_set_method("vni");
+                apply_local_state(&vni_state, &vni_label, "vi", Some("vni"));
             })
         })
 }
@@ -77,6 +113,7 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
 
     let press_button = button.clone();
     let press_state = state.clone();
+    let press_label = label.clone();
     let press_menu = open_menu.clone();
     let gesture = gtk4::GestureClick::new();
     gesture.set_button(1);
@@ -84,7 +121,12 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
         if let Some(previous) = press_menu.borrow_mut().take() {
             previous.popdown();
         }
-        let menu = build_ime_menu(&press_button, &press_state.borrow());
+        let menu = build_ime_menu(
+            &press_button,
+            &press_state.borrow(),
+            &press_state,
+            &press_label,
+        );
         menu.widget().set_halign(gtk4::Align::End);
         menu.popup();
         menu.widget().set_halign(gtk4::Align::End);
@@ -94,8 +136,6 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
 
     let poll_label = label.clone();
     let poll_state = state.clone();
-    let poll_menu = open_menu.clone();
-    let poll_button = button.clone();
     glib::timeout_add_local(Duration::from_millis(POLL_INTERVAL_MS), move || {
         let mut changed = false;
         for event in crate::bridge::poll_ime_events() {
@@ -110,18 +150,6 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
         }
         if changed {
             poll_label.set_text(label_text(&poll_state.borrow()));
-            let mut slot = poll_menu.borrow_mut();
-            if let Some(menu) = slot.take() {
-                let was_open = menu.widget().is_visible();
-                menu.popdown();
-                if was_open {
-                    let refreshed = build_ime_menu(&poll_button, &poll_state.borrow());
-                    refreshed.widget().set_halign(gtk4::Align::End);
-                    refreshed.popup();
-                    refreshed.widget().set_halign(gtk4::Align::End);
-                    *slot = Some(refreshed);
-                }
-            }
         }
         glib::ControlFlow::Continue
     });

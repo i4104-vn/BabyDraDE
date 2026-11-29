@@ -11,8 +11,7 @@ use gtk4::prelude::*;
 use services::tray::{get_tray_items, TrayItem};
 
 use render::{
-    build_tray_button, build_tray_container, compact_row_width, compact_tray_items, full_row_width,
-    COMPACT_ICON_COUNT,
+    build_tray_button, build_tray_container, compact_row_width, full_row_width, COMPACT_ICON_COUNT,
 };
 
 mod ime;
@@ -23,9 +22,11 @@ mod render;
 
 mod temperature;
 
-const EXPAND_DURATION_MS: u64 = 260;
+const EXPAND_DURATION_MS: u64 = 180;
 
-const COLLAPSE_DURATION_MS: u64 = 200;
+const COLLAPSE_DURATION_MS: u64 = 150;
+
+const EXPAND_STAGGER_MS: u64 = 35;
 
 thread_local! {
     static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
@@ -51,6 +52,7 @@ pub(super) struct TrayController {
     window: gtk4::ApplicationWindow,
     snapshot: Rc<RefCell<Vec<TrayItem>>>,
     buttons: Rc<RefCell<Vec<gtk4::Button>>>,
+    icon_widths: Rc<RefCell<Vec<i32>>>,
     temperature: gtk4::Button,
     ime: gtk4::Button,
     item_count: Rc<Cell<usize>>,
@@ -76,6 +78,7 @@ impl TrayController {
             window: window.clone(),
             snapshot: Rc::new(RefCell::new(Vec::new())),
             buttons: Rc::new(RefCell::new(Vec::new())),
+            icon_widths: Rc::new(RefCell::new(Vec::new())),
             temperature,
             ime,
             item_count: Rc::new(Cell::new(0)),
@@ -91,7 +94,6 @@ impl TrayController {
         let initial_items = get_tray_items();
         controller.rebuild(&initial_items);
         let compact = controller.compact_width();
-        controller.widget.set_width_request(compact);
         controller.target_width.set(compact);
         let refresh = controller.clone();
         glib::timeout_add_local(Duration::from_millis(500), move || {
@@ -115,51 +117,89 @@ impl TrayController {
     pub(super) fn compact_width(&self) -> i32 {
         self.compact_width.get()
     }
-    pub(super) fn reserved_width(&self) -> i32 {
-        let fixed = self.temperature_width.get() + render::TRAY_CELL_SPACING + self.ime_width.get();
-        compact_row_width(COMPACT_ICON_COUNT, self.icon_width.get(), fixed)
-    }
     pub(super) fn full_width(&self) -> i32 {
         self.full_width.get()
     }
     pub(super) fn set_target_width(&self, width: i32) {
         let width = width.max(0);
-        let from = self.target_width.get();
-        if from == width {
+        let desired = self.visible_icon_count(width);
+        let current = self.visible_count.get();
+        if desired == current {
             return;
-        }
-        let expanding = width > from;
-        let visible = self.visible_icon_count(width);
-        if !expanding {
-            self.visible_count.set(visible);
-            self.apply_visible_count(visible);
         }
         let generation = self.generation.get().wrapping_add(1);
         self.generation.set(generation);
         self.target_width.set(width);
-        let buttons = self.buttons.clone();
-        let visible_count = self.visible_count.clone();
+        self.visible_count.set(desired);
+        let count = self.item_count.get();
+        let buttons = self.buttons.borrow();
+        let widths = self.icon_widths.borrow();
         let generation_state = self.generation.clone();
-        let duration = if expanding {
-            EXPAND_DURATION_MS
+        if desired > current {
+            for step in 0..desired - current {
+                let index = count.saturating_sub(desired) + step;
+                let Some(button) = buttons.get(index) else {
+                    break;
+                };
+                let button = button.clone();
+                let natural = widths
+                    .get(index)
+                    .copied()
+                    .unwrap_or(render::FALLBACK_CELL_WIDTH)
+                    .max(0);
+                let gen = generation_state.clone();
+                glib::timeout_add_local(
+                    Duration::from_millis(EXPAND_STAGGER_MS * step as u64),
+                    move || {
+                        if gen.get() != generation {
+                            return glib::ControlFlow::Break;
+                        }
+                        button.set_visible(true);
+                        button.set_width_request(0);
+                        animation_gtk::animate_width(
+                            button.upcast_ref::<gtk4::Widget>(),
+                            0,
+                            natural,
+                            EXPAND_DURATION_MS,
+                            || {},
+                        );
+                        glib::ControlFlow::Break
+                    },
+                );
+            }
         } else {
-            COLLAPSE_DURATION_MS
-        };
-        animation_gtk::animate_width(
-            self.widget.upcast_ref::<gtk4::Widget>(),
-            from,
-            width,
-            duration,
-            move || {
-                if generation_state.get() != generation {
-                    return;
+            for step in 0..current - desired {
+                let index = count.saturating_sub(current) + step;
+                let Some(button) = buttons.get(index) else {
+                    break;
+                };
+                let button = button.clone();
+                if !button.is_visible() {
+                    continue;
                 }
-                visible_count.set(visible);
-                for (index, btn) in buttons.borrow().iter().enumerate() {
-                    btn.set_visible(index < visible);
-                }
-            },
-        );
+                let natural = widths
+                    .get(index)
+                    .copied()
+                    .unwrap_or(render::FALLBACK_CELL_WIDTH)
+                    .max(0);
+                let requested = button.width_request();
+                let from = if requested > 0 { requested } else { natural };
+                let gen = generation_state.clone();
+                let finishing = button.clone();
+                animation_gtk::animate_width(
+                    button.upcast_ref::<gtk4::Widget>(),
+                    from,
+                    0,
+                    COLLAPSE_DURATION_MS,
+                    move || {
+                        if gen.get() != generation {
+                            return;
+                        }
+                        finishing.set_visible(false);
+                    },
+                );
+            }
+        }
     }
     fn visible_icon_count(&self, width: i32) -> usize {
         let count = self.item_count.get();
@@ -180,11 +220,13 @@ impl TrayController {
         ((budget / per_icon) as usize).clamp(compact_count, count)
     }
     fn apply_visible_count(&self, visible: usize) {
+        let start = self.item_count.get().saturating_sub(visible);
         for (index, btn) in self.buttons.borrow().iter().enumerate() {
-            btn.set_visible(index < visible);
+            btn.set_visible(index >= start);
         }
     }
     fn rebuild(&self, items: &[TrayItem]) {
+        self.generation.set(self.generation.get().wrapping_add(1));
         for btn in self.buttons.borrow_mut().drain(..) {
             self.widget.remove(&btn);
         }
@@ -197,13 +239,18 @@ impl TrayController {
         for btn in created.iter().rev() {
             self.widget.prepend(btn);
         }
-        *self.buttons.borrow_mut() = created;
-        let buttons = self.buttons.borrow();
-        let icon_width = compact_tray_items(buttons.as_slice())
-            .first()
-            .map(natural_width)
-            .filter(|width| *width > 0)
+        let measured: Vec<i32> = created.iter().map(natural_width).collect();
+        let icon_width = measured
+            .iter()
+            .copied()
+            .find(|width| *width > 0)
             .unwrap_or(render::FALLBACK_CELL_WIDTH);
+        let widths = measured
+            .into_iter()
+            .map(|width| if width > 0 { width } else { icon_width })
+            .collect();
+        *self.icon_widths.borrow_mut() = widths;
+        *self.buttons.borrow_mut() = created;
         let temperature_width = {
             let width = natural_width(&self.temperature);
             if width > 0 {
@@ -220,7 +267,6 @@ impl TrayController {
                 render::FALLBACK_CELL_WIDTH
             }
         };
-        drop(buttons);
         let fixed_width = temperature_width + render::TRAY_CELL_SPACING + ime_width;
         self.icon_width.set(icon_width);
         self.temperature_width.set(temperature_width);
@@ -231,9 +277,12 @@ impl TrayController {
             .set(full_row_width(items.len(), icon_width, fixed_width));
         self.item_count.set(items.len());
         *self.snapshot.borrow_mut() = items.to_vec();
-        if self.target_width.get() == 0 {
-            self.visible_count.set(items.len().min(COMPACT_ICON_COUNT));
-        }
-        self.apply_visible_count(self.visible_count.get().min(items.len()));
+        let visible = if self.target_width.get() == 0 {
+            items.len().min(COMPACT_ICON_COUNT)
+        } else {
+            self.visible_count.get().min(items.len())
+        };
+        self.visible_count.set(visible);
+        self.apply_visible_count(visible);
     }
 }

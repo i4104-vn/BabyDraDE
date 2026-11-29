@@ -17,6 +17,7 @@ pub(crate) const TRAY_BOX_H_PADDING: i32 = 12;
 
 pub(crate) const FALLBACK_CELL_WIDTH: i32 = 24;
 
+#[cfg(test)]
 pub(crate) fn compact_tray_items<T>(items: &[T]) -> &[T] {
     &items[..items.len().min(COMPACT_ICON_COUNT)]
 }
@@ -44,7 +45,7 @@ pub fn build_tray_container() -> gtk4::Box {
     let tray_container = gtk4::Box::new(gtk4::Orientation::Horizontal, TRAY_CELL_SPACING);
     tray_container.add_css_class("panel-tray-box");
     tray_container.set_valign(gtk4::Align::Center);
-    tray_container.set_halign(gtk4::Align::Start);
+    tray_container.set_halign(gtk4::Align::End);
     tray_container.set_visible(true);
     tray_container
 }

@@ -144,6 +144,7 @@ fn handle_ime_set_language(id: MessageId, language: String, state: &mut BabydraS
     }
     state.ime.reset_active();
     publish_ime_state(state);
+    tracing::info!("IME language set to {language}");
     Response::Ok { request_id: id }
 }
 
@@ -173,6 +174,7 @@ fn handle_ime_set_method(id: MessageId, method: String, state: &mut BabydraState
         };
     }
     publish_ime_state(state);
+    tracing::info!("IME method set to {method}");
     Response::Ok { request_id: id }
 }
 
