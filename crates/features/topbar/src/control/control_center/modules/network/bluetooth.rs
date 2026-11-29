@@ -1,4 +1,3 @@
-//! Bluetooth Tile UI for Control Center
 
 use gtk4::glib;
 use services::i18n::trans;
@@ -7,7 +6,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use ui_kit::components::{create_toggle_tile, update_toggle_state};
 
-/// Checks if bluetooth is powered on via bluetoothctl
 fn is_bluetooth_enabled() -> bool {
     if let Ok(output) = Command::new("bluetoothctl").arg("show").output() {
         let stdout = String::from_utf8_lossy(&output.stdout);
@@ -17,13 +15,11 @@ fn is_bluetooth_enabled() -> bool {
     }
 }
 
-/// Toggles bluetooth power via bluetoothctl
 fn set_bluetooth_enabled(enable: bool) {
     let arg = if enable { "on" } else { "off" };
     let _ = Command::new("bluetoothctl").args(["power", arg]).output();
 }
 
-/// Creates a new Bluetooth toggle tile.
 pub fn create_bt_tile() -> gtk4::Button {
     let title = trans("control.bluetooth");
     let initial_on = Arc::new(AtomicBool::new(false));
@@ -53,7 +49,6 @@ pub fn create_bt_tile() -> gtk4::Button {
         }
     });
 
-    // Query initial state in background thread and notify main thread
     std::thread::spawn(move || {
         let on = is_bluetooth_enabled();
         initial_on.store(on, Ordering::SeqCst);

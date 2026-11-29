@@ -1,4 +1,3 @@
-//! Greeter window construction and layout assembly.
 
 use gtk4::prelude::*;
 use gtk4::{Align, ApplicationWindow, Box as GtkBox, Orientation, Overlay, Picture};

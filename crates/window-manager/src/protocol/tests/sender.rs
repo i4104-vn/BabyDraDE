@@ -1,4 +1,3 @@
-//! Compositor-side sender tests over an in-memory socket pair.
 
 use std::os::unix::net::UnixStream;
 use std::time::Duration;

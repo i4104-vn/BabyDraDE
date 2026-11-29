@@ -1,4 +1,3 @@
-//! Active-window tracking over the protocol bus, with a `wlrctl` fallback.
 
 mod probe;
 mod state;

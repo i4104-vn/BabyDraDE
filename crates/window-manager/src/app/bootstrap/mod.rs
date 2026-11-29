@@ -1,4 +1,3 @@
-//! Environment and toolkit bootstrap for the compositor process.
 
 #[allow(clippy::module_inception)]
 pub(crate) mod autostart;

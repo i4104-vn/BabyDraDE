@@ -1,4 +1,3 @@
-//! Screen-edge fitting helpers for overlays.
 
 mod apply;
 mod fit;

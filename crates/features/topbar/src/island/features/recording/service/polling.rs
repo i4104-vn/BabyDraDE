@@ -1,4 +1,3 @@
-//! Background poller monitoring the recording service.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -7,12 +6,8 @@ use std::time::Duration;
 use super::recording;
 pub use crate::island::features::recording::models::IslandRecordingState;
 
-/// Spawns a background thread that polls the recording service and mirrors its
-/// state into an `Rc<RefCell<_>>` on the GTK main context.
 pub fn spawn_recording_polling() -> Rc<RefCell<IslandRecordingState>> {
     let state_rc = Rc::new(RefCell::new(IslandRecordingState::default()));
-    // One pending snapshot is enough: a stalled GTK loop must not accumulate a
-    // half-second state sample forever.
     let (sender, mut receiver) = tokio::sync::mpsc::channel::<IslandRecordingState>(1);
 
     std::thread::Builder::new()

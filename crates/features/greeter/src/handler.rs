@@ -1,4 +1,3 @@
-//! Signal wiring for the greeter UI: clock, splash, power actions and login.
 
 use gtk4::prelude::*;
 use std::sync::mpsc;
@@ -125,7 +124,6 @@ impl LoginRefs {
     }
 }
 
-/// Restores the login form and shows `message` after a failed attempt.
 fn show_login_error(refs: &LoginRefs, message: &str) {
     refs.btn_spinner.stop();
     refs.login_btn.set_child(Option::<&gtk4::Widget>::None);

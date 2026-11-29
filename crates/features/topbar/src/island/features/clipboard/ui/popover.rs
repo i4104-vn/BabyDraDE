@@ -1,4 +1,3 @@
-//! Glassmorphic clipboard history popover anchored down below the Dynamic Island capsule.
 
 use std::ops::Deref;
 
@@ -29,7 +28,6 @@ impl Deref for ClipboardPopover {
 }
 
 impl ClipboardPopover {
-    /// Builds the popover anchored down below the notch capsule.
     pub fn new(capsule: &GtkBox) -> Self {
         let base = IslandPopover::new_modal(
             capsule,
@@ -38,7 +36,6 @@ impl ClipboardPopover {
             400,
         );
 
-        // Header: [Paste Icon] Lịch sử Clipboard          0/20
         let header = GtkBox::new(Orientation::Horizontal, 8);
         header.add_css_class("clipboard-popover-header");
         header.set_valign(Align::Center);

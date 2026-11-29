@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# 5. Hardware session preparation (groups and seat daemon) for the installed WM.
 set -eu
 . "$(dirname "$0")/common.sh"
 

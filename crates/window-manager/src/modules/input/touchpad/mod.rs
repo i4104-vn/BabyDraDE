@@ -1,4 +1,3 @@
-//! Touchpad input subsystem: scroll, swipe, gestures, and device configuration.
 
 pub(crate) use config::{handle_device_added, handle_device_removed};
 pub(crate) use gestures::{

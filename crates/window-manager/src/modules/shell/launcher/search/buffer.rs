@@ -1,6 +1,3 @@
-//! Off-screen pixel work for the search overlay. Only the panel (plus its
-//! shadow) and the full-screen dimmer are allocated — never a second composited
-//! surface per result row.
 
 use cairo::{Context, Format, ImageSurface};
 use common::constants::launcher::SEARCH_BUFFER_PAD;
@@ -9,7 +6,6 @@ use smithay::utils::{Buffer, Rectangle, Scale};
 use super::layout::SearchLayout;
 use super::SearchRegion;
 
-/// Physical region covering the panel and its soft shadow.
 pub(crate) fn panel_region(
     layout: &SearchLayout,
     scale: Scale<f64>,
@@ -33,13 +29,10 @@ pub(crate) fn panel_region(
     (x0, y0, (x1 - x0).max(1), (y1 - y0).max(1))
 }
 
-/// Damage rectangle for a freshly written buffer.
 pub(crate) fn buffer_damage(width: i32, height: i32) -> Vec<Rectangle<i32, Buffer>> {
     vec![Rectangle::<i32, Buffer>::from_size((width, height).into())]
 }
 
-/// Renders the uniform full-screen dimmer. `alpha` is the presence-scaled
-/// opacity of the search overlay.
 pub(crate) fn render_backdrop_pixels(
     width: i32,
     height: i32,

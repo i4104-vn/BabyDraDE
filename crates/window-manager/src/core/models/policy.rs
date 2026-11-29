@@ -1,6 +1,4 @@
-//! Pure policy models — framework-free snapshots of configurable rules.
 
-/// Framework-free snapshot of the gesture rules a use case may consult.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct GesturePolicy {
     pub(crate) swipe_threshold: f64,

@@ -1,8 +1,3 @@
-//! Media Player Island feature — real MPRIS metadata via `playerctl`.
-//!
-//! Uses the same `IslandFeature::build(ctx)` lifecycle as every other feature.
-//! Widget construction lives in `ui/view.rs`, metadata rendering in
-//! `ui/render.rs`, polling in `poll.rs` and formatting in `format.rs`.
 
 pub mod models;
 pub mod service;
@@ -47,7 +42,6 @@ impl MediaFeature {
         Self::build_widgets()
     }
 
-    /// Parses cached metadata and requests show/hide through the shared context.
     fn refresh(&mut self, ctx: &IslandCtx) {
         let raw_changed = self.latest.borrow().as_deref() != self.last_raw.as_deref();
         if raw_changed {
@@ -72,7 +66,6 @@ impl MediaFeature {
         let playing = self.player_active && self.cached.playing;
         self.playing_state.set(playing);
 
-        // Keep the island visible while paused too, so controls stay reachable.
         if self.player_active || popover_open || ctx.is_current() {
             ctx.show();
         } else {

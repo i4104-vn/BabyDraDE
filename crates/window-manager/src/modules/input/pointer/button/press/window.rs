@@ -1,4 +1,3 @@
-//! Window interaction press handling.
 
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge;
 
@@ -10,21 +9,13 @@ use crate::modules::input::pointer::button::ButtonContext;
 use super::super::focus;
 use super::{layer, shared};
 
-/// Handles a press against an application window: border resize, title-bar
-/// actions, and Super-modified move/resize.
-///
-/// # Arguments
-/// * `ctx` - Mutable button context.
 pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
-    // 1. Check window border for interactive resize
     if ctx.button_code == common::BTN_LEFT {
         if let Some((window, loc, edge)) =
             ctx.state.window_border_under(ctx.state.pointer_location())
         {
             shared::raise_and_focus(ctx, &window);
             ctx.state.update_active_window(Some(&window));
-            // The border is drawn by the compositor. Clear pointer focus so a
-            // window behind the border does not receive this press.
             focus::clear(ctx);
             ctx.consume();
             let size = window.geometry().size;
@@ -41,7 +32,6 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     }
 
     if let Some((window, location)) = ctx.state.window_under(ctx.state.pointer_location()) {
-        // Clicking an application window dismisses any open layer popups (e.g. context menus)
         shared::dismiss_popups(ctx);
         shared::raise_and_focus(ctx, &window);
         ctx.state.update_active_window(Some(&window));
@@ -50,9 +40,6 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
             ctx.state
                 .titlebar_action(&window, location, ctx.state.pointer_location())
         {
-            // The titlebar is a compositor-drawn frame, not a client surface.
-            // Keep the button away from any window sitting behind it while
-            // still allowing the titlebar action to run below.
             focus::clear(ctx);
             ctx.consume();
             match action {
@@ -103,9 +90,6 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
 
         *ctx.state.last_titlebar_click_mut() = None;
 
-        // Drag or resize window from anywhere if holding Super (Win) key.
-        // The compositor owns that gesture, so the press must not reach the
-        // client surface either.
         let mods = ctx.state.keyboard_modifiers();
         if mods.logo {
             focus::clear(ctx);
@@ -130,8 +114,6 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
                 });
             }
         } else {
-            // Normal client-surface click: make sure the raised window owns
-            // pointer focus before the button is forwarded.
             focus::refresh(ctx);
         }
     } else {

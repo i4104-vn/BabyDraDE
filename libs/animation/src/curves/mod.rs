@@ -2,77 +2,57 @@ pub mod hermite;
 pub mod overshoot;
 pub mod standard;
 
-/// Easing curves used by [`crate::Tween`].
-///
-/// Curves take normalized linear progress (`0.0..=1.0`) and return normalized
-/// eased progress. They are pure, allocation-free, and numerically stable so
-/// they can be called every frame inside high-refresh-rate render loops.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Easing {
-    /// Constant velocity.
     Linear,
 
-    // Quadratic curves
     EaseInQuad,
     EaseOutQuad,
     EaseInOutQuad,
 
-    // Cubic curves
     EaseInCubic,
     EaseOutCubic,
-    /// Slow at both ends, fast in the middle. The default for UI transitions.
     #[default]
     EaseInOutCubic,
 
-    // Sine curves
     EaseInSine,
     EaseOutSine,
     EaseInOutSine,
 
-    // Quartic curves
     EaseInQuart,
     EaseOutQuart,
     EaseInOutQuart,
 
-    // Quintic curves
     EaseInQuint,
     EaseOutQuint,
     EaseInOutQuint,
 
-    // Exponential curves
     EaseInExpo,
     EaseOutExpo,
     EaseInOutExpo,
 
-    // Circular curves
     EaseInCirc,
     EaseOutCirc,
     EaseInOutCirc,
 
-    // Back curves
     EaseInBack,
     EaseOutBack,
-    /// Back curve with a gentler overshoot, used by capsule transitions.
     EaseOutBackSoft,
     EaseInOutBack,
 
-    // Elastic curves
     EaseInElastic,
     EaseOutElastic,
     EaseInOutElastic,
 
-    // Bounce curves
     EaseInBounce,
     EaseOutBounce,
     EaseInOutBounce,
 
-    // Hermite polynomials
     Smoothstep,
     Smootherstep,
 }
 
 impl Easing {
-    /// Apply the curve to linear progress.
     #[inline]
     pub fn apply(self, progress: f64) -> f64 {
         let t = if progress.is_nan() {

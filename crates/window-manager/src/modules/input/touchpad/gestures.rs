@@ -1,4 +1,3 @@
-//! Touchpad pinch and hold gesture event processing.
 
 use smithay::{
     backend::input::{GestureBeginEvent, GestureEndEvent, InputBackend},
@@ -11,7 +10,6 @@ use smithay::{
 
 use super::super::InputContext;
 
-/// Handles the start of a pinch gesture on the touchpad.
 pub(crate) fn handle_pinch_begin<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -26,7 +24,6 @@ where
     }
 }
 
-/// Handles incremental scale, rotation, and translation updates during a pinch gesture.
 pub(crate) fn handle_pinch_update<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -42,7 +39,6 @@ where
     }
 }
 
-/// Handles the completion or cancellation of a touchpad pinch gesture.
 pub(crate) fn handle_pinch_end<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -57,7 +53,6 @@ where
     }
 }
 
-/// Handles the beginning of a touchpad hold gesture (fingers resting stationary on the pad).
 pub(crate) fn handle_hold_begin<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -72,7 +67,6 @@ where
     }
 }
 
-/// Handles the end or cancellation of a touchpad hold gesture.
 pub(crate) fn handle_hold_end<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,

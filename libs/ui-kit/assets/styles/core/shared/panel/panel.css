@@ -102,8 +102,6 @@ window.notification-card {
     border: none;
 }
 
-/* Panel notification bubble: three rounded corners and a CSS tail aimed at
- * the bell icon beside the clock. */
 popover.panel-notification-popover {
     background-color: transparent;
     background-image: none;
@@ -258,7 +256,6 @@ popover.tooltip-popover>contents {
     font-weight: 700;
 }
 
-/* Transparent full-surface click catcher used to dismiss popovers/menus. */
 window.dismiss-layer {
     background: transparent;
     background-color: transparent;

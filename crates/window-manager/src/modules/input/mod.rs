@@ -1,4 +1,3 @@
-//! Compositor input processing pipeline.
 
 pub(crate) use crate::{
     modules::window::interaction::{

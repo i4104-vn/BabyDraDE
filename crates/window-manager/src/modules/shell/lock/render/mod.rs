@@ -1,11 +1,8 @@
-//! Lock screen UI components, window creation, and blur transitions.
 
 pub(crate) use transition::{reverse_lock_transition, LockTransition};
 pub(crate) use wallpaper::{build_avatar_widget, build_wallpaper_img, capture_transition_images};
 pub(crate) use widgets::{build_clock_labels, build_primary_card, PrimaryCard};
 
-// Keep the helper re-exports live without lint suppression: their call sites
-// live outside this module, so a plain `use` would look unused here.
 const _: fn(i32) -> gtk4::Widget = build_avatar_widget;
 const _: Option<PrimaryCard> = None;
 
@@ -20,13 +17,11 @@ use widgets::{setup_clock_timer, setup_focus_management};
 
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
-/// Which monitor owns the exclusive keyboard focus and the authentication card.
 pub(crate) enum KeyboardRole {
     Primary,
     Secondary,
 }
 
-/// Spawns a lock window assigned to a specific monitor.
 pub(crate) fn create_lock_window(
     app: &gtk4::Application,
     monitor: Option<&gtk4::gdk::Monitor>,

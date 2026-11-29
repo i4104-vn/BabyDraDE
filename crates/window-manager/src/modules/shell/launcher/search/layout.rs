@@ -1,4 +1,3 @@
-//! Geometry shared by the search panel's drawing code and hit-testing.
 
 use common::constants::launcher::{
     SEARCH_HEADER_HEIGHT, SEARCH_INPUT_HEIGHT, SEARCH_PAD_X, SEARCH_PAD_Y, SEARCH_PANEL_MAX_HEIGHT,
@@ -8,28 +7,22 @@ use smithay::utils::{Logical, Point};
 
 use super::SearchItem;
 
-/// Logical rectangles describing the centered search panel.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct SearchLayout {
-    /// Outer panel (before its shadow) in logical screen coordinates.
     pub(crate) x: f64,
     pub(crate) y: f64,
     pub(crate) width: f64,
     pub(crate) height: f64,
-    /// Query input field.
     pub(crate) input_x: f64,
     pub(crate) input_y: f64,
     pub(crate) input_w: f64,
     pub(crate) input_h: f64,
-    /// Top-left of the results area and the usable row width.
     pub(crate) rows_x: f64,
     pub(crate) rows_y: f64,
     pub(crate) rows_w: f64,
 }
 
 impl SearchLayout {
-    /// Centers the flat search column on the output. Individual elements fly
-    /// in on their own, so the column itself never moves.
     pub(crate) fn compute(logical_w: f64, logical_h: f64, content_height: f64) -> Self {
         let margin = SEARCH_SCREEN_MARGIN;
         let width = SEARCH_PANEL_WIDTH.min(logical_w - margin * 2.0).max(160.0);
@@ -62,7 +55,6 @@ impl SearchLayout {
         }
     }
 
-    /// Rectangle of a result row, accounting for category headings above it.
     pub(crate) fn row_rect(
         &self,
         items: &[SearchItem],
@@ -87,7 +79,6 @@ impl SearchLayout {
         None
     }
 
-    /// Result row under a logical point, if any.
     pub(crate) fn item_at(
         &self,
         items: &[SearchItem],

@@ -1,15 +1,12 @@
-//! items helpers.
 
 use super::models::wire_row_hover;
 use super::*;
 use crate::components::overlay::{max_popover_height, max_popover_width, popup_fit, EDGE_MARGIN};
 
 impl ContextMenu {
-    /// Appends a standard clickable item.
     pub fn item(self, label: &str, icon: &str, on_click: impl Fn() + 'static) -> Self {
         self.append_item(create_menu_item(label, icon), on_click)
     }
-    /// Appends a clickable item using a gio::Icon.
     pub fn item_with_gicon(
         self,
         label: &str,
@@ -18,7 +15,6 @@ impl ContextMenu {
     ) -> Self {
         self.append_item(create_menu_item_gicon(label, icon), on_click)
     }
-    /// Appends a clickable item resolving icon name or file path.
     pub fn item_with_icon_name(
         self,
         label: &str,
@@ -30,7 +26,6 @@ impl ContextMenu {
             on_click,
         )
     }
-    /// Appends a standard clickable item with sensitivity control.
     pub fn item_sensitive(
         self,
         label: &str,
@@ -40,7 +35,6 @@ impl ContextMenu {
     ) -> Self {
         self.append_item(create_menu_sens(label, icon, sensitive), on_click)
     }
-    /// Appends an item with a keyboard shortcut hint.
     pub fn item_with_shortcut(
         self,
         label: &str,
@@ -50,11 +44,9 @@ impl ContextMenu {
     ) -> Self {
         self.append_item(create_menu_shortcut(label, icon, shortcut), on_click)
     }
-    /// Appends a destructive/danger item (e.g. Delete).
     pub fn destructive_item(self, label: &str, icon: &str, on_click: impl Fn() + 'static) -> Self {
         self.append_item(create_danger_item(label, icon), on_click)
     }
-    /// Appends a destructive/danger item with sensitivity control.
     pub fn danger_sensitive(
         self,
         label: &str,
@@ -64,17 +56,14 @@ impl ContextMenu {
     ) -> Self {
         self.append_item(create_danger_btn(label, icon, sensitive), on_click)
     }
-    /// Appends a horizontal separator.
     pub fn separator(self) -> Self {
         self.vbox.append(&create_menu_sep());
         self
     }
-    /// Appends a section group header.
     pub fn group_header(self, label: &str) -> Self {
         self.vbox.append(&create_group_header(label));
         self
     }
-    /// Appends a hierarchical submenu item with instant hover display.
     pub fn submenu(
         self,
         label: &str,
@@ -136,22 +125,18 @@ impl ContextMenu {
         self.vbox.append(&btn);
         self
     }
-    /// Allows custom items to be appended directly within the builder chain.
     pub fn custom_items(self, build_fn: impl FnOnce(&Box, &Popover)) -> Self {
         build_fn(&self.vbox, &self.popover);
         self
     }
-    /// Appends an arbitrary custom widget inside the context menu.
     pub fn custom_widget(self, widget: &impl IsA<gtk4::Widget>) -> Self {
         self.vbox.append(widget);
         self
     }
-    /// Appends a raw button widget directly into the context menu.
     pub fn raw_item(self, button: &Button) -> Self {
         self.vbox.append(button);
         self
     }
-    /// Appends a quick action icon button to the footer row.
     pub fn footer_button(
         mut self,
         icon: &str,
@@ -172,7 +157,6 @@ impl ContextMenu {
         footer_box.append(&btn);
         self
     }
-    /// Appends a quick action icon button to the footer row with sensitivity control.
     pub fn footer_sensitive(
         mut self,
         icon: &str,

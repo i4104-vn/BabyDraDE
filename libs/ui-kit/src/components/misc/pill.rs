@@ -1,7 +1,6 @@
 use gtk4::prelude::*;
 use gtk4::{Box, Orientation, Widget};
 
-/// A rounded capsule/pill container styled with glassmorphism blur and subtle borders
 pub struct PillBox {
     container: Box,
 }

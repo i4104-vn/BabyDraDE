@@ -1,7 +1,4 @@
-//! Shared UI Kit styles, aligned with the current `babydra-core` stylesheet.
 
-/// BabyDraDE-specific styles are loaded first; the core layer then provides the
-/// canonical styles for components shared by both repositories.
 pub const SHARED_CSS: &str = concat!(
     include_str!("../../assets/styles/babydrade/shared.css"),
     "\n",

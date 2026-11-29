@@ -1,4 +1,3 @@
-//! Time-limited, bounded cache shared by the window identity helpers.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -8,8 +7,6 @@ use super::catalogue::installed_apps;
 use super::process::resolve_identity_for_pid;
 use super::resolve::WindowIdentity;
 
-/// Short TTL: enough to collapse repeated polls of the same window, but short
-/// enough that a reused pid or a newly installed entry is picked up promptly.
 const IDENTITY_TTL: Duration = Duration::from_secs(2);
 const IDENTITY_CACHE_LIMIT: usize = 128;
 
@@ -26,7 +23,6 @@ pub(crate) struct CachedIdentity {
     resolved_at: Instant,
 }
 
-/// Small bounded, time-limited cache used by the public helpers.
 #[derive(Default, Debug)]
 pub(crate) struct IdentityCache {
     pub(crate) entries: HashMap<IdentityKey, CachedIdentity>,
@@ -77,11 +73,6 @@ impl IdentityCache {
 
 static IDENTITY_CACHE: OnceLock<Mutex<IdentityCache>> = OnceLock::new();
 
-/// Cached resolution shared by the display-name and icon helpers, so the label
-/// and the icon always come from the very same desktop entry.
-///
-/// A poisoned lock is recovered after a warning: title resolution is a
-/// best-effort UI helper and must never crash the caller.
 pub(super) fn resolve_window_identity(
     app_id: &str,
     title: &str,

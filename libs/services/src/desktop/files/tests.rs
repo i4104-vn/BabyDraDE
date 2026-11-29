@@ -1,4 +1,3 @@
-//! Behavior tests for the bounded filesystem snapshot.
 
 use std::fs;
 

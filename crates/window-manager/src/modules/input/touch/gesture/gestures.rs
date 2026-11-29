@@ -1,9 +1,3 @@
-//! Multi-touch gesture detection for touchscreens.
-//!
-//! Tracks per-slot positions to detect:
-//! - **2-finger horizontal swipe** → cycle window focus (left / right)
-//! - **2-finger swipe down** → minimize active window
-//! - **3-finger tap** → send middle-click to focused surface
 
 use smithay::{
     backend::input::TouchSlot,
@@ -22,14 +16,12 @@ use crate::{
 
 use common::constants::BTN_MIDDLE;
 
-/// Records the start position and time for a newly contacted finger.
 pub(crate) fn on_touch_down<C: InputContext>(
     state: &mut C,
     slot: TouchSlot,
     position: Point<f64, smithay::utils::Logical>,
     time_ms: u64,
 ) {
-    // Reset consumed flag whenever a finger count changes so a new gesture can start.
     state.touch_gesture_mut().consumed = false;
     state.touch_gesture_mut().scrubbing = false;
     state.touch_gesture_mut().slots.insert(
@@ -42,7 +34,6 @@ pub(crate) fn on_touch_down<C: InputContext>(
     );
 }
 
-/// Updates the current position of an active touch slot during finger movement.
 pub(crate) fn on_touch_motion<C: InputContext>(
     state: &mut C,
     slot: TouchSlot,
@@ -52,16 +43,12 @@ pub(crate) fn on_touch_motion<C: InputContext>(
         data.current = position;
     }
 
-    // 3-finger horizontal drag: show the switcher and scrub its active entry
-    // live with the fingers instead of switching focus at gesture end.
     let mut snapshot: Vec<_> = state
         .touch_gesture()
         .slots
         .values()
         .map(|data| (data.start, data.current))
         .collect();
-    // Slot storage is a HashMap; sort before taking the first three fingers so
-    // the same touch set always feeds the scrubber in the same order.
     snapshot.sort_by(|a, b| {
         a.0.x
             .total_cmp(&b.0.x)
@@ -97,12 +84,10 @@ pub(crate) fn on_touch_motion<C: InputContext>(
     }
 }
 
-/// Evaluates accumulated gesture data when a finger lifts off.
 pub(crate) fn on_touch_up<C: InputContext>(state: &mut C, slot: TouchSlot, time_ms: u64) {
     let n = state.touch_gesture().slots.len();
     let scrubbing = state.touch_gesture().scrubbing;
     if scrubbing {
-        // Releasing the fingers commits the entry currently under them.
         state.commit_switcher_selection();
     }
     let consumed = state.touch_gesture().consumed || scrubbing;
@@ -114,15 +99,12 @@ pub(crate) fn on_touch_up<C: InputContext>(state: &mut C, slot: TouchSlot, time_
 
     state.touch_gesture_mut().slots.remove(&slot);
 
-    // Reset consumed flag once all fingers are off the screen. The switcher
-    // stays open on the last active entry.
     if state.touch_gesture().slots.is_empty() {
         state.touch_gesture_mut().consumed = false;
         state.touch_gesture_mut().scrubbing = false;
     }
 }
 
-/// Asks the gesture use case for an intent and executes it against the state.
 fn try_fire_touch_gesture<C: InputContext>(
     state: &mut C,
     finger_count: usize,
@@ -180,7 +162,6 @@ fn try_fire_touch_gesture<C: InputContext>(
     fired
 }
 
-/// Synthesizes the middle click a three-finger tap stands for.
 fn synthesize_middle_click<C: InputContext>(state: &mut C, time_ms: u64) -> bool {
     if !state.has_pointer() {
         return false;

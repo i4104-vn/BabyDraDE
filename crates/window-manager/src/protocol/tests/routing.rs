@@ -1,4 +1,3 @@
-//! Router tests for request correlation, handshakes and control frames.
 
 use common::protocol::{BusError, BusErrorCode, Control, Kind, Message, Target, PROTOCOL_VERSION};
 

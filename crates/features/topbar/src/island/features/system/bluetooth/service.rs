@@ -1,6 +1,4 @@
-//! Data source for the Bluetooth indicator (read by `crate::island::poller`).
 
-/// Connected Bluetooth device.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BtConnectedDevice {
     pub mac: String,
@@ -8,8 +6,6 @@ pub struct BtConnectedDevice {
     pub battery: Option<u8>,
 }
 
-/// Reads connected devices from `bluetoothctl` (the workspace does not yet
-/// expose a dedicated Bluetooth service).
 pub fn read() -> Vec<BtConnectedDevice> {
     let Ok(output) = std::process::Command::new("bluetoothctl")
         .args(["devices", "Connected"])

@@ -1,12 +1,9 @@
-//! Tile and Control components — Toggle tiles, square action tiles, and color buttons.
 
 use crate::icons::{get_icon, get_icon_colored};
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Creates an interactive toggle tile (e.g. for Wi-Fi or Bluetooth in Control Center).
-/// Returns the tile button and its dynamic subtitle label.
 pub fn create_toggle_tile(
     icon_name: &str,
     title: &str,
@@ -75,7 +72,6 @@ pub fn create_toggle_tile(
     (button, sub_label)
 }
 
-/// Updates the active appearance of a toggle tile.
 pub fn update_toggle_state(btn: &gtk4::Button, active: bool, icon_name: &str) {
     if active {
         btn.add_css_class("active");
@@ -102,7 +98,6 @@ pub fn update_toggle_state(btn: &gtk4::Button, active: bool, icon_name: &str) {
     }
 }
 
-/// Creates a square quick toggle tile (56x56) for Control Center (DND, VPN, Night Light, Clean).
 pub fn create_square_tile(
     icon_name: &str,
     label: &str,
@@ -169,7 +164,6 @@ pub fn create_square_tile(
     button
 }
 
-/// Creates a styled icon button with custom color and classes.
 pub fn create_color_btn(
     icon_name: &str,
     size: i32,
@@ -197,7 +191,6 @@ pub fn create_color_btn(
     button
 }
 
-/// Creates an icon button with default symbolic styling.
 pub fn create_icon_button(
     icon_name: &str,
     size: i32,
@@ -224,7 +217,6 @@ pub fn create_icon_button(
     button
 }
 
-/// Creates a Wi-Fi icon corresponding to signal strength (0-100%).
 pub fn create_wifi_net_icon(
     signal: u8,
     _is_connected: bool,

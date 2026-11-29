@@ -1,11 +1,9 @@
-//! Per-view state and the public display handle.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-/// Monotonic counter used to break priority ties: latest request wins.
 static REQUEST_SEQ: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Default)]
@@ -19,7 +17,6 @@ pub(crate) struct ViewState {
 }
 
 impl ViewState {
-    /// Expires deadlines and reports whether any active flag remains.
     pub(crate) fn purge(&self, now: Instant) -> bool {
         if self
             .auto_hide_at
@@ -53,7 +50,6 @@ impl ViewState {
     }
 }
 
-/// Handle given to a feature through its context to request display.
 #[derive(Clone)]
 pub struct IslandViewHandle {
     pub(crate) state: Rc<ViewState>,

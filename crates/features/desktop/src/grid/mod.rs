@@ -24,7 +24,6 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, R
     let holder_c = rebuild_holder.clone();
 
     let rebuild_fn: Rc<dyn Fn()> = Rc::new(move || {
-        // Clear all previous children
         while let Some(child) = fixed_rebuild.first_child() {
             fixed_rebuild.remove(&child);
         }
@@ -69,19 +68,16 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, R
 
     *rebuild_holder.borrow_mut() = Some(rebuild_fn.clone());
 
-    // Populate grid immediately after initial paint to eliminate startup delay
     let initial_rebuild = rebuild_fn.clone();
     glib::idle_add_local_once(move || {
         initial_rebuild();
     });
 
-    // Rebuild on window resize
     let rebuild_resize = rebuild_fn.clone();
     parent_window.connect_notify_local(Some("default-height"), move |_, _| {
         rebuild_resize();
     });
 
-    // Gestures on background:
     let bg_click = GestureClick::new();
     bg_click.set_button(0);
 
@@ -93,7 +89,6 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, R
         let btn = g.current_button();
         match true {
             _ if btn == 1 => {
-                // Deselect all
                 let mut child = fixed_click.first_child();
                 while let Some(w) = child {
                     w.remove_css_class("selected");

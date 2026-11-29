@@ -1,6 +1,4 @@
-//! Compiled blur program handle models.
 
-// Compiled blur program handles.
 pub(crate) struct DownsampleProgram {
     pub(crate) program: glow::Program,
     pub(crate) u_texture: glow::UniformLocation,
@@ -32,5 +30,3 @@ pub(crate) struct CompositeProgram {
     pub(crate) u_scale_uv: glow::UniformLocation,
     pub(crate) a_position: u32,
 }
-// GLSL shader compilation and program linking.
-// SAFETY: GL context is current and object names come from this pipeline.

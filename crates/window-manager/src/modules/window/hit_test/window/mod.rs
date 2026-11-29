@@ -1,4 +1,3 @@
-//! Window and window-border hit testing.
 
 mod border;
 

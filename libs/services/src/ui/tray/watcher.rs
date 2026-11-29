@@ -1,4 +1,3 @@
-//! Tray host watcher.
 
 use std::sync::Mutex;
 
@@ -33,14 +32,10 @@ pub(super) fn state() -> &'static Mutex<HostState> {
     HOST_STATE.get_or_init(|| Mutex::new(HostState::default()))
 }
 
-/// Entry point of the dedicated tray host thread.
 pub(crate) fn run() {
     let context = glib::MainContext::new();
     let (sender, receiver) = std::sync::mpsc::sync_channel(1);
 
-    // The connection and every D-Bus callback must be tied to the same main
-    // context. `with_thread_default` acquires the context for the duration of
-    // the closure, so the main loop can only be started afterwards.
     let setup = context.with_thread_default(|| {
         let Some(connection) =
             gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()
@@ -55,13 +50,9 @@ pub(crate) fn run() {
             tracing::warn!("failed to export status notifier watcher: {err}");
         }
         if !owns_watcher {
-            // Another panel already owns the watcher name. Items registered
-            // with it are still picked up by the bus scan below.
             tracing::debug!("status notifier watcher name is owned by another host");
         }
 
-        // `timeout_add_local_full` always targets the *global* default context,
-        // which belongs to GTK. Attach the source to our own context explicitly.
         let timer_connection = connection.clone();
         let refresh_source = glib::timeout_source_new(
             REFRESH_INTERVAL,
@@ -84,7 +75,6 @@ pub(crate) fn run() {
     let Ok(Some(_connection)) = receiver.recv() else {
         return;
     };
-    // Keep the connection alive: GIO closes it when the last reference drops.
     let main_loop = glib::MainLoop::new(Some(&context), false);
     main_loop.run();
 }

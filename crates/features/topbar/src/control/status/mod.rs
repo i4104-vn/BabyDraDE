@@ -29,14 +29,11 @@ pub fn create_status_icons(
     status_button.connect_clicked(move |_| {
         popovers_c.popdown_all();
         let was_open = cc_inner.borrow().is_some();
-        // Closing all panels first guarantees they never stack on top of each other.
         close_all_panels();
         if was_open {
             return;
         }
         let new_win = create_cc_window(&app_c, cc_inner.clone(), vol_icon_c.clone());
-        // No nested borrow is active after close_all_panels; store the window
-        // unconditionally so the next click can toggle it closed.
         *cc_inner.borrow_mut() = Some(new_win);
     });
 

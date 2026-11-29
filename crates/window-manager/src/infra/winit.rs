@@ -30,9 +30,6 @@ pub(crate) fn init(
         ))
     })?;
     backend.window().set_title("BabyDraDE");
-    // The compositor draws its own themed cursor into the frame; leaving the
-    // host cursor visible would stack an arrow on top of it (and hide shape
-    // changes) when running nested.
     backend.window().set_cursor_visible(false);
 
     let mut cursor = Cursor::new();
@@ -150,14 +147,6 @@ pub(crate) fn init(
                     };
 
                     if crate::modules::shell::screenshot::capture::take_requested() {
-                        // Offscreen capture binds an FBO, which leaves the EGL
-                        // context current *without* the window surface. Restore
-                        // it or the following swap_buffers() fails with BadAlloc
-                        // and takes down the compositor.
-                        // SAFETY: `backend` and its EGL surface outlive this callback. The
-                        // raw pointer only releases the immutable borrow so `renderer()`
-                        // can be borrowed mutably for the capture; no other EGL surface is
-                        // made current on this thread until the restore below.
                         let surface = backend.egl_surface() as *const _;
                         let _ = crate::modules::shell::screenshot::capture::capture_screen(
                             backend.renderer(),
@@ -165,9 +154,6 @@ pub(crate) fn init(
                             &output,
                         );
                         let renderer = backend.renderer();
-                        // SAFETY: `surface` points to the EGL surface owned by `backend`,
-                        // which stays alive for the whole callback. No other EGL surface is
-                        // made current on this thread between this restore and submit.
                         unsafe {
                             let _ = renderer.egl_context().make_current_with_surface(&*surface);
                         }

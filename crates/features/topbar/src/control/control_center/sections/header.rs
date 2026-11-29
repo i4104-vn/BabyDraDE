@@ -1,4 +1,3 @@
-//! Control Center Header Row UI
 
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -6,7 +5,6 @@ use ui_kit::components::create_icon_button;
 use ui_kit::icons::get_icon;
 use ui_kit::theme::{is_dark_mode, set_dark_mode};
 
-/// Launches settings application.
 fn launch_settings_app() {
     std::thread::spawn(|| {
         if std::process::Command::new("babydra-settings")
@@ -32,7 +30,6 @@ fn launch_settings_app() {
     });
 }
 
-/// Creates a new header row for Control Center.
 pub fn create_header_row() -> gtk4::Box {
     let header_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     header_box.set_hexpand(true);
@@ -49,7 +46,6 @@ pub fn create_header_row() -> gtk4::Box {
     let theme_icon_name = if is_dark { "dark-mode" } else { "brightness" };
     let theme_tooltip = trans("control.dark_mode").replace('\n', " ");
 
-    // Theme toggle button
     let theme_btn = create_icon_button(
         theme_icon_name,
         16,

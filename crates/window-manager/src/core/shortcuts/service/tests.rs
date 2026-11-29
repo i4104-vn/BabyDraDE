@@ -173,7 +173,6 @@ fn launch_error_is_reported_without_panicking() {
 
     assert_eq!(launcher.commands(), vec!["kitty".to_string()]);
 
-    // A failed launch does not disable the service.
     service.launch("second".into());
     assert_eq!(
         launcher.commands(),

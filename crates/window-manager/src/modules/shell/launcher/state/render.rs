@@ -1,4 +1,3 @@
-//! Compositor render elements for the launcher and search overlay.
 
 use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
@@ -34,8 +33,6 @@ impl LauncherState {
             return Vec::new();
         }
 
-        // GTK may have edited the buffer since the last frame. Reconcile once
-        // here so results/animations stay in step with what the user typed.
         let apps = &self.apps;
         self.search.sync(apps);
 
@@ -44,9 +41,6 @@ impl LauncherState {
         let logical_h = (screen_h as f64 / scale.y).max(1.0);
         self.center_y = logical_h / 2.0;
 
-        // The search overlay fades the docked capsule out in place as it flies
-        // in, and fades it back in on the way out. Both sides share the same
-        // clock-driven tweens, so the crossfade cannot drop frames.
         let search_presence = self.search.presence();
         let search_tick = self.search.animation_tick();
         let dock_tick = self.dock.animation_tick();
@@ -105,8 +99,6 @@ impl LauncherState {
                         dst.copy_from_slice(&pixels);
                         Ok(buffer_damage(region.2, region.3))
                     });
-                    // Only remember pixels that actually reached the buffer;
-                    // otherwise a stale/blank frame would be cached as valid.
                     if uploaded.is_ok() {
                         self.cache_key = Some(key);
                     }

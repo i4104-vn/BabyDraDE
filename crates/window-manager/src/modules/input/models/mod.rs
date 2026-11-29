@@ -1,4 +1,3 @@
-//! Model types shared by the input feature.
 
 pub(crate) use config::{MouseConfig, TouchpadConfig};
 pub(crate) use gesture::WindowIntent;

@@ -1,4 +1,3 @@
-//! Foreground dock buffer: region allocation, animation cache and render element.
 
 use smithay::{
     backend::allocator::Fourcc,
@@ -22,8 +21,6 @@ use crate::modules::shell::switcher::{
 use super::SwitcherOverlay;
 use crate::modules::shell::switcher::models::RenderKey;
 
-/// Reallocates the foreground buffer when the capsule region moved, and
-/// redraws it when the animation key changed.
 pub(super) fn update(
     overlay: &mut SwitcherOverlay,
     switcher: &AltTabSwitcher,
@@ -46,11 +43,6 @@ pub(super) fn update(
         overlay.last_rendered = None;
     }
 
-    // Re-render the Cairo foreground while the selection tween is moving.
-    // The microsecond tick gives the 120 fps loop a distinct frame every
-    // time. This must also run with fewer than five apps: there the dock
-    // items are static but the highlight frame glides between them, and
-    // skipping these frames made it jump in one step.
     if overlay.last_rendered != Some(render_key) {
         let (origin_x, origin_y, buffer_w, buffer_h) = region;
         let uploaded = overlay
@@ -76,15 +68,12 @@ pub(super) fn update(
                     .ok()
             })
             .is_some();
-        // A failed render must leave the key unchanged so the next frame
-        // retries instead of caching a stale or blank dock.
         if uploaded {
             overlay.last_rendered = Some(render_key);
         }
     }
 }
 
-/// Builds the render element for the cached dock decorations.
 pub(super) fn elements(
     overlay: &mut SwitcherOverlay,
     renderer: &mut GlowRenderer,
@@ -108,8 +97,6 @@ pub(super) fn elements(
     elements
 }
 
-/// Physical region containing the right capsule, its shadow and the small
-/// preview. Rounded outwards so anti-aliased edges are never clipped.
 pub(super) fn overlay_region(
     layout: &SwitcherLayout,
     scale: Scale<f64>,

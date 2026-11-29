@@ -1,4 +1,3 @@
-//! Control Center UI sub-modules
 
 mod device;
 mod network;

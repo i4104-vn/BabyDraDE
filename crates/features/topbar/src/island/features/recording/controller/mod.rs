@@ -1,4 +1,3 @@
-//! Controllers for the recording dynamic island feature.
 
 pub mod actions;
 mod input;

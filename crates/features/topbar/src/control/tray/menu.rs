@@ -1,10 +1,3 @@
-//! Renders the `com.canonical.dbusmenu` menu exposed by a Status Notifier Item.
-//!
-//! Apps that provide a `Menu` property expect the host to draw the menu itself;
-//! only when no menu is exported do we fall back to the item's `ContextMenu`
-//! D-Bus method. Styling, hover and dismissal are owned by ui-kit's shared
-//! `ContextMenu`, so every context menu in the system behaves identically.
-
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::PositionType;

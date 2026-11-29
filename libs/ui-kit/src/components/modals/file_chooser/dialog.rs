@@ -1,4 +1,3 @@
-//! Native BabyDra file chooser window composition and signal wiring.
 
 use std::boxed::Box as StdBox;
 use std::cell::RefCell;
@@ -23,12 +22,6 @@ use super::state::{
 };
 use super::toolbar::{build_bottom_bar, build_header, build_nav_row};
 
-/// Presents the chooser and reports the selection once.
-///
-/// # Arguments
-/// * `parent` - Optional transient parent window.
-/// * `options` - Initial folder, mode, title and filters.
-/// * `on_selected` - Receives selected paths, or `None` when cancelled.
 pub fn show(
     parent: Option<&Window>,
     options: FileDialogOptions,

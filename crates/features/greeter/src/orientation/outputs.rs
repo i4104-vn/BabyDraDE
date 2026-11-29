@@ -1,4 +1,3 @@
-//! Wayland output-manager client: discovers heads and applies transforms.
 
 use std::{collections::HashMap, error::Error, time::Instant};
 
@@ -20,19 +19,12 @@ use super::PROTOCOL_TIMEOUT;
 
 #[derive(Default)]
 pub(super) struct OutputState {
-    /// Outputs announced by the compositor, paired with their reported names.
     pub(super) heads: Vec<(String, ZwlrOutputHeadV1)>,
-    /// Head currently being described by the compositor.
     pending_head: Option<ZwlrOutputHeadV1>,
-    /// Name announced for that head (the compositor sends it before `transform`).
     pending_name: Option<String>,
-    /// Transform each named head reported at session start (rotation baseline).
     pub(super) transforms: HashMap<String, Transform>,
-    /// Serial of the current output configuration, used by `create_configuration`.
     pub(super) serial: Option<u32>,
-    /// The compositor finished describing the current outputs.
     done: bool,
-    /// Result of the applied configuration.
     pub(super) result: Option<bool>,
 }
 
@@ -90,8 +82,6 @@ impl Dispatch<ZwlrOutputHeadV1, ()> for OutputState {
                 }
             }
             HeadEvent::Transform { transform } => {
-                // The transform arrives after the name in wlr's event order,
-                // so record the baseline here instead of at `Name`.
                 let transform = transform.into_result().unwrap_or(Transform::Normal);
                 if let Some(name) = state.pending_name.take() {
                     state.transforms.insert(name, transform);
@@ -147,7 +137,6 @@ impl Dispatch<ZwlrOutputConfigurationV1, ()> for OutputState {
     }
 }
 
-/// A connected output manager with its initial head descriptions.
 pub(super) struct OutputConnection {
     pub(super) connection: Connection,
     pub(super) queue: EventQueue<OutputState>,
@@ -157,13 +146,6 @@ pub(super) struct OutputConnection {
     pub(super) serial: u32,
 }
 
-/// Connects to the compositor and waits for its output descriptions.
-///
-/// # Returns
-/// The connected protocol objects and the serial describing current outputs.
-///
-/// # Errors
-/// Returns an error when the connection, manager or output announcement fails.
 pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     let connection = Connection::connect_to_env()?;
     let (globals, mut queue) = registry_queue_init::<OutputState>(&connection)?;
@@ -192,14 +174,6 @@ pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     })
 }
 
-/// Connects to the compositor and applies the configured rotations.
-///
-/// # Returns
-/// The number of outputs whose rotation was changed.
-///
-/// # Errors
-/// Returns an error when the Wayland connection or output manager is
-/// unavailable, or when the compositor rejects the configuration.
 pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Error>> {
     let mut outputs = connect_outputs()?;
     let serial = outputs.serial;
@@ -208,7 +182,6 @@ pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Er
         .create_configuration(serial, &outputs.qh, ());
     let mut applied = 0;
     for (name, head) in &outputs.state.heads {
-        // A configuration must mention every head, even ones left untouched.
         let head_config = configuration.enable_head(head, &outputs.qh, ());
         if let Some(orientation) = config.orientation_for(name) {
             head_config.set_transform(to_wl_transform(orientation));
@@ -228,10 +201,6 @@ pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Er
     }
 }
 
-/// Dispatches at most one non-blocking batch of Wayland events.
-///
-/// The caller owns the deadline loop, so a stalled compositor can never keep
-/// the greeter's login UI from appearing.
 fn dispatch(
     connection: &Connection,
     queue: &mut EventQueue<OutputState>,
@@ -241,7 +210,6 @@ fn dispatch(
     if let Some(guard) = queue.prepare_read() {
         match guard.read() {
             Ok(_) => {}
-            // A non-blocking socket has nothing available right now.
             Err(wayland_client::backend::WaylandError::Io(err))
                 if err.kind() == std::io::ErrorKind::WouldBlock => {}
             Err(err) => return Err(Box::new(err)),
@@ -252,7 +220,6 @@ fn dispatch(
     Ok(())
 }
 
-/// Converts a configured orientation to the protocol's transform value.
 fn to_wl_transform(orientation: MonitorOrientation) -> Transform {
     match orientation {
         MonitorOrientation::Normal => Transform::Normal,

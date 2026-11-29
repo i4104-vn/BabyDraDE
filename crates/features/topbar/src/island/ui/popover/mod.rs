@@ -1,8 +1,3 @@
-//! Shared base for Dynamic Island popovers.
-//!
-//! - `registry`: process-wide popover tracking / dismissal
-//! - `lifecycle`: map/unmap CSS state, focus and slide-in
-//! - `animation`: toggle and cancelable slide-out
 
 mod animation;
 mod lifecycle;
@@ -25,7 +20,6 @@ pub struct IslandPopover {
 }
 
 impl IslandPopover {
-    /// Creates a slide-animated popover (media player).
     pub fn new_slide(
         capsule: &gtk4::Box,
         css_class: &str,
@@ -49,7 +43,6 @@ impl IslandPopover {
         Self::assemble(popover, popover_box, duration_ms)
     }
 
-    /// Creates a focusable modal popover (power, clipboard, recording).
     pub fn new_modal(
         capsule: &gtk4::Box,
         css_class: &str,

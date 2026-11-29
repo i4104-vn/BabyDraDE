@@ -1,4 +1,3 @@
-//! Map/unmap lifecycle: CSS state, focus and slide-in animation.
 
 use std::time::Duration;
 
@@ -6,7 +5,6 @@ use animation_gtk::slide_in;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{KeyboardMode, LayerShell};
 
-/// Modal island popovers briefly switch the panel's layer keyboard mode.
 fn set_layer_keyboard_mode(widget: &impl IsA<gtk4::Widget>, mode: KeyboardMode) {
     if let Some(root) = widget.root() {
         if let Some(window) = root.downcast_ref::<gtk4::Window>() {
@@ -17,7 +15,6 @@ fn set_layer_keyboard_mode(widget: &impl IsA<gtk4::Widget>, mode: KeyboardMode) 
     }
 }
 
-/// True when another popover is still open on the capsule.
 fn other_popover_open(capsule: &gtk4::Box, current: &gtk4::Popover) -> bool {
     let mut next = capsule.first_child();
     while let Some(child) = next {
@@ -33,7 +30,6 @@ fn other_popover_open(capsule: &gtk4::Box, current: &gtk4::Popover) -> bool {
     false
 }
 
-/// Slide lifecycle used by media / notification popovers.
 pub(super) fn slide(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4::Box, ms: u64) {
     let box_slide = content.clone();
     let capsule_map = capsule.clone();
@@ -55,7 +51,6 @@ pub(super) fn slide(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4
     });
 }
 
-/// Modal lifecycle used by power / clipboard / recording popovers.
 pub(super) fn modal(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4::Box, ms: u64) {
     let box_focus = content.clone();
     let box_slide = content.clone();
@@ -67,7 +62,6 @@ pub(super) fn modal(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4
         let focus_box = box_focus.clone();
         let focus_popover = pop_focus.clone();
         gtk4::glib::timeout_add_local_once(Duration::from_millis(40), move || {
-            // The popover may have been dismissed before the deferred focus ran.
             if !focus_popover.is_visible() {
                 return;
             }
@@ -88,9 +82,6 @@ pub(super) fn modal(popover: &gtk4::Popover, capsule: &gtk4::Box, content: &gtk4
         if !other_open {
             capsule_unmap.remove_css_class("popover-open");
         }
-        // Restore the panel's default "no keyboard" mode once the last modal
-        // closes; keep OnDemand when another modal is still open. Query through
-        // the capsule because the popover is already unmapped here.
         let mode = if other_open {
             KeyboardMode::OnDemand
         } else {

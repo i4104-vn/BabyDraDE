@@ -1,4 +1,3 @@
-//! Volume Slider UI item for Control Center
 
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -19,7 +18,6 @@ pub fn update_topbar_volume_state(vol_icon: &gtk4::Image, vol: f64, muted: bool)
     set_image_from_icon(vol_icon, name, 14);
 }
 
-/// Creates a new volume control row.
 pub fn create_volume_row(
     on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>,
     vol_icon: gtk4::Image,
@@ -89,8 +87,6 @@ pub fn create_volume_row(
         current_val_c2.set(val);
         set_volume(val);
         if val > 0.0 && muted_state_c.get() {
-            // set_volume() does not unmute the sink, so a muted slider would
-            // otherwise look like it does nothing.
             set_muted(false);
             muted_state_c.set(false);
             update_mute_icon_c(false);
@@ -104,7 +100,6 @@ pub fn create_volume_row(
     let menu_icon = get_icon("go-up-symbolic", 12);
     menu_btn.set_child(Some(&menu_icon));
 
-    // Audio devices popover: opens below the button, aligned to the right inside the control center.
     let popover = create_popover(&menu_btn, gtk4::PositionType::Bottom, "audio-menu-popover");
     popover.set_halign(gtk4::Align::End);
     popover.set_offset(0, 8);
@@ -162,8 +157,6 @@ pub fn create_volume_row(
     let dev_box_c = dev_box.clone();
     let scrolled_c = scrolled.clone();
     menu_btn.connect_clicked(move |_| {
-        // At creation time the panel window may not be realized yet; refresh
-        // the width cap from the actual monitor right before presenting.
         if let Some(width) = max_popover_width(menu_btn_c.upcast_ref::<gtk4::Widget>(), EDGE_MARGIN)
         {
             scrolled_c.set_max_content_width(width.min(max_width));

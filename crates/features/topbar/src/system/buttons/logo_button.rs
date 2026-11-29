@@ -1,4 +1,3 @@
-//! Logo button with quick system actions
 
 use common::PowerAction;
 use gtk4::prelude::*;
@@ -27,7 +26,6 @@ impl LogoButton {
         let icon = get_icon("logo", 16);
         button.set_child(Some(&icon));
 
-        // Create context menu for right-click / system menu
         let menu = Rc::new(
             ContextMenu::new(&button)
                 .item("Open Terminal", "utilities-terminal", || {
@@ -51,7 +49,7 @@ impl LogoButton {
         );
 
         let click = GestureClick::new();
-        click.set_button(0); // 1 = Left, 3 = Right
+        click.set_button(0); 
 
         let menu_handle = menu.clone();
         click.connect_pressed(move |gesture, _, _, _| {

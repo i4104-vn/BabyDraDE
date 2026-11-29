@@ -1,4 +1,3 @@
-//! Z-ordered registry of managed windows.
 
 pub(crate) use crate::modules::window::models::registry::WindowRegistry;
 

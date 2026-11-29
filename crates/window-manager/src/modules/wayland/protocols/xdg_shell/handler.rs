@@ -33,7 +33,6 @@ impl XdgShellHandler for BabydraState {
                 SERIAL_COUNTER.next_serial(),
             );
         }
-        // Send initial configure to new toplevel surface so client can map buffers
         surface.send_configure();
         self.windows.space.elements().for_each(|w| {
             if let Some(toplevel) = w.toplevel() {

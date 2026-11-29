@@ -1,12 +1,9 @@
-//! Screenshot background cache construction and blitting.
 
 use gtk4::gdk::prelude::GdkCairoContextExt;
 
 use super::super::{LayerCache, SharedCache};
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Renders only the background screenshot into the cache surface. Rebuilt on
-/// canvas resize or scale-factor change, never on editor state changes.
 pub(super) fn render_cache_surface(
     s: &EditorState,
     width: i32,
@@ -42,7 +39,6 @@ pub(super) fn render_cache_surface(
     Some(surface)
 }
 
-/// Refreshes the cached screenshot when the canvas size or scale changes.
 pub(super) fn refresh_cache(
     s: &EditorState,
     width: i32,
@@ -67,7 +63,6 @@ pub(super) fn refresh_cache(
     }
 }
 
-/// Blits the cached background 1:1 in device pixels for maximum sharpness.
 pub(super) fn blit_cache(cr: &cairo::Context, cache: &SharedCache) {
     let cache_ref = cache.borrow();
     if let Some(c) = cache_ref.as_ref() {

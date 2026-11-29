@@ -1,10 +1,6 @@
-//! Dimming and crop outline overlays drawn every frame.
 
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Dimming layer. With a crop selection the hole is cut out with the EvenOdd
-/// fill rule, otherwise the whole screenshot is dimmed. Drawn every frame so
-/// it tracks the pointer without touching the cache.
 pub(super) fn draw_dimming(
     cr: &cairo::Context,
     s: &EditorState,
@@ -30,7 +26,6 @@ pub(super) fn draw_dimming(
     }
 }
 
-/// Blue outline of the crop rectangle.
 pub(super) fn draw_crop_border(cr: &cairo::Context, s: &EditorState) {
     if !s.has_selection {
         return;

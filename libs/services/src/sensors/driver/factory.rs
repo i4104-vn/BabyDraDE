@@ -1,17 +1,14 @@
-//! Registry of available drivers, in probing order.
 
 use super::selection::DriverEntry;
 use super::{DriverManager, DriverSelection, RotationDriver};
 use crate::sensors::drivers;
 
-/// Registry of available drivers, in probing order.
 #[derive(Debug, Default)]
 pub struct DriverFactory {
     entries: Vec<DriverEntry>,
 }
 
 impl DriverFactory {
-    /// Builds a factory containing every driver compiled into the service.
     pub fn with_builtins() -> Self {
         Self::default()
             .register(
@@ -36,12 +33,6 @@ impl DriverFactory {
             )
     }
 
-    /// Adds a driver candidate. Later registrations are probed after earlier ones.
-    ///
-    /// # Arguments
-    /// * `name` - Canonical configuration value.
-    /// * `aliases` - Accepted alternative names.
-    /// * `probe` - Constructor returning `None` when unavailable on this machine.
     pub fn register(
         mut self,
         name: &'static str,
@@ -56,10 +47,6 @@ impl DriverFactory {
         self
     }
 
-    /// Resolves a selection into a manager that can activate its candidates.
-    ///
-    /// An unknown name warns and falls back to auto detection, so a config typo
-    /// does not disable rotation on a machine where a sensor exists.
     pub fn create(&self, selection: DriverSelection) -> DriverManager {
         let entries = match selection {
             DriverSelection::Auto => self.entries.clone(),
@@ -84,8 +71,6 @@ impl DriverFactory {
             driver: None,
             failures: 0,
         };
-        // Probe at startup so callers can tell immediately whether this
-        // machine has a usable sensor.
         manager.activate_from(0);
         manager
     }

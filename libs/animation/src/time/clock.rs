@@ -1,12 +1,10 @@
 use std::time::Instant;
 
-/// Monotonic microsecond tick since `started_at` at current wall-clock time.
 #[inline]
 pub fn tick_since(started_at: Instant) -> u64 {
     tick_between(started_at, Instant::now())
 }
 
-/// Monotonic microsecond tick between `started_at` and `now`.
 #[inline]
 pub fn tick_between(started_at: Instant, now: Instant) -> u64 {
     now.saturating_duration_since(started_at)

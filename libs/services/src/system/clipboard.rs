@@ -1,8 +1,3 @@
-//! Persistent clipboard cache and history.
-//!
-//! The compositor caches the data of client-owned selections so that copying
-//! still works after the source application exits. The same cache backs the
-//! clipboard history picker opened with Super+V.
 
 use std::{
     fs,
@@ -12,20 +7,13 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-/// Maximum number of characters kept in a text preview; longer previews are
-/// truncated so the history file stays small.
 const PREVIEW_CHAR_LIMIT: usize = 240;
 
-/// One entry in the clipboard history.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ClipboardEntry {
-    /// Primary MIME type of the selection.
     pub mime: String,
-    /// Raw selection bytes.
     pub data: Vec<u8>,
-    /// Short UTF-8 preview shown in the picker.
     pub preview: String,
-    /// Unix timestamp (milliseconds) when the entry was captured.
     pub timestamp: u64,
 }
 
@@ -61,7 +49,6 @@ fn now_millis() -> u64 {
         .unwrap_or(0)
 }
 
-/// Creates the clipboard cache directory if needed.
 pub fn ensure_dir() {
     let _ = fs::create_dir_all(clipboard_dir());
 }
@@ -77,7 +64,6 @@ fn preview_for(mime: &str, data: &[u8]) -> String {
     }
 }
 
-/// Caches a freshly captured selection and appends it to the history.
 pub fn store_selection(mime: &str, mime_types: &[String], data: &[u8]) {
     ensure_dir();
 
@@ -119,7 +105,6 @@ pub fn store_selection(mime: &str, mime_types: &[String], data: &[u8]) {
     }
 }
 
-/// Reads the cached selection immediately, if available.
 pub fn read_current() -> Option<(String, Vec<u8>)> {
     let meta: CurrentSelection =
         serde_json::from_str(&fs::read_to_string(current_meta_path()).ok()?).ok()?;
@@ -127,10 +112,6 @@ pub fn read_current() -> Option<(String, Vec<u8>)> {
     Some((meta.mime, data))
 }
 
-/// Reads the cached bytes for `mime_type` without blocking. Text MIME names
-/// differ between GTK/Qt/XWayland, so any text request is satisfied by our
-/// single cached text representation. Binary types (e.g. `image/png`) must
-/// match exactly.
 pub fn read_current_for(mime_type: &str) -> Option<Vec<u8>> {
     let (mime, data) = read_current()?;
     let cached_text = common::constants::is_text_mime(&mime);
@@ -142,7 +123,6 @@ pub fn read_current_for(mime_type: &str) -> Option<Vec<u8>> {
     }
 }
 
-/// MIME types advertised by the cached selection.
 pub fn current_mime_types() -> Vec<String> {
     serde_json::from_str::<CurrentSelection>(
         &fs::read_to_string(current_meta_path()).unwrap_or_default(),
@@ -151,13 +131,11 @@ pub fn current_mime_types() -> Vec<String> {
     .unwrap_or_default()
 }
 
-/// Returns the clipboard history, newest first.
 pub fn history() -> Vec<ClipboardEntry> {
     serde_json::from_str(&fs::read_to_string(history_path()).unwrap_or_default())
         .unwrap_or_default()
 }
 
-/// Removes all history entries but keeps the current selection.
 pub fn clear_history() {
     let _ = fs::write(history_path(), "[]");
 }

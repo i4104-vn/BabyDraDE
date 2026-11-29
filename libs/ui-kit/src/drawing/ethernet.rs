@@ -1,4 +1,3 @@
-//! Cairo drawing for Desktop Ethernet status icon with TX/RX activity LED indicators.
 
 use gtk4::cairo;
 use std::f64::consts::PI;
@@ -30,7 +29,6 @@ pub fn draw_cairo_ethernet_desktop(
         cr.close_path();
     };
 
-    // Desktop Monitor Geometry
     let screen_x = 0.8;
     let screen_y = 1.0;
     let screen_w = 11.4;
@@ -71,7 +69,6 @@ pub fn draw_cairo_ethernet_desktop(
     let _ = cr.stroke();
     cr.set_line_cap(cairo::LineCap::Butt);
 
-    // Activity Indicator Dots (LEDs)
     let dot_r = 1.25;
     let dot_cx = (width - 2.0).max(14.8);
     let bot_dot_cy = base_y + 0.1;

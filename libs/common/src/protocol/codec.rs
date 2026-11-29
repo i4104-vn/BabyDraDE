@@ -1,7 +1,3 @@
-//! Encoding and decoding of bus envelopes.
-//!
-//! One envelope is exactly one newline-terminated JSON line; the same codec is
-//! shared by the router and both socket sides.
 
 use std::fmt;
 
@@ -9,23 +5,10 @@ use serde::Serialize;
 
 use super::{Envelope, PROTOCOL_VERSION};
 
-/// Maximum encoded size of one message (1 MiB).
 pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
 
-/// Largest frame the buffer accepts: one encoded message plus its newline.
 pub(crate) const MAX_FRAME_BYTES: usize = MAX_MESSAGE_BYTES + 1;
 
-/// Encodes an envelope as one newline-terminated JSON line.
-///
-/// # Arguments
-/// * `envelope` - Message to serialize.
-///
-/// # Returns
-/// UTF-8 bytes ending with `\n`, or a codec error.
-///
-/// # Errors
-/// Returns [`CodecError::InvalidJson`] when serialization fails or
-/// [`CodecError::TooLarge`] when the encoded message exceeds the limit.
 pub fn encode<T: Serialize>(envelope: &T) -> Result<Vec<u8>, CodecError> {
     let mut bytes =
         serde_json::to_vec(envelope).map_err(|error| CodecError::InvalidJson(error.to_string()))?;
@@ -39,18 +22,6 @@ pub fn encode<T: Serialize>(envelope: &T) -> Result<Vec<u8>, CodecError> {
     Ok(bytes)
 }
 
-/// Decodes one newline-terminated JSON line into an envelope.
-///
-/// # Arguments
-/// * `line` - Raw bytes of exactly one message, without the newline.
-///
-/// # Returns
-/// The decoded envelope.
-///
-/// # Errors
-/// Returns [`CodecError::TooLarge`] for oversized lines,
-/// [`CodecError::InvalidJson`] for malformed lines and
-/// [`CodecError::UnsupportedVersion`] for a version mismatch.
 pub fn decode(line: &[u8]) -> Result<Envelope, CodecError> {
     if line.len() > MAX_MESSAGE_BYTES {
         return Err(CodecError::TooLarge {
@@ -69,37 +40,21 @@ pub fn decode(line: &[u8]) -> Result<Envelope, CodecError> {
     Ok(envelope)
 }
 
-/// Protocol codec failure.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CodecError {
-    /// JSON serialization or deserialization failed.
     InvalidJson(String),
-    /// The transport could not deliver the message.
     Io(String),
-    /// Envelope carried a version this process does not understand.
     UnsupportedVersion {
-        /// Version found on the wire.
         found: u16,
-        /// Version expected by this process.
         expected: u16,
     },
-    /// Encoded message exceeded the safety limit.
     TooLarge {
-        /// Actual size in bytes.
         size: usize,
-        /// Allowed size in bytes.
         limit: usize,
     },
 }
 
 impl fmt::Display for CodecError {
-    /// Writes a human-readable description of this failure.
-    ///
-    /// # Arguments
-    /// * `f` - Formatter receiving the description.
-    ///
-    /// # Errors
-    /// Returns the underlying formatter error, if any.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidJson(message) => write!(f, "invalid protocol JSON: {message}"),
@@ -117,37 +72,23 @@ impl fmt::Display for CodecError {
 
 impl std::error::Error for CodecError {}
 
-/// Reassembles newline-terminated JSON lines from arbitrary socket reads.
 #[derive(Debug, Default)]
 pub struct LineBuffer {
     pending: Vec<u8>,
-    /// Set after an oversized unterminated prefix: bytes are skipped until the
-    /// next newline so the connection can resynchronise with the next frame.
     discarding: bool,
 }
 
 impl LineBuffer {
-    /// Creates an empty buffer.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Appends bytes read from a socket.
-    ///
-    /// # Arguments
-    /// * `bytes` - Next chunk of raw bytes, possibly ending mid-line.
-    ///
-    /// # Errors
-    /// Returns [`CodecError::TooLarge`] when the buffer would exceed the frame
-    /// limit. Buffered complete lines are preserved; an oversized unterminated
-    /// prefix is skipped up to the next newline so later frames can still be read.
     pub fn push(&mut self, bytes: &[u8]) -> Result<(), CodecError> {
         let mut rest = bytes;
         let mut result = Ok(());
 
         while !rest.is_empty() {
             if self.discarding {
-                // Skip the remainder of the oversized frame, including its newline.
                 match rest.iter().position(|byte| *byte == b'\n') {
                     Some(end) => {
                         self.discarding = false;
@@ -158,8 +99,6 @@ impl LineBuffer {
                 continue;
             }
 
-            // Work one newline at a time so a rejected frame cannot poison the
-            // complete lines that follow it in the same read.
             let (chunk, tail) = match rest.iter().position(|byte| *byte == b'\n') {
                 Some(end) => (&rest[..=end], &rest[end + 1..]),
                 None => (rest, &[][..]),
@@ -171,17 +110,12 @@ impl LineBuffer {
                     limit: MAX_FRAME_BYTES,
                 });
                 if chunk.last() == Some(&b'\n') {
-                    // The oversized line is complete: drop it and keep reading.
-                    // An unterminated prefix already in the buffer belongs to
-                    // that same frame; complete lines queued before it stay.
                     if !self.pending.contains(&b'\n') {
                         self.pending.clear();
                     }
                     rest = tail;
                     continue;
                 }
-                // Unterminated oversized prefix: wait for its newline in a
-                // later read before accepting any new bytes.
                 self.discarding = true;
                 return result;
             }
@@ -191,11 +125,6 @@ impl LineBuffer {
         result
     }
 
-    /// Removes and returns the next complete line, without its terminator.
-    ///
-    /// # Returns
-    /// The next line with `\n` and an optional `\r` stripped, or `None` while
-    /// no complete line is buffered.
     pub fn take_line(&mut self) -> Option<Vec<u8>> {
         let end = self.pending.iter().position(|byte| *byte == b'\n')?;
         let mut line: Vec<u8> = self.pending.drain(..=end).collect();
@@ -206,10 +135,6 @@ impl LineBuffer {
         Some(line)
     }
 
-    /// Returns `true` when no bytes are buffered.
-    ///
-    /// # Returns
-    /// `true` when the pending buffer is empty.
     pub fn is_empty(&self) -> bool {
         self.pending.is_empty()
     }
@@ -298,7 +223,6 @@ mod tests {
             buffer.push(&oversized),
             Err(CodecError::TooLarge { .. })
         ));
-        // The terminator of the rejected frame must not poison the next one.
         assert_eq!(buffer.push(b"\n"), Ok(()));
         assert_eq!(buffer.take_line(), None);
         assert_eq!(buffer.push(b"next\n"), Ok(()));
@@ -308,7 +232,6 @@ mod tests {
     #[test]
     fn terminator_after_a_full_buffer_does_not_stall_the_stream() {
         let mut buffer = LineBuffer::new();
-        // A frame exactly at the buffer limit leaves no room for its newline.
         let full = vec![b'x'; MAX_FRAME_BYTES];
         assert_eq!(buffer.push(&full), Ok(()));
         assert!(matches!(

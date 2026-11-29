@@ -6,7 +6,6 @@ fn bounds() -> ScreenRect {
     ScreenRect::new(0, 0, 1920, 1080)
 }
 
-/// Pure simulation: fit -> native placement -> offset -> final rect.
 fn placed_rect(
     anchor: ScreenRect,
     preferred: PositionType,
@@ -24,8 +23,6 @@ fn placed_rect(
         cross,
         policy,
     );
-    // The caller caps the popover content to the fitted size, so simulate
-    // GTK's native placement with that size rather than the raw request.
     let native = native_rect_for(anchor, position, (rect.width, rect.height));
     let offset = offset_for_rect(native, rect);
     let mut placed = native;
@@ -68,7 +65,6 @@ fn flip_position_is_symmetric() {
 
 #[test]
 fn bottom_menu_near_left_edge_is_shifted_inward() {
-    // Anchor hugging the left monitor edge, like the panel logo.
     let anchor = ScreenRect::new(0, 8, 24, 28);
     let (position, rect) = fit_rect(
         anchor,
@@ -88,8 +84,6 @@ fn bottom_menu_near_left_edge_is_shifted_inward() {
 
 #[test]
 fn native_bottom_placement_is_centered_and_flush() {
-    // GTK uses the parent widget's bounds as the pointing rect; with its
-    // default alignment the popup is centered and touches the bottom edge.
     let anchor = ScreenRect::new(100, 8, 24, 28);
     let native = native_rect_for(anchor, PositionType::Bottom, (200, 100));
     assert_eq!(native, ScreenRect::new(12, anchor.bottom(), 200, 100));
@@ -208,9 +202,6 @@ fn offset_roundtrip_matches_fitted_rect_for_every_side_and_cross() {
 
 #[test]
 fn bottom_offset_keeps_gap_without_covering_anchor() {
-    // Regression: the old fitter rebuilt a pointing rect from
-    // widget_origin() and the popup jumped to the window's top-left. The
-    // gap now comes from the y offset on top of GTK's flush placement.
     let anchor = ScreenRect::new(1500, 8, 24, 28);
     let (position, rect, placed, offset) = placed_rect(
         anchor,
@@ -229,8 +220,6 @@ fn bottom_offset_keeps_gap_without_covering_anchor() {
 
 #[test]
 fn pointer_point_offset_keeps_callers_pointing_rect() {
-    // Callers set a 1x1 pointing rect themselves. GTK centers the popup on
-    // it natively; only the offset moves it to the fitted rectangle.
     let point = ScreenRect::new(400, 300, 1, 1);
     let native = native_rect_for(point, PositionType::Bottom, (200, 100));
     assert_eq!(native, ScreenRect::new(300, 301, 200, 100));
@@ -273,7 +262,6 @@ fn topbar_tooltip_near_right_edge_clamps_instead_of_flipping() {
     );
     assert_eq!(position, PositionType::Bottom);
     assert_eq!(rect, placed);
-    // The right-edge correction is a purely horizontal shift.
     assert!(offset.0 < 0);
     assert_eq!(offset.1, ANCHOR_GAP);
     assert_eq!(placed.right(), bounds().right() - EDGE_MARGIN);
@@ -302,8 +290,6 @@ fn keep_side_shrinks_near_bottom_without_covering_anchor() {
 
 #[test]
 fn end_aligned_side_popover_never_covers_its_button() {
-    // Audio-device button on the right edge of the panel: the fitter flips
-    // it to the left and End alignment keeps its bottom on the button.
     let anchor = ScreenRect::new(1896, 700, 24, 28);
     let (position, rect, placed, _offset) = placed_rect(
         anchor,

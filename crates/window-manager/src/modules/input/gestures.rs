@@ -1,8 +1,3 @@
-//! Use case: turn raw multi-finger motion into a window-management intent.
-//!
-//! The rules live here, free of Smithay events and compositor state. Adapters
-//! translate hardware events into the small inputs below and execute the
-//! returned [`WindowIntent`] against the compositor.
 
 use common::SwipeDirection;
 
@@ -10,49 +5,16 @@ use crate::shared::ports::GesturePolicy;
 
 pub(crate) use crate::modules::input::models::WindowIntent;
 
-/// Distance (logical px) after which a horizontal drag starts scrubbing.
 const SCRUB_START_DISTANCE: f64 = 40.0;
 
-/// Reports whether a swipe must be captured by the compositor.
-///
-/// # Arguments
-///
-/// * `fingers` - Number of active fingers reported by the backend.
-///
-/// # Returns
-///
-/// `true` for three- and four-finger swipes.
 pub(crate) fn is_compositor_swipe(fingers: u32) -> bool {
     fingers == 3 || fingers == 4
 }
 
-/// Decides whether a drag should start live switcher scrubbing.
-///
-/// # Arguments
-///
-/// * `dx` - Accumulated horizontal delta in logical pixels.
-/// * `dy` - Accumulated vertical delta in logical pixels.
-/// * `cfg` - Active gesture policy.
-///
-/// # Returns
-///
-/// `true` when the drag is horizontal far enough to start scrubbing.
 pub(crate) fn should_start_scrub(dx: f64, dy: f64, cfg: &GesturePolicy) -> bool {
     cfg.three_finger_swipe_window && dx.abs() >= SCRUB_START_DISTANCE && dx.abs() > dy.abs()
 }
 
-/// Resolves a completed touchpad swipe into a window action.
-///
-/// # Arguments
-///
-/// * `fingers` - Number of fingers in the swipe.
-/// * `delta` - Accumulated `(dx, dy)` in logical pixels.
-/// * `cfg` - Active gesture policy.
-///
-/// # Returns
-///
-/// The matching intent, or `None` when the threshold is not met or the
-/// gesture is disabled.
 pub(crate) fn touchpad_swipe_intent(
     fingers: u32,
     delta: (f64, f64),
@@ -88,16 +50,6 @@ pub(crate) fn touchpad_swipe_intent(
     }
 }
 
-/// Resolves a two-finger touchscreen swipe.
-///
-/// # Arguments
-///
-/// * `deltas` - Per-finger `(dx, dy)` movement since touch-down.
-/// * `cfg` - Active gesture policy.
-///
-/// # Returns
-///
-/// The matching intent, or `None` if the fingers disagree or no rule matches.
 pub(crate) fn two_finger_touch_intent(
     deltas: [(f64, f64); 2],
     cfg: &GesturePolicy,
@@ -121,17 +73,6 @@ pub(crate) fn two_finger_touch_intent(
     }
 }
 
-/// Resolves a three-finger tap.
-///
-/// # Arguments
-///
-/// * `elapsed_ms` - Milliseconds since the first finger touched down.
-/// * `moved` - Distance the finger travelled in logical pixels.
-/// * `cfg` - Active gesture policy.
-///
-/// # Returns
-///
-/// `MiddleClick` for a short, stationary tap; `None` otherwise.
 pub(crate) fn three_finger_tap_intent(
     elapsed_ms: u64,
     moved: f64,

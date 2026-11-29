@@ -1,8 +1,3 @@
-//! AppMenu component — Desktop Environment application menu
-//!
-//! Queries and displays the active application's menu bar over D-Bus (`com.canonical.dbusmenu`).
-//! Dynamically builds menu buttons and context menus directly from D-Bus items and controls
-//! active window states (minimize, fullscreen, close). Completely hidden when no window is active.
 
 pub mod dbus;
 pub mod menu;
@@ -18,9 +13,6 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 use ui_kit::VerticalSeparator;
 
-/// The identity-defining part of a focused window. A document title is not
-/// application identity: it must not trigger a desktop-entry lookup or a D-Bus
-/// menu rediscovery when the application itself did not change.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct AppIdentity {
     app_id: String,
@@ -34,7 +26,6 @@ fn app_identity(info: &ActiveWindowInfo) -> AppIdentity {
     }
 }
 
-/// True when app id or pid alone is enough evidence to resolve the app.
 fn has_stable_identity(info: &ActiveWindowInfo) -> bool {
     !info.app_id.trim().is_empty() || info.process_id.is_some()
 }
@@ -59,7 +50,6 @@ impl AppMenu {
             .valign(gtk4::Align::Center)
             .build();
 
-        // 1. Initial active application query
         let initial_info = get_active_window().unwrap_or_default();
         let has_active_window = !initial_info.is_empty();
         container.set_visible(has_active_window);
@@ -79,7 +69,6 @@ impl AppMenu {
         let current_menu_path = Rc::new(RefCell::new(None::<String>));
         let generation = Rc::new(RefCell::new(0u64));
 
-        // 2. Active Application Title Button
         let app_title_btn = Button::builder()
             .css_classes(["app-title-btn", "func-btn"])
             .build();
@@ -91,9 +80,6 @@ impl AppMenu {
         let app_title_icon = gtk4::Image::new();
         app_title_icon.set_pixel_size(16);
         app_title_icon.add_css_class("app-title-icon");
-        // No window yet means no desktop entry to resolve: avoid scanning the
-        // installed applications during startup. The poll fills the icon in as
-        // soon as a focused window is reported.
         if has_active_window {
             let initial = current_app_info.borrow();
             update_app_icon(
@@ -119,15 +105,12 @@ impl AppMenu {
         app_title_btn.set_child(Some(&app_title_content));
         container.append(&app_title_btn);
 
-        // 2b. Divider between the app title and its menu bar. Hidden until the
-        // D-Bus menubar actually has entries, so no dangling "|" is rendered.
         let sep = VerticalSeparator::new();
         sep.widget().set_label("|");
         sep.widget().add_css_class("app-menu-sep");
         sep.widget().set_visible(false);
         container.append(sep.widget());
 
-        // 3. Dynamic Application Title Context Menu (Real Window Operations)
         let app_info_click = current_app_info.clone();
         let title_btn_ref = app_title_btn.clone();
         let title_context_click = GestureClick::new();
@@ -138,7 +121,6 @@ impl AppMenu {
         });
         app_title_btn.add_controller(title_context_click);
 
-        // 4. Dynamic D-Bus Menubar Box (populated strictly via D-Bus GetLayout)
         let menubar_box = Box::builder()
             .orientation(Orientation::Horizontal)
             .spacing(2)
@@ -146,10 +128,6 @@ impl AppMenu {
             .build();
         container.append(&menubar_box);
 
-        // GTK4 has no child-added/child-removed signals on Box, so a slow
-        // timer keeps the separator in sync with the asynchronously populated
-        // menubar. Writing the property only on change avoids touching the
-        // widget twenty times a second while no menu exists.
         let sep_sync = sep.widget().clone();
         let menubar_sync = menubar_box.clone();
         glib::timeout_add_local(Duration::from_millis(250), move || {
@@ -160,7 +138,6 @@ impl AppMenu {
             glib::ControlFlow::Continue
         });
 
-        // 5. Setup periodic polling for real-time active window detection
         let container_poll = container.clone();
         let app_info_poll = current_app_info.clone();
         let icon_poll = app_title_icon.clone();
@@ -172,7 +149,6 @@ impl AppMenu {
         let last_discovery = Rc::new(RefCell::new(None::<Instant>));
         let last_discovery_poll = last_discovery.clone();
 
-        // Initial D-Bus menu query if active window exists
         {
             let info = app_info_poll.borrow().clone();
             if !info.is_empty() {
@@ -192,9 +168,6 @@ impl AppMenu {
         glib::timeout_add_local(Duration::from_millis(150), move || {
             let latest = get_active_window().unwrap_or_default();
             let previous = app_info_poll.borrow().clone();
-            // Only app id / pid changes identify a different application.
-            // Document titles change constantly and must not re-resolve the
-            // desktop entry or rediscover the application's menu.
             let identity_changed = app_identity(&previous) != app_identity(&latest);
             let title_changed = previous.title != latest.title;
 
@@ -237,12 +210,8 @@ impl AppMenu {
                     *last_discovery_poll.borrow_mut() = None;
                 }
             } else if title_changed {
-                // Keep lifecycle actions aimed at the current window, but do
-                // no identity work when the application itself is unchanged.
                 *app_info_poll.borrow_mut() = latest.clone();
                 if has_app && !has_stable_identity(&latest) {
-                    // With neither app id nor pid, the title is the only
-                    // evidence available, so the label must follow it.
                     let display_name = get_app_display_name_with_pid(
                         &latest.app_id,
                         &latest.title,
@@ -282,7 +251,6 @@ impl AppMenu {
         }
     }
 
-    /// Dynamically update the active application title
     pub fn set_active_app(&self, app_name: &str) {
         let is_empty = app_name.trim().is_empty() || app_name.eq_ignore_ascii_case("desktop");
         self.container.set_visible(!is_empty);
@@ -304,12 +272,10 @@ impl AppMenu {
         self.sync_separator();
     }
 
-    /// Returns the currently active window information
     pub fn active_window(&self) -> ActiveWindowInfo {
         self.current_app_info.borrow().clone()
     }
 
-    /// Fetches and rebuilds the menu bar from the application's D-Bus menu service
     pub fn load_dbus_menu(&self, service: &str, path: &str) {
         *self.current_service.borrow_mut() = Some(service.to_string());
         *self.current_menu_path.borrow_mut() = Some(path.to_string());
@@ -317,7 +283,6 @@ impl AppMenu {
         self.sync_separator();
     }
 
-    /// Clears any dynamic D-Bus menubar buttons
     pub fn clear_menu(&self) {
         clear_menubar(
             &self.menubar_box,
@@ -331,7 +296,6 @@ impl AppMenu {
         &self.container
     }
 
-    /// Only show the divider when the D-Bus menubar actually has entries.
     fn sync_separator(&self) {
         self.sep
             .widget()
@@ -340,8 +304,6 @@ impl AppMenu {
 }
 
 fn update_app_icon(icon: &gtk4::Image, app_id: &str, title: &str, process_id: Option<u32>) {
-    // The label and the icon share one PID-backed desktop entry: a window from
-    // an Electron/Chromium app cannot borrow another app's installed icon.
     if let Some(gicon) = ui_kit::resolve_app_gicon_for_window_pid(app_id, title, process_id) {
         icon.set_from_gicon(&gicon);
         icon.set_pixel_size(16);

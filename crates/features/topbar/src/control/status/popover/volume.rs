@@ -4,10 +4,8 @@ use std::rc::Rc;
 use ui_kit::components::overlay::popover::tooltip::{TooltipPopover, TooltipRow};
 use ui_kit::icons::set_image_from_icon;
 
-/// Keeps long output-device names from stretching the tooltip card.
 const MAX_DEVICE_CHARS: usize = 32;
 
-/// Trims and shortens a device name with a trailing ellipsis when needed.
 fn compact_device_name(name: &str) -> String {
     let name = name.trim();
     if name.chars().count() <= MAX_DEVICE_CHARS {

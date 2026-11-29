@@ -1,4 +1,3 @@
-//! Overlay port implementation for `BabydraState`.
 
 use smithay::{
     desktop::Window,

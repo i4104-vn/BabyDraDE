@@ -1,4 +1,3 @@
-//! Screen capture and transform matrix helpers.
 
 use std::path::{Path, PathBuf};
 
@@ -24,7 +23,6 @@ use smithay::{
 use super::transform::transform_matrix;
 use super::*;
 
-/// Builds a unique scratch path for the raw pixels handed to the editor.
 fn raw_preview_path() -> PathBuf {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -36,7 +34,6 @@ fn raw_preview_path() -> PathBuf {
     ))
 }
 
-/// Writes uncompressed RGBA pixels so the editor can skip PNG decoding.
 fn write_raw_preview(path: &Path, rgba: &[u8]) -> bool {
     match std::fs::write(path, rgba) {
         Ok(()) => true,
@@ -51,7 +48,6 @@ fn write_raw_preview(path: &Path, rgba: &[u8]) -> bool {
     }
 }
 
-/// Launches the annotation editor, with raw pixels when they are available.
 fn spawn_editor(save_path: &Path, raw: Option<(&Path, usize, usize)>) {
     let exe = match std::env::current_exe() {
         Ok(exe) => exe,
@@ -87,9 +83,6 @@ where
     let mode = output.current_mode()?;
     let transform = output.current_transform();
 
-    // OutputDamageTracker renders into the *raw* mode size and applies the
-    // inverse output transform itself. The offscreen target must use that same
-    // size, otherwise a rotated output yields a sideways, partially blank PNG.
     let raw = mode.size;
     tracing::debug!(
         "[screenshot] raw mode size {:?}, transform {:?}",
@@ -124,18 +117,14 @@ where
         return None;
     }
 
-    // get_proc_address() is only safe while an EGL context is current.
-    // SAFETY: Backend surface and renderer stay alive for this call.
     if let Err(e) = unsafe { renderer.egl_context().make_current() } {
         tracing::warn!("[screenshot] make_current failed: {:?}", e);
         return None;
     }
-    // SAFETY: Backend surface and renderer stay alive for this call.
     let gl = Gles2::load_with(|symbol| unsafe { get_proc_address(symbol) });
 
     let (width, height) = (raw.w as usize, raw.h as usize);
     let mut rgba = vec![0u8; width * height * 4];
-    // SAFETY: Backend surface and renderer stay alive for this call.
     unsafe {
         gl.ReadBuffer(smithay::backend::renderer::gles::ffi::COLOR_ATTACHMENT0);
         gl.ReadPixels(
@@ -150,8 +139,6 @@ where
     }
     tracing::debug!("[screenshot] ReadPixels done");
 
-    // Pixel conversion and PNG encoding are CPU-heavy; keep them off the
-    // compositor's event loop so taking a screenshot never stalls rendering.
     let save_path = get_screenshot_path();
     let worker_path = save_path.clone();
     let result = std::thread::Builder::new()
@@ -159,9 +146,6 @@ where
         .spawn(move || {
             let save_path = worker_path;
 
-            // Untransformed captures can be passed to the editor as raw RGBA.
-            // Starting it now overlaps GTK startup with PNG encoding below and
-            // avoids decoding the whole PNG again inside the editor process.
             let raw_path = if transform == Transform::Normal {
                 let path = raw_preview_path();
                 write_raw_preview(&path, &rgba).then_some(path)
@@ -187,9 +171,6 @@ where
                 }
             };
 
-            // Rotate the physical frame into the output's logical orientation.
-            // The normal transform is the identity: reusing the source surface
-            // skips a full-frame allocation and composite in the common case.
             let surface = if transform == Transform::Normal {
                 raw_surface
             } else {
@@ -226,8 +207,6 @@ where
             }
             tracing::info!("[screenshot] saved {}", save_path.display());
 
-            // Rotated captures have no raw preview, so launch the editor once
-            // the PNG is ready.
             if raw_path.is_none() {
                 spawn_editor(&save_path, None);
             }

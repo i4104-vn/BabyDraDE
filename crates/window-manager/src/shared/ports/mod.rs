@@ -1,7 +1,3 @@
-//! Ports — the boundaries through which use cases reach the outside world.
-//!
-//! Adapters and infrastructure implement these; the application layer itself
-//! only ever sees the plain data and function types declared here.
 
 pub(crate) mod input_ports;
 pub(crate) mod usecase;

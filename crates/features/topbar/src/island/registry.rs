@@ -1,8 +1,3 @@
-//! The single place where the island's feature set is assembled.
-//!
-//! To add a feature: implement `IslandFeature` in `features/`, export it from
-//! `features/mod.rs`, and append one `register_feature` line here. No other
-//! wiring (handles, triggers, popovers) is needed.
 
 use crate::island::engine::IslandEngine;
 use crate::island::features::{
@@ -13,7 +8,6 @@ use crate::island::features::{
     MediaFeature,
 };
 
-/// Registers every built-in feature in upstream priority/registration order.
 pub fn register_all(engine: &mut IslandEngine) {
     engine.register_feature(PowerFeature::new());
     engine.register_feature(VolumeFeature::new());

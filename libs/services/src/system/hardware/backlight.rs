@@ -3,7 +3,6 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Brightness information for a backlight device.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BacklightInfo {
     pub device_name: String,
@@ -12,15 +11,11 @@ pub struct BacklightInfo {
     pub percent: u8,
 }
 
-/// Discovers and reads the system backlight device.
 #[derive(Debug, Default, Clone)]
 pub struct BacklightReader {
     device_path: Option<PathBuf>,
 }
 
-/// Converts a brightness percentage into a raw sysfs value.
-///
-/// Returns `None` when the device reports no usable maximum.
 fn brightness_raw(target_percent: u8, max_brightness: u64) -> Option<u64> {
     if max_brightness == 0 {
         return None;
@@ -29,21 +24,12 @@ fn brightness_raw(target_percent: u8, max_brightness: u64) -> Option<u64> {
     Some((clamped / 100.0 * max_brightness as f64).round() as u64)
 }
 
-/// Reads and writes brightness through sysfs.
 impl BacklightReader {
-    /// Creates a reader, probing `/sys/class/backlight` for a device.
-    ///
-    /// # Returns
-    /// A reader with the detected device cached, if any.
     pub fn new() -> Self {
         let device_path = Self::find_backlight_device();
         Self { device_path }
     }
 
-    /// Reads current brightness, re-probing if the cached device disappeared.
-    ///
-    /// # Returns
-    /// The brightness snapshot, or `None` when no readable device exists.
     pub fn read(&mut self) -> Option<BacklightInfo> {
         if let Some(path) = self.device_path.as_ref().filter(|path| path.exists()) {
             return Self::read_device(path);
@@ -54,22 +40,12 @@ impl BacklightReader {
         info
     }
 
-    /// Sets brightness to a percentage of the device maximum.
-    ///
-    /// # Arguments
-    /// * `target_percent` - Desired percentage, clamped to `0..=100`.
-    ///
-    /// # Errors
-    /// Returns an error when no device exists, sysfs cannot be read/written,
-    /// or `max_brightness` is zero.
     pub fn set_brightness_percent(&mut self, target_percent: u8) -> io::Result<()> {
         let sysfs_result = self.write_sysfs_brightness(target_percent);
         if sysfs_result.is_ok() {
             return Ok(());
         }
 
-        // Direct sysfs writes often require root or a udev rule. Fall back to
-        // the userspace tools that handle permissions themselves.
         let percent = format!("{}%", target_percent.min(100));
         let via_brightnessctl = Command::new("brightnessctl")
             .arg("set")
@@ -129,7 +105,6 @@ impl BacklightReader {
             let path = entry.path();
             let name = path.file_name()?.to_string_lossy().to_lowercase();
 
-            // Prefer vendor drivers like intel_backlight or amdgpu_bl over generic acpi
             if name.contains("intel") || name.contains("amdgpu") || name.contains("nvidia") {
                 return Some(path);
             }

@@ -1,12 +1,3 @@
-//! Standalone surface hosting the tray's extra icon rows.
-//!
-//! A layer-shell window is used instead of `GtkPopover`: GTK 4's Wayland popup
-//! renderer crashes when a popover is positioned over its parent, which is
-//! exactly where this tray needs to grow from. The window sits flush below the
-//! panel at the tray's x/width, has a zero exclusive zone so the compositor
-//! layout is untouched, and shares the capsule's styling so both surfaces read
-//! as one expanding tray.
-
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
@@ -25,6 +16,7 @@ pub(super) struct TrayExtension {
     grid: gtk4::Grid,
     revealer: gtk4::Revealer,
     want_visible: Rc<Cell<bool>>,
+    state: Rc<RefCell<TrayVisibility>>,
 }
 
 impl TrayExtension {
@@ -60,22 +52,32 @@ impl TrayExtension {
 
         window.set_child(Some(&revealer));
 
-        // The extension is outside the panel's widget tree, so it needs its own
-        // hover controller to keep the rows open while the pointer is on them.
         let motion = gtk4::EventControllerMotion::new();
         let enter_state = state.clone();
         motion.connect_enter(move |_, _, _| {
-            let mut state = enter_state.borrow_mut();
-            state.pointer_in_extension = true;
-            state.left_at = None;
+            let mut s = enter_state.borrow_mut();
+            s.pointer_in_extension = true;
+            s.pointer_in_tray = false;
+            s.left_at = None;
         });
         let leave_state = state.clone();
         motion.connect_leave(move |_| {
-            let mut state = leave_state.borrow_mut();
-            state.pointer_in_extension = false;
-            state.left_at = Some(Instant::now());
+            let mut s = leave_state.borrow_mut();
+            s.pointer_in_extension = false;
+            s.pointer_in_tray = false;
+            s.left_at = Some(Instant::now());
         });
         window.add_controller(motion);
+
+        let focus = gtk4::EventControllerFocus::new();
+        let focus_state = state.clone();
+        focus.connect_leave(move |_| {
+            let mut s = focus_state.borrow_mut();
+            s.pointer_in_extension = false;
+            s.pointer_in_tray = false;
+            s.left_at = Some(Instant::now());
+        });
+        window.add_controller(focus);
 
         Self {
             window,
@@ -83,6 +85,7 @@ impl TrayExtension {
             grid,
             revealer,
             want_visible: Rc::new(Cell::new(false)),
+            state,
         }
     }
 
@@ -90,8 +93,9 @@ impl TrayExtension {
         &self.grid
     }
 
-    /// Aligns the surface directly over the tray capsule and reveals the rows.
     pub(super) fn show(&self, panel: &gtk4::ApplicationWindow, tray: &gtk4::Box) {
+        self.state.borrow_mut().pointer_in_tray = false;
+
         let (tray_x, tray_y) = tray
             .translate_coordinates(panel, 0.0, 0.0)
             .unwrap_or((0.0, 0.0));
@@ -103,12 +107,13 @@ impl TrayExtension {
         let (_, nat_w, _, _) = self.content.measure(gtk4::Orientation::Horizontal, -1);
         let popover_w = nat_w.max(tray_w);
 
-        // Align the popover with the tray's right edge so it covers the tray and expands left/down
         let mut left_pos = tray_screen_right - popover_w;
         let min_left = crate::PANEL_MARGIN_X;
         let max_left = (crate::PANEL_MARGIN_X + panel.width() - popover_w).max(min_left);
         left_pos = left_pos.clamp(min_left, max_left);
 
+        self.window.set_width_request(popover_w);
+        self.content.set_width_request(popover_w);
         self.window.set_margin(Edge::Left, left_pos);
         self.window.set_margin(Edge::Top, tray_screen_y);
 
@@ -117,7 +122,6 @@ impl TrayExtension {
         self.revealer.set_reveal_child(true);
     }
 
-    /// Folds the rows away and unmaps the surface after the slide completes.
     pub(super) fn hide(&self) {
         self.want_visible.set(false);
         self.revealer.set_reveal_child(false);

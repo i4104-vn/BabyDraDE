@@ -1,4 +1,3 @@
-//! Clipboard handling for the screenshot editor.
 
 use gtk4::prelude::*;
 use services::screenshot::{copy_to_clipboard as copy_png, notify};
@@ -6,8 +5,6 @@ use services::screenshot::{copy_to_clipboard as copy_png, notify};
 use super::drawing::save_cropped_surface;
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Copies the cropped annotated screenshot to the clipboard using `wl-copy` or
-/// a GTK clipboard fallback. Returns `true` on success.
 pub(crate) fn copy_to_clipboard(state: &EditorState, window: &gtk4::ApplicationWindow) -> bool {
     if let Some(mut surface) = save_cropped_surface(state) {
         let mut png_bytes = Vec::new();

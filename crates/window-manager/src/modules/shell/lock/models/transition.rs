@@ -1,4 +1,3 @@
-//! Progressive blur lock transition state.
 
 use std::cell::Cell;
 use std::rc::Rc;

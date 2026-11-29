@@ -5,7 +5,6 @@ pub(crate) use crate::modules::window::animation::{
 
 #[allow(clippy::module_inception)]
 pub(crate) mod ops {
-    //! window_ops helpers.
 
     use crate::protocol::{ActiveWindowInfo, Event};
     use smithay::{
@@ -16,7 +15,6 @@ pub(crate) mod ops {
     use crate::{app::state::BabydraState, modules::window::windows::WindowAction};
 
     impl BabydraState {
-        /// Removes dead windows and keeps the shared active-window state in sync.
         pub(crate) fn cleanup_windows(&mut self) {
             let before = self.windows.len();
             for window in self
@@ -35,26 +33,15 @@ pub(crate) mod ops {
                 self.update_active_window(active.as_ref());
             }
         }
-        /// Returns the topmost live window, excluding closing animations.
         pub(crate) fn active_window(&self) -> Option<Window> {
             self.windows.active_window(&self.windows.space)
         }
-        /// Raises a window to the top of the internal Z-order list.
         pub(crate) fn raise_window(&mut self, window: &Window) {
             self.windows.raise(window);
         }
-        /// Finds a window associated with an XDG toplevel surface.
         pub(crate) fn find_window(&self, surface: &ToplevelSurface) -> Option<Window> {
             self.windows.find_window(surface, &self.windows.space)
         }
-        /// Builds the focused-window snapshot without publishing it.
-        ///
-        /// # Arguments
-        /// * `window` - The currently focused window, if any.
-        ///
-        /// # Returns
-        /// The window's app id, title and resolved process id, or an empty
-        /// snapshot when no window or toplevel is available.
         fn active_window_info(&self, window: Option<&Window>) -> ActiveWindowInfo {
             let Some(window) = window else {
                 return ActiveWindowInfo::default();
@@ -63,11 +50,6 @@ pub(crate) mod ops {
                 return ActiveWindowInfo::default();
             };
             let metadata = crate::modules::window::metadata::get(window).unwrap_or_default();
-            // The compositor's credentials are the only pid source available
-            // here. A failed/zero pid is reported as `None` so the identity
-            // resolver falls back to installed-entry app id data instead of
-            // inventing a name; it also walks the real PPid chain when the
-            // direct executable cannot be tied to an entry (wrappers/zygotes).
             let process_id = self
                 .wayland
                 .display_handle
@@ -83,10 +65,6 @@ pub(crate) mod ops {
             }
         }
 
-        /// Publishes the focused-window snapshot as a retained bus event.
-        ///
-        /// # Arguments
-        /// * `window` - The currently focused window, if any.
         pub(crate) fn update_active_window(&self, window: Option<&Window>) {
             let info = self.active_window_info(window);
             let _ = self.bus.publish_retained(
@@ -95,7 +73,6 @@ pub(crate) mod ops {
                 std::time::Duration::from_secs(60),
             );
         }
-        /// Handles system-wide window commands (e.g. from topbar, dock, gestures).
         pub(crate) fn handle_window_action(&mut self, action: WindowAction) {
             let active = self.active_window();
             let Some(window) = active else {

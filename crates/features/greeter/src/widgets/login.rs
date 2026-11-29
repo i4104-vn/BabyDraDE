@@ -1,4 +1,3 @@
-//! Greeter login panel: user selection, password entry and submit button.
 
 use gtk4::prelude::*;
 use gtk4::{
@@ -19,7 +18,6 @@ pub(crate) struct LoginWidget {
     pub(crate) error_label: Label,
 }
 
-/// Lists regular login users from `/etc/passwd`, excluding root and system accounts.
 pub(crate) fn get_system_users() -> Vec<String> {
     let mut normal_users = Vec::new();
     let mut fallback_users = Vec::new();

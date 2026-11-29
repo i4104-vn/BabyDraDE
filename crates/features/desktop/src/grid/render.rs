@@ -36,7 +36,6 @@ pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
     let path_trash = entry.path.clone();
     let is_dir = entry.is_dir;
 
-    // Context menu on right click
     let menu = Rc::new(
         ContextMenu::new(&icon_box)
             .item("Open", "folder", {
@@ -69,7 +68,6 @@ pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
             _ if btn == 1 => {
                 match true {
                     _ if n_press == 1 => {
-                        // Toggle selection
                         if box_click.has_css_class("selected") {
                             box_click.remove_css_class("selected");
                         } else {
@@ -77,7 +75,6 @@ pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
                         }
                     }
                     _ if n_press >= 2 => {
-                        // Double click: open
                         if is_dir {
                             let opened = Command::new("alacritty")
                                 .arg("--working-directory")

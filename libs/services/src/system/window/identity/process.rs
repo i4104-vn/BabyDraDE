@@ -1,4 +1,3 @@
-//! Process-tree evidence read from `/proc`.
 
 use std::collections::HashSet;
 
@@ -7,10 +6,8 @@ use super::resolve::{
     entry_for_executable_hints, entry_identity, resolve_identity, WindowIdentity,
 };
 
-/// Do not follow an unbounded (or cyclic) `/proc/<pid>/status` PPid chain.
 const MAX_PARENT_DEPTH: usize = 8;
 
-/// Extracts the executable basename from a `/proc/<pid>/cmdline` style buffer.
 pub(crate) fn app_name_from_cmdline_bytes(cmdline: &[u8]) -> Option<String> {
     let first = cmdline
         .split(|byte| *byte == 0)
@@ -23,9 +20,6 @@ pub(crate) fn app_name_from_cmdline_bytes(cmdline: &[u8]) -> Option<String> {
     Some(name.to_ascii_lowercase())
 }
 
-/// Executable hints for a pid, all read from `/proc`: argv[0] from `cmdline`,
-/// the kernel's `/proc/<pid>/exe` target (which resolves `/proc/self/exe`
-/// launchers), then `comm`. Never panics.
 pub(super) fn process_executable_hints(process_id: u32) -> Vec<String> {
     let mut hints = Vec::new();
     if let Ok(cmdline) = std::fs::read(format!("/proc/{process_id}/cmdline")) {
@@ -50,8 +44,6 @@ pub(super) fn process_executable_hints(process_id: u32) -> Vec<String> {
     hints
 }
 
-/// Direct parent from `/proc/<pid>/status`, used only when the process itself
-/// cannot be tied to an installed entry (for example a wrapper or zygote).
 fn parent_pid(process_id: u32) -> Option<u32> {
     let status = std::fs::read_to_string(format!("/proc/{process_id}/status")).ok()?;
     status.lines().find_map(|line| {
@@ -61,9 +53,6 @@ fn parent_pid(process_id: u32) -> Option<u32> {
     })
 }
 
-/// Resolves the entry for a real pid. The parent chain is walked only when the
-/// direct executable matches no installed entry, and stays inside the actual
-/// process tree (bounded depth, no cycles).
 fn resolve_entry_for_pid(entries: &[AppEntry], process_id: u32, app_id: &str) -> Option<AppEntry> {
     let mut current = (process_id > 0).then_some(process_id);
     let mut seen = HashSet::new();
@@ -81,7 +70,6 @@ fn resolve_entry_for_pid(entries: &[AppEntry], process_id: u32, app_id: &str) ->
     None
 }
 
-/// Resolves an identity with the process tree authoritative when a pid exists.
 pub(super) fn resolve_identity_for_pid(
     entries: &[AppEntry],
     app_id: &str,

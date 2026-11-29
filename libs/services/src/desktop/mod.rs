@@ -1,11 +1,6 @@
-//! Desktop shell data: application entries, bounded home indexing, screenshots,
-//! and wallpaper configuration, with the common paths re-exported here.
 
-/// Bounded home-directory index used by launcher search.
 pub mod files;
-/// Screenshot capture and persistence helpers.
 pub mod screenshot;
-/// Wallpaper mode and path helpers.
 pub mod wallpaper;
 
 pub use crate::config::{load_desktop_config, save_desktop_config};
@@ -18,7 +13,6 @@ pub use wallpaper::{
     DEFAULT_WALLPAPER_BYTES,
 };
 
-/// Parsed `.desktop` application entry.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DesktopEntry {
     pub name: String,
@@ -27,10 +21,6 @@ pub struct DesktopEntry {
     pub is_dir: bool,
 }
 
-/// Scans standard application directories for `.desktop` files.
-///
-/// # Returns
-/// A list of parsed desktop entries, one per readable file.
 pub fn fetch_desktop_entries() -> Vec<DesktopEntry> {
     let mut entries = Vec::new();
     let desktop_dir = std::env::var("HOME")

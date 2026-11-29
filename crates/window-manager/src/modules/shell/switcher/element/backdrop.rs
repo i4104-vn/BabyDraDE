@@ -1,4 +1,3 @@
-//! Right-edge gradient backdrop buffer and render element.
 
 use common::constants::launcher::{BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO};
 use smithay::{
@@ -18,9 +17,6 @@ use crate::modules::shell::launcher::backdrop::render_backdrop;
 
 use super::SwitcherOverlay;
 
-/// Rebuilds the backdrop buffer when the size or fade tick changes.
-///
-/// Returns the physical backdrop width used to place the render element.
 pub(super) fn update(
     overlay: &mut SwitcherOverlay,
     logical_w: f64,
@@ -30,7 +26,6 @@ pub(super) fn update(
     presence: f64,
     presence_tick: u64,
 ) -> i32 {
-    // Backdrop: same fade as the launcher, mirrored for the right dock.
     let gradient_w = (logical_w * BACKDROP_WIDTH_RATIO)
         .max(BACKDROP_WIDTH_MIN)
         .min(logical_w);
@@ -71,7 +66,6 @@ pub(super) fn update(
     backdrop_w
 }
 
-/// Builds the backdrop render element, placed behind the other overlay elements.
 pub(super) fn elements(
     overlay: &SwitcherOverlay,
     backdrop_w: i32,

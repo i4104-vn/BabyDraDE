@@ -1,19 +1,8 @@
-//! Titlebar geometry and hit testing (pure rules).
-//!
-//! Geometry is expressed with the framework-free value types in
-//! [`crate::shared::types::geometry`]; no window handle, protocol state or I/O is
-//! involved.
 
 use crate::shared::types::geometry::Point;
 use common::{Action, CORNER_RADIUS, TITLEBAR_BUTTON_RADIUS, TITLEBAR_HEIGHT};
 
-// Titlebar layout models and pure geometry.
-//
-// Framework-free value types shared by hit testing and rendering.
 
-/// Protocol-independent facts about a window frame.
-///
-/// The adapter extracts these from a window so hit testing can stay a pure rule.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct FrameInput {
     pub(crate) location: Point<i32>,
@@ -23,15 +12,12 @@ pub(crate) struct FrameInput {
     pub(crate) fullscreen: bool,
 }
 
-/// A circular titlebar button.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct TitlebarButton {
     pub(crate) action: Action,
-    /// Center in titlebar-local logical coordinates.
     pub(crate) center: Point<f64>,
 }
 
-/// Geometry of the compositor-owned titlebar for a given window width.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct TitlebarLayout {
     pub(crate) height: i32,
@@ -41,16 +27,6 @@ pub(crate) struct TitlebarLayout {
 }
 
 impl TitlebarLayout {
-    /// Builds the titlebar layout for a given window width.
-    ///
-    /// # Arguments
-    ///
-    /// * `width` - Window width in logical pixels.
-    /// * `_maximized` - Reserved for future layout variants.
-    ///
-    /// # Returns
-    ///
-    /// The button geometry for this width.
     pub(crate) fn new(width: f64, _maximized: bool) -> Self {
         let cy = TITLEBAR_HEIGHT as f64 / 2.0;
         let close_x = width - 22.0;
@@ -78,15 +54,6 @@ impl TitlebarLayout {
         }
     }
 
-    /// Returns the centre of a titlebar button.
-    ///
-    /// # Arguments
-    ///
-    /// * `action` - Button action to look up.
-    ///
-    /// # Returns
-    ///
-    /// The button centre, or the origin when the action has no button.
     pub(crate) fn button(&self, action: Action) -> Point<f64> {
         self.buttons
             .iter()
@@ -95,16 +62,6 @@ impl TitlebarLayout {
             .unwrap_or_default()
     }
 
-    /// Computes the titlebar's top edge in global logical coordinates.
-    ///
-    /// # Arguments
-    ///
-    /// * `location` - Window location in logical pixels.
-    /// * `maximized` - Whether the window is maximized.
-    ///
-    /// # Returns
-    ///
-    /// The Y coordinate of the frame's top edge.
     pub(crate) fn frame_y(&self, location: Point<i32>, maximized: bool) -> f64 {
         if maximized {
             location.y as f64
@@ -113,19 +70,6 @@ impl TitlebarLayout {
         }
     }
 
-    /// Hit-tests this layout against a point.
-    ///
-    /// # Arguments
-    ///
-    /// * `location` - Window location in logical pixels.
-    /// * `width` - Window width in logical pixels.
-    /// * `maximized` - Whether the window is maximized.
-    /// * `point` - Pointer position in global logical coordinates.
-    ///
-    /// # Returns
-    ///
-    /// The matching button action, `Action::Move` on the draggable titlebar,
-    /// or `None` outside the frame.
     pub(crate) fn hit_test(
         &self,
         location: Point<i32>,
@@ -177,17 +121,6 @@ impl TitlebarLayout {
     }
 }
 
-/// Hit-tests a pointer position against a compositor-owned frame.
-///
-/// # Arguments
-///
-/// * `frame` - Frame geometry and decoration state.
-/// * `point` - Pointer position in global logical coordinates.
-///
-/// # Returns
-///
-/// The action under the pointer, or `None` when the point is outside a frame
-/// that can be hit tested.
 pub(crate) fn hit_test(frame: FrameInput, point: Point<f64>) -> Option<Action> {
     if !frame.server_side_decoration || frame.fullscreen {
         return None;

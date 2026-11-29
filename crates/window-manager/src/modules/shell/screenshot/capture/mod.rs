@@ -1,28 +1,18 @@
-//! Direct compositor screenshot capture — no external capture utilities.
 
 use crate::modules::shell::screenshot::models::CaptureState;
 
-/// Shared flag set by the keymap thread and consumed by the render loops.
 static CAPTURE_REQUESTED: CaptureState = CaptureState::new();
 
-/// Converts smithay's `ReadPixels` output into cairo's `ARgb32` buffer in place.
-///
-/// Smithay's GLES projection includes a `flip180` factor, so rows arrive
-/// top-down already; do **not** reverse them or the saved PNG ends up mirrored
-/// (and rotated incorrectly on transformed outputs). Only the red and blue
-/// channels need swapping on little-endian hosts.
 fn rgba_to_argb32(rgba: &mut [u8]) {
     for pixel in rgba.as_chunks_mut::<4>().0.iter_mut() {
         pixel.swap(0, 2);
     }
 }
 
-/// Requests a screenshot. Safe to call from any thread.
 pub(crate) fn trigger() {
     CAPTURE_REQUESTED.request();
 }
 
-/// Consumes a pending screenshot request. Called once per rendered frame.
 pub(crate) fn take_requested() -> bool {
     CAPTURE_REQUESTED.take()
 }
@@ -46,15 +36,12 @@ mod tests {
 
     #[test]
     fn rgba_conversion_keeps_rows_top_down() {
-        // Row 0 of ReadPixels is the top row of the image. A vertical flip here
-        // used to mirror the saved screenshot (and break rotated outputs).
         let mut rgba = vec![
-            255, 0, 0, 255, 0, 255, 0, 255, // top row: red, green
-            0, 0, 255, 255, 255, 255, 255, 255, // bottom row: blue, white
+            255, 0, 0, 255, 0, 255, 0, 255, 
+            0, 0, 255, 255, 255, 255, 255, 255, 
         ];
         rgba_to_argb32(&mut rgba);
 
-        // Top row stays first, channels are swapped to BGRA in place.
         assert_eq!(&rgba[0..4], &[0, 0, 255, 255]);
         assert_eq!(&rgba[4..8], &[0, 255, 0, 255]);
         assert_eq!(&rgba[8..12], &[255, 0, 0, 255]);

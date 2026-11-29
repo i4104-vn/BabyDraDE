@@ -1,8 +1,3 @@
-//! Extracts and caches window identity from Wayland protocol state.
-//!
-//! This cache lives in the adapter layer, not in `domain`: it is process state
-//! with a lifecycle, not a pure rule. Keeping it here lets both the compositor
-//! and the renderer query metadata without importing each other.
 
 use std::{
     collections::HashMap,
@@ -30,7 +25,6 @@ fn key(window: &Window) -> Option<String> {
     Some(format!("{:?}", window.toplevel()?.wl_surface().id()))
 }
 
-/// Extracts and caches a window's current identity from protocol state.
 pub(crate) fn refresh(window: &Window) {
     let (Some(key), Some(toplevel)) = (key(window), window.toplevel()) else {
         return;
@@ -49,9 +43,6 @@ pub(crate) fn refresh(window: &Window) {
     })
     .unwrap_or_default();
 
-    // No pid is available at protocol-refresh time; the cached resolver uses
-    // installed desktop entries by app id (or an exact title match) and keeps
-    // the entry's exact name. PID-backed callers refine this when publishing.
     let app_name = services::system::window::get_app_display_name(&app_id, &title);
     if let Ok(mut cache) = cache().write() {
         cache.0.insert(
@@ -65,7 +56,6 @@ pub(crate) fn refresh(window: &Window) {
     }
 }
 
-/// Returns cached metadata for a window, extracting it on first use.
 pub(crate) fn get(window: &Window) -> Option<WindowMetadata> {
     let key = key(window)?;
     if let Some(metadata) = cache().read().ok()?.0.get(&key).cloned() {
@@ -75,7 +65,6 @@ pub(crate) fn get(window: &Window) -> Option<WindowMetadata> {
     cache().read().ok()?.0.get(&key).cloned()
 }
 
-/// Drops cached metadata for a destroyed window.
 pub(crate) fn remove(window: &Window) {
     if let Some(key) = key(window) {
         if let Ok(mut cache) = cache().write() {

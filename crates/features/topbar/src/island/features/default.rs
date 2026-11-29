@@ -1,8 +1,3 @@
-//! Optional idle pill feature for the Dynamic Island.
-//!
-//! It is intentionally not registered by [`crate::island::registry`]: the
-//! panel hides the island while idle. Implemented here as a minimal example of
-//! the common `IslandFeature` trait.
 
 use gtk4::prelude::*;
 use gtk4::{Box, Label, Orientation};

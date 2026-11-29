@@ -1,4 +1,3 @@
-//! Popover overlay module for BabyDraDE UI Kit.
 
 pub mod geometry;
 

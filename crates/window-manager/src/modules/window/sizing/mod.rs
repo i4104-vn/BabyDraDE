@@ -20,8 +20,6 @@ use crate::{
     },
 };
 
-// Smithay geometry is converted to and from pure domain values only here, at
-// the boundary between the protocol adapter and the layout use cases.
 
 fn to_pure_point(point: Point<i32, Logical>) -> PurePoint<i32> {
     PurePoint::from((point.x, point.y))

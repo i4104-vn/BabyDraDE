@@ -1,6 +1,4 @@
-/* ── Shared Card Styles: Content Cards & Structured List Cards ── */
 
-/* 1. App Content Card (Floating inset rounded panel) */
 .app-content-card,
 .settings-content-card,
 .explore-content-card {
@@ -18,7 +16,6 @@
     background-color: transparent;
 }
 
-/* 2. Structured Settings & App Cards */
 .settings-card,
 .app-card,
 .device-card {
@@ -27,7 +24,6 @@
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-/* 3. Card Rows within Lists */
 .settings-card list,
 .app-card list {
     background: transparent;
@@ -62,7 +58,6 @@
     border-bottom: none;
 }
 
-/* 4. Collapsible Card Layout */
 .collapsible-card {
     border-radius: 14px;
 }

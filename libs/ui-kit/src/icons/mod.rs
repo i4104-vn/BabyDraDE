@@ -1,4 +1,3 @@
-//! System icon resolving logic and asset generation.
 
 pub mod assets;
 pub mod filesystem;

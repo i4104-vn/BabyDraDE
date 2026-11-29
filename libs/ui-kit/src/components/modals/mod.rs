@@ -1,4 +1,3 @@
-//! Reusable modal components: dialogs, choosers and overlays.
 
 pub mod file_chooser;
 

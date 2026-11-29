@@ -1,4 +1,3 @@
-//! Desktop Shell Window (Wayland Layer::Background)
 
 pub mod bridge;
 pub mod grid;
@@ -17,7 +16,6 @@ pub fn build_desktop_window(app: &Application) -> (ApplicationWindow, WallpaperF
         .decorated(false)
         .build();
 
-    // Layer Shell: Layer::Background, anchor to all edges
     window.init_layer_shell();
     window.set_layer(Layer::Background);
     window.set_namespace(Some("babydra-desktop"));

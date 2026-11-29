@@ -1,4 +1,3 @@
-//! Editor window assembly: overlay layout, canvas, and toolbar placement.
 
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
@@ -12,7 +11,6 @@ use crate::modules::shell::screenshot::editor::models::EditorState;
 use crate::modules::shell::screenshot::editor::setup_editor_keys;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
-/// Loads the captured image, preferring the uncompressed RGBA preview.
 fn load_pixbuf(
     temp_path: &str,
     raw_pixels: Option<(&str, i32, i32)>,
@@ -40,15 +38,6 @@ fn load_pixbuf(
     gdk_pixbuf::Pixbuf::from_file(temp_path).ok()
 }
 
-/// Builds the screenshot editor window: overlay layout, cached canvas and toolbars.
-///
-/// # Arguments
-/// * `app` - GTK application that owns the window.
-/// * `temp_path` - Path to the captured image to annotate.
-/// * `raw_pixels` - Optional raw RGBA preview `(path, width, height)`.
-///
-/// # Returns
-/// The configured editor window, or a bare window when the image cannot be loaded.
 pub fn build_editor_ui(
     app: &gtk4::Application,
     temp_path: &str,
@@ -89,7 +78,7 @@ pub fn build_editor_ui(
     toolbar_wrapper.set_halign(gtk4::Align::Center);
     toolbar_wrapper.set_valign(gtk4::Align::End);
     toolbar_wrapper.set_margin_bottom(30);
-    toolbar_wrapper.set_visible(false); // Hidden initially
+    toolbar_wrapper.set_visible(false); 
 
     let anim_generation = Rc::new(Cell::new(0u64));
 
@@ -117,16 +106,6 @@ pub fn build_editor_ui(
     window
 }
 
-/// Creates the drawing area and connects its cached canvas render callback.
-///
-/// # Arguments
-///
-/// * `state` - Shared editor state read by the draw function.
-/// * `overlay` - Container that receives the canvas as its child.
-///
-/// # Returns
-///
-/// The configured drawing area.
 fn setup_canvas(state: &Rc<RefCell<EditorState>>, overlay: &gtk4::Overlay) -> gtk4::DrawingArea {
     let drawing_area = gtk4::DrawingArea::new();
     drawing_area.set_hexpand(true);

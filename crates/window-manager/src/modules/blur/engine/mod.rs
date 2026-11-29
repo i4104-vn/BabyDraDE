@@ -1,4 +1,3 @@
-//! GPU blur engine facade, rule matching and frame rendering.
 
 mod render;
 mod rules;

@@ -1,4 +1,3 @@
-//! State and value types owned by the auto-rotate feature.
 
 pub(crate) mod baselines;
 pub(crate) mod orientation;

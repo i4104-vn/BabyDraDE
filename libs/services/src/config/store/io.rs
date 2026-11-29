@@ -1,4 +1,3 @@
-//! Cached TOML document I/O.
 
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -32,7 +31,6 @@ pub(crate) fn read_doc(path: &Path) -> toml::Value {
     doc
 }
 
-/// Writes a TOML document atomically and refreshes the cache entry.
 pub(crate) fn write_doc(path: &Path, doc: &toml::Value) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
@@ -66,7 +64,6 @@ pub(crate) fn write_doc(path: &Path, doc: &toml::Value) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Clears the cached TOML documents.
 pub(crate) fn invalidate_all() {
     if let Ok(mut guard) = cache().write() {
         guard.clear();

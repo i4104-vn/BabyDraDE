@@ -1,4 +1,3 @@
-//! GLSL shader sources, compilation and linked program handles.
 
 mod compile;
 mod sources;

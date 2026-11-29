@@ -6,16 +6,9 @@ use smithay::{
     wayland::shell::xdg::ToplevelSurface,
 };
 
-/// Tracks the windows managed by the compositor, in bottom-to-top Z order.
-///
-/// Derefs to the underlying `Vec<Window>` so existing iteration and mutation
-/// call sites keep working without exposing the vector's ownership.
 pub(crate) struct WindowRegistry {
     pub(crate) entries: Vec<Window>,
-    /// Output space containing the mapped windows.
     pub(crate) space: Space<Window>,
-    /// Policy supplied by the compositor to skip windows leaving the screen
-    /// (closing or minimizing) when resolving the active window.
     is_exiting: fn(&Window) -> bool,
 }
 
@@ -28,12 +21,6 @@ impl WindowRegistry {
         }
     }
 
-    /// Returns the topmost live window, falling back to the topmost mapped
-    /// window in the space.
-    ///
-    /// This is the single resolver for "which window is active"; callers must
-    /// not pick a target by iterating the space themselves. Windows leaving
-    /// the screen are excluded in both the registry and the space.
     pub(crate) fn active_window(&self, space: &Space<Window>) -> Option<Window> {
         let is_exiting = self.is_exiting;
         self.entries
@@ -45,7 +32,6 @@ impl WindowRegistry {
             .or_else(|| space.elements().rev().find(|w| !is_exiting(w)).cloned())
     }
 
-    /// Raises a window to the top of the internal Z-order list.
     pub(crate) fn raise(&mut self, window: &Window) {
         if let Some(pos) = self.entries.iter().position(|w| w == window) {
             let win = self.entries.remove(pos);
@@ -53,7 +39,6 @@ impl WindowRegistry {
         }
     }
 
-    /// Finds a window associated with an XDG toplevel surface.
     pub(crate) fn find_window(
         &self,
         surface: &ToplevelSurface,

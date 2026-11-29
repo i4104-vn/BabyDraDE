@@ -1,4 +1,3 @@
-//! Shared model types owned by the window module.
 
 pub(crate) mod controls;
 pub(crate) mod lifecycle;

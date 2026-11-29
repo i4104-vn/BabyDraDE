@@ -1,4 +1,3 @@
-//! Finalization of drag gestures into committed drawings.
 
 use animation_gtk::{slide_in_cancelable, slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
@@ -7,7 +6,6 @@ use std::rc::Rc;
 
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};
 
-/// Commits the active drawing when a drag gesture ends.
 pub(super) fn finish_drag(
     state: &Rc<RefCell<EditorState>>,
     canvas: &gtk4::DrawingArea,
@@ -114,7 +112,6 @@ pub(super) fn finish_drag(
     let has_selection = s.has_selection;
     drop(s_mut);
 
-    // Smoothly fly in from bottom when selection becomes active; slide out if selection is removed
     if has_selection != had_selection_before || (!toolbar.is_visible() && has_selection) {
         let next_gen = anim_generation.get() + 1;
         anim_generation.set(next_gen);

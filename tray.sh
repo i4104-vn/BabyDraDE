@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Spawn four fake Status Notifier Items on the session bus so the panel tray
-# can be tested (including the >3-icon expansion) without launching any app.
-# Every item method is a deliberate no-op: nothing is ever started by a click.
 set -euo pipefail
 
 if ! command -v python3 >/dev/null 2>&1; then
@@ -27,9 +24,6 @@ PROPS_IFACE = "org.freedesktop.DBus.Properties"
 WATCHER_NAME = "org.kde.StatusNotifierWatcher"
 WATCHER_PATH = "/StatusNotifierWatcher"
 
-# Four fake items. Titles/icons are display data only; no application is bound
-# to them and all activation methods below are inert. Each item needs its own
-# object path: a single D-Bus connection cannot export four objects at one path.
 ITEMS = [
     ("/org/babydra/FakeTray/Alpha", "Fake Alpha", "network-wireless-symbolic"),
     ("/org/babydra/FakeTray/Beta", "Fake Beta", "battery-full-symbolic"),
@@ -37,8 +31,6 @@ ITEMS = [
     ("/org/babydra/FakeTray/Delta", "Fake Delta", "system-run-symbolic"),
 ]
 
-# dbus-python needs a GLib main loop to serve method calls. PyGObject is not
-# required: drive the loop directly through libglib via ctypes.
 DBusGMainLoop(set_as_default=True)
 bus = dbus.SessionBus()
 
@@ -47,8 +39,6 @@ class FakeTrayItem(Object):
     def __init__(self, path, title, icon):
         Object.__init__(self, bus, path)
 
-        # Status must be Active: the host hides Passive items. No Menu property
-        # is exported, so clicks fall back to plain activation (a no-op here).
         self.props = dbus.Dictionary(
             {
                 "Id": dbus.String(title),
@@ -61,8 +51,6 @@ class FakeTrayItem(Object):
             signature="sv",
         )
 
-        # A path identifier makes the watcher bind the item to this connection's
-        # sender. If the watcher is not up yet, the host's bus scan finds it.
         try:
             watcher = bus.get_object(WATCHER_NAME, WATCHER_PATH)
             iface = dbus.Interface(watcher, WATCHER_NAME)
@@ -76,7 +64,7 @@ class FakeTrayItem(Object):
 
     @method(ITEM_IFACE, in_signature="ii")
     def Activate(self, x, y):
-        pass  # Never launch anything.
+        pass  
 
     @method(ITEM_IFACE, in_signature="ii")
     def SecondaryActivate(self, x, y):
@@ -123,8 +111,6 @@ def stop(_signum, _frame):
     glib.g_main_loop_quit(loop)
 
 
-# The C main loop blocks with the GIL released, so use real signal handlers
-# instead of relying on KeyboardInterrupt to break out of it.
 signal.signal(signal.SIGINT, stop)
 signal.signal(signal.SIGTERM, stop)
 

@@ -1,4 +1,3 @@
-//! Drag gesture wiring for canvas editing tools.
 
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -8,7 +7,6 @@ use super::commit::finish_drag;
 use super::selection::erase_at;
 use crate::modules::shell::screenshot::editor::models::{EditorState, Tool};
 
-/// Connects drag begin, update and end callbacks to the canvas.
 pub(super) fn setup_drag(
     drawing_area: &gtk4::DrawingArea,
     state: Rc<RefCell<EditorState>>,
@@ -42,7 +40,6 @@ pub(super) fn setup_drag(
     drawing_area.add_controller(drag_gesture);
 }
 
-/// Starts a selection, stroke, shape or eraser interaction at the drag origin.
 fn begin_drag(
     state: &Rc<RefCell<EditorState>>,
     canvas: &gtk4::DrawingArea,
@@ -98,7 +95,6 @@ fn begin_drag(
     canvas.queue_draw();
 }
 
-/// Extends the active selection or in-progress drawing by the drag offset.
 fn update_drag(
     state: &Rc<RefCell<EditorState>>,
     canvas: &gtk4::DrawingArea,

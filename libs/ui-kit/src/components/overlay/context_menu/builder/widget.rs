@@ -1,4 +1,3 @@
-//! widget helpers.
 
 use super::models::{notify_visibility, wire_row_hover};
 use super::*;
@@ -7,24 +6,15 @@ use crate::components::overlay::{
 };
 
 impl ContextMenu {
-    /// Appends an arbitrary widget into the menu container.
     pub fn append<W: IsA<gtk4::Widget>>(&self, widget: &W) {
         self.vbox.append(widget);
     }
-    /// Returns a reference to the underlying Popover.
     pub fn widget(&self) -> &Popover {
         &self.popover
     }
-    /// Returns a reference to the internal vertical Box container.
     pub fn container(&self) -> &Box {
         &self.vbox
     }
-    /// Displays the context menu immediately.
-    ///
-    /// Widget-anchored menus (topbar/tray/app icons) open strictly below their
-    /// anchor and are clamped/shrunk instead of flipping over the icon. Menus
-    /// opened at pointer coordinates are fitted around that point with the
-    /// usual flip policy.
     pub fn popup(&self) {
         if let Some((x, y)) = self.pointer_point {
             fit_popover_at_point(
@@ -44,15 +34,12 @@ impl ContextMenu {
         self.popover.popup();
         notify_visibility(true);
     }
-    /// Dismisses the context menu.
     pub fn popdown(&self) {
         self.popover.popdown();
     }
-    /// Builds and returns `(Popover, Box)` container without opening.
     pub fn build(self) -> (Popover, Box) {
         (self.popover, self.vbox)
     }
-    /// Wires a button click to dismiss the popover (and all ancestor popovers) and then run `on_click`.
     pub(super) fn wire_click(&self, btn: &Button, on_click: impl Fn() + 'static) {
         let pop = self.popover.clone();
         let ancestors = self.ancestor_popovers.clone();
@@ -65,7 +52,6 @@ impl ContextMenu {
             callback();
         });
     }
-    /// Appends a wired clickable button to the menu container.
     pub(super) fn append_item(self, btn: Button, on_click: impl Fn() + 'static) -> Self {
         self.wire_click(&btn, on_click);
         let active_sub = self.active_subpopover.clone();
@@ -80,7 +66,6 @@ impl ContextMenu {
         self.vbox.append(&btn);
         self
     }
-    /// Returns the footer button box, creating and attaching it on first use.
     pub(super) fn ensure_footer_box(&mut self) -> Box {
         if let Some(fb) = &self.footer_box {
             return fb.clone();

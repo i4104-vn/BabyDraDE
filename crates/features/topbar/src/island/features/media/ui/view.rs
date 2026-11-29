@@ -1,4 +1,3 @@
-//! Widget construction and artwork loading for the compact player view.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -12,7 +11,6 @@ use super::super::MediaFeature;
 use super::visualizer::create_visualizer;
 
 impl MediaFeature {
-    /// Builds the capsule widgets and initializes all feature state.
     pub(crate) fn build_widgets() -> Self {
         let container = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Horizontal)
@@ -62,7 +60,6 @@ impl MediaFeature {
         }
     }
 
-    /// Applies fetched artwork to the capsule and popover on the main context.
     pub(crate) fn start_art_receiver(&mut self, popover_art: gtk4::Picture) {
         let Some(mut receiver) = self.art_rx.take() else {
             return;

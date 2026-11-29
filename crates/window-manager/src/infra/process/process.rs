@@ -1,7 +1,3 @@
-//! Process launching driver (Frameworks & Drivers layer).
-//!
-//! Implements the `CommandLauncher` and `AutostartLauncher` ports declared by
-//! the application layer.
 
 use std::ffi::OsStr;
 
@@ -9,12 +5,6 @@ use tracing::{error, warn};
 
 use crate::shared::ports::{AutostartLauncher, CommandLauncher, LaunchError};
 
-/// Spawns a configured command through `sh -c` in a detached thread so shell
-/// syntax keeps working without blocking the compositor's event loop.
-///
-/// Failures to start the worker are returned so the `CommandLauncher` port can
-/// surface them as a structured error; failures while running the command are
-/// logged from the worker thread, as before.
 fn try_spawn_detached(command: String) -> Result<(), LaunchError> {
     std::thread::Builder::new()
         .name("babydra-keymap-command".to_string())
@@ -35,7 +25,6 @@ fn try_spawn_detached(command: String) -> Result<(), LaunchError> {
         })
 }
 
-/// Launches configured shortcut commands through the application port.
 #[derive(Debug, Default)]
 pub(crate) struct ShortcutCommandLauncher;
 
@@ -45,7 +34,6 @@ impl CommandLauncher for ShortcutCommandLauncher {
     }
 }
 
-/// Launches autostart commands on the compositor's Wayland display.
 #[derive(Debug, Default)]
 pub(crate) struct ProcessLauncher;
 

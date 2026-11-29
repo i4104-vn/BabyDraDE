@@ -1,4 +1,3 @@
-//! Alt+Tab switcher state, overlay and geometry models.
 
 pub(crate) use geometry::{Rect, SwitcherLayout};
 pub(crate) use overlay::{RenderKey, SwitcherOverlay};

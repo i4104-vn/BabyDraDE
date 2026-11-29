@@ -1,9 +1,7 @@
-//! Search panel and input row rendering.
 
 use super::results::draw_results;
 use super::*;
 
-/// Draws the flat search column directly onto the dimmer.
 pub(crate) fn draw_panel(
     context: &Context,
     state: &SearchState,
@@ -17,8 +15,6 @@ pub(crate) fn draw_panel(
     draw_results(context, state, layout, presence)
 }
 
-/// The query row reveals first, then settles; a thin divider separates it from
-/// the results below (no filled field, no card).
 fn draw_input(
     context: &Context,
     state: &SearchState,
@@ -55,7 +51,6 @@ fn draw_input(
         let caret = state.caret();
         let cursor_advance = context.text_extents(&prefix(text, caret))?.x_advance();
         let total_advance = context.text_extents(text)?.x_advance();
-        // Scroll only as far as needed to keep the caret on screen.
         let scroll = (cursor_advance + SEARCH_CARET_SCROLL_PAD - layout.input_w)
             .max(0.0)
             .min((total_advance + SEARCH_CARET_SCROLL_PAD - layout.input_w).max(0.0));

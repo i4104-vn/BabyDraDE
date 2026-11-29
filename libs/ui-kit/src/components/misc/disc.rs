@@ -1,6 +1,5 @@
 use gtk4::Label;
 
-/// A circular disc container (e.g. vinyl music player, notification badge, avatar container)
 pub struct CircularDisc {
     label: Label,
 }

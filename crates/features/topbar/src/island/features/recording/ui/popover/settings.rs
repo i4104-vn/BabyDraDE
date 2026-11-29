@@ -1,4 +1,3 @@
-//! Settings card layout and controls construction for recording configuration.
 
 use gtk4::prelude::*;
 use gtk4::{Align, Box as GtkBox, Button, DropDown, Label, Orientation, Switch};
@@ -7,7 +6,6 @@ use ui_kit::icons::get_icon;
 
 use super::row::setting_row;
 
-/// Collection of UI controls created for recording settings and primary actions.
 pub struct SettingsCardWidgets {
     pub card: GtkBox,
     pub action_row: GtkBox,
@@ -31,7 +29,6 @@ pub struct SettingsCardWidgets {
     pub open_folder: Button,
 }
 
-/// Builds the recording settings card and bottom action button row.
 pub fn create_settings_card() -> SettingsCardWidgets {
     let settings = GtkBox::new(Orientation::Vertical, 4);
     settings.add_css_class("recording-settings-card");

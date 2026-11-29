@@ -22,11 +22,6 @@ pub(crate) use crate::modules::window::models::animation::{
     GeometryTransition, WindowAnimation, WindowAnimationRenderParams,
 };
 
-/// Renders a window during any active animation (opening, closing, minimize,
-/// restore or a fullscreen/maximize geometry transition).
-///
-/// Scale-only transitions anchor at the window's geometric center. Geometry
-/// transitions instead render into their interpolated target rectangle.
 pub(crate) fn render_animated_window(
     renderer: &mut GlowRenderer,
     window: &Window,
@@ -45,16 +40,11 @@ pub(crate) fn render_animated_window(
         _ => return elements,
     };
 
-    // Calculate window center in logical coordinates
     let bbox_origin_x = location.x as f64 + bbox.loc.x as f64;
     let bbox_origin_y = location.y as f64 + bbox.loc.y as f64;
     let center_x = bbox_origin_x + (base_size.w as f64) / 2.0;
     let center_y = bbox_origin_y + (base_size.h as f64) / 2.0;
 
-    // Geometry transitions provide their own interpolated destination rect,
-    // including position, so the window moves and resizes in one smooth step.
-    // Scale-only transitions (open/close/minimize/restore) keep the historic
-    // center-anchored behaviour.
     let (constrain, effective_scale) = match params.target_rect {
         Some(target) => {
             let constrain = Rectangle::<i32, Logical>::new(
@@ -92,7 +82,6 @@ pub(crate) fn render_animated_window(
 
     let effective_opacity = (params.base_opacity * params.alpha_factor).clamp(0.0, 1.0);
 
-    // Render scaled client window surfaces
     let surfaces: Vec<CustomRenderElements> =
         constrain_space_element::<GlowRenderer, Window, ConstrainedSurface>(
             renderer,
@@ -108,7 +97,6 @@ pub(crate) fn render_animated_window(
 
     elements.extend(surfaces);
 
-    // Attach matching blur backdrop scaled with the window
     if params.should_blur {
         if let Some(engine_lock) = blur_engine {
             window

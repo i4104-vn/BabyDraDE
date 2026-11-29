@@ -1,4 +1,3 @@
-//! System Network (Wi-Fi and Ethernet) status feature for the Dynamic Island.
 
 pub mod service;
 

@@ -1,9 +1,7 @@
 use gio::glib::Variant;
 
-/// Timeout for a `GetConnectionUnixProcessID` call, in milliseconds.
 const PROCESS_ID_TIMEOUT_MS: i32 = 100;
 
-/// Flattens an app id or bus name to printable lowercase characters.
 fn normalize_app_id(value: &str) -> String {
     let value = value
         .trim()
@@ -16,7 +14,6 @@ fn normalize_app_id(value: &str) -> String {
         .collect()
 }
 
-/// Dot/dash/underscore separated components of an app id or bus name.
 fn app_tokens(value: &str) -> Vec<String> {
     let value = value.trim();
     let value = value.strip_suffix(".desktop").unwrap_or(value);
@@ -27,11 +24,6 @@ fn app_tokens(value: &str) -> Vec<String> {
         .collect()
 }
 
-/// Matches a bus name against an app id without hardcoding any application.
-///
-/// Handles desktop ids (`org.gnome.Nautilus.desktop`), short executable names
-/// (`code` vs `com.visualstudio.code`), and per-instance suffixes
-/// (`org.kde.kate_4578`) used by KDE and Electron helpers.
 pub(in crate::system::dbus_menu) fn service_matches_app_id(service: &str, app_id: &str) -> bool {
     let service_normalized = normalize_app_id(service);
     let app_normalized = normalize_app_id(app_id);
@@ -50,8 +42,6 @@ pub(in crate::system::dbus_menu) fn service_matches_app_id(service: &str, app_id
 
     let app_id_tokens = app_tokens(app_id);
     let service_tokens = app_tokens(service);
-    // The last token is the application's own name; namespace tokens such as
-    // `org` or `gnome` are shared by unrelated apps and must not count.
     let Some(distinctive) = app_id_tokens.iter().rev().find(|token| token.len() >= 3) else {
         return false;
     };
@@ -61,7 +51,6 @@ pub(in crate::system::dbus_menu) fn service_matches_app_id(service: &str, app_id
     })
 }
 
-/// Returns the Unix process id registered for a bus name, when available.
 pub(in crate::system::dbus_menu) fn connection_process_id(
     conn: &gio::DBusConnection,
     name: &str,

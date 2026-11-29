@@ -1,4 +1,3 @@
-//! Controllers for the power island feature.
 
 pub mod keyboard;
 

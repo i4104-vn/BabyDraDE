@@ -50,7 +50,6 @@ impl WlrLayerShellHandler for BabydraState {
 
 delegate_layer_shell!(BabydraState);
 
-/// Handles surface commits for layer shell surfaces across all outputs.
 pub(crate) fn handle_commit(state: &mut BabydraState, surface: &WlSurface) {
     let outputs: Vec<Output> = state.windows.space.outputs().cloned().collect();
     let mut should_focus = false;
@@ -66,8 +65,6 @@ pub(crate) fn handle_commit(state: &mut BabydraState, surface: &WlSurface) {
                 layer.layer_surface().send_configure();
             }
 
-            // If the layer surface requests Exclusive keyboard interaction (e.g. screenshot editor, lock screen),
-            // record that we need to assign keyboard focus.
             if layer.can_receive_keyboard_focus() {
                 let is_exclusive =
                     layer.cached_state().keyboard_interactivity == KeyboardInteractivity::Exclusive;

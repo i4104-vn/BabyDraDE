@@ -1,4 +1,3 @@
-//! System Bluetooth device status feature for the Dynamic Island.
 
 pub mod service;
 

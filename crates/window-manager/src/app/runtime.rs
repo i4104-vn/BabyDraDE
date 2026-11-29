@@ -1,8 +1,3 @@
-//! Event-loop lifecycle: source registration, backend startup, autostart and
-//! shutdown.
-//!
-//! Dependency construction lives in [`super::wiring`]; this module only
-//! drives the objects it is handed.
 
 use std::error::Error;
 use std::fmt;
@@ -17,7 +12,6 @@ use crate::{
 
 use super::{bootstrap, wiring::Wiring};
 
-/// Adds context to a failure to register the clipboard completion channel.
 #[derive(Debug)]
 struct ClipboardChannelError(CalloopError);
 
@@ -33,15 +27,6 @@ impl Error for ClipboardChannelError {
     }
 }
 
-/// Runs the compositor until its event loop stops, cleaning up autostart
-/// processes afterwards.
-///
-/// # Arguments
-/// * `wiring` - Built dependencies the loop drives.
-///
-/// # Errors
-/// Returns an error when the clipboard channel, a backend or the event loop
-/// itself fails.
 pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
     let Wiring {
         event_loop,
@@ -63,16 +48,13 @@ pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
 
     backends::init(event_loop, data, *host_has_display)?;
 
-    // Features may be waiting for the compositor before starting their UI.
     let _ = data
         .state
         .bus
         .publish("bus/ready", &crate::protocol::Event::CompositorReady);
 
-    // Convertible devices can rotate the panel from their accelerometer.
     crate::modules::auto_rotate::spawn(event_loop);
 
-    // Only now publish our own socket; GTK and the backend already started.
     bootstrap::export_wayland_display(&data.state.resources.socket_name);
 
     info!(

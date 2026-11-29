@@ -1,4 +1,3 @@
-//! Network status indicator widget (Wi-Fi icon / Ethernet Cairo drawing with 2s polling)
 
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -46,8 +45,6 @@ pub fn create_network_widget() -> gtk4::Box {
     let eth_timer = eth_area.clone();
     let wifi_timer = wifi_icon.clone();
     let conn_timer = is_connected_cell.clone();
-    // Only (type, connected) is visible in this indicator. Reapplying the
-    // same state would reload the Wi-Fi icon and redraw every two seconds.
     let last_state = Rc::new(Cell::new(None::<(bool, bool)>));
 
     glib::timeout_add_seconds_local(2, move || {

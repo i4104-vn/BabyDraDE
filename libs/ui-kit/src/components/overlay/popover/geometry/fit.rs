@@ -2,7 +2,6 @@ use gtk4::PositionType;
 
 use super::{CrossAlign, FitPolicy, ScreenRect};
 
-/// Returns the position opposite to `position` (Bottom <-> Top, Left <-> Right).
 pub fn flip_position(position: PositionType) -> PositionType {
     match position {
         PositionType::Bottom => PositionType::Top,
@@ -13,8 +12,6 @@ pub fn flip_position(position: PositionType) -> PositionType {
     }
 }
 
-/// Computes the raw popover rectangle for `position` around `anchor`, without
-/// any clamping or flipping. `size` is `(width, height)`.
 pub fn rect_for_position(
     anchor: ScreenRect,
     position: PositionType,
@@ -44,8 +41,6 @@ pub fn rect_for_position(
     }
 }
 
-/// Clamps `rect` inside `bounds`, inset by `margin`. Oversized rectangles are
-/// shrunk so that both edges stay reachable.
 pub fn clamp_to_bounds(rect: ScreenRect, bounds: ScreenRect, margin: i32) -> ScreenRect {
     let area = bounds.inset(margin);
     let width = rect.width.clamp(0, area.width);
@@ -61,8 +56,6 @@ pub fn clamp_to_bounds(rect: ScreenRect, bounds: ScreenRect, margin: i32) -> Scr
     )
 }
 
-/// Returns whether a rectangle fits inside `bounds` along the axis relevant to
-/// `position` (vertical axis for Top/Bottom, horizontal axis for Left/Right).
 fn fits_axis(rect: ScreenRect, bounds: ScreenRect, position: PositionType) -> bool {
     match position {
         PositionType::Left | PositionType::Right => {
@@ -72,12 +65,6 @@ fn fits_axis(rect: ScreenRect, bounds: ScreenRect, position: PositionType) -> bo
     }
 }
 
-/// Clamps a fitted rectangle to `area` while keeping it on the requested side
-/// of `anchor`. Unlike [`clamp_to_bounds`], this never shifts the popover back
-/// across the anchor: the cross axis is clamped normally, the main axis is
-/// clamped to `[anchor side + gap, area edge]` and the size is shrunk to fit.
-/// With no room at all the popover collapses to zero size instead of covering
-/// the anchor.
 fn clamp_on_side(
     rect: ScreenRect,
     anchor: ScreenRect,
@@ -130,12 +117,6 @@ fn clamp_on_side(
     }
 }
 
-/// Computes the final popover position and rectangle.
-///
-/// If the popover does not fit on the preferred side of `anchor`, the opposite
-/// side is tried (unless `policy` is [`FitPolicy::KeepSide`]). Afterwards the
-/// rectangle is clamped inside `area` without ever crossing back over the
-/// anchor.
 pub fn fit_rect_with_policy(
     anchor: ScreenRect,
     preferred: PositionType,
@@ -165,8 +146,6 @@ pub fn fit_rect_with_policy(
     )
 }
 
-/// Computes the final popover position and rectangle, allowing a flip to the
-/// opposite side when the preferred side lacks room.
 pub fn fit_rect(
     anchor: ScreenRect,
     preferred: PositionType,
@@ -188,18 +167,6 @@ pub fn fit_rect(
     )
 }
 
-/// Returns the GTK pointing rectangle (parent-widget coordinates) that places
-/// a 1x1-pointed popover exactly at `rect` (screen/toplevel coordinates).
-///
-/// GTK anchors a Bottom popover's *top* edge to the pointing rect's bottom
-/// edge, a Top popover's *bottom* edge to the pointing rect's top edge, and
-/// likewise horizontally; `halign`/`valign` select the cross-axis edge. The
-/// main-axis correction is only the 1px size of the pointing rect, never the
-/// anchor's size.
-///
-/// `origin` is the parent widget's origin in screen/toplevel coordinates.
-/// Retained for callers that position a popover with an explicit pointing
-/// rectangle; the fitters in this module do not use it (see the module docs).
 pub fn pointing_rect_for(
     rect: ScreenRect,
     position: PositionType,
@@ -220,9 +187,6 @@ pub fn pointing_rect_for(
     ScreenRect::new(x.saturating_sub(origin.0), y.saturating_sub(origin.1), 1, 1)
 }
 
-/// Mirrors GTK's placement of a popover around an explicit pointing rectangle.
-/// Kept as the pure counterpart of [`pointing_rect_for`] for callers that
-/// manage the pointing rectangle themselves.
 pub fn popover_rect_from_pointing(
     pointing: ScreenRect,
     position: PositionType,
@@ -248,17 +212,6 @@ pub fn popover_rect_from_pointing(
     }
 }
 
-/// Rectangle GTK places a popover in when no pointing rectangle and no offset
-/// are set.
-///
-/// With GTK's default alignment (`Fill`/`Center` behaves as `Center` here) a
-/// popup is centered on the anchor's cross axis and its leading main-axis edge
-/// touches the anchor's trailing edge. `size` is `(width, height)` and the
-/// result is in the same (toplevel/screen) coordinate space as `anchor`.
-///
-/// This models GTK's *native* placement; this module only computes the offset
-/// that shifts it onto the fitted rectangle. It never writes a pointing rect
-/// for widget-anchored popovers.
 pub fn native_rect_for(anchor: ScreenRect, position: PositionType, size: (i32, i32)) -> ScreenRect {
     let width = size.0.max(0);
     let height = size.1.max(0);
@@ -274,10 +227,6 @@ pub fn native_rect_for(anchor: ScreenRect, position: PositionType, size: (i32, i
     }
 }
 
-/// Offset that moves a natively placed popover from `native` onto `target`.
-///
-/// The values are passed straight to `Popover::set_offset()`; GTK applies them
-/// on top of its own placement, leaving the caller's pointing rect untouched.
 pub fn offset_for_rect(native: ScreenRect, target: ScreenRect) -> (i32, i32) {
     (
         target.x.saturating_sub(native.x),

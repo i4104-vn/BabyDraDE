@@ -1,7 +1,3 @@
-//! Dynamic Island features.
-//!
-//! Mirrors the complete feature set of `babydra-island`: clipboard, default
-//! (idle), media player, power, recording and the system indicators.
 
 pub mod clipboard;
 pub mod default;

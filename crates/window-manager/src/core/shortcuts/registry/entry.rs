@@ -1,4 +1,3 @@
-//! Resolved entries for runtime shortcut bindings.
 
 use common::{ShortcutBinding, ShortcutTarget};
 
@@ -13,7 +12,6 @@ pub(super) struct Entry {
     pub(super) keysym: u32,
 }
 
-/// Validates a binding and resolves its combo into a mask and keysym.
 pub(super) fn resolve(binding: &ShortcutBinding) -> Result<Entry, RegistrationError> {
     let (modifiers, key) = parse_combo(&binding.combo)
         .ok_or_else(|| RegistrationError::InvalidCombo(binding.combo.clone()))?;

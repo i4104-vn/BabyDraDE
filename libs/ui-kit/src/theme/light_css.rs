@@ -1,4 +1,3 @@
-//! Light-mode styles with the canonical `babydra-core` theme layer applied last.
 
 pub const LIGHT_CSS: &str = concat!(
     include_str!("../../assets/styles/babydrade/light.css"),

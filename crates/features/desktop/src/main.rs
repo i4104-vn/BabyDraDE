@@ -1,4 +1,3 @@
-//! BabyDraDE Desktop Layer-Shell app.
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()

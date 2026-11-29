@@ -1,4 +1,3 @@
-//! Dynamic Island capsule layout for recording indicator.
 
 use gtk4::prelude::*;
 use gtk4::{Align, Box as GtkBox, CenterBox, DrawingArea, Label, Orientation};

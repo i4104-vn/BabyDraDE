@@ -1,21 +1,14 @@
-//! BabyDraDE Screenshot — direct compositor capture with an annotation editor.
 
-// screenshot-editor feature crate).
 pub(crate) mod editor;
 pub(crate) mod models;
 
 use gtk4::prelude::*;
 use gtk4::Application;
 
-/// Requests a full screenshot from the next compositor frame.
 pub(crate) fn trigger() {
     capture::trigger();
 }
 
-/// Opens the annotation editor for a captured image.
-///
-/// When `raw_pixels` is provided, the editor loads those bytes directly instead
-/// of decoding the PNG, which removes a full-image decode from its startup path.
 pub(crate) fn open_editor(image_path: String, raw_pixels: Option<(String, i32, i32)>) {
     let app = Application::builder()
         .application_id("org.babydra.screenshot")

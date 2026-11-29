@@ -1,4 +1,3 @@
-//! Control Center Modal Window UI and Lifecycle
 
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
@@ -15,11 +14,9 @@ pub type WindowSlot = Rc<RefCell<Option<gtk4::ApplicationWindow>>>;
 
 thread_local! {
     static ACTIVE_CC_SYNC: RefCell<Option<ActiveCcSync>> = const { RefCell::new(None) };
-    /// All currently open topbar panel windows (control center, calendar, ...).
     static OPEN_PANELS: RefCell<Vec<gtk4::ApplicationWindow>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Closes every open panel. Used when switching to another panel.
 pub fn close_all_panels() {
     let windows = OPEN_PANELS.with(|panels| std::mem::take(&mut *panels.borrow_mut()));
     for window in windows {
@@ -27,7 +24,6 @@ pub fn close_all_panels() {
     }
 }
 
-/// Registers a newly opened panel, dismissing any panel that is already open.
 pub fn register_panel(window: &gtk4::ApplicationWindow) {
     close_all_panels();
     OPEN_PANELS.with(|panels| panels.borrow_mut().push(window.clone()));
@@ -73,7 +69,6 @@ fn clear_cc_sync() {
     });
 }
 
-/// Sets up dismissal when clicking anywhere outside the main panel container.
 pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4::Box) {
     let click = gtk4::GestureClick::new();
     let win_c = win.clone();
@@ -90,7 +85,6 @@ pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4:
     });
     win.add_controller(click);
 
-    // Escape also dismisses the panel.
     let escape = gtk4::EventControllerKey::new();
     let win_esc = win.clone();
     escape.connect_key_pressed(move |_, key, _, _| {
@@ -103,7 +97,6 @@ pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4:
     win.add_controller(escape);
 }
 
-/// Builds the control center transparent layer window.
 fn build_control_center(
     app: &gtk4::Application,
 ) -> (gtk4::ApplicationWindow, gtk4::Box, gtk4::Box) {
@@ -143,7 +136,6 @@ fn build_control_center(
     (q_win, blur_host, main_box)
 }
 
-/// Rebuilds control center internal rows and sliders.
 fn rebuild_cc_contents(
     main_box: &gtk4::Box,
     on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>,
@@ -153,27 +145,21 @@ fn rebuild_cc_contents(
         main_box.remove(&child);
     }
 
-    // 1. Header
     main_box.append(&create_header_row());
 
-    // 2. Toggle Grid
     main_box.append(&create_cc_grid(on_popover_toggled.clone()));
 
-    // 3. Volume Slider
     let (volume_row, vol_sync) = volume::create_volume_row(on_popover_toggled, vol_icon);
     main_box.append(&volume_row);
 
-    // 4. Brightness Slider
     let (brightness_row, bright_sync) = backlight::create_brightness();
     main_box.append(&brightness_row);
 
     register_cc_sync(vol_sync, bright_sync);
 
-    // 5. Storage Monitor Card
     main_box.append(&storage::create_disk_list_box());
 }
 
-/// Creates, populates, and presents the Control Center window anchored to the top-right.
 pub fn create_cc_window(
     app: &gtk4::Application,
     control_center_window: WindowSlot,

@@ -1,4 +1,3 @@
-//! Wayland protocol handlers and Smithay delegates.
 
 mod compositor;
 mod delegates;

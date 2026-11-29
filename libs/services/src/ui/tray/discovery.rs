@@ -1,4 +1,3 @@
-//! Tray host discovery.
 
 use std::time::Instant;
 
@@ -24,7 +23,6 @@ pub(super) fn refresh(connection: &gio::DBusConnection) {
     publish_snapshot(connection);
 }
 
-/// Probes bus names that have not been seen yet for a Status Notifier Item.
 pub(super) fn scan_bus_names(connection: &gio::DBusConnection) {
     let names = list_names(connection);
     let mut budget = MAX_PROBES_PER_CYCLE;
@@ -73,7 +71,6 @@ pub(super) fn list_names(connection: &gio::DBusConnection) -> Vec<String> {
         .collect()
 }
 
-/// Finds the object path exporting `org.kde.StatusNotifierItem` on `service`.
 pub(super) fn find_sni_path(connection: &gio::DBusConnection, service: &str) -> Option<String> {
     const MAX_NODES: usize = 48;
     const MAX_DEPTH: usize = 6;

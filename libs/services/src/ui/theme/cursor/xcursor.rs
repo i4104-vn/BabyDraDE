@@ -1,16 +1,3 @@
-//! Minimal reader for the Xcursor file format used by GTK/X11 cursor themes.
-//!
-//! This intentionally avoids any GTK dependency: the format is just a header,
-//! a table of image sizes, and ARGB pixel chunks, all of which we parse here
-//! (layout follows `X11/Xcursor/Xcursor.h`):
-//!
-//! ```text
-//! file header:  magic "Xcur" | header_len | version | ntoc
-//! toc entry:    type | subtype (= nominal size) | file offset
-//! image chunk:  header_len | type | subtype | version
-//!               width | height | xhot | yhot | delay
-//!               ARGB pixels
-//! ```
 
 use super::{premultiply, CursorImage};
 
@@ -19,8 +6,6 @@ const IMAGE_TYPE: u32 = 0xfffd_0002;
 const HEADER_LEN: usize = 16;
 const TOC_ENTRY_LEN: usize = 12;
 const IMAGE_HEADER_LEN: usize = 36;
-// Animated cursors can list one entry per frame per size (Bibata's `wait`
-// has 756). Keep a bound, but high enough for real themes.
 const MAX_TOC_ENTRIES: usize = 4096;
 const MAX_DIMENSION: u32 = 512;
 
@@ -29,8 +14,6 @@ fn read_u32(data: &[u8], offset: usize) -> Option<u32> {
     Some(u32::from_le_bytes(bytes.try_into().ok()?))
 }
 
-/// Parses an Xcursor file and returns the image whose nominal size is closest
-/// to `preferred_size`.
 pub fn parse_xcursor(data: &[u8], preferred_size: u32) -> Option<CursorImage> {
     if data.len() < HEADER_LEN || &data[..4] != HEADER_MAGIC {
         return None;
@@ -40,8 +23,6 @@ pub fn parse_xcursor(data: &[u8], preferred_size: u32) -> Option<CursorImage> {
     if header_len < HEADER_LEN || header_len > data.len() {
         return None;
     }
-    // XCURSOR_FILE_VERSION packs major/minor as (major << 16) | minor,
-    // so version 1.0 is stored as 0x00010000.
     let version = read_u32(data, 8)?;
     if version >> 16 != 1 {
         return None;
@@ -115,8 +96,6 @@ fn parse_chunk(data: &[u8], offset: usize) -> Option<CursorImage> {
         let g = ((argb >> 8) & 0xff) as u8;
         let b = (argb & 0xff) as u8;
 
-        // Xcursor stores straight alpha; Smithay blends with premultiplied alpha.
-        // Its Argb8888 buffers expect B, G, R, A byte order in memory.
         pixels.extend_from_slice(&[premultiply(b, a), premultiply(g, a), premultiply(r, a), a]);
     }
 
@@ -145,7 +124,7 @@ mod tests {
         let mut bytes = Vec::new();
         bytes.extend_from_slice(HEADER_MAGIC);
         write_u32(&mut bytes, HEADER_LEN as u32);
-        write_u32(&mut bytes, 1 << 16); // XCURSOR_FILE_VERSION 1.0
+        write_u32(&mut bytes, 1 << 16); 
         write_u32(&mut bytes, sizes.len() as u32);
 
         let mut offsets = Vec::new();
@@ -166,14 +145,13 @@ mod tests {
             write_u32(&mut bytes, IMAGE_HEADER_LEN as u32);
             write_u32(&mut bytes, IMAGE_TYPE);
             write_u32(&mut bytes, *size);
-            write_u32(&mut bytes, 1); // chunk version
+            write_u32(&mut bytes, 1); 
             write_u32(&mut bytes, width);
             write_u32(&mut bytes, height);
-            write_u32(&mut bytes, 1); // xhot
-            write_u32(&mut bytes, 1); // yhot
-            write_u32(&mut bytes, 0); // delay
+            write_u32(&mut bytes, 1); 
+            write_u32(&mut bytes, 1); 
+            write_u32(&mut bytes, 0); 
             for _ in 0..width * height {
-                // Encode the nominal size in red so tests can tell chunks apart.
                 write_u32(&mut bytes, argb(*size as u8, 20, 30, 255));
             }
         }
@@ -198,7 +176,6 @@ mod tests {
     fn picks_closest_nominal_size() {
         let data = make_xcursor(&[16, 32, 48], 2, 2);
         let image = parse_xcursor(&data, 30).expect("valid xcursor should parse");
-        // The 32px entry is closest to the requested 30px.
         assert_eq!(image.pixels[2], 32);
     }
 

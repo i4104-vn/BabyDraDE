@@ -1,8 +1,3 @@
-//! GTK widget animation helpers for BabyDraDE desktop features.
-//!
-//! These helpers need a GTK4 frame clock, so they live in a separate crate from
-//! the framework-free [`animation`] primitives. Compositor code can depend on
-//! the timing primitives without pulling in the GTK toolkit.
 
 mod island;
 mod slide;

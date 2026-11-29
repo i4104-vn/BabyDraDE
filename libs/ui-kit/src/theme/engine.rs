@@ -1,7 +1,3 @@
-//! Central Theme Engine coordinator
-//!
-//! Manages GTK4 styling, detects Dark/Light mode preference from GTK configuration,
-//! and dynamically builds and hot-reloads stylesheets across all widgets.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -18,7 +14,6 @@ thread_local! {
     static REGISTERED: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Attempts to read the dark theme preference from GTK configuration on disk.
 fn read_gtk_prefer_dark_from_disk() -> Option<bool> {
     let mut candidates = Vec::new();
 
@@ -59,7 +54,6 @@ fn read_gtk_prefer_dark_from_disk() -> Option<bool> {
     None
 }
 
-/// Checks whether Dark mode is currently active based on GTK settings.
 pub fn is_dark_mode() -> bool {
     if let Some(settings) = gtk4::Settings::default() {
         return settings.is_gtk_application_prefer_dark_theme();
@@ -67,7 +61,6 @@ pub fn is_dark_mode() -> bool {
     read_gtk_prefer_dark_from_disk().unwrap_or(true)
 }
 
-/// Toggles or sets the dark mode preference in GTK settings.
 pub fn set_dark_mode(dark: bool) {
     if let Some(settings) = gtk4::Settings::default() {
         settings.set_gtk_application_prefer_dark_theme(dark);
@@ -75,18 +68,15 @@ pub fn set_dark_mode(dark: bool) {
     reload_theme();
 }
 
-/// Builds the combined CSS stylesheet string for the requested dark/light mode.
 pub fn build_css(is_dark: bool) -> String {
     let color_layer = if is_dark { DARK_CSS } else { LIGHT_CSS };
     format!("{SHARED_CSS}\n{color_layer}")
 }
 
-/// Returns the full active CSS stylesheet string for the current mode.
 pub fn get_active_css() -> String {
     build_css(is_dark_mode())
 }
 
-/// Forces a theme reload using the current GTK settings.
 pub fn reload_theme() {
     CSS_PROVIDER.with(|provider| {
         let is_dark = is_dark_mode();
@@ -95,11 +85,7 @@ pub fn reload_theme() {
     });
 }
 
-/// Initializes the GtkCssProvider, registers it with GdkDisplay,
-/// hooks GTK dark theme notifications for live hot-reloading,
-/// and immediately applies the appropriate CSS.
 pub fn init_theme() {
-    // 1. Sync settings if GTK default has not been loaded from disk
     if let Some(settings) = gtk4::Settings::default() {
         if let Some(disk_dark) = read_gtk_prefer_dark_from_disk() {
             settings.set_gtk_application_prefer_dark_theme(disk_dark);
@@ -117,7 +103,6 @@ pub fn init_theme() {
                 );
             }
 
-            // Listen for dark/light preference notifications
             if let Some(settings) = gtk4::Settings::default() {
                 let provider_clone = provider.clone();
                 settings.connect_gtk_application_prefer_dark_theme_notify(move |s| {

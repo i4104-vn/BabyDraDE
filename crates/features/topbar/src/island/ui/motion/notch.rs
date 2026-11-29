@@ -1,7 +1,3 @@
-//! Shared notch capsule widget for Dynamic Island features.
-//!
-//! Ported from `babydra-island/src/island/ui/notch.rs`; the icon helper now
-//! comes from BabyDraDE's `ui-kit` instead of `babydra_ui_kit`.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -11,7 +7,6 @@ use gtk4::prelude::*;
 use gtk4::{Align, Box as GtkBox, CenterBox, Label, Orientation};
 use ui_kit::icons::get_icon;
 
-/// Standardized notch capsule presentation widget.
 #[derive(Clone)]
 pub struct NotchWidget {
     pub container: GtkBox,
@@ -22,17 +17,14 @@ pub struct NotchWidget {
 }
 
 impl NotchWidget {
-    /// Icon on the left, title in the center.
     pub fn new(icon_name: &str, title: &str) -> Self {
         Self::create(icon_name, title, None)
     }
 
-    /// Icon, title and a status/value label on the right (e.g. `80%`).
     pub fn with_value(icon_name: &str, title: &str, initial_value: &str) -> Self {
         Self::create(icon_name, title, Some(initial_value))
     }
 
-    /// Backwards-compatible alias for [`Self::with_value`].
     pub fn build(icon_name: &str, title: &str, initial_value: &str) -> Self {
         Self::with_value(icon_name, title, initial_value)
     }
@@ -93,7 +85,6 @@ impl NotchWidget {
         }
     }
 
-    /// Updates the displayed icon only when it changed.
     pub fn set_icon(&self, icon_name: &str) {
         let mut current = self.current_icon_name.borrow_mut();
         if *current != icon_name {

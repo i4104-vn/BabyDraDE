@@ -1,11 +1,9 @@
-//! construct helpers.
 
 use super::models::{notify_visibility, OPEN_MENUS};
 use super::*;
 use crate::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
 
 impl ContextMenu {
-    /// Starts building a context menu attached to `parent`.
     pub fn new(parent: &impl IsA<gtk4::Widget>) -> Self {
         let popover = Popover::builder()
             .has_arrow(false)
@@ -20,8 +18,6 @@ impl ContextMenu {
         popover.add_css_class("desktop-context-menu");
 
         let vbox = create_menu_box(200);
-        // Long menus must not run past the monitor bottom. Keep the original
-        // `vbox` API for callers, but host it in a capped scrolled window.
         let scrolled = gtk4::ScrolledWindow::new();
         scrolled.set_hscrollbar_policy(gtk4::PolicyType::Never);
         scrolled.set_vscrollbar_policy(gtk4::PolicyType::Automatic);
@@ -71,7 +67,6 @@ impl ContextMenu {
             pointer_point: None,
         }
     }
-    /// Positions the popover at exact pointer `(x, y)` coordinates.
     pub fn at_coords(parent: &impl IsA<gtk4::Widget>, x: f64, y: f64) -> Self {
         let mut menu = Self::new(parent);
         menu.popover.set_has_arrow(false);
@@ -80,24 +75,20 @@ impl ContextMenu {
         menu.popover.set_pointing_to(Some(&rect));
         menu
     }
-    /// Anchors the popover relative to the parent widget with an arrow.
     pub fn relative_to(parent: &impl IsA<gtk4::Widget>, pos: PositionType) -> Self {
         let menu = Self::new(parent);
         menu.popover.set_has_arrow(true);
         menu.popover.set_position(pos);
         menu
     }
-    /// Sets a custom minimum width for the context menu.
     pub fn with_width(self, width: i32) -> Self {
         self.vbox.set_width_request(width);
         self
     }
-    /// Adds a CSS class to the popover.
     pub fn with_css_class(self, class: &str) -> Self {
         self.popover.add_css_class(class);
         self
     }
-    /// Sets the side on which this context menu opens relative to its parent.
     pub fn with_position(self, position: PositionType) -> Self {
         self.popover.set_position(position);
         self

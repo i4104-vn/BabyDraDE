@@ -1,7 +1,3 @@
-//! Compositor input processing pipeline.
-//!
-//! Dispatches events from the backend (keyboard, pointer, touchpad, touch)
-//! to the appropriate specialized input sub-modules.
 
 use smithay::{
     backend::input::{InputBackend, InputEvent},
@@ -13,11 +9,6 @@ use crate::shared::ports::InputContext;
 
 use super::{keyboard, pointer, touch, touchpad};
 
-/// Performs the action chosen by the gesture use case against compositor state.
-///
-/// Returns whether the event was consumed (i.e. must not be replayed to
-/// clients). `MiddleClick` is performed by the touch adapter, which owns the
-/// pointer event synthesis.
 pub(crate) fn execute_window_intent<C: InputContext>(state: &mut C, intent: WindowIntent) -> bool {
     match intent {
         WindowIntent::Consumed => true,
@@ -60,10 +51,6 @@ pub(crate) fn execute_window_intent<C: InputContext>(state: &mut C, intent: Wind
     }
 }
 
-/// Central dispatch function for all hardware and synthetic input events.
-///
-/// Routes incoming [`InputEvent`] variants from the backend to specialized handlers
-/// for keyboard shortcuts, pointer motion and clicks, touchpad gestures, and multi-touch interactions.
 pub(crate) fn process_input_event<C: InputContext, I: InputBackend>(
     state: &mut C,
     event: InputEvent<I>,

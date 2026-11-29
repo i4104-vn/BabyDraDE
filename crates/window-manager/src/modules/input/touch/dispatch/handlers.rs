@@ -1,4 +1,3 @@
-//! Multi-touch event handlers: down, motion, up, cancel, and frame.
 
 use smithay::{
     backend::input::{
@@ -18,14 +17,6 @@ use crate::modules::input::{
 
 use super::{gesture_state, overlay};
 
-/// Handles a touchscreen contact press (touch down).
-///
-/// Raises the touched window, dispatches title-bar actions, and begins
-/// resize/move interactions where appropriate.
-///
-/// # Arguments
-/// * `state` - Mutable input context driving the compositor.
-/// * `event` - Backend touch-down event carrying slot and position.
 pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
     state: &mut impl InputContext,
     event: T,
@@ -42,7 +33,6 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
         return;
     }
 
-    // Begin tracking this finger for multi-touch gesture detection.
     gesture_state::track_down(state, event.slot(), position, event.time_msec() as u64);
 
     let serial = SERIAL_COUNTER.next_serial();
@@ -129,12 +119,6 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
     state.touch_frame();
 }
 
-/// Raises a window, focuses its toplevel, and activates its element.
-///
-/// # Arguments
-/// * `state` - Mutable input context.
-/// * `window` - Window to raise and focus.
-/// * `serial` - Serial used for the keyboard focus change.
 fn raise_and_focus(state: &mut impl InputContext, window: &Window, serial: Serial) {
     state.space_mut().raise_element(window, true);
     state.raise_window(window);
@@ -150,10 +134,6 @@ fn raise_and_focus(state: &mut impl InputContext, window: &Window, serial: Seria
     }
 }
 
-/// Dismisses popups belonging to layer surfaces on every output.
-///
-/// # Arguments
-/// * `state` - Input context providing access to the workspace.
 fn dismiss_popups(state: &impl InputContext) {
     for output in state.space().outputs() {
         let layer_map = layer_map_for_output(output);
@@ -166,14 +146,6 @@ fn dismiss_popups(state: &impl InputContext) {
     }
 }
 
-/// Handles finger movement across the touchscreen surface.
-///
-/// Updates gesture tracking, routes overlay/drag interactions, and forwards
-/// the motion to the surface beneath the finger.
-///
-/// # Arguments
-/// * `state` - Mutable input context driving the compositor.
-/// * `event` - Backend touch-motion event carrying slot and position.
 pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
     state: &mut impl InputContext,
     event: T,
@@ -211,16 +183,10 @@ pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
     state.touch_frame();
 }
 
-/// Handles lifting of a finger from the touchscreen surface (touch up).
-///
-/// # Arguments
-/// * `state` - Mutable input context driving the compositor.
-/// * `event` - Backend touch-up event carrying the released slot.
 pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
     state: &mut impl InputContext,
     event: T,
 ) {
-    // Evaluate multi-touch gesture before removing the slot.
     gesture_state::track_up(state, event.slot(), event.time_msec() as u64);
 
     gesture_state::end_contact(state, event.slot());
@@ -242,11 +208,6 @@ pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
     state.touch_frame();
 }
 
-/// Handles touchscreen contact cancellation (e.g. palm detection or gesture takeover).
-///
-/// # Arguments
-/// * `state` - Mutable input context driving the compositor.
-/// * `event` - Backend touch-cancel event carrying the cancelled slot.
 pub(crate) fn handle_touch_cancel<B: InputBackend, T: TouchCancelEvent<B>>(
     state: &mut impl InputContext,
     event: T,
@@ -265,11 +226,6 @@ pub(crate) fn handle_touch_cancel<B: InputBackend, T: TouchCancelEvent<B>>(
     state.touch_frame();
 }
 
-/// Flushes and completes a group of simultaneous multi-touch events.
-///
-/// # Arguments
-/// * `state` - Mutable input context driving the compositor.
-/// * `_event` - Backend touch-frame event (unused).
 pub(crate) fn handle_touch_frame<B: InputBackend, T: TouchFrameEvent<B>>(
     state: &mut impl InputContext,
     _event: T,

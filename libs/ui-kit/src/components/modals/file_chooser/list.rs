@@ -1,4 +1,3 @@
-//! File list rendering and row interaction for the file chooser.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -14,7 +13,6 @@ use crate::trans;
 use super::format::{format_size, format_time};
 use super::state::{visible_rows, CallbackSlot, DialogState, FileRow};
 
-/// Creates the list renderer closure that repopulates rows from [`DialogState`].
 pub(super) fn create_renderer(
     state: &Rc<RefCell<DialogState>>,
     list: &ListBox,
@@ -57,7 +55,6 @@ pub(super) fn create_renderer(
     })
 }
 
-/// Builds one selectable file row.
 fn build_file_row(
     entry: &FileRow,
     navigate: &Rc<dyn Fn(PathBuf, bool)>,

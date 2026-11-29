@@ -1,4 +1,3 @@
-//! Pure shortcut client rule tests.
 
 use common::protocol::{ProtocolError, Response};
 use common::{ShortcutBinding, ShortcutTarget};
@@ -7,7 +6,6 @@ use super::error::ShortcutError;
 use super::snapshot::{entries_for_owner, group_manifests};
 use super::transport::{into_ack, into_removal, valid_owner};
 
-/// Builds a deterministic binding for filtering tests.
 fn binding(id: &str) -> ShortcutBinding {
     ShortcutBinding {
         id: id.to_string(),

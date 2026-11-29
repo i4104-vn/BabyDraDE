@@ -16,7 +16,6 @@
     font-size: 16px;
     font-weight: bold;
     color: #3b82f6;
-    /* Blue Accent */
     letter-spacing: 0.5px;
 }
 
@@ -27,7 +26,6 @@
 
 .close-btn {
     background-color: rgba(59, 130, 246, 0.08);
-    /* Translucent blue background */
     border: 1px solid rgba(59, 130, 246, 0.2);
     border-radius: 20px;
     color: #3b82f6;
@@ -91,9 +89,7 @@ entry.launcher-search:focus {
 .launcher-list-item:focus,
 .launcher-list-item.selected {
     background-color: rgba(59, 130, 246, 0.06);
-    /* Soft glass reflection with blue tint */
     border-left: 3px solid #3b82f6;
-    /* Active indicator on the left */
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
     padding-left: 9px;

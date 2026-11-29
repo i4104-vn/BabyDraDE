@@ -1,4 +1,3 @@
-//! Brightness Slider UI item for Control Center
 
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -8,7 +7,6 @@ use std::rc::Rc;
 use ui_kit::components::{create_slider_header, PillSlider};
 use ui_kit::icons::get_icon_colored;
 
-/// Returns the symbolic icon name for a given brightness percentage.
 fn get_brightness_icon_name(val: f64) -> &'static str {
     match true {
         _ if val <= 20.0 => "brightness-low",
@@ -29,7 +27,6 @@ pub fn set_brightness(val: f64) {
     let _ = reader.set_brightness_percent(val.clamp(1.0, 100.0).round() as u8);
 }
 
-/// Creates a new brightness control row.
 pub fn create_brightness() -> (gtk4::Box, Rc<dyn Fn(f64)>) {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
     main_box.add_css_class("control-slider-card");

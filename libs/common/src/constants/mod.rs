@@ -1,4 +1,3 @@
-//! Centralized design tokens, geometry, and runtime constants for BabyDraDE.
 
 pub mod animation;
 pub mod clipboard;

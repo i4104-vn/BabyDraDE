@@ -1,4 +1,3 @@
-//! Builds the island widget tree (wrapper, brackets, notch capsule).
 
 use std::cell::Cell;
 

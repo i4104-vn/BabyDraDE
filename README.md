@@ -10,6 +10,7 @@ input, and launches one Wayland app for a smoke run.
 - Rust stable
 - Smithay's Linux build dependencies, including Wayland, XKB common, EGL, and GLES
 - `wl-clipboard` (`wl-copy` / `wl-paste`) — installed automatically by `install.sh`
+- `fcitx5` and an input engine (for example `fcitx5-unikey`) for non-Latin input
 - A Wayland app to launch via a configurable shortcut
 
 ## Run
@@ -55,6 +56,32 @@ The compositor binary provides the native GTK file chooser and an `xdg-open`
 replacement. Apps can point `~/.local/bin/xdg-open` at the binary: with a path
 or URL it opens the target via GIO/BabyDra apps, and with no target it shows the
 chooser. See [docs/FILEDIALOG.md](docs/FILEDIALOG.md) for ownership and setup.
+
+## Input methods (fcitx5)
+
+For a detailed explanation of the protocol flow and why each piece is needed,
+see [docs/INPUT_METHOD.md](docs/INPUT_METHOD.md).
+
+The compositor advertises `zwp_text_input_v3`, `zwp_input_method_v2` and
+`zwp_virtual_keyboard_v1`, so fcitx5 runs as an ordinary Wayland client — no
+compositor-side engine or FFI is involved. `fcitx5` is started from the default
+autostart list and inherits the compositor's `WAYLAND_DISPLAY`.
+
+Requirements and behavior:
+
+- Install `fcitx5` plus the engine you need (e.g. `fcitx5-unikey` for Vietnamese).
+  If the binary is missing, startup only logs a warning.
+- GTK apps use native text input: an inherited `GTK_IM_MODULE` is **removed**
+  at startup, because GTK would otherwise run the D-Bus IM module alongside
+  `zwp_text_input_v3` (duplicated keys, lost preedit). Qt 6.8.2+ prefers
+  `QT_IM_MODULES="wayland;fcitx"`; Qt5 and SDL use their IM modules. X11
+  clients use `XMODIFIERS=@im=fcitx` when XWayland is available.
+- If another fcitx5 already runs in the session, the autostart command starts
+  ours on a private D-Bus session bus so the two do not conflict.
+- fcitx5's candidate popup is rendered as part of the focused window's surface
+  tree; no separate overlay is required.
+- To disable fcitx5, remove it from `autostart.commands` in
+  `~/.babydra/babydra.conf`.
 
 ## Development
 

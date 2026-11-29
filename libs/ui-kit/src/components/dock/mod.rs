@@ -1,6 +1,3 @@
-//! Shared screen-edge dock used by the launcher (left) and the switcher
-//! (right). Geometry, selection/animation state and the capsule rendering are
-//! split into small modules; callers provide only their side content.
 
 mod draw;
 mod layout;
@@ -30,7 +27,6 @@ mod tests {
         let mut state = DockState::new();
         state.open(4, false);
         assert_eq!(state.selected, Some(4));
-        // A step past the last entry snaps straight back to the first.
         state.move_selection(5, 1, Duration::ZERO);
         assert_eq!(state.selected, Some(0));
         assert_eq!(state.position(), 0.0);

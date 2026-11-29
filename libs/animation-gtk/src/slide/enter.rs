@@ -1,4 +1,3 @@
-//! Slide-in widget animations.
 
 use super::handler::{
     entering_margin, start_margin, AnimationGeneration, GenerationToken, SlideDirection,
@@ -8,9 +7,6 @@ use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Slides a widget into view, cancellable through a caller-owned counter.
-///
-/// Kept for existing callers; new code should use [`slide_in_generated`].
 pub fn slide_in_cancelable(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -29,7 +25,6 @@ pub fn slide_in_cancelable(
     );
 }
 
-/// Slides a widget into view and restores its rest state when superseded.
 pub fn slide_in_generated(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -47,7 +42,6 @@ pub fn slide_in_generated(
     );
 }
 
-/// Slides a widget into view from the given direction using frame-synced FrameClock timing.
 pub fn slide_in(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -96,7 +90,6 @@ fn slide_in_inner(
         }
         if let Some((ref generation, token)) = cancellation {
             if !generation.is_current(token) {
-                // Never leave the widget invisible after a cancelled entry.
                 w.set_opacity(1.0);
                 match direction {
                     SlideDirection::Down => w.set_margin_top(original_margin_top),

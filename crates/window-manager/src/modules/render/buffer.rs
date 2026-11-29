@@ -1,13 +1,7 @@
-//! Shared off-screen Cairo buffer helpers.
 
 use cairo::{Context, Format, ImageSurface};
 use smithay::utils::Scale;
 
-/// Renders `draw_fn` into an ARgb32 buffer of `width` x `height`.
-///
-/// The Cairo context is scaled by `scale` and translated by `origin`, so the
-/// drawing code can keep using logical screen coordinates while only the
-/// visible region is allocated.
 pub(crate) fn render_pixels<F>(
     width: i32,
     height: i32,

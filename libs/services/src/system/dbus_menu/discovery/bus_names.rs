@@ -1,8 +1,6 @@
 use super::paths::parse_registered_menu_entry;
 
-/// Timeout for the `ListNames` call, in milliseconds.
 const LIST_NAMES_TIMEOUT_MS: i32 = 400;
-/// Timeout for the registrar `GetMenus` call, in milliseconds.
 const REGISTRAR_TIMEOUT_MS: i32 = 250;
 
 pub(super) fn list_bus_names(conn: &gio::DBusConnection) -> Vec<String> {

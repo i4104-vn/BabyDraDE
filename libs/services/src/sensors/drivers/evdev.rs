@@ -1,9 +1,3 @@
-//! Linux `evdev` accelerometer driver (`/dev/input/event*`).
-//!
-//! Covers laptops and tablets whose accelerometer is exposed through the
-//! input subsystem (`INPUT_PROP_ACCELEROMETER`) rather than IIO sysfs, such as
-//! `lis3lv02d`, `hp_accel`, `hdaps`, `applesmc` and `toshiba_acpi`, when
-//! `iio-sensor-proxy` is not running.
 
 use std::fs::File;
 use std::os::fd::AsRawFd;
@@ -11,25 +5,18 @@ use std::path::{Path, PathBuf};
 
 use crate::sensors::{Gravity, RotationDriver};
 
-/// `_IOC_READ | _IOC_WRITE`: the direction value of an ioctl request code.
 const IOC_READ_WRITE: u64 = 2;
-/// Bit position of the direction field in an ioctl request code.
 const IOC_DIR_SHIFT: u32 = 30;
-/// Bit position of the buffer-size field in an ioctl request code.
 const IOC_SIZE_SHIFT: u32 = 16;
-/// Bit position of the type field in an ioctl request code.
 const IOC_TYPE_SHIFT: u32 = 8;
-/// Base request number of the `EVIOCGABS(abs)` ioctl family.
 const EVIOCGABS_BASE: u16 = 0x40;
 
 const INPUT_CLASS_DIR: &str = "/sys/class/input";
-/// `INPUT_PROP_ACCELEROMETER` bit in a sysfs `properties` bitmask.
 const INPUT_PROP_ACCELEROMETER: u64 = 1 << 6;
 const ABS_X: u16 = 0x00;
 const ABS_Y: u16 = 0x01;
 const ABS_Z: u16 = 0x02;
 
-/// Checks whether a sysfs `properties` hex bitmask includes `INPUT_PROP_ACCELEROMETER`.
 fn has_accelerometer_prop(raw: &str) -> bool {
     let Some(last_word) = raw.split_whitespace().last() else {
         return false;
@@ -39,7 +26,6 @@ fn has_accelerometer_prop(raw: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// Computes the Linux `EVIOCGABS(abs)` ioctl request code.
 fn eviocgabs(abs: u16) -> libc::Ioctl {
     let size = std::mem::size_of::<libc::input_absinfo>() as libc::c_ulong;
     let req = (IOC_READ_WRITE << IOC_DIR_SHIFT)
@@ -49,7 +35,6 @@ fn eviocgabs(abs: u16) -> libc::Ioctl {
     req as libc::Ioctl
 }
 
-/// Reads an `ABS_*` axis value from an open evdev file descriptor.
 fn read_abs(file: &File, abs: u16) -> Option<f64> {
     let mut info = libc::input_absinfo {
         value: 0,
@@ -59,7 +44,6 @@ fn read_abs(file: &File, abs: u16) -> Option<f64> {
         flat: 0,
         resolution: 0,
     };
-    // SAFETY: `file` is a valid open evdev fd and `info` is an out-pointer for `EVIOCGABS`.
     let rc = unsafe { libc::ioctl(file.as_raw_fd(), eviocgabs(abs), &mut info) };
     if rc < 0 {
         None
@@ -68,7 +52,6 @@ fn read_abs(file: &File, abs: u16) -> Option<f64> {
     }
 }
 
-/// Finds the `/dev/input/eventN` path for the first accelerometer input device.
 fn find_accel_event_node() -> Option<PathBuf> {
     let entries = std::fs::read_dir(INPUT_CLASS_DIR).ok()?;
     for entry in entries.flatten() {
@@ -97,11 +80,9 @@ pub(crate) struct EvdevDriver {
 }
 
 impl EvdevDriver {
-    /// Probes `/sys/class/input/event*` for a device with `INPUT_PROP_ACCELEROMETER`.
     pub(crate) fn probe() -> Option<Box<dyn RotationDriver>> {
         let path = find_accel_event_node()?;
         let file = File::open(path).ok()?;
-        // Verify we can read at least X and Y axes before claiming the driver.
         read_abs(&file, ABS_X)?;
         read_abs(&file, ABS_Y)?;
         Some(Box::new(Self { file }))

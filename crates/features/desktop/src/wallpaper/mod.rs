@@ -9,30 +9,19 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-/// Handle that pauses (`true`) or resumes (`false`) the wallpaper reveal.
 #[derive(Clone)]
 pub struct WallpaperFreeze(Rc<dyn Fn(bool)>);
 
 impl WallpaperFreeze {
-    /// Sets whether the reveal animation is frozen.
     pub fn set(&self, frozen: bool) {
         (self.0)(frozen);
     }
 }
 
-/// Decides if a freshly read config path must replace the displayed one.
-///
-/// The first load must always go through, even when both paths are `None`
-/// (i.e. the embedded default wallpaper is in use).
 fn needs_apply(ready: bool, current: &Option<PathBuf>, next: &Option<PathBuf>) -> bool {
     !ready || current != next
 }
 
-/// Builds the background wallpaper widget and returns it with its freeze handle.
-///
-/// # Returns
-/// The layer-shell background overlay plus a handle that pauses/resumes its
-/// reveal animation.
 pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
     let container = gtk4::Overlay::new();
     container.set_hexpand(true);
@@ -102,9 +91,6 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         );
     });
 
-    // GTK tick callbacks are vsync-synced, so on a 120 Hz output this runs at
-    // 120 fps. The Tween is wall-clock based, giving identical motion at any
-    // refresh rate.
     let tween_for_tick = reveal_tween.clone();
     let reveal_progress_tick = reveal_progress.clone();
     let frozen_for_tick = frozen.clone();
@@ -143,9 +129,6 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         drop(current);
 
         if was_ready {
-            // Win+F5 swaps instantly; only the first load gets the reveal
-            // animation. Drop any in-flight tween so it cannot overwrite the
-            // fully revealed frame.
             tween_for_apply.set(None);
             center_for_apply.set(None);
             progress_for_apply.set(1.0);
@@ -155,13 +138,9 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         draw_for_apply.queue_draw();
     });
 
-    // First lookup runs after the layer-shell surface maps so the initial
-    // paint is immediate.
     let idle_apply = apply_wallpaper.clone();
     glib::idle_add_local_once(move || idle_apply());
 
-    // Win+F5 is a compositor shortcut. The bus delivers its reload event here;
-    // polling the client inbox is the same pattern the topbar uses.
     let reload_apply = apply_wallpaper.clone();
     glib::timeout_add_local(Duration::from_millis(100), move || {
         if crate::bridge::take_reload() {

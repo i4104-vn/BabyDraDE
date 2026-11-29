@@ -1,4 +1,3 @@
-//! sizing_fullscreen helpers.
 
 use super::*;
 

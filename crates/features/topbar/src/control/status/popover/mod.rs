@@ -63,7 +63,6 @@ pub fn setup_status_popover(context: StatusPopoverContext<'_>) -> StatusPopovers
         }
     }
 
-    // Timer loop for periodic update
     let net_pop_t = net_tooltip.popover.clone();
     let vol_pop_t = vol_tooltip.popover.clone();
     let bat_pop_t = bat_popover_opt.clone();

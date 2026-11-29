@@ -1,6 +1,3 @@
-//! Recording service: data adapter, action dispatchers and state poller.
-//!
-//! IPC triggers are registered centrally through `IslandCtx::on_trigger`.
 
 pub mod actions;
 pub mod polling;
@@ -13,7 +10,6 @@ pub use recording::{
     start_recording, stop_recording, toggle_pause,
 };
 
-/// Connected display names for the recording settings dropdown (`xrandr`).
 pub fn display_output_names() -> Vec<String> {
     let output = std::process::Command::new("xrandr")
         .arg("--query")

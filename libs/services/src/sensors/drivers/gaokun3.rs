@@ -1,16 +1,3 @@
-//! Huawei MateBook E Go (`huawei,gaokun3`) accelerometer driver.
-//!
-//! This convertible has no IIO sysfs accelerometer and no usable
-//! `net.hadess.SensorProxy` device: the sensor hangs off the Qualcomm
-//! SSC/SLPI DSP and is only reachable through `libssc` over QMI/QRTR. A working
-//! userspace path is `ssccli --sensor accelerometer`, which streams the
-//! acceleration as `X=.. Y=.. Z=.. m/s²` lines on stdout.
-//!
-//! Detection checks both the device-tree compatible string and the
-//! `fastrpc-sdsp` transport, so the driver is inert on every other machine.
-//! The sensor may only appear tens of seconds after boot, so probing succeeds
-//! as soon as `ssccli` starts and an absent reading is reported as a flat
-//! sample (which the debounce tracker ignores) instead of a hardware failure.
 
 use std::io::{BufRead, BufReader};
 use std::path::Path;
@@ -30,30 +17,23 @@ const FASTRPC_PATHS: [&str; 3] = [
     "/dev/fastrpc-sdsp0",
     "/sys/class/misc/fastrpc-sdsp",
 ];
-/// Override the helper binary location for testing or custom installs.
 const SENSOR_CLI_ENV: &str = "BABYDRADE_SSCCLI";
-/// Extra whitespace-separated arguments, e.g. `--debug` to trace QMI traffic.
 const SENSOR_CLI_ARGS_ENV: &str = "BABYDRADE_SSCCLI_ARGS";
 const SENSOR_CLI: &str = "ssccli";
-/// `ssccli` exits after this many seconds; keep it alive for the session.
 const CLI_TIMEOUT_SECONDS: &str = "2147483647";
-/// Below half of Earth gravity the sample is considered flat/noise.
 const MIN_MAGNITUDE: f64 = 4.9;
 
-/// Checks a NUL-separated device-tree `compatible` property for any gaokun model.
 fn has_gaokun_compatible(data: &[u8]) -> bool {
     data.split(|byte| *byte == 0)
         .any(|entry| entry.starts_with(COMPATIBLE_PREFIX))
 }
 
-/// Reads the device-tree compatible property from standard Linux paths.
 fn read_compatible() -> Option<Vec<u8>> {
     DEVICE_TREE_PATHS
         .iter()
         .find_map(|path| std::fs::read(path).ok())
 }
 
-/// Parses one `KEY=value` field from an `ssccli` measurement line.
 fn parse_field(line: &str, key: &str) -> Option<f64> {
     line.split_once(key)?
         .1
@@ -63,10 +43,6 @@ fn parse_field(line: &str, key: &str) -> Option<f64> {
         .ok()
 }
 
-/// Converts one `ssccli` measurement line into a normalized gravity vector.
-///
-/// libssc already applies the DSP mount matrix, so x and y are screen
-/// relative. The z axis is only used to reject flat/noisy samples.
 fn parse_measurement(line: &str) -> Option<Gravity> {
     let x = parse_field(line, "X=")?;
     let y = parse_field(line, "Y=")?;
@@ -88,7 +64,6 @@ pub(crate) struct Gaokun3Driver {
 }
 
 impl Gaokun3Driver {
-    /// Detects a MateBook E Go with SSC transport and starts its sensor stream.
     pub(crate) fn probe() -> Option<Box<dyn RotationDriver>> {
         let compatible = read_compatible()?;
         if !has_gaokun_compatible(&compatible) {
@@ -180,8 +155,6 @@ impl RotationDriver for Gaokun3Driver {
         if sample.is_some() {
             return sample;
         }
-        // The sensor can appear long after boot; staying flat keeps the driver
-        // manager from abandoning this machine's only working sensor.
         if self.child.try_wait().ok().flatten().is_none() {
             return Some(Gravity { x: 0.0, y: 0.0 });
         }

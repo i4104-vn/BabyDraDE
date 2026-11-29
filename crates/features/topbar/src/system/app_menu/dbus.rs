@@ -1,7 +1,3 @@
-//! D-Bus AppMenu integration (`com.canonical.dbusmenu`)
-//!
-//! Handles background service discovery, menu structure fetching,
-//! and recursive dynamic context submenu binding.
 
 use gtk4::glib;
 use gtk4::prelude::*;

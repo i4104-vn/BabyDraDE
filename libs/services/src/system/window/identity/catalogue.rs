@@ -1,23 +1,16 @@
-//! Installed desktop-entry catalogue, read from `gio` and cached briefly.
 
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use gio::prelude::*;
 
-/// Installed entries change rarely; avoid rescanning `AppInfo::all()` on every
-/// window/title event.
 const CATALOGUE_TTL: Duration = Duration::from_secs(30);
 
-/// Minimal, display-independent view of an installed desktop entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct AppEntry {
     pub(crate) id: String,
-    /// The entry's `Name` exactly as installed. Never rewritten.
     pub(crate) name: String,
     pub(crate) executable: String,
-    /// `NoDisplay`/`TryExec` state, used only to rank equally good executable
-    /// matches. It never changes the name that is returned.
     pub(crate) visible: bool,
 }
 
@@ -30,8 +23,6 @@ pub(super) fn short_app_id(app_id: &str) -> &str {
     clean_app_id(app_id).rsplit('.').next().unwrap_or("")
 }
 
-/// Case/punctuation-insensitive form used to compare ids and executables. It is
-/// only ever used for *matching*; displayed names are copied verbatim.
 pub(super) fn normalise(value: &str) -> String {
     value
         .trim()
@@ -41,7 +32,6 @@ pub(super) fn normalise(value: &str) -> String {
         .collect()
 }
 
-/// Turns an observed string into a plausible icon-theme name (fallback only).
 pub(super) fn icon_token(value: &str) -> String {
     let lower = value.trim().to_ascii_lowercase().replace([' ', '_'], "-");
     lower
@@ -59,9 +49,6 @@ pub(super) fn executable_name(entry: &AppEntry) -> String {
     normalise(basename(&entry.executable))
 }
 
-/// Reads the installed application catalogue from desktop entries. No app data
-/// is baked into this crate: `gio` is the single source of truth for names,
-/// executables and icons.
 fn load_installed_apps() -> Vec<AppEntry> {
     gio::AppInfo::all()
         .into_iter()
@@ -93,17 +80,10 @@ struct CachedCatalogue {
 
 static CATALOGUE: OnceLock<Mutex<Option<CachedCatalogue>>> = OnceLock::new();
 
-/// Pure TTL check for the installed-entry catalogue.
-///
-/// `now` is injected so refresh timing can be tested without sleeping.
 pub(crate) fn catalogue_due(loaded_at: Option<Instant>, now: Instant, ttl: Duration) -> bool {
     loaded_at.is_none_or(|at| now.saturating_duration_since(at) >= ttl)
 }
 
-/// Returns the installed-entry catalogue, refreshing it at most once per TTL.
-///
-/// A poisoned lock is recovered after a warning so a single panicking caller
-/// cannot disable application-name resolution for the rest of the session.
 pub(super) fn installed_apps() -> Arc<Vec<AppEntry>> {
     let slot = CATALOGUE.get_or_init(|| Mutex::new(None));
     let mut guard = slot.lock().unwrap_or_else(|err| {

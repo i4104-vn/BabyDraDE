@@ -1,10 +1,8 @@
-//! Animated wave-bars visualizer for the media player island view.
 
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Builds the visualizer and returns its box plus the playing-state flag.
 pub fn create_visualizer() -> (gtk4::Box, Rc<Cell<bool>>) {
     let visualizer_box = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)

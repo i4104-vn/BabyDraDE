@@ -1,4 +1,3 @@
-//! Search result, animation and hit-testing logic.
 
 use std::time::Instant;
 
@@ -12,7 +11,6 @@ use super::super::{SearchAction, SearchPanelKey, SearchRegion};
 use super::models::SearchState;
 use crate::modules::shell::launcher::LauncherApp;
 
-/// Blink phase from a process-wide clock, so no per-instance timestamp is kept.
 pub(super) fn caret_phase() -> u64 {
     static EPOCH: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
     let epoch = *EPOCH.get_or_init(Instant::now);
@@ -20,8 +18,6 @@ pub(super) fn caret_phase() -> u64 {
 }
 
 impl SearchState {
-    /// Rebuilds results only when the query actually changed. Called once per
-    /// frame by the renderer; no signals or edit commands are involved.
     pub(crate) fn sync(&mut self, apps: &[LauncherApp]) {
         let query = self.text().to_string();
         if query == self.query {
@@ -41,7 +37,6 @@ impl SearchState {
         }
     }
 
-    /// Builds the cache key for a redraw of the given physical region.
     pub(crate) fn panel_key(&self, region: SearchRegion) -> SearchPanelKey {
         (
             self.query.clone(),
@@ -54,7 +49,6 @@ impl SearchState {
         )
     }
 
-    /// Moves the highlighted row by `delta`, wrapping around the result list.
     pub(crate) fn move_selection(&mut self, delta: i32) {
         if self.items.is_empty() {
             return;
@@ -63,31 +57,26 @@ impl SearchState {
         self.selected = (self.selected as i32 + delta).rem_euclid(count) as usize;
     }
 
-    /// Highlights a specific result row when it exists.
     pub(crate) fn select(&mut self, index: usize) {
         if index < self.items.len() {
             self.selected = index;
         }
     }
 
-    /// Returns the action attached to the highlighted result row.
     pub(crate) fn activate(&self) -> Option<SearchAction> {
         self.items
             .get(self.selected)
             .map(|item| item.action.clone())
     }
 
-    /// Stores the panel geometry recorded by the last render.
     pub(crate) fn set_layout(&mut self, layout: SearchLayout) {
         self.layout = Some(layout);
     }
 
-    /// Returns the result row under `point`, if any.
     pub(crate) fn item_at(&self, point: Point<f64, Logical>) -> Option<usize> {
         self.layout?.item_at(&self.items, point)
     }
 
-    /// Returns the query input rectangle recorded by the last render.
     pub(crate) fn input_rect(&self) -> Option<(f64, f64, f64, f64)> {
         self.layout.map(|layout| {
             (
@@ -99,12 +88,10 @@ impl SearchState {
         })
     }
 
-    /// Records caret X positions while drawing, for pointer hit-testing.
     pub(crate) fn record_caret_offsets(&self, offsets: Vec<(f64, usize)>) {
         *self.caret_offsets.borrow_mut() = offsets;
     }
 
-    /// Returns the closest recorded caret offset to screen X `x`.
     pub(crate) fn caret_at_x(&self, x: f64) -> Option<usize> {
         self.caret_offsets
             .borrow()
@@ -113,7 +100,6 @@ impl SearchState {
             .map(|(_, offset)| *offset)
     }
 
-    /// Returns whether `point` lies inside the recorded panel rectangle.
     pub(crate) fn panel_contains(&self, point: Point<f64, Logical>) -> bool {
         self.layout.is_some_and(|layout| {
             point.x >= layout.x
@@ -142,7 +128,6 @@ mod tests {
             super::super::super::SearchCategory::Web
         );
 
-        // Caret movement alone must not touch the result set.
         state
             .text_mut()
             .move_caret(-1, CaretUnit::Character, CaretSelection::Move);

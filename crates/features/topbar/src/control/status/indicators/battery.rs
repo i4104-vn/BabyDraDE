@@ -1,4 +1,3 @@
-//! Battery status indicator drawing area
 
 use gtk4::glib;
 use gtk4::prelude::*;

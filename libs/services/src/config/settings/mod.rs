@@ -1,19 +1,3 @@
-//! Paths and typed load/save helpers for the split BabyDraDE configuration.
-//!
-//! Main settings live in `~/.babydra/babydra.conf`:
-//! - `1st`
-//! - `[autostart]`, `[power]`, `[wallpaper]`, `[notification]`
-//! - any unknown top-level keys the user keeps there
-//!
-//! Subsystem settings live in small files under `~/.babydra/configs/`:
-//! - `display.toml`    `[display]`
-//! - `desktop.toml`    `[desktop]`
-//! - `lockscreen.toml` `[lockscreen]`
-//! - `clipboard.toml`  `[clipboard]`
-//! - `blur.toml`       `[blur]`
-//! - `cursor.toml`     `[cursor]`
-//! - `input.toml`      `[mouse]`, `[touchpad]`, `[gestures]`
-//! - `keymap.toml`     `[shortcuts]`
 
 mod paths;
 mod sections;
@@ -26,8 +10,6 @@ pub use paths::{
     get_legacy_keymap_path, get_lockscreen_config_path, get_logs_dir, get_wallpaper_dir,
 };
 
-// Rust API Guidelines C-GETTER: unprefixed aliases for the path helpers. The
-// original `get_*` names remain public so existing callers keep compiling.
 pub use paths::{
     get_babydra_dir as babydra_dir, get_blur_config_path as blur_config_path,
     get_clipboard_config_path as clipboard_config_path, get_conf_path as conf_path,

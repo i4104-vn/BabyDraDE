@@ -1,4 +1,3 @@
-//! Slide-out widget animations.
 
 use super::handler::{
     exiting_margin, AnimationGeneration, GenerationToken, SlideDirection, VisibilityAfter,
@@ -8,7 +7,6 @@ use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Slides a widget out of view using frame-synced FrameClock timing.
 pub fn slide_out(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -100,7 +98,6 @@ fn slide_out_inner(
     });
 }
 
-/// Slides a widget out of view with a completion callback using frame-synced timing.
 pub fn slide_out_cb<F>(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -122,9 +119,6 @@ pub fn slide_out_cb<F>(
     );
 }
 
-/// Slides out a widget, cancellable through a caller-owned counter.
-///
-/// Kept for existing callers; new code should use [`slide_out_cb_generated`].
 #[allow(clippy::too_many_arguments)]
 pub fn slide_out_cb_cancelable<F>(
     widget: &gtk4::Widget,
@@ -154,7 +148,6 @@ pub fn slide_out_cb_cancelable<F>(
     );
 }
 
-/// Slides out a widget and stops cleanly when a newer animation generation starts.
 pub fn slide_out_cb_generated<F>(
     widget: &gtk4::Widget,
     direction: SlideDirection,

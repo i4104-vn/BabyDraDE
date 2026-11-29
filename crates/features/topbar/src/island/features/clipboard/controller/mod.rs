@@ -1,4 +1,3 @@
-//! Controllers for clipboard keyboard navigation.
 
 pub mod keyboard;
 pub mod pointer;

@@ -1,4 +1,3 @@
-//! Touchpad axis and scroll wheel event processing.
 
 use smithay::{
     backend::input::{Axis, AxisRelativeDirection, AxisSource, InputBackend, PointerAxisEvent},
@@ -7,25 +6,6 @@ use smithay::{
 
 use super::super::InputContext;
 
-/// Resolves whether natural scrolling should be applied to an axis event, and inverts
-/// the scroll values if the underlying backend has not already done so.
-///
-/// If libinput has already enabled natural scrolling in hardware, `raw_dir` will be
-/// [`AxisRelativeDirection::Inverted`]. When `natural_scroll` is true, values pass through.
-/// If `raw_dir` is inverted but `natural_scroll` is false (e.g. leftover hardware state), values are un-inverted.
-/// On backends where hardware natural scroll is unavailable (e.g. nested Winit),
-/// this function software-inverts the displacement deltas when `natural_scroll` is true.
-///
-/// # Arguments
-///
-/// * `natural_scroll` - Whether natural scrolling is enabled for this input device type.
-/// * `raw_dir` - The relative direction reported by the input backend.
-/// * `amount` - Optional continuous scroll amount in pixels.
-/// * `amount_v120` - Optional high-resolution discrete wheel scroll amount.
-///
-/// # Returns
-///
-/// Returns a tuple `(adjusted_amount, adjusted_amount_v120, effective_direction)`.
 pub(crate) fn apply_natural_scroll(
     natural_scroll: bool,
     raw_dir: AxisRelativeDirection,
@@ -50,16 +30,6 @@ pub(crate) fn apply_natural_scroll(
     (adj_amount, adj_v120, effective_dir)
 }
 
-/// Processes pointer and touchpad scroll axis events (both 2-finger scroll and wheel ticks).
-///
-/// Converts backend amounts and high-resolution v120 wheel increments into an [`AxisFrame`],
-/// applies natural scrolling configuration when appropriate, and delivers it to the focused
-/// Wayland pointer surface.
-///
-/// # Arguments
-///
-/// * `state` - Mutable reference to the input context state.
-/// * `event` - The pointer axis event providing vertical and horizontal scroll amounts.
 pub(crate) fn handle_axis<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -81,8 +51,6 @@ where
         event.amount_v120(Axis::Vertical),
     );
 
-    // Compute slot displacement: prioritize v120 discrete notches (120 units = 1 slot),
-    // otherwise convert pixel displacement to fractional slots.
     let scroll_slots = if let Some(v120) = vert_v120 {
         if v120 != 0.0 {
             v120 / 120.0
@@ -95,8 +63,6 @@ where
         0.0
     };
 
-    // Wheel/touchpad scrolling over the visible launcher scrolls its app list
-    // instead of the window under the pointer.
     if state.launcher_is_over_panel(state.pointer_location()) {
         if scroll_slots != 0.0 {
             state.launcher_scroll_by(scroll_slots);
@@ -104,7 +70,6 @@ where
         return;
     }
 
-    // Scrolling while the Alt+Tab switcher is open cycles through windows.
     if state.switcher_is_active() {
         if scroll_slots != 0.0 {
             state.cycle_alt_tab(scroll_slots < 0.0);
@@ -131,7 +96,6 @@ where
         .relative_direction(Axis::Horizontal, horiz_dir)
         .relative_direction(Axis::Vertical, vert_dir);
 
-    // Process horizontal axis
     match (horiz_amount, horiz_v120) {
         (Some(amount), _) => {
             if source == AxisSource::Finger && amount == 0.0 {
@@ -149,7 +113,6 @@ where
         frame = frame.v120(Axis::Horizontal, amount_v120.round() as i32);
     }
 
-    // Process vertical axis
     match (vert_amount, vert_v120) {
         (Some(amount), _) => {
             if source == AxisSource::Finger && amount == 0.0 {

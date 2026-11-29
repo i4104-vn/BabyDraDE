@@ -1,4 +1,3 @@
-//! Area selection and folder navigation action handlers.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -10,14 +9,11 @@ use crate::island::features::recording::models::{RecordingArea, RecordingConfig,
 use crate::island::features::recording::service;
 use crate::island::ui::IslandPopover;
 
-/// Opens the recordings directory in the system file manager.
 pub fn open_recordings_dir_action() {
     let _ =
         services::filedialog::open::open_target(&service::get_recordings_dir().to_string_lossy());
 }
 
-/// Triggers `slurp` area selection while temporarily closing the popover,
-/// then reopens it and updates the configuration with the chosen geometry.
 pub fn select_recording_area_action(
     popover: &IslandPopover,
     area_label: &Label,
@@ -27,7 +23,6 @@ pub fn select_recording_area_action(
 
     let (sender, receiver) = tokio::sync::oneshot::channel::<Option<String>>();
     std::thread::spawn(move || {
-        // Wait for the compositor to unmap the popover before slurp snapshots.
         std::thread::sleep(Duration::from_millis(150));
         let result = service::select_geometry_str_with_slurp();
         let _ = sender.send(result);
@@ -56,8 +51,6 @@ pub fn select_recording_area_action(
                 config.borrow_mut().mode = RecordingMode::Window(geometry);
             }
         }
-        // Only reopen if area mode is still selected: the user may have
-        // cancelled the selector or switched mode while `slurp` was running.
         let still_area = matches!(config.borrow().mode, RecordingMode::Area(_));
         if still_area && popover.root().is_some() {
             popover.popup();

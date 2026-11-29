@@ -1,6 +1,4 @@
-//! Dynamic Island size animations.
 
-//! Widget-side rendering for Dynamic Island capsule transitions.
 
 use super::gen::{current_anim_gen, next_anim_gen};
 use super::handler::interpolate;
@@ -22,7 +20,6 @@ pub fn island_animate_width<F>(
     let on_complete_opt = std::cell::RefCell::new(Some(on_complete));
 
     widget.add_tick_callback(move |w, clock| {
-        // Cancel if a newer animation was started
         if current_anim_gen() != anim_gen {
             return glib::ControlFlow::Break;
         }
@@ -48,7 +45,6 @@ pub fn island_animate_width<F>(
     });
 }
 
-/// Animates both the width and height of the Dynamic Island capsule.
 pub fn island_animate_size<F>(
     widget: &gtk4::Widget,
     start_width: i32,
@@ -72,7 +68,6 @@ pub fn island_animate_size<F>(
     let on_complete_opt = std::cell::RefCell::new(Some(on_complete));
 
     widget.add_tick_callback(move |w, clock| {
-        // Cancel if a newer animation was started
         if current_anim_gen() != anim_gen {
             return glib::ControlFlow::Break;
         }

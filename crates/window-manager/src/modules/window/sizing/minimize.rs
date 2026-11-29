@@ -1,4 +1,3 @@
-//! sizing_minimize helpers.
 
 use super::*;
 
@@ -13,8 +12,6 @@ impl BabydraState {
             }
         }
 
-        // Keep the window mapped while it collapses; `update_window_animations`
-        // unmaps it once the shrink finishes.
         start_window_minimizing(window);
 
         let next_top = self
@@ -74,8 +71,6 @@ impl BabydraState {
                     .saved_location
                     .unwrap_or_else(default_smithay_position)
             };
-            // If the shrink animation is still running, abort it so it cannot
-            // unmap the window we are bringing back.
             cancel_minimizing_animation(window);
             self.windows.space.map_element(window.clone(), loc, true);
         }

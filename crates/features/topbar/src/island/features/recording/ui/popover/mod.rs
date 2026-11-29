@@ -1,4 +1,3 @@
-//! Recording configuration and session control popover.
 
 use std::cell::RefCell;
 use std::ops::Deref;

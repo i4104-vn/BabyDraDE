@@ -1,4 +1,3 @@
-//! Keyboard navigation for the clipboard popover (uses the shared context).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -10,7 +9,6 @@ use crate::island::features::clipboard::service;
 use crate::island::features::clipboard::ui::{render_popover, ClipboardPopover};
 use crate::island::IslandCtx;
 
-/// Creates an event controller key that navigates and selects clipboard entries.
 pub fn create_keyboard_controller(
     selected: Rc<Cell<usize>>,
     popover_rc: Rc<RefCell<Option<ClipboardPopover>>>,

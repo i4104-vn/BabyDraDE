@@ -1,7 +1,6 @@
 use gtk4::prelude::*;
 use gtk4::Button;
 
-/// An interactive button with smooth hover/active transitions
 pub struct FluentButton {
     button: Button,
 }

@@ -1,4 +1,3 @@
-//! Seat port implementation for `BabydraState`.
 
 use smithay::{
     backend::input::KeyState,

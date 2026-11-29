@@ -26,7 +26,6 @@ pub fn render_wallpaper_background(
     }
 
     let Some(pixbuf) = wallpaper_pixbuf(wallpaper_path, target_w, target_h) else {
-        // Default Fluent deep dark background fallback
         let gradient = cairo::LinearGradient::new(0.0, 0.0, width, height);
         gradient.add_color_stop_rgb(0.0, 0.08, 0.09, 0.12);
         gradient.add_color_stop_rgb(1.0, 0.04, 0.05, 0.07);
@@ -46,8 +45,6 @@ pub fn render_wallpaper_background(
     let _ = cr.restore();
 }
 
-/// Decodes/scales the image once before the reveal begins. Subsequent frames
-/// only paint the cached pixbuf through a changing clip.
 pub fn prepare_wallpaper_background(width: f64, height: f64, wallpaper_path: Option<&Path>) {
     let target_w = width.round() as i32;
     let target_h = height.round() as i32;
@@ -86,9 +83,6 @@ fn wallpaper_pixbuf(wallpaper_path: Option<&Path>, target_w: i32, target_h: i32)
     }
 }
 
-/// Paints the wallpaper through a growing circular reveal. The image itself
-/// remains cached by `render_wallpaper_background`, so animation frames only
-/// change the Cairo clip and never reload the bitmap.
 pub fn render_wallpaper_reveal(
     cr: &cairo::Context,
     width: f64,
@@ -118,7 +112,6 @@ pub fn render_wallpaper_reveal(
 }
 
 pub fn load_wallpaper_pixbuf(path: Option<&Path>, target_w: i32, target_h: i32) -> Option<Pixbuf> {
-    // 1. Try loading specified wallpaper from file
     if let Some(p) = path {
         if p.exists() {
             let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");
@@ -137,7 +130,6 @@ pub fn load_wallpaper_pixbuf(path: Option<&Path>, target_w: i32, target_h: i32) 
         }
     }
 
-    // 2. Fallback to embedded default wallpaper (wallpaper.jpeg)
     let wallpaper_bytes = get_default_wallpaper_bytes();
     let bytes = glib::Bytes::from(wallpaper_bytes);
     let stream = MemoryInputStream::from_bytes(&bytes);

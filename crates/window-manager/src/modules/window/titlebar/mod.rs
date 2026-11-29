@@ -1,4 +1,3 @@
-//! Compositor-owned titlebar rendering and hit testing.
 
 use cairo::{Context, Format, ImageSurface};
 use smithay::{
@@ -21,21 +20,6 @@ use crate::shared::types::TitlebarLayout;
 
 pub(crate) use common::constants::TITLEBAR_HEIGHT;
 
-/// Renders the compositor-owned titlebar for a single frame.
-///
-/// # Arguments
-///
-/// * `renderer` - Glow renderer that receives the finished element.
-/// * `window` - Window whose titlebar is drawn.
-/// * `location` - Window location in logical coordinates.
-/// * `scale` - Output scale used to size the backing surface.
-/// * `pointer` - Pointer position in global logical coordinates.
-/// * `should_blur` - Whether the background should be translucent.
-/// * `opacity` - Translucency level when blur is enabled.
-///
-/// # Returns
-///
-/// A memory render element, or `None` when the titlebar is hidden or drawing fails.
 pub(crate) fn render(
     renderer: &mut GlowRenderer,
     window: &Window,
@@ -57,7 +41,6 @@ pub(crate) fn render(
         smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Maximized,
     );
     let width_f = window.geometry().size.w as f64;
-    // When maximized, reveal the titlebar when the pointer hovers over its top edge area
     if maximized
         && (pointer.x < location.x as f64
             || pointer.x >= location.x as f64 + width_f
@@ -98,21 +81,6 @@ pub(crate) fn render(
     )
 }
 
-/// Copies the painted surface into a memory render element.
-///
-/// # Arguments
-///
-/// * `renderer` - Glow renderer that receives the finished element.
-/// * `surface` - Fully painted titlebar surface.
-/// * `width` - Surface width in physical pixels.
-/// * `height` - Surface height in physical pixels.
-/// * `location` - Window location in logical coordinates.
-/// * `scale` - Output scale used for placement.
-/// * `maximized` - Whether the window is maximized.
-///
-/// # Returns
-///
-/// The titlebar render element, or `None` when the buffer cannot be uploaded.
 fn upload(
     renderer: &mut GlowRenderer,
     surface: &mut ImageSurface,

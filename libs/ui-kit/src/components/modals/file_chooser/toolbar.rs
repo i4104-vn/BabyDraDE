@@ -1,4 +1,3 @@
-//! Header, navigation row and bottom action bar builders for the file chooser.
 
 use gtk4::prelude::*;
 use gtk4::{Align, Box, Button, DropDown, Entry, Label, Orientation, StringList};
@@ -35,7 +34,6 @@ pub(super) struct BottomWidgets {
     pub btn_confirm: Button,
 }
 
-/// Builds the title and top action buttons.
 pub(super) fn build_header(options: &FileDialogOptions) -> HeaderWidgets {
     let root = Box::new(Orientation::Horizontal, 12);
     root.add_css_class("file-chooser-header");
@@ -67,7 +65,6 @@ pub(super) fn build_header(options: &FileDialogOptions) -> HeaderWidgets {
     }
 }
 
-/// Builds the navigation toolbar with history, breadcrumbs, path, search and actions.
 pub(super) fn build_nav_row() -> NavWidgets {
     let root = Box::new(Orientation::Horizontal, 6);
     root.add_css_class("file-chooser-nav-row");
@@ -117,7 +114,6 @@ pub(super) fn build_nav_row() -> NavWidgets {
     }
 }
 
-/// Builds the filename entry, filter dropdown and bottom action buttons.
 pub(super) fn build_bottom_bar(
     options: &FileDialogOptions,
     filter_index: Option<usize>,

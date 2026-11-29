@@ -1,4 +1,3 @@
-//! Udev backend event handling: session switches, DRM events and hotplug.
 
 use std::{cell::RefCell, error::Error, rc::Rc};
 
@@ -14,7 +13,6 @@ use tracing::{error, info, warn};
 
 use crate::{app::state::CalloopData, infra::models::UdevState};
 
-/// Registers the LibSeat session notifier (pause/resume on VT switches).
 pub(crate) fn register_session_notifier(
     event_loop: &mut EventLoop<'_, CalloopData>,
     state: Rc<RefCell<UdevState>>,
@@ -45,7 +43,6 @@ pub(crate) fn register_session_notifier(
     Ok(())
 }
 
-/// Registers the DRM notifier (page-flip / vblank completion).
 pub(crate) fn register_drm_notifier(
     event_loop: &mut EventLoop<'_, CalloopData>,
     state: Rc<RefCell<UdevState>>,
@@ -70,7 +67,6 @@ pub(crate) fn register_drm_notifier(
     Ok(())
 }
 
-/// Registers the Udev monitor for device hotplugging.
 pub(crate) fn register_udev_monitor(
     event_loop: &mut EventLoop<'_, CalloopData>,
     udev_backend: UdevBackend,

@@ -1,4 +1,3 @@
-//! Glassmorphic power menu popover anchored down below the Dynamic Island capsule.
 
 use std::ops::Deref;
 
@@ -23,7 +22,6 @@ impl Deref for PowerPopover {
 }
 
 impl PowerPopover {
-    /// Builds the power popover anchored down below the notch capsule.
     pub fn new(capsule: &GtkBox) -> Self {
         let base = IslandPopover::new_modal(
             capsule,

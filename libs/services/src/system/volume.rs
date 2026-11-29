@@ -1,13 +1,9 @@
-//! System audio volume controls via wpctl / pactl / amixer
 
 use std::process::Command;
 
-/// Volume used when no backend reports a value; a conservative audible level.
 const DEFAULT_VOLUME_PERCENT: f64 = 80.0;
-/// Upper bound accepted by `set_volume`; some backends allow boosting above 100.
 const MAX_VOLUME_PERCENT: f64 = 150.0;
 
-/// Audio control utility available on the system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AudioBackend {
     Wpctl,
@@ -15,10 +11,6 @@ pub enum AudioBackend {
     Amixer,
 }
 
-/// Detects the first available audio control utility.
-///
-/// # Returns
-/// The detected [`AudioBackend`].
 pub fn detect_audio_backend() -> AudioBackend {
     match true {
         _ if command_succeeds("wpctl", &["--version"]) => AudioBackend::Wpctl,
@@ -27,7 +19,6 @@ pub fn detect_audio_backend() -> AudioBackend {
     }
 }
 
-/// Runs a command and reports whether it actually succeeded (not just spawned).
 fn command_succeeds(program: &str, args: &[&str]) -> bool {
     Command::new(program)
         .args(args)
@@ -35,7 +26,6 @@ fn command_succeeds(program: &str, args: &[&str]) -> bool {
         .is_ok_and(|output| output.status.success())
 }
 
-/// Primary backend first, then every other installed backend as a fallback.
 fn backend_order() -> Vec<AudioBackend> {
     let primary = detect_audio_backend();
     let mut order = vec![primary];
@@ -61,29 +51,21 @@ impl AudioBackend {
     }
 }
 
-/// Extracts the device name from a `wpctl status` line.
-///
-/// Status lines look like ` │  *   43. Built-in Audio Stereo [vol: 0.25]`.
-/// The tree prefix, default marker, numeric id and trailing status metadata
-/// are dropped; only the sink name is kept.
 fn clean_output_name(line: &str) -> Option<String> {
     let mut text = line.trim();
 
-    // The `*` marks the default sink; other sinks are not the active output.
     if !text.contains('*') {
         return None;
     }
 
     text = text.trim_start_matches(|c: char| c.is_whitespace() || "│├└┌┐┬┴┼─*".contains(c));
 
-    // Drop the leading sink id, e.g. `43. `.
     if let Some((id, rest)) = text.split_once('.') {
         if !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()) {
             text = rest.trim_start();
         }
     }
 
-    // Drop trailing bracketed metadata, e.g. `[vol: 0.25] [MUTED]`.
     while text.ends_with(']') {
         match text.rfind('[') {
             Some(start) => text = text[..start].trim_end(),
@@ -91,7 +73,6 @@ fn clean_output_name(line: &str) -> Option<String> {
         }
     }
 
-    // Drop bare trailing volume / mute annotations, if present.
     let lower = text.to_ascii_lowercase();
     for marker in [" vol:", " volume:", "\tvol:", "\tvolume:"] {
         if let Some(pos) = lower.rfind(marker) {
@@ -112,7 +93,6 @@ fn clean_output_name(line: &str) -> Option<String> {
     }
 }
 
-/// Parses `Volume: 0.50` (or `Volume: 50%`) into a percentage.
 fn parse_wpctl_volume_percent(stdout: &str) -> Option<f64> {
     let token = stdout.split_whitespace().nth(1)?;
     let is_percent = token.ends_with('%');
@@ -121,10 +101,6 @@ fn parse_wpctl_volume_percent(stdout: &str) -> Option<f64> {
     percent.is_finite().then(|| percent.clamp(0.0, 100.0))
 }
 
-/// Reads current volume percentage and mute state.
-///
-/// # Returns
-/// `(volume_percent, is_muted)`; defaults to `(80.0, false)`.
 pub fn get_volume_state() -> (f64, bool) {
     let backend = detect_audio_backend();
     match backend {
@@ -167,17 +143,11 @@ pub fn get_volume_state() -> (f64, bool) {
     }
 }
 
-/// Sets the default output volume.
-///
-/// # Arguments
-/// * `pct` - Target volume percentage (clamped by the backend).
 pub fn set_volume(pct: f64) {
     let clamped = pct.clamp(0.0, MAX_VOLUME_PERCENT);
     let percent = format!("{:.0}%", clamped);
     for backend in backend_order() {
         let ok = match backend {
-            // An explicit `VOL%` is an absolute target (without +/- it is
-            // never treated as a relative step).
             AudioBackend::Wpctl => command_succeeds(
                 "wpctl",
                 &[
@@ -198,12 +168,9 @@ pub fn set_volume(pct: f64) {
     tracing::warn!("could not set volume through any available audio backend");
 }
 
-/// Desired mute state of the default output.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MuteState {
-    /// Silence the default output.
     Muted,
-    /// Restore audio on the default output.
     Unmuted,
 }
 
@@ -223,10 +190,6 @@ impl MuteState {
     }
 }
 
-/// Sets or clears the default output mute flag.
-///
-/// # Arguments
-/// * `state` - Whether to mute or unmute the default output.
 pub fn set_mute(state: MuteState) {
     for backend in backend_order() {
         let ok = match backend {
@@ -249,10 +212,6 @@ pub fn set_mute(state: MuteState) {
     tracing::warn!("could not change mute state through any available audio backend");
 }
 
-/// Compatibility wrapper for callers that pass a boolean.
-///
-/// # Arguments
-/// * `muted` - `true` to mute, `false` to unmute.
 pub fn set_muted(muted: bool) {
     set_mute(if muted {
         MuteState::Muted
@@ -261,10 +220,6 @@ pub fn set_muted(muted: bool) {
     });
 }
 
-/// Reads the display name of the default audio output.
-///
-/// # Returns
-/// The output name, or `None` when it cannot be determined.
 pub fn get_active_output_name() -> Option<String> {
     if let Ok(output) = Command::new("wpctl").args(["status"]).output() {
         let stdout = String::from_utf8_lossy(&output.stdout);

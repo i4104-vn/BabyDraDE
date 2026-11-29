@@ -1,4 +1,3 @@
-//! Connection framing tests over an in-memory socket pair.
 
 use std::io::{ErrorKind, Write};
 use std::os::unix::net::UnixStream;

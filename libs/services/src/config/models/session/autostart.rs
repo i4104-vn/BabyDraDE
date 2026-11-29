@@ -1,15 +1,18 @@
-//! Autostart configuration defining shell commands executed when BabyDraDE starts.
 
 use serde::{Deserialize, Serialize};
 
+const FCITX5_COMMAND: &str = "if pgrep -x fcitx5 >/dev/null 2>&1 && command -v dbus-run-session >/dev/null 2>&1; then exec dbus-run-session -- fcitx5; else exec fcitx5; fi";
+
 fn default_autostart_commands() -> Vec<String> {
-    vec!["babydra-desktop".to_string(), "babydra-topbar".to_string()]
+    vec![
+        "babydra-desktop".to_string(),
+        "babydra-topbar".to_string(),
+        FCITX5_COMMAND.to_string(),
+    ]
 }
 
-/// Autostart configuration model matching `[autostart]` in `~/.babydra/babydra.conf`.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct AutostartConfig {
-    /// List of shell commands to execute upon desktop environment startup.
     #[serde(default = "default_autostart_commands")]
     pub commands: Vec<String>,
 }
@@ -31,7 +34,11 @@ mod tests {
         let config = AutostartConfig::default();
         assert_eq!(
             config.commands,
-            vec!["babydra-desktop".to_string(), "babydra-topbar".to_string()]
+            vec![
+                "babydra-desktop".to_string(),
+                "babydra-topbar".to_string(),
+                FCITX5_COMMAND.to_string(),
+            ]
         );
     }
 

@@ -1,4 +1,3 @@
-//! Keyboard navigation for the power popover (uses the shared context).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

@@ -1,7 +1,5 @@
 use std::path::Path;
 
-/// Splits an `Exec=` value the way the Desktop Entry spec requires: quotes
-/// group whitespace and backslash escapes the next character.
 fn split_exec(exec: &str) -> Vec<String> {
     let (mut parts, mut current, mut quote, mut escaped) = (Vec::new(), String::new(), None, false);
     for ch in exec.chars() {
@@ -28,7 +26,6 @@ fn split_exec(exec: &str) -> Vec<String> {
     parts
 }
 
-/// Parses `Exec=` and `Terminal=`, substituting `%f`/`%u` fields with `path`/`uri`.
 pub(super) fn parse_desktop_entry(
     content: &str,
     path: &Path,

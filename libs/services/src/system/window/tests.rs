@@ -1,4 +1,3 @@
-//! Unit tests for window identity resolution, using only synthetic entries.
 
 use std::time::{Duration, Instant};
 
@@ -20,7 +19,6 @@ fn entry(id: &str, name: &str, executable: &str, visible: bool) -> AppEntry {
     }
 }
 
-/// Synthetic desktop entries only: the production code has no app catalog.
 fn catalog() -> Vec<AppEntry> {
     vec![
         entry("alpha-shell", "Alpha Shell", "/usr/bin/alpha-shell", true),
@@ -60,7 +58,6 @@ fn process_entry_beats_title_and_app_id() {
 
 #[test]
 fn title_cannot_override_a_matching_process_entry() {
-    // Even an exact Chromium title must not replace the process's entry.
     let identity = resolve_identity(
         &catalog(),
         "chromium",
@@ -105,7 +102,6 @@ fn title_fallback_only_matches_the_whole_title() {
         resolve_identity(&apps, "", "Beta Editor", None).name,
         "Beta Editor"
     );
-    // A conventional "document - App" suffix is not used as evidence.
     assert_eq!(
         resolve_identity(&apps, "", "main.rs - Beta Editor", None).name,
         "main.rs - Beta Editor"
@@ -224,7 +220,6 @@ fn fallback_throttle_waits_between_probes() {
     assert!(throttle_due(None, now, interval));
     assert!(!throttle_due(Some(now), now + interval / 2, interval));
     assert!(throttle_due(Some(now), now + interval, interval));
-    // A clock moving backwards must never make a probe look overdue.
     assert!(!throttle_due(Some(now + interval), now, interval));
 }
 
@@ -232,7 +227,6 @@ fn fallback_throttle_waits_between_probes() {
 fn fallback_probe_never_duplicates_work() {
     let now = Instant::now();
     assert!(fallback_probe_due(false, false, false, None, now));
-    // A watcher feeds the cache, and an in-flight probe must not be repeated.
     assert!(!fallback_probe_due(true, false, false, None, now));
     assert!(!fallback_probe_due(false, true, false, None, now));
     assert!(!fallback_probe_due(
@@ -249,7 +243,6 @@ fn fallback_probe_never_duplicates_work() {
         Some(now),
         now + Duration::from_secs(1)
     ));
-    // An unavailable `wlrctl` is retried only after the longer backoff.
     assert!(!fallback_probe_due(
         false,
         false,

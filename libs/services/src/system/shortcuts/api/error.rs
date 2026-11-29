@@ -1,17 +1,11 @@
-//! Failures returned by shortcut bus operations.
 
 use std::fmt;
 
-/// Failure returned by a shortcut operation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShortcutError {
-    /// The supplied owner id was empty or whitespace only.
     InvalidOwner,
-    /// Connecting to or writing to the bus failed.
     Io(String),
-    /// A response body could not be decoded.
     InvalidManifest(String),
-    /// The compositor rejected the request or did not answer in time.
     Failed(String),
 }
 

@@ -1,4 +1,3 @@
-//! Interactive window dragging logic during pointer movements.
 
 use smithay::{
     input::pointer::MotionEvent,
@@ -7,7 +6,6 @@ use smithay::{
 
 use crate::modules::input::InputContext;
 
-/// Processes active interactive window movement while a pointer button is held down.
 pub(crate) fn handle_window_drag<C: InputContext>(
     state: &mut C,
     position: Point<f64, smithay::utils::Logical>,
@@ -33,7 +31,6 @@ pub(crate) fn handle_window_drag<C: InputContext>(
         let move_delta = position - move_state.initial_pointer_location;
         let dist_sq = move_delta.x * move_delta.x + move_delta.y * move_delta.y;
 
-        // Require at least a 4-pixel movement threshold before window dragging starts
         if !move_state.has_dragged && dist_sq < common::DRAG_THRESHOLD_SQ {
             *state.move_state_mut() = Some(move_state);
             return true;
@@ -51,8 +48,6 @@ pub(crate) fn handle_window_drag<C: InputContext>(
             if is_maximized {
                 let window = move_state.window.clone();
                 let saved_size = state.saved_window_size(&window);
-                // Restore the saved normal geometry first, then place that
-                // geometry under the pointer so the drag feels continuous.
                 state.unmaximize_window(&window);
                 let size = saved_size.unwrap_or_else(|| window.geometry().size);
                 let desired = Point::from((
@@ -77,7 +72,6 @@ pub(crate) fn handle_window_drag<C: InputContext>(
     false
 }
 
-/// Processes active interactive window resizing while a pointer button is held down.
 pub(crate) fn handle_window_resize<C: InputContext>(
     state: &mut C,
     position: Point<f64, smithay::utils::Logical>,

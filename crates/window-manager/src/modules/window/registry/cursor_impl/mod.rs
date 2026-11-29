@@ -1,4 +1,3 @@
-//! Cursor rendering and icon selection.
 
 pub(crate) mod data;
 

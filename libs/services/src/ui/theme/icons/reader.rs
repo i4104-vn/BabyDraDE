@@ -1,10 +1,6 @@
 use std::fs;
 use std::path::PathBuf;
 
-/// Lists icon theme directories in standard search paths.
-///
-/// # Returns
-/// Sorted, deduplicated icon theme names.
 pub fn list_available_icon_themes() -> Vec<String> {
     let mut themes = Vec::new();
     let search_paths = get_icon_search_paths();
@@ -28,22 +24,11 @@ pub fn list_available_icon_themes() -> Vec<String> {
         }
     }
 
-    // `read_dir` order is filesystem-dependent; the documented contract is a
-    // stable, sorted list for dropdowns and tests.
     themes.sort();
     themes
 }
 
-/// Locates the directory containing an icon theme.
-///
-/// # Arguments
-/// * `name` - Icon theme name.
-///
-/// # Returns
-/// The theme directory, or `None` if not found.
 pub fn find_icon_theme_path(name: &str) -> Option<PathBuf> {
-    // Theme names come from config files; reject path separators so a crafted
-    // name cannot escape the theme directories.
     if name.is_empty()
         || name == "."
         || name == ".."
@@ -63,7 +48,6 @@ pub fn find_icon_theme_path(name: &str) -> Option<PathBuf> {
     None
 }
 
-/// All base directories that may contain icon themes.
 pub fn get_icon_search_paths() -> Vec<PathBuf> {
     let mut paths = vec![
         PathBuf::from("/usr/share/icons"),

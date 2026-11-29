@@ -4,8 +4,6 @@ use std::rc::Rc;
 
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, STROKE_WIDTHS};
 
-/// Creates a Popover containing the color palette grid, stroke-width choices,
-/// and a delete action for the currently selected drawing.
 pub(crate) fn create_color_popover(
     parent: &gtk4::Button,
     state: Rc<RefCell<EditorState>>,
@@ -143,7 +141,6 @@ pub(crate) fn create_color_popover(
     popover
 }
 
-/// Recolors the selected drawing if one exists.
 fn apply_color_to_selected(s: &mut EditorState, color: (f64, f64, f64)) {
     if let Some(d) = s.selected_drawing.and_then(|i| s.drawings.get_mut(i)) {
         match d {

@@ -1,4 +1,3 @@
-//! Backward-compatible facade for the timing presets owned by `common`.
 
 pub use common::{
     DEFAULT_DURATION, DOCK_TARGET_ANIM_DURATION, FADE_IN_DURATION, FADE_OUT_DURATION,

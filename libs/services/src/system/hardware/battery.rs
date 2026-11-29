@@ -1,7 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Charge state reported by the kernel power-supply class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BatteryStatus {
     Charging,
@@ -24,7 +23,6 @@ impl std::fmt::Display for BatteryStatus {
     }
 }
 
-/// Snapshot of a battery device.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct BatteryInfo {
     pub name: String,
@@ -36,27 +34,17 @@ pub struct BatteryInfo {
     pub energy_full_wh: Option<f32>,
 }
 
-/// Discovers and reads the primary battery device.
 #[derive(Debug, Default, Clone)]
 pub struct BatteryReader {
     device_path: Option<PathBuf>,
 }
 
-/// Reads battery state from sysfs.
 impl BatteryReader {
-    /// Creates a reader, probing `/sys/class/power_supply` for a battery.
-    ///
-    /// # Returns
-    /// A reader with the detected device cached, if any.
     pub fn new() -> Self {
         let device_path = Self::find_battery_device();
         Self { device_path }
     }
 
-    /// Reads battery state, re-probing if the cached device disappeared.
-    ///
-    /// # Returns
-    /// The battery snapshot, or `None` when no readable battery exists.
     pub fn read(&mut self) -> Option<BatteryInfo> {
         if let Some(path) = self.device_path.as_ref().filter(|path| path.exists()) {
             return Self::read_battery(path);
@@ -74,7 +62,6 @@ impl BatteryReader {
             let path = entry.path();
             let file_name = path.file_name()?.to_string_lossy();
 
-            // Typically BAT0, BAT1, or device with type == Battery
             if file_name.starts_with("BAT") {
                 return Some(path);
             }
@@ -126,14 +113,12 @@ impl BatteryReader {
     }
 
     fn read_power_watts(path: &Path) -> Option<f32> {
-        // Try power_now (microwatts)
         if let Ok(content) = fs::read_to_string(path.join("power_now")) {
             if let Ok(u_watts) = content.trim().parse::<f64>() {
                 return Some((u_watts / 1_000_000.0) as f32);
             }
         }
 
-        // Try current_now (microamps) * voltage_now (microvolts)
         let current_u = fs::read_to_string(path.join("current_now"))
             .ok()?
             .trim()
@@ -150,14 +135,12 @@ impl BatteryReader {
     }
 
     fn read_energy_wh(path: &Path, energy_file: &str, charge_file: &str) -> Option<f32> {
-        // Try direct energy in micro-watt-hours
         if let Ok(content) = fs::read_to_string(path.join(energy_file)) {
             if let Ok(u_wh) = content.trim().parse::<f64>() {
                 return Some((u_wh / 1_000_000.0) as f32);
             }
         }
 
-        // Try charge in micro-amp-hours * voltage_min_design or voltage_now
         let charge_u = fs::read_to_string(path.join(charge_file))
             .ok()?
             .trim()

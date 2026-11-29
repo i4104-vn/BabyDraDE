@@ -1,4 +1,3 @@
-//! Wi-Fi Tile and Popover UI for Control Center
 
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -9,7 +8,6 @@ use ui_kit::components::{
 };
 use ui_kit::icons::get_icon_colored;
 
-/// Sets up the Wi-Fi popover listing active networks
 fn setup_wifi_popover(popover: &gtk4::Popover) {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     main_box.add_css_class("wifi-popover-box");
@@ -73,7 +71,6 @@ fn setup_wifi_popover(popover: &gtk4::Popover) {
     popover.set_child(Some(&main_box));
 }
 
-/// Creates a new Wi-Fi toggle card with arrow button to open network popover.
 pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) -> gtk4::Box {
     let container = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     container.add_css_class("control-tile-container");

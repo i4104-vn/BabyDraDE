@@ -1,7 +1,3 @@
-//! Power Menu Dynamic Island feature.
-//!
-//! Uses the common island lifecycle: `build(ctx)` wires the popover, buttons,
-//! keyboard controllers and the single IPC trigger via the shared context.
 
 pub mod controller;
 pub mod models;

@@ -1,4 +1,3 @@
-//! Floating toolbar and action bar assembly for the screenshot editor.
 
 use animation_gtk::{slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
@@ -9,12 +8,6 @@ use crate::modules::shell::screenshot::editor::handle::clipboard::copy_to_clipbo
 use crate::modules::shell::screenshot::editor::handle::drawing::trigger_save;
 use crate::modules::shell::screenshot::editor::models::Tool;
 
-/// Wires the reset button that clears annotations and hides the toolbar.
-///
-/// # Arguments
-///
-/// * `ctx` - Shared editor widgets and state.
-/// * `button` - Reset button to connect.
 fn wire_reset(ctx: &ToolbarContext, button: &gtk4::Button) {
     let state_reset = ctx.state.clone();
     let toolbar_wrapper_reset = ctx.wrapper.clone();
@@ -55,14 +48,6 @@ fn wire_reset(ctx: &ToolbarContext, button: &gtk4::Button) {
     });
 }
 
-/// Wires the copy, save, and cancel buttons.
-///
-/// # Arguments
-///
-/// * `ctx` - Shared editor widgets and state.
-/// * `copy` - Copy-to-clipboard button.
-/// * `save` - Save-to-file button.
-/// * `cancel` - Cancel button.
 fn wire_actions(
     ctx: &ToolbarContext,
     copy: &gtk4::Button,
@@ -91,16 +76,6 @@ fn wire_actions(
     });
 }
 
-/// Builds and assembles the complete control bar: every tool and action lives
-/// in the same capsule, including the circular save and close buttons.
-///
-/// # Arguments
-///
-/// * `ctx` - Shared editor widgets and state.
-///
-/// # Returns
-///
-/// The assembled control bar plus the widgets needed by canvas gestures.
 pub(super) fn build(ctx: &ToolbarContext) -> ToolbarParts {
     let toolbar = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
     toolbar.add_css_class("screenshot-toolbar");

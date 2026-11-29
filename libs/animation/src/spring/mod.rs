@@ -1,4 +1,3 @@
-//! Physics-driven spring animation.
 
 mod handler;
 mod render;

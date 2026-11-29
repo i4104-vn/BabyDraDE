@@ -1,4 +1,3 @@
-//! Context Menu module for BabyDraDE UI Kit.
 
 pub mod builder;
 pub mod items;

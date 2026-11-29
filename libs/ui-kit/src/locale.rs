@@ -1,4 +1,3 @@
-//! Bridges locale changes from core headless watcher to the GTK main loop.
 
 use gtk4::glib::{self, ControlFlow};
 use std::time::Duration;

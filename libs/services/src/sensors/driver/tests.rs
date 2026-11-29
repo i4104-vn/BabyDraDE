@@ -44,8 +44,6 @@ fn failing() -> Option<Box<dyn RotationDriver>> {
 
 static PROBES: AtomicUsize = AtomicUsize::new(0);
 
-/// Counts probes without capturing state, since probe functions are plain
-/// function pointers in the driver registry.
 fn counting_unavailable() -> Option<Box<dyn RotationDriver>> {
     PROBES.fetch_add(1, Ordering::SeqCst);
     None

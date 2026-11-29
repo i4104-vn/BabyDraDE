@@ -1,8 +1,5 @@
 use crate::system::dbus_menu::DbusMenuItem;
 
-/// Scores a menu by the number of usable entries it exposes. A candidate that
-/// merely returns separators or nameless entries is rejected, so an unrelated
-/// exporter with an empty/inert menu cannot win the race.
 pub(in crate::system::dbus_menu) fn menu_quality(items: &[DbusMenuItem]) -> usize {
     items
         .iter()

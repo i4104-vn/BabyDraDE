@@ -16,13 +16,10 @@ thread_local! {
     static DISMISS_LAYER: RefCell<Option<ApplicationWindow>> = const { RefCell::new(None) };
 }
 
-/// Panel offsets from the monitor edges, shared with SNI menu placement.
 pub(crate) const PANEL_MARGIN_X: i32 = 8;
 pub(crate) const PANEL_MARGIN_Y: i32 = 8;
 
-/// Launches the BabyDraDE TopBar GTK4 Layer-Shell widget
 pub fn run() {
-    // Ensure GDK connects via Wayland backend for Layer Shell support
     if std::env::var_os("GDK_BACKEND").is_none() {
         std::env::set_var("GDK_BACKEND", "wayland");
     }
@@ -48,8 +45,6 @@ pub fn run() {
 
         window.add_css_class("panel-window");
 
-        // Clicking anywhere on the panel outside the island capsule dismisses
-        // any open island popover (GTK autohide is unreliable on layer shell).
         let dismiss_window = window.clone();
         let outside_click = gtk4::GestureClick::new();
         outside_click.connect_pressed(move |_, _, x, y| {
@@ -58,7 +53,6 @@ pub fn run() {
         });
         window.add_controller(outside_click);
 
-        // Layer Shell configuration for Wayland
         window.init_layer_shell();
         window.set_layer(Layer::Top);
         window.set_namespace(Some("babydra-topbar"));
@@ -71,7 +65,6 @@ pub fn run() {
         window.set_exclusive_zone(38);
         window.set_keyboard_mode(KeyboardMode::None);
 
-        // Topbar Layout: Left Pill | Dynamic Island | Right Pills (Tray + System Monitor + Status/Clock)
         let center_box = CenterBox::builder()
             .css_classes(["panel-box"])
             .hexpand(true)
@@ -87,9 +80,6 @@ pub fn run() {
         window.set_child(Some(&center_box));
         window.present();
 
-        // The bus reader thread delivers into an in-memory inbox. No topbar
-        // widget consumes those events, so a slow drain is enough to bound the
-        // inbox without waking the main loop 20 times a second.
         gtk4::glib::timeout_add_local(std::time::Duration::from_millis(500), || {
             bridge::drain();
             gtk4::glib::ControlFlow::Continue
@@ -117,7 +107,6 @@ fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
     window.add_css_class("dismiss-layer");
 
     window.init_layer_shell();
-    // Bottom keeps it above the desktop but below normal application windows.
     window.set_layer(Layer::Bottom);
     window.set_namespace(Some("babydra-dismiss"));
     for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {

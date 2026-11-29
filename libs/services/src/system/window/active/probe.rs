@@ -1,11 +1,9 @@
-//! One-shot `wlrctl` probing and parsing of focused-window snapshots.
 
 use std::io;
 use std::process::Command;
 
 use crate::system::window::ActiveWindowInfo;
 
-/// Parses the first `wlrctl window list` line into a focused-window snapshot.
 pub(crate) fn parse_wlrctl_line(stdout: &str) -> Option<ActiveWindowInfo> {
     let line = stdout.lines().next()?;
     let (app_id, title) = line.split_once(':')?;
@@ -21,7 +19,6 @@ pub(crate) fn parse_wlrctl_line(stdout: &str) -> Option<ActiveWindowInfo> {
     })
 }
 
-/// One-shot `wlrctl` probe. Errors mean the tool itself could not be executed.
 pub(super) fn probe_wlrctl() -> io::Result<Option<ActiveWindowInfo>> {
     let output = Command::new("wlrctl")
         .args(["window", "list", "state:focused"])
@@ -32,7 +29,6 @@ pub(super) fn probe_wlrctl() -> io::Result<Option<ActiveWindowInfo>> {
     Ok(parse_wlrctl_line(&String::from_utf8_lossy(&output.stdout)))
 }
 
-/// Outcome of a completed background fallback probe.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum ProbeResult {
     Snapshot(Option<ActiveWindowInfo>),

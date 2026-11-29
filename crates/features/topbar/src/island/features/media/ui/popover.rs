@@ -1,5 +1,3 @@
-//! Glassmorphic media control popover anchored to the Dynamic Island capsule.
-//! Layout and lifecycle copied from the old `babydra-island` implementation.
 
 use std::ops::Deref;
 

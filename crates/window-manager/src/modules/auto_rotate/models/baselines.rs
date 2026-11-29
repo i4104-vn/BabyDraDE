@@ -1,9 +1,3 @@
-//! Per-output rotation baselines.
-//!
-//! A baseline is the transform a panel had before the sensor rotated it. It is
-//! resolved once per output name from the fixed configuration (or, when there
-//! is none, from the transform observed at first sight) and reused afterwards,
-//! so reading a previously rotated output never drifts the baseline.
 
 use std::collections::HashMap;
 
@@ -15,14 +9,6 @@ use crate::shared::ports::RotationTarget;
 pub(crate) struct Baselines(HashMap<String, Transform>);
 
 impl Baselines {
-    /// Returns the baseline for an output, caching it on first use.
-    ///
-    /// # Arguments
-    /// * `target` - State used to resolve configured and current transforms.
-    /// * `name` - Output connector name.
-    ///
-    /// # Returns
-    /// The configured transform, the first observed transform, or `Normal`.
     pub(crate) fn transform_for(&mut self, target: &impl RotationTarget, name: &str) -> Transform {
         *self.0.entry(name.to_owned()).or_insert_with(|| {
             target

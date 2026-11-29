@@ -1,10 +1,4 @@
-//! Recording configuration models.
-//!
-//! Upstream imported these from `babydra_core::models::recording`; the
-//! topbar crate owns its own copies so the recorder UI stays independent of
-//! the recorder daemon implementation.
 
-/// Area geometry selected with `slurp`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RecordingArea {
     pub x: i32,
@@ -13,7 +7,6 @@ pub struct RecordingArea {
     pub height: i32,
 }
 
-/// Which part of the screen should be captured.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum RecordingMode {
     #[default]
@@ -23,7 +16,6 @@ pub enum RecordingMode {
     Window(String),
 }
 
-/// User-configurable recording options.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecordingConfig {
     pub mode: RecordingMode,

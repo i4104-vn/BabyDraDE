@@ -1,11 +1,9 @@
-//! Live session view layout and active control buttons.
 
 use gtk4::prelude::*;
 use gtk4::{Align, Box as GtkBox, Label, Orientation};
 
 use crate::island::features::recording::ui::RecordingButtonWidget;
 
-/// UI elements for displaying the active recording status and controls.
 pub struct LiveCardWidgets {
     pub card: GtkBox,
     pub timer_label: Label,
@@ -17,7 +15,6 @@ pub struct LiveCardWidgets {
     pub btn_mute_mic: RecordingButtonWidget,
 }
 
-/// Builds the live recording row widget containing duration timer and controls.
 pub fn create_live_card() -> LiveCardWidgets {
     let live_row = GtkBox::new(Orientation::Horizontal, 12);
     live_row.add_css_class("recording-live-row");

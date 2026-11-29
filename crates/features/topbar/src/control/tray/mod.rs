@@ -1,12 +1,3 @@
-//! Panel tray: a compact icon row whose extra rows grow out on a separate surface.
-//!
-//! The compact row shows two SNI icons plus the temperature widget: three
-//! visible icons by default. When more are registered, hovering reveals the
-//! remaining icons in rows of three on a standalone layer-shell window placed
-//! flush against the tray, so the panel window never grows and no other panel
-//! widget moves. It stays open while either surface is hovered or a context
-//! menu is open, then folds away after a short grace period.
-
 mod extension;
 mod menu;
 mod render;
@@ -24,7 +15,6 @@ thread_local! {
     static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
 }
 
-/// Clicking another application window cannot leave a context menu open.
 fn active_window_changed() -> bool {
     let current = services::system::get_active_window().map(|info| (info.app_id, info.title));
     LAST_ACTIVE_WINDOW.with(|last| {
@@ -37,7 +27,6 @@ fn active_window_changed() -> bool {
 
 pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let tray_container = render::build_tray_container();
-    // The temperature item is always present, so the tray itself is always visible.
     tray_container.set_visible(true);
 
     let collapsed_temperature = temperature::create_temperature_widget();
@@ -52,12 +41,9 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let extension = extension::TrayExtension::new(&app, state.clone());
     let expanded_grid = extension.grid().clone();
 
-    // `None` forces the first refresh to build the grid even when no SNI items
-    // are registered yet (the temperature widget is still present).
     let last_snapshot: Rc<RefCell<Option<Vec<TrayItem>>>> = Rc::new(RefCell::new(None));
     let icon_count = Rc::new(Cell::new(0usize));
 
-    // The compact row lives in the panel; the extension owns its own controller.
     let tray_motion = gtk4::EventControllerMotion::new();
     let tray_state = state.clone();
     tray_motion.connect_enter(move |_, _, _| {
@@ -82,8 +68,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let count_for_refresh = icon_count.clone();
 
     glib::timeout_add_local(Duration::from_millis(500), move || {
-        // Clicking another application window changes the compositor's active
-        // window; a menu cannot stay open over a different app.
         if active_window_changed() {
             ui_kit::overlay::context_menu::dismiss_all();
         }
@@ -92,7 +76,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
         let needs_rebuild = snapshot_for_refresh.borrow().as_ref() != Some(&current_items);
 
         if needs_rebuild {
-            // Compact row: at most COMPACT_ICON_COUNT icons, followed by temperature on the right.
             while let Some(child) = compact_for_refresh.first_child() {
                 compact_for_refresh.remove(&child);
             }
@@ -103,14 +86,10 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
             }
             compact_for_refresh.append(&collapsed_temp_for_refresh);
 
-            // Popover grid: 3 columns per row (3 * n).
-            // Row 0 has up to 2 items + temperature in column 2.
-            // Remaining items (from index 2 onwards) fill row 1, 2, ... in rows of 3.
             while let Some(child) = grid_for_refresh.first_child() {
                 grid_for_refresh.remove(&child);
             }
 
-            // Row 0: first 2 items (columns 0 and 1)
             for (col, item) in render::compact_tray_items(&current_items)
                 .iter()
                 .enumerate()
@@ -119,7 +98,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
                 attach_tray_click_gesture(&btn, item, &window_for_refresh);
                 grid_for_refresh.attach(&btn, col as i32, 0, 1, 1);
             }
-            // Row 0, column 2: temperature widget
             grid_for_refresh.attach(
                 &expanded_temp_for_refresh,
                 render::COMPACT_ICON_COUNT as i32,
@@ -128,7 +106,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
                 1,
             );
 
-            // Remaining items from index 2 onwards: rows 1, 2, ... in chunks of 3
             if current_items.len() > render::COMPACT_ICON_COUNT {
                 let overflow_items = &current_items[render::COMPACT_ICON_COUNT..];
                 for (row_idx, chunk) in render::chunk_tray_items(overflow_items)
@@ -151,8 +128,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
         glib::ControlFlow::Continue
     });
 
-    // Polled more often than the item refresh so menu dismissal and the close
-    // grace period are both observed promptly.
     let state_for_toggle = state.clone();
     let count_for_toggle = icon_count.clone();
     let window_for_toggle = window.clone();
@@ -162,12 +137,28 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let was_menu_open = Rc::new(RefCell::new(false));
 
     glib::timeout_add_local(Duration::from_millis(100), move || {
-        let menu_open = ui_kit::overlay::context_menu::any_open();
         let mut state = state_for_toggle.borrow_mut();
 
+        if active_window_changed() {
+            ui_kit::overlay::context_menu::dismiss_all();
+            state.pointer_in_tray = false;
+            state.pointer_in_extension = false;
+            state.left_at = None;
+        }
+
+        let menu_open = ui_kit::overlay::context_menu::any_open();
+
+        // Clicking another application window changes active window: dismiss menus and close popover immediately.
+        if active_window_changed() {
+            ui_kit::overlay::context_menu::dismiss_all();
+            state.pointer_in_tray = false;
+            state.pointer_in_extension = false;
+            state.left_at = None;
+        }
+
+        let menu_open = ui_kit::overlay::context_menu::any_open();
+
         if menu_open != *was_menu_open.borrow() {
-            // A menu that was keeping us open just closed: restart the grace
-            // period so focus returning to the tray does not flicker.
             if *was_menu_open.borrow()
                 && !menu_open
                 && !state.pointer_in_tray
@@ -185,10 +176,14 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
         if expand != is_expanded.get() {
             is_expanded.set(expand);
             if expand {
+                tray_for_toggle.set_opacity(0.0);
                 extension_for_toggle.show(&window_for_toggle, &tray_for_toggle);
             } else {
+                tray_for_toggle.set_opacity(1.0);
                 extension_for_toggle.hide();
-                state_for_toggle.borrow_mut().pointer_in_extension = false;
+                let mut state = state_for_toggle.borrow_mut();
+                state.pointer_in_extension = false;
+                state.pointer_in_tray = false;
             }
         }
 

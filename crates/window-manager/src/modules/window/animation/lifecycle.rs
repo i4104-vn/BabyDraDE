@@ -1,4 +1,3 @@
-//! Compositor-side window animation lifecycle.
 
 use animation::{
     Easing, Tween, WINDOW_CLOSE_DURATION, WINDOW_GEOMETRY_DURATION, WINDOW_MINIMIZE_DURATION,
@@ -14,8 +13,6 @@ use crate::modules::window::state_data::lock_window_state;
 
 pub(crate) use super::{GeometryTransition, WindowAnimation};
 
-/// Checks if a window is leaving the screen (closing or minimizing) and should
-/// therefore be excluded from hit-testing, focus and window switching.
 pub(crate) fn is_window_exiting(window: &Window) -> bool {
     let guard = lock_window_state(window);
     matches!(
@@ -24,7 +21,6 @@ pub(crate) fn is_window_exiting(window: &Window) -> bool {
     )
 }
 
-/// Initiates an opening transition when the window's first buffer is committed.
 pub(crate) fn start_window_opening(window: &Window) {
     let mut state_guard = lock_window_state(window);
     if !state_guard.has_opened && window.bbox().size.w > 0 && window.bbox().size.h > 0 {
@@ -38,7 +34,6 @@ pub(crate) fn start_window_opening(window: &Window) {
     }
 }
 
-/// Starts the shrink animation played before a minimized window is unmapped.
 pub(crate) fn start_window_minimizing(window: &Window) {
     let mut state_guard = lock_window_state(window);
     state_guard.animation = Some(WindowAnimation::Minimizing(Tween::new(
@@ -49,7 +44,6 @@ pub(crate) fn start_window_minimizing(window: &Window) {
     )));
 }
 
-/// Cancels a pending minimize animation when the window is restored quickly.
 pub(crate) fn cancel_minimizing_animation(window: &Window) {
     let mut state_guard = lock_window_state(window);
     if matches!(state_guard.animation, Some(WindowAnimation::Minimizing(_))) {
@@ -57,7 +51,6 @@ pub(crate) fn cancel_minimizing_animation(window: &Window) {
     }
 }
 
-/// Starts the grow animation used when a minimized window is restored.
 pub(crate) fn start_window_restoring(window: &Window) {
     let mut state_guard = lock_window_state(window);
     state_guard.animation = Some(WindowAnimation::Restoring(Tween::new(
@@ -68,15 +61,12 @@ pub(crate) fn start_window_restoring(window: &Window) {
     )));
 }
 
-/// Starts a smooth geometry transition between two rectangles (e.g. entering
-/// or leaving fullscreen/maximized state).
 pub(crate) fn start_window_transition(
     window: &Window,
     from: Rectangle<i32, Logical>,
     to: Rectangle<i32, Logical>,
 ) {
     let mut state_guard = lock_window_state(window);
-    // Never interrupt an animation that is taking the window off screen.
     if matches!(
         state_guard.animation,
         Some(WindowAnimation::Closing(_)) | Some(WindowAnimation::Minimizing(_))
@@ -93,7 +83,6 @@ pub(crate) fn start_window_transition(
 }
 
 impl BabydraState {
-    /// Starts the closing animation for a window, immediately delegating focus to the next window.
     pub(crate) fn close_window(&mut self, window: &Window) {
         {
             let mut state_guard = lock_window_state(window);
@@ -108,7 +97,6 @@ impl BabydraState {
             )));
         }
 
-        // Immediately update active window and transfer keyboard focus to next window
         let next_top = self
             .windows
             .space
@@ -130,9 +118,7 @@ impl BabydraState {
         }
     }
 
-    /// Progresses active window animations and completes transitions.
     pub(crate) fn update_window_animations(&mut self) {
-        // A closing switcher stays alive until its fade/slide finishes.
         let switcher_done = self
             .overlays
             .alt_tab_switcher
@@ -213,8 +199,6 @@ impl BabydraState {
             self.windows.space.unmap_elem(&window);
         }
 
-        // Always clean up, including when the last window closed, so the
-        // active-window state file is cleared for the topbar app label.
         self.cleanup_windows();
     }
 }

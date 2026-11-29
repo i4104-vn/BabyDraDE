@@ -1,11 +1,9 @@
-//! Formatting helpers and breadcrumb decomposition for the file chooser.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use chrono::{DateTime, Local};
 
-/// Converts a path into ordered breadcrumb labels and targets.
 pub(super) fn breadcrumb_segments(path: &Path) -> Vec<(String, PathBuf)> {
     let mut segments = Vec::new();
     let mut current = Some(path);
@@ -21,7 +19,6 @@ pub(super) fn breadcrumb_segments(path: &Path) -> Vec<(String, PathBuf)> {
     segments
 }
 
-/// Maps a file extension to a thematic icon name.
 pub(super) fn file_icon(name: &str) -> &'static str {
     let extension = Path::new(name)
         .extension()
@@ -39,7 +36,6 @@ pub(super) fn file_icon(name: &str) -> &'static str {
     }
 }
 
-/// Formats a byte count for the size column.
 pub(super) fn format_size(size: u64) -> String {
     if size < 1024 {
         format!("{size} B")
@@ -52,7 +48,6 @@ pub(super) fn format_size(size: u64) -> String {
     }
 }
 
-/// Formats a modification timestamp for the date column.
 pub(super) fn format_time(time: SystemTime) -> String {
     let datetime: DateTime<Local> = time.into();
     datetime.format("%d %b %Y, %H:%M").to_string()

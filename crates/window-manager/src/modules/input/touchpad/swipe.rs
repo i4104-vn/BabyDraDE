@@ -1,5 +1,3 @@
-//! Multi-finger swipe gestures: 3-finger window switching/maximize/minimize,
-//! 4-finger window switching, fullscreen, and close.
 
 use smithay::{
     backend::input::{GestureBeginEvent, GestureEndEvent, InputBackend},
@@ -15,7 +13,6 @@ use crate::modules::input::{execute_window_intent, TrackpadSwipeBuffer};
 
 use common::constants::SWIPE_THREE_FINGERS;
 
-/// Handles the start of a multi-finger swipe gesture.
 pub(crate) fn handle_swipe_begin<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -46,7 +43,6 @@ where
     }
 }
 
-/// Accumulates motion delta updates during an active multi-finger swipe.
 pub(crate) fn handle_swipe_update<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -64,8 +60,6 @@ where
             }
         }
 
-        // 3-finger horizontal drag scrubs the switcher live instead of
-        // cycling focus only when the gesture ends.
         let snapshot = state.trackpad_swipe().map(|gesture| {
             (
                 gesture.fingers,
@@ -108,7 +102,6 @@ where
     }
 }
 
-/// Handles the termination of a multi-finger swipe gesture.
 pub(crate) fn handle_swipe_end<B, E>(state: &mut impl InputContext, event: E)
 where
     B: InputBackend,
@@ -119,8 +112,6 @@ where
 
     match state.trackpad_swipe_mut().take() {
         Some(gesture) => {
-            // A live switcher scrub commits the current entry on release and
-            // does not replay the swipe to clients.
             if gesture.scrubbing {
                 state.commit_switcher_selection();
                 return;
@@ -153,8 +144,6 @@ where
     }
 }
 
-/// Replays buffered swipe events down to Wayland clients when the compositor
-/// did not consume the gesture.
 fn replay_swipe<C: InputContext>(
     state: &mut C,
     gesture: TrackpadSwipeBuffer,

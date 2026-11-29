@@ -1,6 +1,3 @@
-//! Keyboard input processing, focus handling, and global hotkeys.
-//!
-//! Facade that assembles the per-family key handlers around the seat filter.
 
 use smithay::{
     backend::input::{Event, InputBackend, KeyboardKeyEvent},
@@ -15,15 +12,6 @@ use filters::KeyContext;
 
 pub(crate) use focus::cycle_window_focus;
 
-/// Dispatches and processes an incoming keyboard event from the input backend.
-///
-/// Filters global window manager shortcuts (such as Super+Q to close window,
-/// Alt+Tab window switching, and Super+Enter for fullscreen), and forwards non-intercepted
-/// key events to the Wayland surface holding keyboard focus.
-///
-/// # Arguments
-/// * `state` - Mutable input context driving the compositor.
-/// * `event` - Backend keyboard event to process.
 pub(crate) fn handle_keyboard<B: InputBackend, K: KeyboardKeyEvent<B>>(
     state: &mut impl InputContext,
     event: K,

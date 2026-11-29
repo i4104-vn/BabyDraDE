@@ -1,4 +1,3 @@
-//! Blur engine construction, configuration and rule matching.
 
 use std::collections::HashMap;
 
@@ -11,7 +10,6 @@ use super::super::config;
 use super::BlurEngine;
 
 impl BlurEngine {
-    /// Creates the engine from the persisted configuration.
     pub(crate) fn new() -> Self {
         let params = config::load();
         let rules_lower = params
@@ -40,9 +38,6 @@ impl BlurEngine {
             .collect();
     }
 
-    /// Whether `rules_lower` still reflects every entry in `params.app_rules`.
-    /// Comparing only lengths misses same-length edits, such as a rule changed
-    /// in place in the persisted configuration.
     fn rules_current(&self) -> bool {
         let expected: Vec<String> = self
             .params
@@ -54,13 +49,11 @@ impl BlurEngine {
         self.rules_lower == expected
     }
 
-    /// Reload blur configuration from disk and environment variables
     pub(crate) fn reload_config(&mut self) {
         self.params = config::load();
         self.sync_rules();
     }
 
-    /// Check if a window should have background blur applied (strictly matching apps recorded in config)
     pub(crate) fn matches_window(&mut self, window: &Window) -> bool {
         if !self.params.enabled {
             return false;
@@ -76,7 +69,6 @@ impl BlurEngine {
         self.matches_app_or_title(app_id.as_deref(), title.as_deref())
     }
 
-    /// Check if a LayerShell surface namespace should have background blur applied
     pub(crate) fn matches_layer(&mut self, namespace: &str) -> bool {
         if !self.params.enabled {
             return false;
@@ -99,7 +91,6 @@ impl BlurEngine {
         })
     }
 
-    /// Check if an app_id or window title matches any configured blur rule
     pub(crate) fn matches_app_or_title(&self, app_id: Option<&str>, title: Option<&str>) -> bool {
         if self.params.blur_all {
             return true;
@@ -147,17 +138,14 @@ impl BlurEngine {
         false
     }
 
-    /// Get the cached XDG app_id of a window
     pub(crate) fn get_window_app_id(&self, window: &Window) -> Option<String> {
         crate::modules::window::metadata::get(window).map(|metadata| metadata.app_id)
     }
 
-    /// Get the cached XDG title of a window
     pub(crate) fn get_window_title(&self, window: &Window) -> Option<String> {
         crate::modules::window::metadata::get(window).map(|metadata| metadata.title)
     }
 
-    /// Add an app rule to the blur engine and persist configuration
     #[cfg(test)]
     pub(crate) fn add_app(&mut self, app_id: &str) {
         let trimmed = app_id.trim();
@@ -175,7 +163,6 @@ impl BlurEngine {
         }
     }
 
-    /// Remove an app rule from the blur engine and persist configuration
     #[cfg(test)]
     pub(crate) fn remove_app(&mut self, app_id: &str) {
         let trimmed = app_id.trim();
@@ -192,7 +179,6 @@ impl BlurEngine {
         }
     }
 
-    /// Toggle blur on a specific app_id (returns new state: true = blurred, false = unblurred)
     #[cfg(test)]
     pub(crate) fn toggle_app(&mut self, app_id: &str) -> bool {
         let trimmed = app_id.trim();
@@ -205,7 +191,6 @@ impl BlurEngine {
         }
     }
 
-    /// Toggle blur on all windows globally
     #[cfg(test)]
     pub(crate) fn set_blur_all(&mut self, blur_all: bool) {
         self.params.blur_all = blur_all;

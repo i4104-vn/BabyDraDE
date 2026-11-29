@@ -1,4 +1,3 @@
-//! Wallpaper, avatar and transition screenshot image handling.
 
 use gtk4::prelude::*;
 use std::path::PathBuf;

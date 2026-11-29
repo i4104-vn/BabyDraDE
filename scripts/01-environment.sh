@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# 1. Console & system English locale setup.
 set -eu
 . "$(dirname "$0")/common.sh"
 

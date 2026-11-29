@@ -1,6 +1,3 @@
-//! Udev backend event sources and frame rendering.
-//!
-//! Shared state for udev frame rendering.
 
 use std::cell::RefCell;
 use std::error::Error;
@@ -32,14 +29,6 @@ use crate::{
     },
 };
 
-/// Registers the immediate timer that drives udev frame rendering.
-///
-/// # Arguments
-/// * `event_loop` - The compositor event loop to attach the timer to.
-/// * `state` - Shared udev state read and updated on every frame tick.
-///
-/// # Returns
-/// `Ok(())` when the timer was inserted, otherwise an error describing the failure.
 pub(crate) fn insert_frame_timer(
     event_loop: &mut EventLoop<'_, CalloopData>,
     state: Rc<RefCell<UdevState>>,
@@ -56,8 +45,6 @@ pub(crate) fn insert_frame_timer(
             };
             render_frame(ctx);
 
-            // Schedule from the previous deadline, not from render completion,
-            // so a slow frame cannot permanently drift the 120 fps cadence.
             TimeoutAction::ToInstant(deadline + FRAME_INTERVAL)
         })
         .map_err(|err| std::io::Error::other(format!("Failed to insert frame timer: {err}")))?;
@@ -65,7 +52,6 @@ pub(crate) fn insert_frame_timer(
     Ok(())
 }
 
-/// Renders every active output for a single frame deadline.
 pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
     let FrameRenderContext {
         data,
@@ -169,17 +155,6 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
     crate::infra::frame_pacing::end_frame(state, display_handle);
 }
 
-/// Registers session, DRM, udev and frame event sources on the event loop.
-///
-/// # Arguments
-/// * `event_loop` - The compositor event loop to attach sources to.
-/// * `state` - Shared udev state updated by the session and DRM notifiers.
-/// * `notifier` - LibSeat session notifier for VT switches.
-/// * `drm_notifier` - DRM notifier for page-flip and vblank events.
-/// * `udev_backend` - Udev monitor for device hotplugging.
-///
-/// # Returns
-/// `Ok(())` when all sources were inserted, otherwise an error describing the failure.
 pub(crate) fn setup_render_loop(
     event_loop: &mut EventLoop<'_, CalloopData>,
     state: Rc<RefCell<UdevState>>,
@@ -191,7 +166,6 @@ pub(crate) fn setup_render_loop(
     register_drm_notifier(event_loop, state.clone(), drm_notifier)?;
     register_udev_monitor(event_loop, udev_backend)?;
 
-    // 4. Frame render loop — paced for 120 FPS via the shared frame budget.
     insert_frame_timer(event_loop, state)?;
 
     Ok(())

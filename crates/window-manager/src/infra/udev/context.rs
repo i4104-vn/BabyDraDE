@@ -1,4 +1,3 @@
-//! Session and device context setup for the Udev backend.
 
 use std::error::Error;
 
@@ -16,9 +15,6 @@ use tracing::info;
 
 use crate::app::state::CalloopData;
 
-/// Claims the LibSeat seat and installs the libinput event source.
-///
-/// Returns the session, its notifier and the seat name used to assign libinput.
 pub(crate) fn claim_seat(
     event_loop: &mut EventLoop<'_, CalloopData>,
 ) -> Result<(LibSeatSession, LibSeatSessionNotifier, String), Box<dyn Error>> {

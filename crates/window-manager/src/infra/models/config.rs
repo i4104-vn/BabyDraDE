@@ -1,4 +1,3 @@
-//! Backend configuration models: GPU discovery results and frame contexts.
 
 use std::cell::RefMut;
 
@@ -13,7 +12,6 @@ use crate::{app::state::CalloopData, modules::shell::SwitcherOverlay};
 
 use super::device::{SurfaceData, UdevState};
 
-/// Fully initialized backend state returned by GPU discovery.
 pub(crate) struct GpuInitResult {
     pub(crate) drm_device: DrmDevice,
     pub(crate) drm_notifier: DrmDeviceNotifier,
@@ -23,7 +21,6 @@ pub(crate) struct GpuInitResult {
     pub(crate) udev_backend: UdevBackend,
 }
 
-/// DRM device state returned by a successful single-GPU activation.
 pub(crate) type GpuActivation = (
     DrmDevice,
     DrmDeviceNotifier,
@@ -32,7 +29,6 @@ pub(crate) type GpuActivation = (
     GbmDevice<DrmDeviceFd>,
 );
 
-/// Borrowed state required to render a single udev frame.
 pub(crate) struct FrameRenderContext<'a> {
     pub(crate) data: &'a mut CalloopData,
     pub(crate) udev: RefMut<'a, UdevState>,

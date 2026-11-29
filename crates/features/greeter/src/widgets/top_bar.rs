@@ -1,4 +1,3 @@
-//! Greeter top bar: clock/date labels and power action buttons.
 
 use gtk4::prelude::*;
 use gtk4::{Align, Box as GtkBox, Button, Label, Orientation};

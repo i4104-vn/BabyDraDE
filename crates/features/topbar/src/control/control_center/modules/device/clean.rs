@@ -1,4 +1,3 @@
-//! Clean My Linux Quick Tile & Popover UI for Control Center
 
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -6,7 +5,6 @@ use std::rc::Rc;
 use ui_kit::components::{create_color_btn, create_popover};
 use ui_kit::icons::get_icon_colored;
 
-/// Sets up the Clean My Linux popover layout
 fn setup_clean_popover(popover: &gtk4::Popover) {
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     popover_box.add_css_class("media-popover-box");
@@ -14,7 +12,6 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
     popover_box.set_margin_start(4);
     popover_box.set_margin_end(4);
 
-    // Header
     let header = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
     header.add_css_class("media-popover-header");
     header.set_valign(gtk4::Align::Center);
@@ -27,7 +24,6 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
     header.append(&title);
     popover_box.append(&header);
 
-    // Center Status
     let center_box = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
     center_box.set_valign(gtk4::Align::Center);
     center_box.set_halign(gtk4::Align::Center);
@@ -44,7 +40,6 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
     center_box.append(&size_label);
     popover_box.append(&center_box);
 
-    // Targets List
     let target_list = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     target_list.add_css_class("clean-target-list");
 
@@ -78,7 +73,6 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
     }
     popover_box.append(&target_list);
 
-    // Clean Action Button
     let clean_btn = gtk4::Button::with_label(&trans("panel.clear_all"));
     clean_btn.add_css_class("btn-primary");
     clean_btn.add_css_class("clean-popover-btn");
@@ -93,7 +87,6 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
     popover.set_child(Some(&popover_box));
 }
 
-/// Creates a new Clean tile button.
 pub fn create_clean_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) -> gtk4::Button {
     let btn = create_color_btn(
         "broom",

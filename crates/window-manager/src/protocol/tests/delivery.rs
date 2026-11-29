@@ -1,4 +1,3 @@
-//! Router tests for topic delivery, retention, offline queues and expiry.
 
 use std::time::{Duration, Instant};
 

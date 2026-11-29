@@ -1,4 +1,3 @@
-//! Native file chooser widget used by the `xdg-open` replacement.
 
 mod dialog;
 mod format;

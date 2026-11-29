@@ -1,4 +1,3 @@
-//! Window-border resize hit testing.
 
 use common::BORDER_MARGIN;
 use smithay::{
@@ -15,7 +14,6 @@ impl BabydraState {
         &self,
         point: Point<f64, Logical>,
     ) -> Option<(Window, Point<i32, Logical>, ResizeEdge)> {
-        // If an overlay or top layer surface occludes this point, no border resize should occur.
         if let Some(layer) = self.layer_under(point) {
             if matches!(layer, Layer::Overlay | Layer::Top) {
                 return None;
@@ -32,7 +30,6 @@ impl BabydraState {
             };
             let current_state = toplevel.current_state();
 
-            // Cannot resize maximized or fullscreen windows
             if current_state.states.contains(State::Maximized)
                 || current_state.states.contains(State::Fullscreen)
             {
@@ -63,7 +60,6 @@ impl BabydraState {
                 h
             };
 
-            // Outer boundary with border margin
             if point.x < x - BORDER_MARGIN
                 || point.x > x + w + BORDER_MARGIN
                 || point.y < top_y - BORDER_MARGIN
@@ -72,7 +68,6 @@ impl BabydraState {
                 continue;
             }
 
-            // Exclude titlebar buttons from top-edge resizing so clicks hit Close/Max/Min
             if has_ssd
                 && point.x >= x + w - 85.0
                 && point.x <= x + w
@@ -99,8 +94,6 @@ impl BabydraState {
                 _ => continue,
             };
 
-            // Same occlusion rule as for titlebars: never start a resize on a
-            // border that is hidden behind a higher window's surface.
             if self.is_occluded(window, point) {
                 continue;
             }

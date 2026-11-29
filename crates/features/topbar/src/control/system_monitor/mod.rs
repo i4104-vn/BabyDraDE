@@ -1,4 +1,3 @@
-//! System resource monitor widget for CPU load, RAM usage, and GPU metrics.
 
 mod render;
 
@@ -49,7 +48,6 @@ pub fn create_sys_monitor_w() -> gtk4::Box {
 
     let popover_poll = popover.clone();
 
-    // Polling timer every 2 seconds
     glib::timeout_add_seconds_local(2, move || {
         let snapshot = get_monitor_snapshot(&mut sys_svc_timer.borrow_mut());
 

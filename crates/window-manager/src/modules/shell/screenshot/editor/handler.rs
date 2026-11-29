@@ -1,4 +1,3 @@
-//! Screenshot editor input handling.
 
 use gtk4::prelude::*;
 use std::{cell::RefCell, rc::Rc};
@@ -8,8 +7,6 @@ use crate::modules::shell::screenshot::editor::handle::clipboard::copy_to_clipbo
 use crate::modules::shell::screenshot::editor::handle::drawing::trigger_save;
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Sets up keyboard event controllers to handle global shortcuts like Escape (cancel),
-/// Return (copy to clipboard), Ctrl+S (save to file), and Delete (remove selected drawing).
 pub(crate) fn setup_editor_keys(
     window: &gtk4::ApplicationWindow,
     state: Rc<RefCell<EditorState>>,

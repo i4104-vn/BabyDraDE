@@ -1,16 +1,8 @@
-//! Switcher and launcher press routing.
 
 use crate::modules::input::InputContext;
 
 use crate::modules::input::pointer::button::ButtonContext;
 
-/// Handles a click on the task switcher overlay.
-///
-/// # Arguments
-/// * `ctx` - Mutable button context.
-///
-/// # Returns
-/// `true` when the click was consumed by the switcher.
 pub(super) fn switcher<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool {
     if ctx.state.switcher_is_active() {
         let px = ctx.state.pointer_location().x;
@@ -28,17 +20,7 @@ pub(super) fn switcher<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool 
     false
 }
 
-/// Handles launcher search and icon clicks.
-///
-/// # Arguments
-/// * `ctx` - Mutable button context.
-///
-/// # Returns
-/// `true` when the click was consumed by the launcher.
 pub(super) fn launcher<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool {
-    // While the search overlay is expanded it owns the whole screen:
-    // clicking a result activates it, clicking outside returns to the
-    // docked launcher.
     if ctx.button_code == common::BTN_LEFT
         && !ctx.state.pointer_is_grabbed()
         && ctx
@@ -48,8 +30,6 @@ pub(super) fn launcher<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool 
         return true;
     }
 
-    // The launcher is compositor-owned UI: a click on one of its icons
-    // launches that app and must not reach (or raise) any window.
     if !ctx.state.switcher_is_active()
         && ctx.button_code == common::BTN_LEFT
         && !ctx.state.pointer_is_grabbed()
@@ -58,7 +38,6 @@ pub(super) fn launcher<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool 
             ctx.state.launcher_launch(index);
             return true;
         }
-        // Clicking elsewhere dismisses the launcher.
         if ctx.state.launcher_is_visible() {
             ctx.state.launcher_toggle();
         }

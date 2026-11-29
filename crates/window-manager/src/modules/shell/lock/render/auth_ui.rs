@@ -1,4 +1,3 @@
-//! PAM authentication status UI handling.
 
 use gtk4::prelude::*;
 use std::rc::Rc;

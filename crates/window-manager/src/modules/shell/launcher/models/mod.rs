@@ -1,4 +1,3 @@
-//! Launcher state and application models.
 
 pub(crate) use app::{BackdropKey, BufferRegion, CacheKey, LauncherApp};
 pub(crate) use state::LauncherState;

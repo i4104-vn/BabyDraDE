@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# BabyDraDE installer.
-#
-# Installs packages, builds the workspace, installs the binaries into system
-# directories and enables the required services. It does NOT launch the desktop
-# session: greetd owns the login screen and starts the compositor after login.
 set -eu
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"

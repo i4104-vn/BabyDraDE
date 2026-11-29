@@ -1,4 +1,3 @@
-//! Styling module — delegates to Central Theme Engine
 
 pub mod theme {
     pub use crate::theme::*;
@@ -12,7 +11,6 @@ pub use crate::theme::{
 use gtk4::gdk::Display;
 use gtk4::{CssProvider, STYLE_PROVIDER_PRIORITY_USER};
 
-/// Appends custom CSS stylesheet data to the current display
 pub fn append_custom_css(custom_css: &str) {
     let provider = CssProvider::new();
     provider.load_from_data(custom_css);

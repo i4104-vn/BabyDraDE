@@ -1,4 +1,3 @@
-//! Render element models and type aliases.
 
 use smithay::backend::renderer::{
     element::{

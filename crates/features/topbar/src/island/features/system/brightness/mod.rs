@@ -1,4 +1,3 @@
-//! System Brightness indicator feature for the Dynamic Island.
 
 pub mod service;
 

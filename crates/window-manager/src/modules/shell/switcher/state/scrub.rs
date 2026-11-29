@@ -5,7 +5,6 @@ use crate::app::state::BabydraState;
 use crate::shared::ports::WindowControl;
 
 impl BabydraState {
-    /// Opens the switcher for a finger drag and returns the index to scrub from.
     pub(crate) fn begin_switcher_scrub(&mut self) -> Option<usize> {
         if self.overlays.alt_tab_switcher.is_none() {
             self.cycle_alt_tab(false);
@@ -16,7 +15,6 @@ impl BabydraState {
             .map(|switcher| switcher.selected_index)
     }
 
-    /// Focuses the current switcher entry and starts the close animation.
     pub(crate) fn commit_switcher_selection(&mut self) {
         let window = self
             .overlays
@@ -37,8 +35,6 @@ impl BabydraState {
         }
     }
 
-    /// Moves the active switcher entry with the finger. `steps` is the number
-    /// of icons travelled since the drag started (may be negative).
     pub(crate) fn scrub_switcher(&mut self, start_x: f64, base_index: usize, current_x: f64) {
         let Some(switcher) = self.overlays.alt_tab_switcher.as_mut() else {
             return;

@@ -1,4 +1,3 @@
-//! Keyboard navigation for the recording popover (uses the shared context).
 
 use std::cell::RefCell;
 use std::rc::Rc;

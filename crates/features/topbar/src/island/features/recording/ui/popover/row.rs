@@ -1,10 +1,8 @@
-//! Helper widget for layout of single configuration rows.
 
 use gtk4::prelude::*;
 use gtk4::{Align, Box as GtkBox, Label, Orientation};
 use ui_kit::icons::get_icon;
 
-/// Creates a standardized settings row with icon, title, and target widget.
 pub fn setting_row(icon_name: &str, label: &str, widget: &impl IsA<gtk4::Widget>) -> GtkBox {
     let row = GtkBox::new(Orientation::Horizontal, 10);
     row.add_css_class("recording-setting-row");

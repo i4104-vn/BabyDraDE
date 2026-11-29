@@ -1,4 +1,3 @@
-# BabyDraDE — Default Configuration
 
 [general]
 socket_name = "me.babydra.compositor"
@@ -9,14 +8,12 @@ default_launcher = "babydra-launcher"
 border_width = 2
 titlebar_height = 32
 gaps = 8
-placement = "cascade" # "cascade" or "center"
+placement = "cascade" 
 
 [theme]
-# Background canvas
 background_color = "#1e1e2e"
 wallpaper = ""
 
-# Window frames
 border_focused = "#89b4fa"
 border_unfocused = "#313244"
 titlebar_focused = "#232634"

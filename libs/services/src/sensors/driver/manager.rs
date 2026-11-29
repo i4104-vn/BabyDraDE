@@ -1,14 +1,11 @@
-//! Active driver ownership and failure-driven failover.
 
 use std::time::Duration;
 
 use super::selection::DriverEntry;
 use super::{Gravity, RotationDriver, DEFAULT_POLL_INTERVAL};
 
-/// Failed reads in a row before the manager probes the next candidate.
 const MAX_CONSECUTIVE_FAILURES: u8 = 3;
 
-/// Owns the active driver and swaps it when it stops producing readings.
 #[derive(Debug)]
 pub struct DriverManager {
     pub(super) entries: Vec<DriverEntry>,
@@ -18,7 +15,6 @@ pub struct DriverManager {
 }
 
 impl DriverManager {
-    /// Probes candidates from `start` onwards, wrapping at the end.
     pub(super) fn activate_from(&mut self, start: usize) -> bool {
         for offset in 0..self.entries.len() {
             let index = (start + offset) % self.entries.len();
@@ -41,9 +37,6 @@ impl RotationDriver for DriverManager {
 
     fn read(&mut self) -> Option<Gravity> {
         if self.driver.is_none() {
-            // Retry probing at a bounded rate. A probe can itself perform
-            // blocking D-Bus calls, so doing it on every poll is wasteful on a
-            // machine that has no sensor.
             self.failures += 1;
             if self.failures < MAX_CONSECUTIVE_FAILURES {
                 return None;

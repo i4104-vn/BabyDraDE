@@ -1,4 +1,3 @@
-//! Renders recording state into the popover widgets.
 
 use gtk4::prelude::*;
 
@@ -6,7 +5,6 @@ use super::RecordingPopover;
 use crate::island::features::recording::service::IslandRecordingState;
 
 impl RecordingPopover {
-    /// Restores the settings view shown when no session is active.
     pub(crate) fn reset_to_config(&self) {
         self.timer_label.set_text("00:00:00");
         self.settings.set_visible(true);
@@ -19,7 +17,6 @@ impl RecordingPopover {
             .set_text(&services::i18n::trans("recorder.status_idle"));
     }
 
-    /// Switches to the live view and syncs timer, badges and controls.
     pub(crate) fn update_data(&self, state: &IslandRecordingState) {
         if !state.is_recording {
             self.reset_to_config();

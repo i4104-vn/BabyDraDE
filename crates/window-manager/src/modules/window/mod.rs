@@ -1,7 +1,3 @@
-//! Neutral window data, lifecycle and hit testing.
-//!
-//! This module sits below input, rendering and shell so they exchange window
-//! state without importing one another.
 
 pub(crate) mod animation;
 pub(crate) mod hit_test;

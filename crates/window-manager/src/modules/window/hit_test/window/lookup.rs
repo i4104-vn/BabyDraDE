@@ -1,4 +1,3 @@
-//! Window lookup hit testing.
 
 use smithay::{
     desktop::Window,
@@ -13,15 +12,12 @@ impl BabydraState {
         &self,
         point: Point<f64, Logical>,
     ) -> Option<(Window, Point<i32, Logical>)> {
-        // If an overlay or top layer surface (bars, popovers, menus) occludes this point,
-        // no normal window can be under it.
         if let Some(layer) = self.layer_under(point) {
             if matches!(layer, Layer::Overlay | Layer::Top) {
                 return None;
             }
         }
 
-        // The compositor-owned frame sits just above the client surface.
         for window in self.windows.space.elements().rev() {
             if crate::modules::window::ops::is_window_exiting(window) {
                 continue;
@@ -38,7 +34,6 @@ impl BabydraState {
                 return Some((window.clone(), location));
             }
         }
-        // 1. First check via Smithay's element_under (handles exact input regions)
         if let Some((window, _render_loc)) = self.windows.space.element_under(point) {
             if !crate::modules::window::ops::is_window_exiting(window) {
                 if let Some(loc) = self.windows.space.element_location(window) {
@@ -47,7 +42,6 @@ impl BabydraState {
             }
         }
 
-        // 2. Fallback: check window bounding box and geometry in space
         for window in self.windows.space.elements().rev() {
             if crate::modules::window::ops::is_window_exiting(window) {
                 continue;

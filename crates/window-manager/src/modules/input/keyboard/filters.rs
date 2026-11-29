@@ -1,5 +1,3 @@
-//! Keyboard event filters: shared event context, launcher keys, switcher keys,
-//! and global or configurable shortcut keys.
 
 use smithay::{
     backend::input::KeyState,
@@ -19,14 +17,6 @@ use crate::modules::input::{
 };
 use crate::shared::ports::{CaretSelection, CaretUnit};
 
-/// Handles keys while the launcher is visible.
-///
-/// # Arguments
-/// * `ctx` - Shared keyboard context.
-/// * `handle` - Keysym handle used for printable character conversion.
-///
-/// # Returns
-/// `true` when the key was consumed by the launcher.
 pub(crate) fn handle_launcher<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
@@ -107,9 +97,6 @@ pub(crate) fn handle_launcher<C: InputContext>(
         _ => {}
     }
 
-    // Caret movement. Ctrl jumps by word, Shift extends the
-    // selection. The search box owns horizontal arrows; the
-    // result list keeps Up/Down.
     if search_active && !modifiers.logo && !modifiers.alt {
         let caret_move = match sym {
             keysyms::KEY_Left | keysyms::KEY_KP_Left => Some((-1, modifiers.ctrl)),
@@ -134,8 +121,6 @@ pub(crate) fn handle_launcher<C: InputContext>(
         }
     }
 
-    // A bare printable key inserts at the caret. Modifier
-    // combinations are left to the shortcut pipeline.
     if !modifiers.logo && !modifiers.ctrl && !modifiers.alt {
         let text = xkb::keysym_to_utf8(handle.modified_sym());
         if let Some(character) = text.chars().next() {
@@ -151,20 +136,11 @@ pub(crate) fn handle_launcher<C: InputContext>(
     false
 }
 
-/// Handles switcher navigation, cancellation, and commit keys.
-///
-/// # Arguments
-/// * `ctx` - Shared keyboard context.
-///
-/// # Returns
-/// `true` when the key was consumed by the switcher.
 pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> bool {
     let sym = ctx.sym;
     let modifiers = ctx.modifiers;
     let switcher_active = ctx.switcher_active;
 
-    // Alt+Tab holds are tracked here so the switcher can auto-repeat
-    // even on backends that do not generate key-repeat events.
     let is_alt_tab = modifiers.alt && (sym == keysyms::KEY_Tab || sym == keysyms::KEY_ISO_Left_Tab);
     if is_alt_tab {
         let backwards = modifiers.shift || sym == keysyms::KEY_ISO_Left_Tab;
@@ -213,14 +189,6 @@ pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> b
     false
 }
 
-/// Handles global shortcuts and layout-independent configurable commands.
-///
-/// # Arguments
-/// * `ctx` - Shared keyboard context.
-/// * `handle` - Keysym handle used for raw configurable-command matching.
-///
-/// # Returns
-/// `true` when the key was consumed by a shortcut.
 pub(crate) fn handle_shortcuts<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
@@ -234,8 +202,6 @@ pub(crate) fn handle_shortcuts<C: InputContext>(
         return true;
     }
 
-    // Runtime registrations and configurable shortcuts use the
-    // layout-independent raw keysym so Shift does not change letter matching.
     let Some(raw) = handle.raw_latin_sym_or_raw_current_sym() else {
         return false;
     };

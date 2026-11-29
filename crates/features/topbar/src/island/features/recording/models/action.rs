@@ -1,4 +1,3 @@
-//! Action context models for recording popover event connections.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -9,7 +8,6 @@ use super::config::RecordingConfig;
 use crate::island::features::recording::ui::RecordingButtonWidget;
 use crate::island::ui::IslandPopover;
 
-/// Widgets and configuration state needed to wire recording popover interactions.
 pub struct PopoverActionsContext {
     pub popover: IslandPopover,
     pub config: Rc<RefCell<RecordingConfig>>,

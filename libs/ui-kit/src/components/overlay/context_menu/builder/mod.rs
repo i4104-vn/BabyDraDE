@@ -1,4 +1,3 @@
-//! Fluent builder for declaratively constructing and presenting context menus.
 
 use super::items::*;
 use gtk4::prelude::*;

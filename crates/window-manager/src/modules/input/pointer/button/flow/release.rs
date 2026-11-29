@@ -1,4 +1,3 @@
-//! Pointer release handling.
 
 use crate::modules::input::pointer::button::{focus, ButtonContext};
 use crate::modules::input::InputContext;
@@ -32,10 +31,6 @@ pub(super) fn release<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     }
 
     if compositor_interaction {
-        // The compositor ran an interactive move/resize. The release must not
-        // be delivered to the surface now under the pointer (which is often
-        // the window behind the one that was dragged). Clear pointer focus so
-        // the client receives a proper leave, then suppress the button.
         focus::clear(ctx);
         ctx.consume();
     }

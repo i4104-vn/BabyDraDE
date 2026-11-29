@@ -1,6 +1,4 @@
-//! Dynamic Island zoom animations.
 
-//! Widget-side rendering for Dynamic Island capsule transitions.
 
 use super::gen::{current_anim_gen, next_anim_gen};
 use super::handler::{child_collapse_opacity, collapse_opacity, interpolate, reveal_opacity};
@@ -26,7 +24,6 @@ pub fn island_zoom_in(
     let dur_us = duration_ms as i64 * 1000;
 
     widget.add_tick_callback(move |w, clock| {
-        // Cancel if a newer animation was started
         if current_anim_gen() != anim_gen {
             return glib::ControlFlow::Break;
         }
@@ -60,7 +57,6 @@ pub fn island_zoom_in(
     });
 }
 
-/// Animates the Dynamic Island capsule collapsing back to a pill. Uses FrameClock timing.
 pub fn island_zoom_out(
     widget: &gtk4::Widget,
     target_width: i32,
@@ -78,7 +74,6 @@ pub fn island_zoom_out(
     let dur_us = duration_ms as i64 * 1000;
 
     widget.add_tick_callback(move |w, clock| {
-        // Cancel if a newer animation was started
         if current_anim_gen() != anim_gen {
             return glib::ControlFlow::Break;
         }

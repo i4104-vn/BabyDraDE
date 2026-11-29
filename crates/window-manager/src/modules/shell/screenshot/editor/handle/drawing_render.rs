@@ -1,10 +1,7 @@
-//! Cairo shape rendering for the screenshot editor.
 
 use crate::modules::shell::screenshot::editor::models::Drawing;
 use gtk4::gdk::prelude::GdkCairoContextExt;
 
-/// Cairo errors are recoverable inside a GTK draw callback: warn and skip the
-/// affected primitive rather than panicking the editor.
 fn stroke(cr: &cairo::Context, what: &str) {
     if let Err(err) = cr.stroke() {
         tracing::warn!("cannot draw {what}: {err}");
@@ -18,9 +15,6 @@ pub(crate) fn apply_stroke_style(cr: &cairo::Context, color: (f64, f64, f64), wi
     cr.set_line_join(cairo::LineJoin::Round);
 }
 
-/// Renders a single non-blur drawing with its geometry already mapped into the
-/// current context space. Used by both the live canvas and the final export so
-/// they can never diverge.
 pub(crate) fn render_shape(cr: &cairo::Context, drawing: &Drawing) {
     match drawing {
         Drawing::Stroke {
@@ -118,7 +112,6 @@ pub(crate) fn render_shape(cr: &cairo::Context, drawing: &Drawing) {
     }
 }
 
-/// Draws a pixelated mosaic filter inside the target rectangle bounds.
 pub(crate) fn draw_pixelated_rect(
     cr: &cairo::Context,
     bg_pixbuf: &gdk_pixbuf::Pixbuf,

@@ -1,14 +1,11 @@
-//! PillSlider component — Smooth, pill-shaped GTK4 Scale slider with debouncing and mouse scroll.
 
 use gtk4::glib;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-/// How many step increments one wheel notch moves the slider.
 const WHEEL_STEP_FACTOR: f64 = 5.0;
 
-/// Derives the wheel step from the slider's own step increment.
 fn wheel_step(step_increment: f64) -> f64 {
     if step_increment.is_finite() && step_increment != 0.0 {
         step_increment.abs() * WHEEL_STEP_FACTOR
@@ -17,10 +14,6 @@ fn wheel_step(step_increment: f64) -> f64 {
     }
 }
 
-/// Returns the value after one discrete wheel step, clamped to `min..=max`.
-///
-/// `delta` follows GTK's convention: negative when scrolling up, positive
-/// when scrolling down. Scrolling up increases the value, down decreases it.
 fn stepped_value(current: f64, delta: f64, min: f64, max: f64, step: f64) -> f64 {
     if !min.is_finite() || !max.is_finite() || min > max {
         return current;
@@ -51,7 +44,6 @@ fn stepped_value(current: f64, delta: f64, min: f64, max: f64, step: f64) -> f64
     }
 }
 
-/// Creates a standardized slider header row with title on left and percentage on right.
 pub fn create_slider_header(title: &str, initial_val: f64) -> (gtk4::Box, gtk4::Label) {
     let header_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     header_box.set_hexpand(true);
@@ -73,7 +65,6 @@ pub fn create_slider_header(title: &str, initial_val: f64) -> (gtk4::Box, gtk4::
 
 pub type SliderCallbacks = Rc<RefCell<Vec<Rc<dyn Fn(f64)>>>>;
 
-/// A smooth, rounded pill slider for volume and brightness control.
 #[derive(Clone)]
 pub struct PillSlider {
     pub container: gtk4::Box,
@@ -83,12 +74,10 @@ pub struct PillSlider {
 }
 
 impl PillSlider {
-    /// Creates a standard 0-100% pill slider.
     pub fn new(initial_val: f64, on_change: impl Fn(f64) + 'static) -> Self {
         Self::new_range(0.0, 100.0, 1.0, initial_val, on_change)
     }
 
-    /// Creates a pill slider with a custom range and step.
     pub fn new_range(
         min: f64,
         max: f64,
@@ -138,7 +127,6 @@ impl PillSlider {
         slider
     }
 
-    /// Binds a label to show `{:.0}%` whenever the slider value changes.
     pub fn bind_label(&self, label: &gtk4::Label) {
         let lbl = label.clone();
         self.change_callbacks.borrow_mut().push(Rc::new(move |val| {
@@ -146,11 +134,6 @@ impl PillSlider {
         }));
     }
 
-    /// Connects a callback that fires `ms` milliseconds after the last change.
-    ///
-    /// The first change after an idle period is applied immediately, so a
-    /// single wheel notch gives instant feedback; rapid drag/scroll events
-    /// are still coalesced into one trailing update.
     pub fn connect_debounced(&self, ms: u32, callback: impl Fn(f64) + 'static) {
         let callback_rc = Rc::new(callback);
         let pending_source: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
@@ -192,11 +175,6 @@ impl PillSlider {
         });
     }
 
-    /// Adds a mouse scroll controller to a wrapper widget (e.g. the control row).
-    ///
-    /// The controller runs in capture phase and stops the event, so scroll
-    /// events reaching the slider are stepped exactly once — either here or
-    /// by the slider's own controller, never by both.
     pub fn add_scroll_to(&self, widget: &impl IsA<gtk4::Widget>) {
         self.attach_scroll_controller(widget, gtk4::PropagationPhase::Capture);
     }
@@ -237,14 +215,12 @@ impl PillSlider {
         widget.add_controller(scroll_controller);
     }
 
-    /// Sets the slider value silently without triggering callbacks.
     pub fn set_value_silent(&self, val: f64) {
         self.silent.set(true);
         self.scale.set_value(val);
         self.silent.set(false);
     }
 
-    /// Gets the current slider value.
     pub fn value(&self) -> f64 {
         self.scale.value()
     }

@@ -1,4 +1,3 @@
-//! Custom Cairo Chart Drawing for metrics history (CPU, RAM, GPU, etc.)
 
 use gtk4::cairo;
 
@@ -19,7 +18,6 @@ pub fn draw_metric_chart(cr: &cairo::Context, w: f64, h: f64, history: &[f64], c
         return;
     }
 
-    // 1. Background grid lines (4 levels)
     cr.set_source_rgba(1.0, 1.0, 1.0, 0.08);
     cr.set_line_width(1.0);
     for i in 1..4 {
@@ -35,7 +33,6 @@ pub fn draw_metric_chart(cr: &cairo::Context, w: f64, h: f64, history: &[f64], c
     }
     let step = w / ((len - 1) as f64);
 
-    // 2. Filled area below line
     cr.move_to(0.0, h);
     for (i, &val) in history.iter().enumerate() {
         let x = i as f64 * step;
@@ -49,7 +46,6 @@ pub fn draw_metric_chart(cr: &cairo::Context, w: f64, h: f64, history: &[f64], c
     cr.set_source_rgba(r, g, b, 0.15);
     let _ = cr.fill();
 
-    // 3. Line stroke
     let mut first = true;
     for (i, &val) in history.iter().enumerate() {
         let x = i as f64 * step;

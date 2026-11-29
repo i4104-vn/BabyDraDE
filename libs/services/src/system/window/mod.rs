@@ -1,10 +1,3 @@
-//! Active window tracking and window actions for BabyDraDE features.
-//!
-//! Focused-window metadata is published as a retained `window.active` event on
-//! the in-memory protocol bus. Window actions are requests to the compositor's
-//! `wm` peer. Peers exchange framed JSON over a uid-scoped abstract Unix socket;
-//! a router in the compositor owns delivery and retention. No files or queue
-//! directories are involved.
 
 mod actions;
 mod active;

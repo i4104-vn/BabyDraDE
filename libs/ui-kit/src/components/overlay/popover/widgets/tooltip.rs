@@ -1,4 +1,3 @@
-//! Rich Card-style Tooltip Popover component.
 
 use crate::components::overlay::popover::popup_fit_below;
 use gtk4::prelude::*;
@@ -7,7 +6,6 @@ use std::cell::RefCell;
 use std::ops::Deref;
 use std::rc::Rc;
 
-/// A row in a structured tooltip card (Key -> Value).
 #[derive(Debug, Clone)]
 pub struct TooltipRow {
     pub key: String,
@@ -28,7 +26,6 @@ impl TooltipRow {
 type SuppressCallback = Rc<dyn Fn() -> bool>;
 type SuppressFnCell = Rc<RefCell<Option<SuppressCallback>>>;
 
-/// A rich tooltip popover displaying key-value structured data cards.
 #[derive(Clone)]
 pub struct TooltipPopover {
     pub popover: Popover,
@@ -46,7 +43,6 @@ impl Deref for TooltipPopover {
 }
 
 impl TooltipPopover {
-    /// Creates a new `TooltipPopover` anchored to the specified parent widget.
     pub fn new(parent: &impl IsA<Widget>, position: PositionType) -> Self {
         let popover = Popover::builder()
             .has_arrow(false)
@@ -54,8 +50,6 @@ impl TooltipPopover {
             .position(position)
             .css_classes(["status-popover", "tooltip-popover"])
             .build();
-        // GTK places the card below the icon natively; the fitter only adds
-        // the 12px gap and screen-edge clamping as an offset.
         popover.set_parent(parent.as_ref());
 
         Self {
@@ -64,7 +58,6 @@ impl TooltipPopover {
         }
     }
 
-    /// Convenience helper to create and attach a card tooltip from multi-line "Key: Value" text.
     pub fn attach(anchor: &impl IsA<Widget>, title: &str, text: &str) -> Self {
         let rows = Self::parse_rows(text);
         let card = Self::build_card(title, &rows);
@@ -74,7 +67,6 @@ impl TooltipPopover {
         tooltip
     }
 
-    /// Convenience helper to create and attach a card tooltip with explicit `TooltipRow` items.
     pub fn attach_rows(anchor: &impl IsA<Widget>, title: &str, rows: &[TooltipRow]) -> Self {
         let card = Self::build_card(title, rows);
         let tooltip = Self::new(anchor, PositionType::Bottom);
@@ -83,35 +75,27 @@ impl TooltipPopover {
         tooltip
     }
 
-    /// Configures a predicate callback that conditionally suppresses tooltip display (e.g. during drag or active menus).
     pub fn set_suppress_fn(&self, f: impl Fn() -> bool + 'static) {
         *self.suppress_fn.borrow_mut() = Some(Rc::new(f));
     }
 
-    /// Returns whether the tooltip is currently suppressed.
     pub fn is_suppressed(&self) -> bool {
-        // Copy the callback out so it can safely reconfigure the tooltip.
         let f = self.suppress_fn.borrow().clone();
         f.is_some_and(|f| f())
     }
 
-    /// Displays the tooltip popover strictly below its anchor, clamped to the
-    /// anchor's monitor so it can never cover the icon.
     pub fn popup(&self) {
         popup_fit_below(&self.popover);
     }
 
-    /// Dismisses the tooltip popover.
     pub fn popdown(&self) {
         self.popover.popdown();
     }
 
-    /// Returns a reference to the underlying GTK4 Popover widget.
     pub fn widget(&self) -> &Popover {
         &self.popover
     }
 
-    /// Builds a structured card widget with an optional title and key-value rows.
     pub fn build_card(title: &str, rows: &[TooltipRow]) -> Box {
         let card = Box::new(Orientation::Vertical, 6);
         card.add_css_class("status-popover-card");
@@ -164,7 +148,6 @@ impl TooltipPopover {
         card
     }
 
-    /// Parses a multi-line string with "Key: Value" lines into `TooltipRow` items.
     pub fn parse_rows(text: &str) -> Vec<TooltipRow> {
         text.lines()
             .filter_map(|line| {
@@ -181,12 +164,10 @@ impl TooltipPopover {
             .collect()
     }
 
-    /// Attaches hover motion controllers to the anchor widget and popover content.
     pub fn attach_hover(&self, anchor: &impl IsA<Widget>, update_fn: Option<Rc<dyn Fn()>>) {
         let is_hovered = Rc::new(RefCell::new(false));
         let suppress_fn = self.suppress_fn.clone();
 
-        // 1. Motion controller on anchor widget
         let motion_anchor = gtk4::EventControllerMotion::new();
         let is_h_enter = is_hovered.clone();
         let pop_enter = self.popover.clone();
@@ -241,7 +222,6 @@ impl TooltipPopover {
         });
         anchor.add_controller(motion_anchor);
 
-        // 2. Motion controller on popover card
         let motion_pop = gtk4::EventControllerMotion::new();
         let is_h_pop_enter = is_hovered.clone();
         let pop_pop = self.popover.clone();

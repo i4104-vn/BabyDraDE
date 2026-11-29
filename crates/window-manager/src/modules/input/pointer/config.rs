@@ -1,27 +1,14 @@
-//! Mouse and pointer device configuration, natural scrolling, and acceleration.
 
 use tracing::{info, warn};
 
 pub(crate) use crate::modules::input::models::MouseConfig;
 
-/// Applies hardware configuration settings to a physical mouse or external pointer device.
-///
-/// Configures:
-/// - Natural scrolling (reverse scroll wheel direction)
-/// - Pointer acceleration speed
-/// - Middle click emulation
-///
-/// # Arguments
-///
-/// * `device` - Mutable reference to the [`libinput::Device`](smithay::reexports::input::Device).
-/// * `config` - The resolved [`MouseConfig`] containing user preferences.
 pub(crate) fn configure_mouse(
     device: &mut smithay::reexports::input::Device,
     config: &MouseConfig,
 ) {
     let name = device.name().to_string();
 
-    // 1. Natural scrolling
     if device.config_scroll_has_natural_scroll() {
         match device.config_scroll_set_natural_scroll_enabled(config.natural_scroll) {
             Ok(()) => info!(
@@ -35,7 +22,6 @@ pub(crate) fn configure_mouse(
         }
     }
 
-    // 2. Pointer acceleration / speed
     if device.config_accel_is_available() {
         if let Some(speed) = config.speed {
             if let Err(err) = device.config_accel_set_speed(speed) {
@@ -47,7 +33,6 @@ pub(crate) fn configure_mouse(
         }
     }
 
-    // 3. Middle click emulation
     if device.config_middle_emulation_is_available() {
         let _ = device.config_middle_emulation_set_enabled(config.middle_emulation);
     }

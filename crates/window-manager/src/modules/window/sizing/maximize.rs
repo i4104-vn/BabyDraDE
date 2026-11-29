@@ -1,4 +1,3 @@
-//! sizing_maximize helpers.
 
 use super::*;
 

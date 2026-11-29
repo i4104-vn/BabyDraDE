@@ -1,4 +1,3 @@
-//! Sampling the color that the client has actually rendered.
 
 use smithay::{
     backend::allocator::{Buffer, Fourcc},
@@ -9,10 +8,6 @@ use smithay::{
 const FALLBACK_COLOR: [f64; 3] = [0.0, 0.0, 0.0];
 const SAMPLE_DISTANCE_SQUARED: f64 = 0.008;
 
-/// Get the representative color of the client's currently committed buffer.
-///
-/// This deliberately samples on every titlebar render: a maximized client can
-/// commit a new buffer immediately after its configure event.
 pub(crate) fn current_color(window: &Window) -> [f64; 3] {
     sample_dmabuf_color(window)
         .or_else(|| sample_shm_color(window))
@@ -43,9 +38,6 @@ fn sample_dmabuf_color(window: &Window) -> Option<[f64; 3]> {
                 smithay::backend::allocator::dmabuf::DmabufMappingMode::READ,
             )
             .ok()?;
-        // SAFETY: `mapping` owns the mmap for plane 0; `ptr` is non-null and
-        // `length()` bytes remain readable until `mapping` is dropped at the
-        // end of this closure, which outlives the `pixels` slice below.
         let pixels =
             unsafe { std::slice::from_raw_parts(mapping.ptr() as *const u8, mapping.length()) };
         representative_color(pixels, size.w, size.h, stride, format)
@@ -63,9 +55,6 @@ fn sample_shm_color(window: &Window) -> Option<[f64; 3]> {
         let buffer = state.buffer()?;
         smithay::wayland::shm::with_buffer_contents(buffer, |ptr, len, data| {
             let format = smithay::wayland::shm::shm_format_to_fourcc(data.format)?;
-            // SAFETY: Smithay's `with_buffer_contents` keeps the SHM mapping
-            // alive and guarantees `ptr[..len]` is valid for this closure only;
-            // `pixels` does not escape it.
             let pixels = unsafe { std::slice::from_raw_parts(ptr, len) };
             representative_color(
                 pixels,
@@ -99,7 +88,6 @@ fn representative_color(
         (width / 2, height / 2),
         (inset, height / 2),
     ];
-    // At most five samples are needed, so avoid allocating on every frame.
     let mut samples = [[0.0; 3]; 5];
     let mut count = 0;
     for (x, y) in points {

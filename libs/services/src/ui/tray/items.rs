@@ -1,4 +1,3 @@
-//! Tray host items.
 
 use std::collections::BTreeSet;
 
@@ -27,8 +26,6 @@ pub(super) fn publish_snapshot(connection: &gio::DBusConnection) {
         match read_item(connection, &service, &path) {
             Some(item) => items.push(item),
             None => {
-                // The item vanished (or stopped responding): drop it so a later
-                // bus rescan can discover it again.
                 if let Ok(mut state) = state().lock() {
                     state.registered.remove(&(service.clone(), path.clone()));
                     state.probed.remove(&service);
@@ -86,8 +83,6 @@ pub(super) fn read_item(
         .ok()
         .flatten()
         .unwrap_or_default();
-    // Some items only provide a pixmap; use a placeholder so the icon still has
-    // a stable size and the tooltip remains useful.
     let icon_name = if icon_name.is_empty() {
         "image-missing".to_string()
     } else {

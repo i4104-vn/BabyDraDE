@@ -1,7 +1,6 @@
 use gtk4::prelude::*;
 use gtk4::Label;
 
-/// A small rounded tag / badge with pill styling
 pub struct Badge {
     label: Label,
 }

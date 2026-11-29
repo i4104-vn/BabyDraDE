@@ -1,4 +1,3 @@
-//! Correlating responses with requests and decoding their bodies.
 
 use std::collections::VecDeque;
 use std::time::Instant;
@@ -11,14 +10,6 @@ use crate::system::shortcuts::error::ShortcutError;
 use super::error::{failure, unexpected};
 use super::state::REPLY_TIMEOUT;
 
-/// Reports whether a response answers the request with `id`.
-///
-/// # Arguments
-/// * `message` - Incoming response message.
-/// * `id` - Correlation id of the request.
-///
-/// # Returns
-/// `true` when the envelope id or its body identifies this request.
 fn is_response_for(message: &Message, id: MessageId) -> bool {
     message.id == id
         || message
@@ -27,34 +18,12 @@ fn is_response_for(message: &Message, id: MessageId) -> bool {
             .unwrap_or(false)
 }
 
-/// Decodes a response body into a typed response.
-///
-/// # Arguments
-/// * `message` - Matching response message.
-///
-/// # Returns
-/// The decoded response.
-///
-/// # Errors
-/// Returns [`ShortcutError::InvalidManifest`] when the body is not a response.
 fn decode_response(message: &Message) -> Result<Response, ShortcutError> {
     message
         .decode::<Response>()
         .map_err(|error| ShortcutError::InvalidManifest(error.to_string()))
 }
 
-/// Waits for the response correlated with `id`, retaining other messages.
-///
-/// # Arguments
-/// * `bus` - Bus to receive from.
-/// * `deferred` - Queue preserving messages for other correlation ids.
-/// * `id` - Correlation id to wait for.
-///
-/// # Returns
-/// The matching response.
-///
-/// # Errors
-/// Returns a timeout, disconnect, bus error or malformed-response failure.
 pub(crate) fn await_response(
     bus: &Bus,
     deferred: &mut VecDeque<Incoming>,
@@ -109,16 +78,6 @@ pub(crate) fn await_response(
     }
 }
 
-/// Converts an acknowledgement into a unit result.
-///
-/// # Arguments
-/// * `response` - Response to interpret.
-///
-/// # Returns
-/// `Ok(())` when the compositor acknowledged the request.
-///
-/// # Errors
-/// Returns the compositor's failure or an unexpected response.
 pub(crate) fn into_ack(response: Response) -> Result<(), ShortcutError> {
     match response {
         Response::Ok { .. } => Ok(()),
@@ -127,16 +86,6 @@ pub(crate) fn into_ack(response: Response) -> Result<(), ShortcutError> {
     }
 }
 
-/// Converts an unregister response into a removal outcome.
-///
-/// # Arguments
-/// * `response` - Response to interpret.
-///
-/// # Returns
-/// `false` when the binding was unknown, `true` when it was removed.
-///
-/// # Errors
-/// Returns a compositor failure other than `NotFound`, or an unexpected response.
 pub(crate) fn into_removal(response: Response) -> Result<bool, ShortcutError> {
     match response {
         Response::Ok { .. } => Ok(true),
@@ -149,16 +98,6 @@ pub(crate) fn into_removal(response: Response) -> Result<bool, ShortcutError> {
     }
 }
 
-/// Extracts the binding table from a list response.
-///
-/// # Arguments
-/// * `response` - Response to interpret.
-///
-/// # Returns
-/// Every binding with its owner id.
-///
-/// # Errors
-/// Returns a compositor failure or an unexpected response.
 pub(crate) fn into_entries(
     response: Response,
 ) -> Result<Vec<(String, common::ShortcutBinding)>, ShortcutError> {

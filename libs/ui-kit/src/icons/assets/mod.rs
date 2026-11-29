@@ -1,4 +1,3 @@
-//! Embedded SVG icon assets.
 
 macro_rules! svg_pairs {
     ($($stem:literal => $dark:ident, $light:ident;)*) => {

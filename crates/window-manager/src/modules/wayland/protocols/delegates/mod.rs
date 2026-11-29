@@ -1,4 +1,4 @@
-//! Smithay delegate implementations for the compositor state.
 
+mod input_method;
 mod seat;
 mod selection;

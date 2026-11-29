@@ -1,4 +1,3 @@
-//! Unit tests for the window-manager protocol module.
 
 mod common;
 mod connection;

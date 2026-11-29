@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# 6. Build the workspace and install the binaries into system bin directories.
 set -eu
 . "$(dirname "$0")/common.sh"
 
@@ -35,15 +34,12 @@ for bin in "${BINARIES[@]}"; do
         fi
     done
 
-    # Fallback for unprivileged sessions: still installed on PATH, never run
-    # directly from target/ in the source tree.
     install -m 0755 "$src" "$USER_BIN_DIR/$bin"
     if [ "$installed" -eq 0 ]; then
         echo "[*] $bin installed to $USER_BIN_DIR (no writable system bin directory)."
     fi
 done
 
-# Backwards compatibility: window-manager -> BabyDra.
 for sdir in "${SYSTEM_BIN_DIRS[@]}"; do
     if [ -d "$sdir" ] && [ -x "$sdir/BabyDra" ]; then
         if [ -w "$sdir" ]; then
@@ -57,7 +53,6 @@ if [ -x "$USER_BIN_DIR/BabyDra" ]; then
     ln -sf BabyDra "$USER_BIN_DIR/window-manager" 2>/dev/null || true
 fi
 
-# Replace xdg-open everywhere the compositor binary is installed.
 step "Installing xdg-open shim..."
 for sdir in "${SYSTEM_BIN_DIRS[@]}"; do
     if [ -d "$sdir" ] && [ -x "$sdir/BabyDra" ]; then
@@ -72,4 +67,3 @@ if [ -x "$USER_BIN_DIR/BabyDra" ]; then
     ln -sfn BabyDra "$USER_BIN_DIR/xdg-open" 2>/dev/null || true
 fi
 
-# greetd service, config and TTY takeover are handled by 07-services.sh.

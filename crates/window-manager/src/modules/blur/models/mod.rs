@@ -1,4 +1,3 @@
-//! Model types shared by the blur feature.
 
 pub(crate) use cache::BlurCache;
 pub(crate) use element::BlurRenderElement;

@@ -1,4 +1,3 @@
-//! BabyDraDE UI Kit — Reusable GTK4 Components, Icons, and Fluent Stylesheets
 
 pub mod components;
 pub mod drawing;

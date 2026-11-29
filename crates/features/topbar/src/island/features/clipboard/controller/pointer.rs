@@ -1,4 +1,3 @@
-//! Pointer interactions for the clipboard popover (rows + wheel).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -9,7 +8,6 @@ use crate::island::features::clipboard::service;
 use crate::island::features::clipboard::ui::{render_popover, ClipboardPopover, MAX_VISIBLE_ITEMS};
 use crate::island::IslandCtx;
 
-/// Wires row clicks and mouse-wheel navigation through the shared context.
 pub(crate) fn wire(
     popover: &ClipboardPopover,
     selected: Rc<Cell<usize>>,

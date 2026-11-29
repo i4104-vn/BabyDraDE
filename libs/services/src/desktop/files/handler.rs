@@ -1,20 +1,9 @@
-//! Bounded recursive walk that produces the home-directory snapshot.
 
 use std::fs;
 use std::path::Path;
 
 use super::models::FileEntry;
 
-/// Scans `$HOME` once and returns a sorted, bounded snapshot of its entries.
-///
-/// # Arguments
-/// * `limit` - Maximum number of entries to collect.
-/// * `depth` - Maximum recursion depth below the home directory.
-/// * `skip_dirs` - Directory names to prune from the walk.
-///
-/// # Returns
-/// The collected entries sorted by lower-cased name, or an empty vector when
-/// the home directory cannot be determined.
 pub fn scan_home(limit: usize, depth: usize, skip_dirs: &[&str]) -> Vec<FileEntry> {
     let Some(home) = dirs::home_dir() else {
         return Vec::new();
@@ -22,16 +11,6 @@ pub fn scan_home(limit: usize, depth: usize, skip_dirs: &[&str]) -> Vec<FileEntr
     scan_root(&home, limit, depth, skip_dirs)
 }
 
-/// Scans an explicit root with the same rules as [`scan_home`].
-///
-/// # Arguments
-/// * `root` - Directory to start the walk from.
-/// * `limit` - Maximum number of entries to collect.
-/// * `depth` - Maximum recursion depth below `root`.
-/// * `skip_dirs` - Directory names to prune from the walk.
-///
-/// # Returns
-/// The collected entries sorted by lower-cased name.
 pub(super) fn scan_root(
     root: &Path,
     limit: usize,
@@ -51,7 +30,6 @@ pub(super) fn scan_root(
     entries
 }
 
-/// Parameters and output of one bounded walk.
 struct Walk<'a> {
     max_depth: usize,
     skip_dirs: &'a [&'a str],
@@ -60,7 +38,6 @@ struct Walk<'a> {
 }
 
 impl Walk<'_> {
-    /// Collects the entries of one directory and descends into its folders.
     fn visit(&mut self, path: &Path, depth: usize) {
         if depth > self.max_depth || *self.budget == 0 {
             return;

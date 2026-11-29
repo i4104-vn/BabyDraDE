@@ -1,10 +1,8 @@
-//! Pushes metadata into the capsule labels and media popover.
 
 use super::super::service::format_time;
 use super::super::MediaFeature;
 
 impl MediaFeature {
-    /// Updates track labels, play icon and starts artwork fetching.
     pub(crate) fn update_view(&mut self) {
         let base = {
             let meta = &self.cached;
@@ -92,7 +90,6 @@ impl MediaFeature {
         }
     }
 
-    /// Advances the progress bar using the last MPRIS position plus local time.
     pub(crate) fn update_progress(&self) {
         let binding = self.popover.borrow();
         let Some(popover) = binding.as_ref() else {

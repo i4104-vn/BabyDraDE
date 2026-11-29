@@ -1,4 +1,3 @@
-//! Switcher layout geometry models.
 
 use ui_kit::components::dock::DockLayout;
 
@@ -22,12 +21,8 @@ impl Rect {
 }
 
 pub(crate) struct SwitcherLayout {
-    /// Shared right-edge capsule.
     pub(crate) panel: DockLayout,
-    /// App currently highlighted (pointer or keyboard).
     pub(crate) selected: usize,
-    /// Small live preview beside the active icon.
     pub(crate) preview: Rect,
-    /// Fade of the preview while switching.
     pub(crate) preview_alpha: f64,
 }

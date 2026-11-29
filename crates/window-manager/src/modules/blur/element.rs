@@ -19,8 +19,6 @@ impl Element for BlurRenderElement {
     }
 
     fn current_commit(&self) -> CommitCounter {
-        // The blur does not have a commit of its own, the element is recreated for
-        // every render frame anyway.
         CommitCounter::default()
     }
 
@@ -41,15 +39,10 @@ impl Element for BlurRenderElement {
         scale: Scale<f64>,
         _commit: Option<CommitCounter>,
     ) -> DamageSet<i32, Physical> {
-        // Blur reads whatever is currently below it in the framebuffer, so it
-        // must always be rendered — it cannot skip frames like a static surface
-        // can. Report the full geometry as damage every frame so that Smithay's
-        // damage tracker always calls draw() for this element.
         DamageSet::from_slice(&[Rectangle::from_size(self.geometry(scale).size)])
     }
 
     fn opaque_regions(&self, _scale: Scale<f64>) -> OpaqueRegions<i32, Physical> {
-        // Blur backdrops are translucent, never opaque
         OpaqueRegions::default()
     }
 

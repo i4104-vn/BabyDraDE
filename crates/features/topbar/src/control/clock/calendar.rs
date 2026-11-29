@@ -1,19 +1,10 @@
-//! Calendar & Notifications dropdown window controller.
-//!
-//! The notifications drawer is intentionally a placeholder for now: no
-//! notification store is wired into the topbar yet, so it always renders the
-//! "no notifications" label and "Clear All" simply re-renders that empty
-//! state. The date header uses the current locale keys when available and a
-//! fixed `chrono` fallback otherwise.
 
 pub mod render {
-    //! UI construction for the dropdown calendar window.
 
     use gtk4::prelude::*;
     use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
     use services::i18n::trans;
 
-    /// Builds the calendar popup window anchored to the top-right.
     pub fn build_calendar(
         app: &gtk4::Application,
     ) -> (
@@ -55,7 +46,6 @@ pub mod render {
         main_box.set_vexpand(true);
         main_box.set_hexpand(true);
 
-        // 1. Header: Date on left
         let top_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
         top_row.add_css_class("calendar-top-row");
 
@@ -67,12 +57,10 @@ pub mod render {
         top_row.append(&date_label);
         main_box.append(&top_row);
 
-        // 2. Calendar widget
         let calendar = gtk4::Calendar::new();
         calendar.add_css_class("calendar-widget");
         main_box.append(&calendar);
 
-        // 3. Notifications Header
         let notif_header = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
         notif_header.set_hexpand(true);
 
@@ -89,7 +77,6 @@ pub mod render {
         notif_header.append(&clear_btn);
         main_box.append(&notif_header);
 
-        // 4. Notifications Scrolled Window & List Box
         let scrolled_win = gtk4::ScrolledWindow::new();
         scrolled_win.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
         scrolled_win.set_vexpand(true);
@@ -130,7 +117,6 @@ use std::rc::Rc;
 
 pub type WindowSlot = Rc<RefCell<Option<gtk4::ApplicationWindow>>>;
 
-/// Formats the current local date header string according to the locale.
 fn format_current_date() -> String {
     let now = Local::now();
     let weekday_key = format!("weekday.{}", now.format("%a").to_string().to_lowercase());
@@ -149,10 +135,6 @@ fn format_current_date() -> String {
     }
 }
 
-/// Sets up notifications list inside the drawer.
-///
-/// Placeholder implementation: until a notification source exists the list
-/// only shows the empty-state label, and the clear button restores that state.
 fn setup_notifications_list(notif_stack: &gtk4::Box, clear_btn: &gtk4::Button) {
     let stack_c = notif_stack.clone();
 
@@ -177,7 +159,6 @@ fn setup_notifications_list(notif_stack: &gtk4::Box, clear_btn: &gtk4::Button) {
     });
 }
 
-/// Shows the calendar popup window with historical notifications drawer.
 pub fn show_calendar_window(
     app: &gtk4::Application,
     cw_clone: WindowSlot,
@@ -185,13 +166,10 @@ pub fn show_calendar_window(
     let (c_win, blur_host, _main_box, date_label, _calendar, clear_btn, notif_stack) =
         render::build_calendar(app);
 
-    // Update initial date string
     date_label.set_text(&format_current_date());
 
-    // Setup notifications list
     setup_notifications_list(&notif_stack, &clear_btn);
 
-    // Setup outside click dismiss
     setup_click_outside_dismiss(&c_win, &blur_host);
 
     let cw_inner = cw_clone;

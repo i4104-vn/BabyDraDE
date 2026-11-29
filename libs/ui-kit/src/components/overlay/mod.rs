@@ -1,4 +1,3 @@
-//! Overlay components for BabyDraDE UI Kit.
 
 pub mod context_menu;
 pub mod popover;

@@ -1,6 +1,5 @@
 use gtk4::Label;
 
-/// A subtle vertical divider line for separating pill groups
 pub struct VerticalSeparator {
     label: Label,
 }

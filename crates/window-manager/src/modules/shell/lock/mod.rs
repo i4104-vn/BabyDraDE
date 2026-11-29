@@ -1,4 +1,3 @@
-//! BabyDraDE lock screen.
 
 pub(crate) use handler::spawn;
 

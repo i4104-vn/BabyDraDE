@@ -1,4 +1,3 @@
-//! Left topbar cluster: a circular logo button and a separate app menu pill.
 
 use gtk4::prelude::*;
 use gtk4::{Box, Orientation};
@@ -21,18 +20,14 @@ impl LeftPill {
             .valign(gtk4::Align::Center)
             .build();
 
-        // 1. Circular logo button — always visible, independent from the app pill.
         let logo_button = LogoButton::new();
         container.append(logo_button.widget());
 
-        // 2. Separate rounded pill holding the active app title and its menu bar.
         let app_pill = PillBox::with_extra_class(0, "left-app-pill");
         let app_menu = AppMenu::new();
         app_pill.append(app_menu.widget());
         container.append(app_pill.widget());
 
-        // Hide the whole app pill when there is no active window, so an empty
-        // capsule never lingers next to the logo.
         app_menu
             .widget()
             .bind_property("visible", app_pill.widget(), "visible")

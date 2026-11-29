@@ -1,8 +1,3 @@
-//! `xdg-open` replacement and standalone file chooser CLI hosted by the compositor binary.
-//!
-//! `install.sh` points `xdg-open` here, so apps keep calling it unchanged.
-//! With a target we open it; with no target (or `--filedialog-chooser`) we show
-//! the native GTK4 chooser.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -15,10 +10,6 @@ use services::filedialog::{FileDialogMode, FileDialogOptions, FileFilter};
 use services::i18n::trans;
 use ui_kit::components::modals::file_chooser::show;
 
-/// Handles invocations made through the `xdg-open` symlink or `--filedialog-chooser`.
-///
-/// # Returns
-/// `true` when this process handled the subcommand.
 pub(crate) fn dispatch(args: &[String]) -> bool {
     let bin_name = args
         .first()
@@ -39,7 +30,6 @@ pub(crate) fn dispatch(args: &[String]) -> bool {
     false
 }
 
-/// Processes arguments when invoked as `xdg-open`.
 fn handle_xdg_open_args(args: &[String]) {
     if args.iter().any(|arg| arg == "-h" || arg == "--help") {
         println!("Usage: xdg-open {{ file | URL }}");
@@ -70,16 +60,12 @@ fn handle_xdg_open_args(args: &[String]) {
     std::process::exit(i32::from(failed));
 }
 
-/// What to do with the paths chosen in the file chooser.
 #[derive(Clone, Copy)]
 enum ChooserAction {
-    /// Open the first selected path via [`open_target`].
     OpenPicked,
-    /// Print all selected paths to stdout, one per line.
     PrintPaths,
 }
 
-/// Runs the GTK4 file chooser application loop.
 fn run_chooser(options: FileDialogOptions, action: ChooserAction) -> i32 {
     let app = Application::builder()
         .application_id("org.babydra.filedialog")
@@ -112,7 +98,6 @@ fn run_chooser(options: FileDialogOptions, action: ChooserAction) -> i32 {
     exit_code.get()
 }
 
-/// Parses CLI options for `--filedialog-chooser`.
 fn parse_cli_options(args: &[String]) -> FileDialogOptions {
     let mut mode = FileDialogMode::OpenFile;
     let mut custom_title = None;

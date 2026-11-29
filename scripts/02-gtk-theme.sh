@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# 2. Synchronise the bundled GTK theme and window decorations.
 set -eu
 . "$(dirname "$0")/common.sh"
 

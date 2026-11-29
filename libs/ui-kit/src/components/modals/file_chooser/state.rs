@@ -1,4 +1,3 @@
-//! Mutable chooser state, directory loading, filtering and path confirmation.
 
 use std::boxed::Box as StdBox;
 use std::cell::RefCell;
@@ -12,7 +11,6 @@ use services::filedialog::{FileDialogMode, FileDialogOptions};
 
 use super::format::file_icon;
 
-/// One row shown in the file list.
 #[derive(Clone)]
 pub(super) struct FileRow {
     pub path: PathBuf,
@@ -24,18 +22,12 @@ pub(super) struct FileRow {
     pub icon: &'static str,
 }
 
-/// One-shot selection callback stored until the user confirms or cancels.
 pub(super) type SelectionCallback = StdBox<dyn Fn(Option<Vec<PathBuf>>)>;
-/// Shared slot holding the pending selection callback.
 pub(super) type CallbackSlot = Rc<RefCell<Option<SelectionCallback>>>;
-/// Directory navigation closure reused by breadcrumbs and toolbar buttons.
 pub(super) type Navigator = Rc<dyn Fn(PathBuf, bool)>;
-/// Slot that publishes the navigator after the widgets are built.
 pub(super) type NavigateSlot = Rc<RefCell<Option<Navigator>>>;
-/// Slot holding the list re-render callback.
 pub(super) type RenderSlot = Rc<RefCell<Option<Rc<dyn Fn()>>>>;
 
-/// Mutable state shared by the chooser's callbacks.
 pub(super) struct DialogState {
     pub options: FileDialogOptions,
     pub current: PathBuf,
@@ -49,7 +41,6 @@ pub(super) struct DialogState {
     pub show_hidden: bool,
 }
 
-/// Returns the localized label of the confirm button.
 pub(super) fn confirm_label(options: &FileDialogOptions) -> String {
     options
         .accept_label
@@ -63,7 +54,6 @@ pub(super) fn confirm_label(options: &FileDialogOptions) -> String {
         })
 }
 
-/// Resolves the confirm action into concrete paths.
 pub(super) fn confirm_paths(state: &Rc<RefCell<DialogState>>, typed: &str) -> Vec<PathBuf> {
     let borrowed = state.borrow();
     let current = borrowed.current.clone();
@@ -115,7 +105,6 @@ fn resolve_typed(current: &Path, typed: &str) -> PathBuf {
     }
 }
 
-/// Returns the rows passing filter, search and hidden-file rules, sorted.
 pub(super) fn visible_rows(state: &Rc<RefCell<DialogState>>) -> Vec<FileRow> {
     let mut borrowed = state.borrow_mut();
     let query = borrowed.query.to_ascii_lowercase();
@@ -159,7 +148,6 @@ pub(super) fn visible_rows(state: &Rc<RefCell<DialogState>>) -> Vec<FileRow> {
     rows
 }
 
-/// Reads a directory into chooseable rows.
 pub(super) fn load_rows(directory: &Path) -> Vec<FileRow> {
     let Ok(entries) = std::fs::read_dir(directory) else {
         return Vec::new();

@@ -1,4 +1,3 @@
-//! Screenshot editor window assembly.
 
 pub(crate) mod canvas;
 pub(crate) mod handle;

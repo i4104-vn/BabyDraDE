@@ -1,13 +1,8 @@
-//! Window focus cycling and activation management for keyboard navigation.
 
 use smithay::{desktop::Window, utils::Serial};
 
 use super::super::InputContext;
 
-/// Cycles focus between available windows in forward or backward order.
-///
-/// Unminimizes the selected window if it was minimized, raises it to the top of the space,
-/// and assigns keyboard focus.
 pub(crate) fn cycle_window_focus<C: InputContext>(
     state: &mut C,
     forward: bool,
@@ -34,9 +29,6 @@ pub(crate) fn cycle_window_focus<C: InputContext>(
     true
 }
 
-/// Raises a window to the top of the compositor space and transfers keyboard focus to its surface.
-///
-/// Notifies all windows of activation state change and triggers pending configure events.
 pub(crate) fn focus_window<C: InputContext>(state: &mut C, window: Window, serial: Serial) {
     let Some(toplevel) = window.toplevel() else {
         return;

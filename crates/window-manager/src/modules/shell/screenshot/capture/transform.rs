@@ -1,9 +1,6 @@
-//! Display transform matrix derivation.
 
 use smithay::utils::Transform;
 
-/// Affine matrix mapping the raw frame buffer into the output's logical
-/// orientation. Coefficients come from smithay's `Transform::transform_point_in`.
 pub(crate) fn transform_matrix(
     transform: Transform,
     w: i32,

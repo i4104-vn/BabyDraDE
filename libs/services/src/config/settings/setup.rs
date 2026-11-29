@@ -1,4 +1,3 @@
-//! Directory setup and one-time migration of legacy configuration.
 
 use std::path::{Path, PathBuf};
 
@@ -14,8 +13,6 @@ use crate::models::{
     GestureConfig, LockscreenConfig, MouseConfig, TouchpadConfig,
 };
 
-/// Creates the standard `~/.babydra` directories and initializes default
-/// config files. Legacy sections in `babydra.conf` are migrated once.
 pub fn ensure_babydra_dirs() {
     let babydra_dir = get_babydra_dir();
     let configs_dir = get_config_dir();
@@ -169,10 +166,6 @@ pub(super) fn save_root_or_log<T: Serialize>(path: &Path, value: &T, label: &str
     }
 }
 
-/// Persists a typed root document without discarding unknown keys.
-///
-/// Unlike [`save_root_or_log`], this returns the I/O result so callers that
-/// promise persistence can propagate failures.
 pub(super) fn save_root<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
     store::save_root_preserving_unknown(path, value)
 }

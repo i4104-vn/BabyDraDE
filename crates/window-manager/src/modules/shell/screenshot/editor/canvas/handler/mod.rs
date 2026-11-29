@@ -1,4 +1,3 @@
-//! Canvas gesture and selection handling.
 
 mod click;
 mod commit;
@@ -12,8 +11,6 @@ use crate::modules::shell::screenshot::editor::models::EditorState;
 
 pub(crate) use selection::delete_selected;
 
-/// Sets up pointer/mouse gestures on the canvas to handle regional selection,
-/// free-hand strokes, shapes, eraser, and right-click drawing editing.
 pub(crate) fn setup_editor_gest(
     drawing_area: &gtk4::DrawingArea,
     state: Rc<RefCell<EditorState>>,

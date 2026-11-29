@@ -1,4 +1,3 @@
-//! Bundled parameters for launcher surface rendering.
 
 use smithay::backend::renderer::glow::GlowRenderer;
 use smithay::utils::Scale;
@@ -6,7 +5,6 @@ use smithay::utils::Scale;
 use crate::modules::shell::launcher::search::SearchRegion;
 use crate::modules::shell::launcher::BufferRegion;
 
-/// Frame parameters shared by the launcher surface builders.
 pub(super) struct SurfaceContext<'a> {
     pub renderer: &'a mut GlowRenderer,
     pub scale: Scale<f64>,

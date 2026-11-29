@@ -1,4 +1,3 @@
-//! Tests for the orientation helper functions.
 
 use super::{auto::rotate_wl, config::user_home};
 use wayland_client::protocol::wl_output::Transform;

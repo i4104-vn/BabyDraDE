@@ -1,4 +1,3 @@
-//! Right-click selection of drawing annotations.
 
 use gtk4::prelude::*;
 use std::cell::RefCell;
@@ -7,7 +6,6 @@ use std::rc::Rc;
 use super::selection::pick_drawing;
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Wires right-click detection for editing the drawing under the cursor.
 pub(super) fn setup_click(
     drawing_area: &gtk4::DrawingArea,
     state: Rc<RefCell<EditorState>>,

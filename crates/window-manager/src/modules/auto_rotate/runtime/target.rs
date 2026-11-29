@@ -1,4 +1,3 @@
-//! Applies computed rotations to the compositor's outputs.
 
 use smithay::utils::Transform;
 

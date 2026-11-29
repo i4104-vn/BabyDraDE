@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Enforce the modular-monolith + Clean Architecture layout of window-manager.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,7 +15,6 @@ check_absent() {
     fi
 }
 
-# Legacy capability/layer roots must be gone.
 check_absent 'crate::(adapters|domain|application|infrastructure|composition|backend|bootstrap|core::state)(::|[^a-zA-Z_])' \
     'legacy module roots must not be referenced'
 check_absent '#\[path[[:space:]]*=' '#[path] redirection is forbidden'
@@ -28,7 +26,6 @@ for dir in input render shell wayland window blur; do
     [ -d "$SRC/modules/$dir" ] || { echo "[!] missing modules/$dir/" >&2; FAILED=1; }
 done
 
-# Every module owns a `models/` folder holding its types and impls.
 for dir in app core infra shared; do
     found=$(find "$SRC/$dir" -type d -name models | head -1)
     [ -n "$found" ] || { echo "[!] missing $dir/models/" >&2; FAILED=1; }
@@ -59,7 +56,6 @@ while IFS= read -r file; do
     fi
 done < <(find "$SRC" -name '*.rs' -type f)
 
-# `foo.rs` must not sit beside a `foo/` directory at the same level.
 while IFS= read -r file; do
     base="${file%.rs}"
     if [ -d "$base" ]; then

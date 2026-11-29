@@ -1,4 +1,3 @@
-//! image icon helpers.
 
 use super::*;
 
@@ -20,11 +19,9 @@ pub fn get_icon_from_svg(svg_content: &str, size: i32) -> gtk4::Image {
     }
 }
 
-/// Embedded bytes of the BabyDra logo.
 pub const LOGO_BYTES: &[u8] =
     include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/logo.png"));
 
-/// Returns the embedded logo paintable at the requested size.
 pub fn get_logo_paintable(size: i32) -> Option<Texture> {
     let bytes = glib::Bytes::from(LOGO_BYTES);
     let stream = MemoryInputStream::from_bytes(&bytes);
@@ -33,7 +30,6 @@ pub fn get_logo_paintable(size: i32) -> Option<Texture> {
         .map(|pb| Texture::for_pixbuf(&pb))
 }
 
-/// Returns the current `logo png` as a GTK Image.
 pub fn get_logo_png(size: i32) -> gtk4::Image {
     if let Some(texture) = get_logo_paintable(size) {
         let img = gtk4::Image::from_paintable(Some(&texture));
@@ -44,7 +40,6 @@ pub fn get_logo_png(size: i32) -> gtk4::Image {
     }
 }
 
-/// Returns the current `icon colored`.
 pub fn get_icon_colored(name: &str, size: i32, color_hex: &str) -> gtk4::Image {
     let final_color = if !is_dark_mode() {
         let normalized = color_hex.replace(' ', "");

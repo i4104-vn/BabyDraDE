@@ -1,6 +1,3 @@
-//! CPU temperature as a regular tray item on the right, with the shared
-//! ui-kit tooltip listing the remaining important temperatures.
-
 use gtk4::glib;
 use gtk4::prelude::*;
 use services::system::{get_cpu_temperature, get_important_temperatures};

@@ -1,6 +1,3 @@
-//! Right-side Alt+Tab switcher layout and side-specific content. The capsule,
-//! icons and indicator come from `ui_kit::components::dock`; here we only add
-//! the small live preview and its title strip.
 
 use cairo::{Context, Operator};
 use common::constants::launcher::{SLOT, VISIBLE_SLOTS};
@@ -65,8 +62,6 @@ fn compute_layout_metrics(
     let active_y = panel.center_y + dock_active_rel(count, highlight_position) * SLOT;
 
     let top = 8.0f64;
-    // `clamp` panics when min > max; very short outputs leave no room for the
-    // preview, so clamp against a lower bound that is always valid.
     let bottom = (screen_h - PREVIEW_H - 8.0).max(top);
     let preview = Rect::new(
         (panel.x - PREVIEW_GAP - PREVIEW_W).max(8.0),
@@ -114,7 +109,6 @@ pub(crate) fn draw_switcher_foreground(
         },
     )?;
 
-    // Side-specific content: title inside the bottom of the small preview.
     if let Some(entry) = switcher.entries.get(layout.selected) {
         let mut p = layout.preview;
         p.x += slide_x;

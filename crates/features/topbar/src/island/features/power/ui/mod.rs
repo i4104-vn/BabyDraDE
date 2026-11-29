@@ -1,4 +1,3 @@
-//! UI components for the power island feature.
 
 pub mod button;
 pub mod popover;

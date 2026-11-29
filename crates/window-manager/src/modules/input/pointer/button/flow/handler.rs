@@ -1,4 +1,3 @@
-//! Pointer button dispatch.
 
 use smithay::{
     backend::input::{ButtonState, InputBackend, PointerButtonEvent},
@@ -11,7 +10,6 @@ use crate::modules::input::InputContext;
 
 use super::release;
 
-/// Handles pointer button clicks, focus switching, window raising, and Super+Drag initiation.
 pub(crate) fn handle_pointer_button<B: InputBackend, P: PointerButtonEvent<B>>(
     state: &mut impl InputContext,
     event: P,
@@ -27,9 +25,6 @@ pub(crate) fn handle_pointer_button<B: InputBackend, P: PointerButtonEvent<B>>(
         ButtonState::Released => release::release(&mut ctx),
     }
 
-    // A compositor-handled press/release must not be delivered to the client
-    // surface that still happens to hold pointer focus (e.g. a text editor
-    // behind a dragged titlebar).
     if ctx.should_forward() {
         ctx.state.pointer_button(&ButtonEvent {
             button: ctx.button_code,

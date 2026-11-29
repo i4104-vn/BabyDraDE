@@ -1,5 +1,3 @@
-//! Off-screen pixel buffer helpers: only the dock region is allocated instead
-//! of a full-screen surface.
 
 use cairo::{Context, Format, ImageSurface};
 use smithay::utils::{Buffer, Rectangle, Scale};
@@ -9,7 +7,6 @@ use ui_kit::components::dock::DockLayout;
 
 pub(crate) use crate::modules::shell::launcher::models::BufferRegion;
 
-/// Physical region covered by the capsule, its shadow and the name label.
 pub(crate) fn physical_region(
     panel: &DockLayout,
     scale: Scale<f64>,
@@ -32,7 +29,6 @@ pub(crate) fn physical_region(
     (x0, y0, (x1 - x0).max(1), (y1 - y0).max(1))
 }
 
-/// Same backdrop mirrored for a right-side dock: darkest at the right edge.
 pub(crate) fn render_backdrop(
     width: i32,
     height: i32,
@@ -44,8 +40,6 @@ pub(crate) fn render_backdrop(
     {
         let context = Context::new(&surface).ok()?;
         context.scale(scale.x, scale.y);
-        // The buffer only covers the backdrop strip, so the gradient must span
-        // 0..gradient_w: dark at its right edge, fading out to the left.
         let gradient = cairo::LinearGradient::new(gradient_w, 0.0, 0.0, 0.0);
         gradient.add_color_stop_rgba(0.0, 0.0, 0.0, 0.0, 0.70 * presence);
         gradient.add_color_stop_rgba(0.30, 0.0, 0.0, 0.0, 0.45 * presence);
@@ -58,13 +52,10 @@ pub(crate) fn render_backdrop(
     surface.data().ok().map(|data| data.to_vec())
 }
 
-/// Damage rectangle for a freshly written buffer.
 pub(crate) fn buffer_damage(width: i32, height: i32) -> Vec<Rectangle<i32, Buffer>> {
     vec![Rectangle::<i32, Buffer>::from_size((width, height).into())]
 }
 
-/// Renders a full-height dark backdrop fading out smoothly to the right.
-/// `presence` (0..=1) fades it together with the launcher capsule.
 pub(crate) fn render_backdrop_pixels(
     width: i32,
     height: i32,

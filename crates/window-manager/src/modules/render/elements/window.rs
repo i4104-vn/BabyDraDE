@@ -19,7 +19,6 @@ use common::TITLEBAR_HEIGHT;
 
 use super::{CustomRenderElements, WindowBlurId};
 
-/// Converts a pure domain rectangle to Smithay geometry at the render boundary.
 fn to_smithay_rect(rect: PureRectangle<f64>) -> Rectangle<f64, Logical> {
     Rectangle::new(
         Point::from((rect.loc.x, rect.loc.y)),
@@ -27,7 +26,6 @@ fn to_smithay_rect(rect: PureRectangle<f64>) -> Rectangle<f64, Logical> {
     )
 }
 
-/// Full-bleed windows must retain the application's own edge treatment.
 fn corner_radius_for_window(window: &Window, floating_radius: f32) -> f32 {
     let Some(toplevel) = window.toplevel() else {
         return floating_radius;
@@ -43,10 +41,6 @@ fn corner_radius_for_window(window: &Window, floating_radius: f32) -> f32 {
     }
 }
 
-/// Renders native Wayland client surface elements (including CSD/GTK titlebar & decorations)
-/// and attaches a Dual Kawase blur backdrop behind windows configured for blur.
-///
-/// Automatically delegates to [`render_animated_window`] whenever a window transition is active.
 pub(crate) fn render_window(
     renderer: &mut GlowRenderer,
     window: &Window,
@@ -73,8 +67,6 @@ pub(crate) fn render_window(
     };
     let corner_radius = corner_radius_for_window(window, configured_corner_radius);
 
-    // Delegate to the animation renderer while any transition is in flight
-    // (open, close, minimize, restore or fullscreen/maximize geometry change).
     let frame = visuals(window);
     if frame.active {
         return render_animated_window(
@@ -94,10 +86,8 @@ pub(crate) fn render_window(
         );
     }
 
-    // Fast path for static/unanimated windows
     let mut elements = Vec::new();
 
-    // The frame is drawn by the compositor, never by GTK/client-side decoration.
     if let Some(frame) = titlebar::render(
         renderer,
         window,
@@ -111,7 +101,6 @@ pub(crate) fn render_window(
     }
     let render_loc = location - window.geometry().loc;
 
-    // 1. Wayland window surface elements (in front)
     let surfaces: Vec<CustomRenderElements> = window
         .render_elements::<WaylandSurfaceRenderElement<GlowRenderer>>(
             renderer,
@@ -125,7 +114,6 @@ pub(crate) fn render_window(
 
     elements.extend(surfaces);
 
-    // 2. Blur backdrop element (placed behind window surfaces and server-side titlebar)
     if should_blur {
         if let Some(engine_lock) = blur_engine {
             let is_blur_enabled = super::blur_engine(engine_lock).params.enabled;
@@ -156,8 +144,6 @@ pub(crate) fn render_window(
                     })
                     .unwrap_or(false);
 
-                // For floating windows with server-side decorations, the blur area extends
-                // upward to include the titlebar strip so it shares the frosted glass backdrop.
                 let blur_area = if has_floating_server_titlebar {
                     Rectangle::new(
                         blur_loc - Point::from((0, TITLEBAR_HEIGHT)),

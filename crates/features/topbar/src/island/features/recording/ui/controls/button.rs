@@ -1,4 +1,3 @@
-//! Interactive button widget for the recording popover controls.
 
 use std::cell::RefCell;
 use std::ops::Deref;

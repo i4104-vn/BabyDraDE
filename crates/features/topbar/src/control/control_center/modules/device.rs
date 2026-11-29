@@ -1,4 +1,3 @@
-//! Device control sub-modules.
 
 pub mod backlight;
 pub mod clean;

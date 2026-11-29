@@ -1,4 +1,3 @@
-//! Cairo drawing regression tests for the launcher.
 
 #[allow(unused_imports)]
 use cairo::Context;

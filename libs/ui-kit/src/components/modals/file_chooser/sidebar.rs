@@ -1,4 +1,3 @@
-//! Quick access places sidebar for the file chooser.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -11,7 +10,6 @@ use services::filedialog::places::default_places;
 use crate::icons::get_icon;
 use crate::trans;
 
-/// Builds the places sidebar scroll container and its `(path, button)` pairs.
 pub(super) fn build_sidebar() -> (ScrolledWindow, Rc<RefCell<Vec<(PathBuf, Button)>>>) {
     let scroll = ScrolledWindow::new();
     scroll.set_policy(PolicyType::Never, PolicyType::Automatic);

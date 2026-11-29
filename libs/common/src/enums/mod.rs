@@ -1,4 +1,3 @@
-//! Shared enumerations for actions, gestures, keyboard and power operations.
 
 pub mod action;
 pub mod dock;
