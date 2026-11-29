@@ -111,8 +111,10 @@ impl TrayExtension {
 
     /// Rebuilds the popover rows from the latest tray snapshot.
     pub(super) fn rebuild(&self, items: &[TrayItem], panel_window: &gtk4::ApplicationWindow) {
-        // Cancel any queued staggered reveal so timers never touch removed rows.
         self.generation.set(self.generation.get().wrapping_add(1));
+        if !self.want_visible.get() {
+            self.window.set_visible(false);
+        }
 
         while let Some(child) = self.first_row.first_child() {
             self.first_row.remove(&child);
@@ -147,8 +149,6 @@ impl TrayExtension {
                 revealer.set_transition_duration(ROW_REVEAL_DURATION_MS);
                 revealer.set_child(Some(&row_box));
 
-                // If the popover is open during a rebuild, keep rows visible without
-                // replaying the entry animation.
                 if self.want_visible.get() {
                     revealer.set_transition_duration(0);
                     revealer.set_reveal_child(true);
@@ -215,16 +215,36 @@ impl TrayExtension {
 
     pub(super) fn hide(&self) {
         self.want_visible.set(false);
-        // Invalidate queued reveals and collapse instantly so repeated hover in/out
-        // cannot leave a half-animated popover behind.
-        self.generation.set(self.generation.get().wrapping_add(1));
+        let generation = self.generation.get().wrapping_add(1);
+        self.generation.set(generation);
 
-        for revealer in self.row_revealers.borrow().iter() {
-            revealer.set_transition_duration(0);
-            revealer.set_reveal_child(false);
-            revealer.set_transition_duration(ROW_REVEAL_DURATION_MS);
+        let revealers = self.row_revealers.borrow();
+        if revealers.is_empty() {
+            self.window.set_visible(false);
+            return;
         }
 
-        self.window.set_visible(false);
+        let count = revealers.len();
+        for (idx, revealer) in revealers.iter().enumerate().rev() {
+            let step = (count - 1 - idx) as u32;
+            let revealer = revealer.clone();
+            let generation_state = self.generation.clone();
+            let delay = ROW_START_DELAY_MS + step * ROW_STAGGER_DELAY_MS;
+            glib::timeout_add_local_once(Duration::from_millis(delay as u64), move || {
+                if generation_state.get() == generation {
+                    revealer.set_reveal_child(false);
+                }
+            });
+        }
+
+        let hide_at =
+            ROW_START_DELAY_MS + (count as u32 - 1) * ROW_STAGGER_DELAY_MS + ROW_REVEAL_DURATION_MS;
+        let generation_state = self.generation.clone();
+        let window = self.window.clone();
+        glib::timeout_add_local_once(Duration::from_millis(hide_at as u64), move || {
+            if generation_state.get() == generation {
+                window.set_visible(false);
+            }
+        });
     }
 }
