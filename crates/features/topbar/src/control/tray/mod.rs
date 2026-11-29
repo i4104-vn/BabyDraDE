@@ -33,7 +33,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     tray_container.set_visible(true);
 
     let collapsed_temperature = temperature::create_temperature_widget();
-    let expanded_temperature = temperature::create_temperature_widget();
     let compact_box = render::build_compact_box();
     tray_container.append(&compact_box);
 
@@ -42,7 +41,6 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
         .application()
         .expect("Window must have an application");
     let extension = extension::TrayExtension::new(&app, state.clone());
-    let expanded_grid = extension.grid().clone();
 
     let last_snapshot: Rc<RefCell<Option<Vec<TrayItem>>>> = Rc::new(RefCell::new(None));
     let icon_count = Rc::new(Cell::new(0usize));
@@ -65,9 +63,8 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let window_for_refresh = window.clone();
     let snapshot_for_refresh = last_snapshot.clone();
     let compact_for_refresh = compact_box.clone();
-    let grid_for_refresh = expanded_grid.clone();
+    let extension_for_refresh = extension.clone();
     let collapsed_temp_for_refresh = collapsed_temperature.clone();
-    let expanded_temp_for_refresh = expanded_temperature.clone();
     let count_for_refresh = icon_count.clone();
 
     glib::timeout_add_local(Duration::from_millis(500), move || {
@@ -89,40 +86,9 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
             }
             compact_for_refresh.append(&collapsed_temp_for_refresh);
 
-            while let Some(child) = grid_for_refresh.first_child() {
-                grid_for_refresh.remove(&child);
-            }
-
-            for (col, item) in render::compact_tray_items(&current_items)
-                .iter()
-                .enumerate()
-            {
-                let btn = render::build_tray_button(item);
-                menu::attach_tray_click_gesture(&btn, item, &window_for_refresh);
-                grid_for_refresh.attach(&btn, col as i32, 0, 1, 1);
-            }
-            grid_for_refresh.attach(
-                &expanded_temp_for_refresh,
-                render::COMPACT_ICON_COUNT as i32,
-                0,
-                1,
-                1,
-            );
-
-            if current_items.len() > render::COMPACT_ICON_COUNT {
-                let overflow_items = &current_items[render::COMPACT_ICON_COUNT..];
-                for (row_idx, chunk) in render::chunk_tray_items(overflow_items)
-                    .into_iter()
-                    .enumerate()
-                {
-                    let grid_row = (row_idx + 1) as i32;
-                    for (col, item) in chunk.iter().enumerate() {
-                        let btn = render::build_tray_button(item);
-                        menu::attach_tray_click_gesture(&btn, item, &window_for_refresh);
-                        grid_for_refresh.attach(&btn, col as i32, grid_row, 1, 1);
-                    }
-                }
-            }
+            // The popover owns its rows so the first row can appear instantly and
+            // only the overflow rows animate in.
+            extension_for_refresh.rebuild(&current_items, &window_for_refresh);
 
             count_for_refresh.set(current_items.len());
             *snapshot_for_refresh.borrow_mut() = Some(current_items);
@@ -139,7 +105,7 @@ pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let is_expanded = Rc::new(Cell::new(false));
     let was_menu_open = Rc::new(RefCell::new(false));
 
-    glib::timeout_add_local(Duration::from_millis(100), move || {
+    glib::timeout_add_local(Duration::from_millis(40), move || {
         let mut state = state_for_toggle.borrow_mut();
 
         // Clicking another application window changes active window: dismiss menus and close popover immediately.

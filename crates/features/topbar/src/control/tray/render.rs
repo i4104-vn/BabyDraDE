@@ -57,17 +57,6 @@ pub(crate) fn build_compact_box() -> gtk4::Box {
     b
 }
 
-pub(crate) fn build_expanded_grid() -> gtk4::Grid {
-    let grid = gtk4::Grid::new();
-    grid.set_column_spacing(4);
-    grid.set_row_spacing(4);
-    grid.set_column_homogeneous(true);
-    grid.set_row_homogeneous(true);
-    grid.set_halign(gtk4::Align::Center);
-    grid.set_valign(gtk4::Align::Center);
-    grid
-}
-
 /// Builds a non-focusable icon button with a tooltip for a tray item.
 pub fn build_tray_button(item: &TrayItem) -> gtk4::Button {
     let btn = gtk4::Button::new();
