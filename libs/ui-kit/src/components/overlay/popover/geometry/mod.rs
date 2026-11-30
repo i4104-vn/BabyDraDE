@@ -7,7 +7,7 @@ mod widget;
 
 pub use apply::{
     fit_popover, fit_popover_at_point, fit_popover_below, fit_popover_default,
-    fit_popover_with_policy, popup_fit, popup_fit_below,
+    fit_popover_with_policy, popup_fit, popup_fit_below, popup_fit_below_aligned,
 };
 pub use fit::{
     clamp_to_bounds, fit_rect, fit_rect_with_policy, flip_position, native_rect_for,

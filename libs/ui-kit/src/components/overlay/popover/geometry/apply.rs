@@ -1,5 +1,5 @@
 use gtk4::prelude::*;
-use gtk4::{Popover, PositionType, Widget};
+use gtk4::{Align, Popover, PositionType, Widget};
 
 use super::widget::{popover_size, widget_origin};
 use super::{
@@ -120,19 +120,24 @@ pub fn popup_fit(popover: &Popover, preferred: PositionType) {
     popover.popup();
 }
 
-pub fn popup_fit_below(popover: &Popover) {
+pub fn popup_fit_below_aligned(popover: &Popover, halign: Align) {
     popover.set_position(PositionType::Bottom);
-    if let Some(anchor) = popover.parent() {
+    popover.set_halign(halign);
+    popover.set_offset(0, 8);
+    popover.popup();
+}
+
+pub fn popup_fit_below(popover: &Popover) {
+    let halign = if let Some(anchor) = popover.parent() {
         let (origin_x, _) = widget_origin(&anchor);
         let root_width = anchor.root().map(|r| r.width()).unwrap_or(1920);
         if origin_x + anchor.width() / 2 > root_width / 2 {
-            popover.set_halign(gtk4::Align::End);
+            Align::End
         } else {
-            popover.set_halign(gtk4::Align::Start);
+            Align::Start
         }
     } else {
-        popover.set_halign(gtk4::Align::Start);
-    }
-    popover.set_offset(0, 8);
-    popover.popup();
+        Align::Start
+    };
+    popup_fit_below_aligned(popover, halign);
 }

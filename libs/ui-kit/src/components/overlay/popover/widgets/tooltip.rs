@@ -1,9 +1,40 @@
-use crate::components::overlay::popover::popup_fit_below;
+use crate::components::overlay::popover::{popup_fit_below, popup_fit_below_aligned};
 use gtk4::prelude::*;
-use gtk4::{Box, Label, Orientation, Popover, PositionType, Widget};
-use std::cell::RefCell;
+use gtk4::{Align, Box, Label, Orientation, Popover, PositionType, Widget};
+use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
+
+/// Horizontal placement of a tooltip relative to its anchor. Vertical
+/// placement stays the `PositionType` passed to [`TooltipPopover::new`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TooltipAlign {
+    /// Pick the side from the anchor's screen half (default tooltip behavior).
+    #[default]
+    Auto,
+    Start,
+    /// Centered below the anchor, like the system monitor tooltip.
+    Center,
+    End,
+}
+
+impl TooltipAlign {
+    fn halign(self) -> Option<Align> {
+        match self {
+            Self::Auto => None,
+            Self::Start => Some(Align::Start),
+            Self::Center => Some(Align::Center),
+            Self::End => Some(Align::End),
+        }
+    }
+}
+
+fn popup_fitted(popover: &Popover, align: TooltipAlign) {
+    match align.halign() {
+        Some(halign) => popup_fit_below_aligned(popover, halign),
+        None => popup_fit_below(popover),
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct TooltipRow {
@@ -28,6 +59,7 @@ type SuppressFnCell = Rc<RefCell<Option<SuppressCallback>>>;
 #[derive(Clone)]
 pub struct TooltipPopover {
     pub popover: Popover,
+    align: Rc<Cell<TooltipAlign>>,
     suppress_fn: SuppressFnCell,
 }
 
@@ -43,6 +75,15 @@ impl Deref for TooltipPopover {
 
 impl TooltipPopover {
     pub fn new(parent: &impl IsA<Widget>, position: PositionType) -> Self {
+        Self::with_align(parent, position, TooltipAlign::Auto)
+    }
+
+    /// Builds a tooltip with an explicit horizontal placement.
+    pub fn with_align(
+        parent: &impl IsA<Widget>,
+        position: PositionType,
+        align: TooltipAlign,
+    ) -> Self {
         let popover = Popover::builder()
             .has_arrow(false)
             .autohide(false)
@@ -53,8 +94,17 @@ impl TooltipPopover {
 
         Self {
             popover,
+            align: Rc::new(Cell::new(align)),
             suppress_fn: Rc::new(RefCell::new(None)),
         }
+    }
+
+    pub fn set_align(&self, align: TooltipAlign) {
+        self.align.set(align);
+    }
+
+    pub fn align(&self) -> TooltipAlign {
+        self.align.get()
     }
 
     pub fn attach(anchor: &impl IsA<Widget>, title: &str, text: &str) -> Self {
@@ -84,7 +134,7 @@ impl TooltipPopover {
     }
 
     pub fn popup(&self) {
-        popup_fit_below(&self.popover);
+        popup_fitted(&self.popover, self.align.get());
     }
 
     pub fn popdown(&self) {
@@ -170,6 +220,7 @@ impl TooltipPopover {
         let motion_anchor = gtk4::EventControllerMotion::new();
         let is_h_enter = is_hovered.clone();
         let pop_enter = self.popover.clone();
+        let align_enter = self.align.clone();
         let update_c = update_fn.clone();
         let sup_enter = suppress_fn.clone();
         motion_anchor.connect_enter(move |_, _, _| {
@@ -189,7 +240,7 @@ impl TooltipPopover {
             if let Some(ref update) = update_c {
                 update();
             }
-            popup_fit_below(&pop_enter);
+            popup_fitted(&pop_enter, align_enter.get());
         });
 
         let is_h_motion = is_hovered.clone();
@@ -262,5 +313,19 @@ impl TooltipPopover {
             });
         });
         self.popover.add_controller(motion_pop);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::TooltipAlign;
+    use gtk4::Align;
+
+    #[test]
+    fn tooltip_align_maps_to_gtk_halign() {
+        assert_eq!(TooltipAlign::Auto.halign(), None);
+        assert_eq!(TooltipAlign::Start.halign(), Some(Align::Start));
+        assert_eq!(TooltipAlign::Center.halign(), Some(Align::Center));
+        assert_eq!(TooltipAlign::End.halign(), Some(Align::End));
     }
 }

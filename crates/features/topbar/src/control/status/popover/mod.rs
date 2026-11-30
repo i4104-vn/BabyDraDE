@@ -1,7 +1,7 @@
 use gtk4::glib;
 use gtk4::prelude::*;
 use services::system::is_vpn_active;
-use ui_kit::components::overlay::popover::tooltip::TooltipPopover;
+use ui_kit::components::overlay::popover::tooltip::{TooltipAlign, TooltipPopover};
 
 pub mod battery;
 pub mod network;
@@ -37,11 +37,20 @@ pub struct StatusPopoverContext<'a> {
 /// Creates status tooltips, connects hover updates and starts their periodic refresh.
 pub fn setup_status_popover(context: StatusPopoverContext<'_>) -> StatusPopovers {
     let vpn_tooltip = TooltipPopover::new(context.vpn_icon, gtk4::PositionType::Bottom);
-    let net_tooltip = TooltipPopover::new(context.network_container, gtk4::PositionType::Bottom);
-    let vol_tooltip = TooltipPopover::new(context.volume_icon, gtk4::PositionType::Bottom);
+    let net_tooltip = TooltipPopover::with_align(
+        context.network_container,
+        gtk4::PositionType::Bottom,
+        TooltipAlign::Center,
+    );
+    let vol_tooltip = TooltipPopover::with_align(
+        context.volume_icon,
+        gtk4::PositionType::Bottom,
+        TooltipAlign::Center,
+    );
 
     let (bat_tooltip_opt, bat_popover_opt) = if let Some(bat_area) = context.battery {
-        let bat_pop = TooltipPopover::new(bat_area, gtk4::PositionType::Bottom);
+        let bat_pop =
+            TooltipPopover::with_align(bat_area, gtk4::PositionType::Bottom, TooltipAlign::Center);
         let pop = bat_pop.popover.clone();
         (Some(bat_pop), Some(pop))
     } else {
