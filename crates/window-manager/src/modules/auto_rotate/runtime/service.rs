@@ -17,7 +17,11 @@ pub(crate) fn spawn(event_loop: &mut EventLoop<'_, CalloopData>) {
     let selection = DriverSelection::from_config(config.auto_rotate_driver.as_deref());
     let manager = DriverFactory::with_builtins().create(selection);
     if manager.name() == "none" {
-        tracing::info!("auto-rotate: no accelerometer driver available on this machine");
+        tracing::warn!(
+            "auto-rotate: iio-sensor-proxy is not available on the system bus. \
+             Install it with 'sudo pacman -S iio-sensor-proxy', make sure the \
+             D-Bus system bus is running, then verify with 'monitor-sensor'."
+        );
         return;
     }
     let worker = match RotationWorker::spawn(manager) {

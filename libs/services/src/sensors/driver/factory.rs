@@ -9,27 +9,25 @@ pub struct DriverFactory {
 
 impl DriverFactory {
     pub fn with_builtins() -> Self {
-        Self::default()
-            .register(
+        Self::default().register(
+            "sensor-proxy",
+            &[
+                "proxy",
+                "dbus",
+                "iio-sensor-proxy",
                 "gaokun3",
-                &["gaokun", "linux-gaokun", "ssc", "slpi", "matebook-ego"],
-                drivers::gaokun3::Gaokun3Driver::probe,
-            )
-            .register(
-                "sensor-proxy",
-                &["proxy", "dbus", "iio-sensor-proxy"],
-                drivers::sensor_proxy::SensorProxyDriver::probe,
-            )
-            .register(
+                "gaokun",
+                "ssc",
+                "slpi",
                 "iio",
-                &["sysfs", "accelerometer"],
-                drivers::iio::IioDriver::probe,
-            )
-            .register(
+                "sysfs",
+                "accelerometer",
                 "evdev",
-                &["input", "event"],
-                drivers::evdev::EvdevDriver::probe,
-            )
+                "input",
+                "event",
+            ],
+            drivers::sensor_proxy::SensorProxyDriver::probe,
+        )
     }
 
     pub fn register(

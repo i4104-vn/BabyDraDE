@@ -81,7 +81,10 @@ mod imp {
                 return;
             }
 
-            let (cx, cy) = self.center.get().unwrap_or((width as f64 * 0.5, height as f64 * 0.5));
+            let (cx, cy) = self
+                .center
+                .get()
+                .unwrap_or((width as f64 * 0.5, height as f64 * 0.5));
             let cx = cx as f32;
             let cy = cy as f32;
 
@@ -97,13 +100,7 @@ mod imp {
                 current_radius * 2.0,
             );
             let corner = graphene::Size::new(current_radius, current_radius);
-            let rounded_clip = gsk::RoundedRect::new(
-                circle_rect,
-                corner,
-                corner,
-                corner,
-                corner,
-            );
+            let rounded_clip = gsk::RoundedRect::new(circle_rect, corner, corner, corner, corner);
 
             // GPU clip node: handled directly by Vulkan/GL/GSK shader in compositor
             snapshot.push_rounded_clip(&rounded_clip);
