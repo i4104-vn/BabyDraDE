@@ -1,8 +1,6 @@
-use std::f64::consts::FRAC_PI_2;
-
-use cairo::{Context, LineCap, LineJoin};
-
 use super::layout::{EdgeGestureShape, EdgeGestureSide};
+use cairo::{Context, LineCap, LineJoin};
+use std::f64::consts::FRAC_PI_2;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EdgeGestureStyle {
@@ -138,11 +136,7 @@ fn draw_chevron(
     let activated = progress >= 1.0;
     let arrow_x = (depth * 0.46).clamp(8.0, depth - 12.0);
 
-    let (arm_dx, arm_dy) = if activated {
-        (4.5, 7.5)
-    } else {
-        (3.8, 6.2)
-    };
+    let (arm_dx, arm_dy) = if activated { (4.5, 7.5) } else { (3.8, 6.2) };
 
     let alpha_mult = if activated {
         1.0

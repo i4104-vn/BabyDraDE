@@ -99,12 +99,19 @@ pub(crate) fn init(
                         (oriented_size.w, oriented_size.h),
                         scale,
                     );
-                    let above_windows = switcher_overlay.render(
+                    let mut above_windows = switcher_overlay.render(
                         backend.renderer(),
                         state.overlays.alt_tab_switcher.as_ref(),
                         (oriented_size.w, oriented_size.h),
                         scale,
                     );
+                    above_windows.extend(state.overlays.edge_gesture.render(
+                        backend.renderer(),
+                        &state.input.touch_gesture,
+                        state.config.gesture_config().touch_swipe_threshold,
+                        (oriented_size.w, oriented_size.h),
+                        scale,
+                    ));
 
                     let render_elements: Vec<CustomRenderElements> = {
                         let ctx = FrameContext {

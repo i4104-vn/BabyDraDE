@@ -15,7 +15,8 @@ pub mod modals {
 pub use dock::{draw_dock, visual_center, DockLayout, DockSide, DockState};
 pub use edge_gesture::{
     compute_depth, draw_edge_gesture, edge_bulge_path, EdgeGestureShape, EdgeGestureSide,
-    EdgeGestureState, EdgeGestureStyle, DEFAULT_EDGE_GESTURE_LENGTH, DEFAULT_EDGE_GESTURE_MAX_DEPTH,
+    EdgeGestureState, EdgeGestureStyle, DEFAULT_EDGE_GESTURE_LENGTH,
+    DEFAULT_EDGE_GESTURE_MAX_DEPTH,
 };
 pub use file_chooser::show;
 pub use misc::{
