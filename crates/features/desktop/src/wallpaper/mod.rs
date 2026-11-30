@@ -49,6 +49,54 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
     let tween_for_draw = reveal_tween.clone();
     let prepared_for_draw = image_prepared.clone();
     let frozen_for_draw = frozen.clone();
+    let drawing_area_tick = drawing_area.clone();
+    let is_animating = Rc::new(Cell::new(false));
+
+    let start_animation: Rc<dyn Fn()> = {
+        let drawing_area_start = drawing_area_tick.clone();
+        let tween_start = reveal_tween.clone();
+        let progress_start = reveal_progress.clone();
+        let is_animating_start = is_animating.clone();
+        let frozen_start = frozen.clone();
+
+        Rc::new(move || {
+            if is_animating_start.get() {
+                return;
+            }
+            is_animating_start.set(true);
+
+            let tween_tick = tween_start.clone();
+            let progress_tick = progress_start.clone();
+            let animating_tick = is_animating_start.clone();
+            let frozen_tick = frozen_start.clone();
+
+            drawing_area_start.add_tick_callback(move |widget, clock| {
+                if frozen_tick.get() {
+                    return glib::ControlFlow::Continue;
+                }
+                if let Some(tween) = tween_tick.get() {
+                    // Frame clock time (microseconds) converted to Instant offset
+                    let _ = clock.frame_time();
+                    let current_value = tween.value();
+                    progress_tick.set(current_value);
+                    widget.queue_draw();
+
+                    if !tween.is_animating() {
+                        progress_tick.set(1.0);
+                        animating_tick.set(false);
+                        widget.queue_draw();
+                        return glib::ControlFlow::Break;
+                    }
+                } else {
+                    animating_tick.set(false);
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            });
+        })
+    };
+
+    let start_animation_for_draw = start_animation.clone();
     drawing_area.set_draw_func(move |_, cr, width, height| {
         if frozen_for_draw.get() {
             return;
@@ -72,6 +120,7 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
                 REVEAL_DURATION,
                 Easing::EaseInOutCubic,
             )));
+            start_animation_for_draw();
             cr.set_source_rgb(0.02, 0.025, 0.04);
             let _ = cr.paint();
             return;
@@ -98,26 +147,6 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
             center,
             progress,
         );
-    });
-
-    let tween_for_tick = reveal_tween.clone();
-    let reveal_progress_tick = reveal_progress.clone();
-    let frozen_for_tick = frozen.clone();
-    drawing_area.add_tick_callback(move |widget, _| {
-        if frozen_for_tick.get() {
-            return glib::ControlFlow::Continue;
-        }
-        if let Some(tween) = tween_for_tick.get() {
-            reveal_progress_tick.set(tween.value());
-            widget.queue_draw();
-
-            if !tween.is_animating() {
-                reveal_progress_tick.set(1.0);
-                widget.queue_draw();
-                return glib::ControlFlow::Break;
-            }
-        }
-        glib::ControlFlow::Continue
     });
 
     let path_for_apply = wallpaper_path.clone();

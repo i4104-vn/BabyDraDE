@@ -7,7 +7,7 @@ use services::wallpaper::get_default_wallpaper_bytes;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-type CachedWallpaperEntry = (Option<PathBuf>, (i32, i32), Pixbuf);
+type CachedWallpaperEntry = (Option<PathBuf>, (i32, i32), cairo::ImageSurface);
 
 thread_local! {
     static CACHED_WALLPAPER: RefCell<Option<CachedWallpaperEntry>> = const { RefCell::new(None) };
@@ -41,22 +41,22 @@ pub fn render_wallpaper_background(cr: &cairo::Context, ctx: WallpaperRenderCont
         return;
     }
 
-    let Some(pixbuf) = wallpaper_pixbuf(ctx) else {
+    let Some(surface) = wallpaper_surface(ctx) else {
         let gradient = cairo::LinearGradient::new(0.0, 0.0, ctx.width, ctx.height);
         gradient.add_color_stop_rgb(0.0, 0.08, 0.09, 0.12);
         gradient.add_color_stop_rgb(1.0, 0.04, 0.05, 0.07);
-        cr.set_source(&gradient).ok();
+        let _ = cr.set_source(&gradient);
         let _ = cr.paint();
         return;
     };
 
-    let img_w = pixbuf.width() as f64;
-    let img_h = pixbuf.height() as f64;
+    let img_w = surface.width() as f64;
+    let img_h = surface.height() as f64;
     let offset_x = (ctx.width - img_w) / 2.0;
     let offset_y = (ctx.height - img_h) / 2.0;
 
     let _ = cr.save();
-    cr.set_source_pixbuf(&pixbuf, offset_x, offset_y);
+    let _ = cr.set_source_surface(&surface, offset_x, offset_y);
     let _ = cr.paint();
     let _ = cr.restore();
 }
@@ -64,43 +64,44 @@ pub fn render_wallpaper_background(cr: &cairo::Context, ctx: WallpaperRenderCont
 /// Warms the wallpaper cache for the given drawing size.
 pub fn prepare_wallpaper_background(ctx: WallpaperRenderContext<'_>) {
     if ctx.has_area() {
-        let _ = wallpaper_pixbuf(ctx);
+        let _ = wallpaper_surface(ctx);
     }
 }
 
-pub fn cache_wallpaper(ctx: WallpaperRenderContext<'_>, pb: Pixbuf) {
-    CACHED_WALLPAPER.with(|c| {
-        *c.borrow_mut() = Some((
-            ctx.wallpaper_path.map(Path::to_path_buf),
-            (ctx.target_w(), ctx.target_h()),
-            pb,
-        ));
-    });
-}
-
-fn wallpaper_pixbuf(ctx: WallpaperRenderContext<'_>) -> Option<Pixbuf> {
+fn wallpaper_surface(ctx: WallpaperRenderContext<'_>) -> Option<cairo::ImageSurface> {
     let current_path = ctx.wallpaper_path.map(Path::to_path_buf);
     let cached = CACHED_WALLPAPER.with(|c| {
-        if let Some((ref p, (w, h), ref pixbuf)) = *c.borrow() {
+        if let Some((ref p, (w, h), ref surface)) = *c.borrow() {
             if *p == current_path && w == ctx.target_w() && h == ctx.target_h() {
-                return Some(pixbuf.clone());
+                return Some(surface.clone());
             }
         }
         None
     });
 
-    if let Some(pb) = cached {
-        Some(pb)
+    if let Some(surf) = cached {
+        Some(surf)
     } else {
-        let loaded = load_wallpaper_pixbuf(ctx);
-        if let Some(ref pb) = loaded {
+        let loaded = load_wallpaper_surface(ctx);
+        if let Some(ref surf) = loaded {
             CACHED_WALLPAPER.with(|c| {
                 *c.borrow_mut() =
-                    Some((current_path, (ctx.target_w(), ctx.target_h()), pb.clone()));
+                    Some((current_path, (ctx.target_w(), ctx.target_h()), surf.clone()));
             });
         }
         loaded
     }
+}
+
+/// Converts a Pixbuf to a native cairo::ImageSurface for zero-overhead blitting.
+fn pixbuf_to_image_surface(pixbuf: &Pixbuf) -> Option<cairo::ImageSurface> {
+    let w = pixbuf.width();
+    let h = pixbuf.height();
+    let surface = cairo::ImageSurface::create(cairo::Format::ARgb32, w, h).ok()?;
+    let cr = cairo::Context::new(&surface).ok()?;
+    cr.set_source_pixbuf(pixbuf, 0.0, 0.0);
+    let _ = cr.paint();
+    Some(surface)
 }
 
 /// Paints a circular reveal of the wallpaper around a center point.
@@ -113,8 +114,14 @@ pub fn render_wallpaper_reveal(
     center: (f64, f64),
     progress: f64,
 ) {
+    if progress >= 1.0 {
+        render_wallpaper_background(cr, ctx);
+        return;
+    }
+
     cr.set_source_rgb(0.02, 0.025, 0.04);
     let _ = cr.paint();
+
     let max_radius = [
         center.0,
         ctx.width - center.0,
@@ -125,6 +132,7 @@ pub fn render_wallpaper_reveal(
     .map(|v| v.abs())
     .fold(0.0_f64, f64::max)
         * 1.45;
+
     let _ = cr.save();
     cr.arc(
         center.0,
@@ -139,7 +147,12 @@ pub fn render_wallpaper_reveal(
 }
 
 /// Loads the configured wallpaper scaled to the target size, with a built-in fallback.
-pub fn load_wallpaper_pixbuf(ctx: WallpaperRenderContext<'_>) -> Option<Pixbuf> {
+pub fn load_wallpaper_surface(ctx: WallpaperRenderContext<'_>) -> Option<cairo::ImageSurface> {
+    let pixbuf = load_wallpaper_pixbuf(ctx)?;
+    pixbuf_to_image_surface(&pixbuf)
+}
+
+fn load_wallpaper_pixbuf(ctx: WallpaperRenderContext<'_>) -> Option<Pixbuf> {
     if let Some(p) = ctx.wallpaper_path {
         if p.exists() {
             let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");

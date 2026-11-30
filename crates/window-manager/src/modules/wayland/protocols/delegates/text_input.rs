@@ -17,6 +17,14 @@ use smithay::reexports::{
 
 use crate::app::state::BabydraState;
 
+/// Byte offset of the caret inside the preedit string. The composing buffer is
+/// always built left-to-right, so the caret belongs right after the last
+/// character. `zwp_text_input_v3.preedit_string` counts offsets in bytes, not
+/// in Unicode scalar values.
+fn preedit_cursor(text: &str) -> i32 {
+    text.len() as i32
+}
+
 #[derive(Debug)]
 struct TextInputInstance {
     resource: ZwpTextInputV3,
@@ -78,8 +86,9 @@ impl CompositorTextInputState {
             instance.resource.delete_surrounding_text(delete_before, 0);
         }
         if let Some(text) = preedit {
+            let cursor = preedit_cursor(text);
             let text = (!text.is_empty()).then_some(text.to_owned());
-            instance.resource.preedit_string(text, 0, 0);
+            instance.resource.preedit_string(text, cursor, cursor);
         }
         if let Some(text) = commit {
             instance.resource.commit_string(Some(text.to_owned()));
@@ -204,5 +213,18 @@ impl Dispatch<ZwpTextInputV3, (), BabydraState> for BabydraState {
         _: &(),
     ) {
         state.wayland.seat.text_input.remove(resource);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::preedit_cursor;
+
+    #[test]
+    fn preedit_cursor_tracks_end_of_composed_text() {
+        assert_eq!(preedit_cursor(""), 0);
+        assert_eq!(preedit_cursor("h"), 1);
+        assert_eq!(preedit_cursor("hoa"), 3);
+        assert_eq!(preedit_cursor("hoà"), 4); // 'à' is two bytes in UTF-8
     }
 }
