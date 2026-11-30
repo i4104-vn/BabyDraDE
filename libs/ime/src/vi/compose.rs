@@ -54,47 +54,30 @@ pub(crate) fn rendered(buffer: &str, upper_first: bool) -> String {
     text
 }
 
-pub(crate) fn emit(committed: &mut String, buffer: &str, upper_first: bool) -> EngineUpdate {
-    let text = rendered(buffer, upper_first);
-    let delete_before = committed.len() as u32;
-    *committed = text.clone();
-    EngineUpdate {
-        commit: Some(text),
-        delete_before,
-        forward: false,
-    }
-}
-
-pub(crate) fn discard(buffer: &mut String, upper_first: &mut bool, committed: &mut String) {
+pub(crate) fn discard(buffer: &mut String, upper_first: &mut bool) {
     buffer.clear();
-    committed.clear();
     *upper_first = false;
 }
 
 pub(crate) fn finish(
     buffer: &mut String,
     upper_first: &mut bool,
-    committed: &mut String,
     update: EngineUpdate,
 ) -> EngineUpdate {
-    discard(buffer, upper_first, committed);
-    update
+    let commit = (!buffer.is_empty()).then(|| rendered(buffer, *upper_first));
+    discard(buffer, upper_first);
+    EngineUpdate { commit, ..update }
 }
 
-pub(crate) fn backspace(
-    buffer: &mut String,
-    upper_first: &mut bool,
-    committed: &mut String,
-) -> EngineUpdate {
+pub(crate) fn backspace(buffer: &mut String, upper_first: &mut bool) -> EngineUpdate {
     let Some((_, ch)) = buffer.char_indices().next_back() else {
         return EngineUpdate::forward();
     };
     buffer.truncate(buffer.len() - ch.len_utf8());
-    *committed = rendered(buffer, *upper_first);
     if buffer.is_empty() {
         *upper_first = false;
     }
-    EngineUpdate::forward()
+    EngineUpdate::default()
 }
 
 pub(crate) fn is_breaking(sym: u32, ch: char) -> bool {

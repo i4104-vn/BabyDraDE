@@ -3,7 +3,7 @@ use crate::{
     model::{EngineId, EngineUpdate, KeyEvent, KeyState, MethodId},
     vi::{
         compose::{
-            backspace, discard, emit, finish, is_breaking, last_vowel, replace_vowel, target_vowel,
+            backspace, discard, finish, is_breaking, last_vowel, replace_vowel, target_vowel,
             vowels,
         },
         rules::{tone_for_key, Shape, Vowel},
@@ -18,7 +18,6 @@ const D_STROKE: &str = "đ";
 pub struct TelexEngine {
     buffer: String,
     upper_first: bool,
-    committed: String,
 }
 
 impl TelexEngine {
@@ -26,8 +25,8 @@ impl TelexEngine {
         Self::default()
     }
 
-    fn commit(&mut self) -> EngineUpdate {
-        emit(&mut self.committed, &self.buffer, self.upper_first)
+    fn update(&self) -> EngineUpdate {
+        EngineUpdate::default()
     }
 
     fn shape_with_w(&mut self, index: usize, len: usize, vowel: Vowel) {
@@ -84,7 +83,7 @@ impl InputEngine for TelexEngine {
 
         match event.sym {
             BACKSPACE => {
-                return backspace(&mut self.buffer, &mut self.upper_first, &mut self.committed);
+                return backspace(&mut self.buffer, &mut self.upper_first);
             }
             ESCAPE => {
                 self.reset();
@@ -97,7 +96,6 @@ impl InputEngine for TelexEngine {
             return finish(
                 &mut self.buffer,
                 &mut self.upper_first,
-                &mut self.committed,
                 EngineUpdate::forward(),
             );
         };
@@ -106,7 +104,6 @@ impl InputEngine for TelexEngine {
             return finish(
                 &mut self.buffer,
                 &mut self.upper_first,
-                &mut self.committed,
                 EngineUpdate::forward(),
             );
         }
@@ -128,24 +125,24 @@ impl InputEngine for TelexEngine {
                 if repeated {
                     self.buffer.push(lower);
                 }
-                return self.commit();
+                return self.update();
             }
         }
 
         if lower == 'z' {
             if let Some((index, len, vowel)) = target_vowel(&self.buffer) {
                 replace_vowel(&mut self.buffer, index, len, vowel.clear_tone());
-                return self.commit();
+                return self.update();
             }
         }
 
         if lower == 'w' {
             if let Some((index, len, vowel)) = last_vowel(&self.buffer) {
                 self.shape_with_w(index, len, vowel);
-                return self.commit();
+                return self.update();
             }
             self.buffer.push('ư');
-            return self.commit();
+            return self.update();
         }
 
         if let Some((index, len, vowel)) = last_vowel(&self.buffer) {
@@ -159,22 +156,22 @@ impl InputEngine for TelexEngine {
                     len,
                     vowel.with_shape(Shape::Circumflex),
                 );
-                return self.commit();
+                return self.update();
             }
         }
 
         if lower == 'd' && self.buffer.ends_with('d') {
             let start = self.buffer.len() - 1;
             self.buffer.replace_range(start.., D_STROKE);
-            return self.commit();
+            return self.update();
         }
 
         self.buffer.push(lower);
-        self.commit()
+        self.update()
     }
 
     fn reset(&mut self) {
-        discard(&mut self.buffer, &mut self.upper_first, &mut self.committed);
+        discard(&mut self.buffer, &mut self.upper_first);
     }
 }
 
@@ -194,13 +191,12 @@ mod tests {
 
         for key in ['h', 'o', 'a', 'f'] {
             let update = press(&mut engine, key);
-            if update.delete_before > 0 {
-                let new_len = text.len() - update.delete_before as usize;
-                text.truncate(new_len);
-            }
-            text.push_str(update.commit.as_deref().expect("letter is committed"));
+            assert!(update.commit.is_none());
             assert!(!update.forward);
         }
+        let update = press(&mut engine, ' ');
+        text.push_str(update.commit.as_deref().expect("syllable is committed"));
+        assert!(update.forward);
 
         assert_eq!(text, "hoà");
     }

@@ -15,7 +15,6 @@ const D_STROKE: &str = "đ";
 pub struct VniEngine {
     buffer: String,
     upper_first: bool,
-    committed: String,
 }
 
 impl VniEngine {
@@ -23,8 +22,8 @@ impl VniEngine {
         Self::default()
     }
 
-    fn commit(&mut self) -> EngineUpdate {
-        compose::emit(&mut self.committed, &self.buffer, self.upper_first)
+    fn update(&self) -> EngineUpdate {
+        EngineUpdate::default()
     }
 
     fn toggle_shape(vowel: Vowel, shape: Shape) -> Vowel {
@@ -40,12 +39,12 @@ impl VniEngine {
         if ch == '9' && self.buffer.ends_with('d') {
             let start = self.buffer.len() - 1;
             self.buffer.replace_range(start.., D_STROKE);
-            return self.commit();
+            return self.update();
         }
 
         let Some((index, len, vowel)) = compose::target_vowel(&self.buffer) else {
             self.buffer.push(ch.to_ascii_lowercase());
-            return self.commit();
+            return self.update();
         };
 
         let rewritten = match ch {
@@ -67,11 +66,11 @@ impl VniEngine {
 
         let Some(rewritten) = rewritten else {
             self.buffer.push(ch.to_ascii_lowercase());
-            return self.commit();
+            return self.update();
         };
 
         compose::replace_vowel(&mut self.buffer, index, len, rewritten);
-        self.commit()
+        self.update()
     }
 }
 
@@ -91,11 +90,7 @@ impl InputEngine for VniEngine {
 
         match event.sym {
             BACKSPACE => {
-                return compose::backspace(
-                    &mut self.buffer,
-                    &mut self.upper_first,
-                    &mut self.committed,
-                );
+                return compose::backspace(&mut self.buffer, &mut self.upper_first);
             }
             ESCAPE => {
                 self.reset();
@@ -108,7 +103,6 @@ impl InputEngine for VniEngine {
             return compose::finish(
                 &mut self.buffer,
                 &mut self.upper_first,
-                &mut self.committed,
                 EngineUpdate::forward(),
             );
         };
@@ -121,7 +115,6 @@ impl InputEngine for VniEngine {
             return compose::finish(
                 &mut self.buffer,
                 &mut self.upper_first,
-                &mut self.committed,
                 EngineUpdate::forward(),
             );
         }
@@ -130,17 +123,17 @@ impl InputEngine for VniEngine {
         if lower == 'd' && self.buffer.ends_with('d') {
             let start = self.buffer.len() - 1;
             self.buffer.replace_range(start.., D_STROKE);
-            return self.commit();
+            return self.update();
         }
 
         if self.buffer.is_empty() && ch.is_ascii_uppercase() {
             self.upper_first = true;
         }
         self.buffer.push(lower);
-        self.commit()
+        self.update()
     }
 
     fn reset(&mut self) {
-        compose::discard(&mut self.buffer, &mut self.upper_first, &mut self.committed);
+        compose::discard(&mut self.buffer, &mut self.upper_first);
     }
 }

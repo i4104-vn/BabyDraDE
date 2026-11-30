@@ -1,7 +1,9 @@
 # Input method trong BabyDraDE
 
 BabyDraDE chạy engine gõ tiếng Việt **ngay trong compositor**. Không có daemon
-IME bên ngoài, không có preedit hay popup gợi ý.
+IME bên ngoài, không có preedit hay popup gợi ý. Âm tiết được giữ trong buffer
+và commit khi gặp dấu cách hoặc ký tự ngắt; cách này tương thích cả terminal
+không hỗ trợ `delete_surrounding_text`.
 
 ## 1. Kiến trúc
 
@@ -29,16 +31,16 @@ Muốn thêm kiểu gõ khác: implement `InputEngine`, `register()` vào regist
    đang focus không có `zwp_text_input_v3` active (launcher, terminal thuần...).
 3. `EngineRegistry::process()` đưa keysym vào engine active.
 4. `EngineUpdate` gồm:
-   - `delete_before`: số byte cần xóa trước con trỏ (đoạn vừa gõ ở âm tiết trước).
-   - `commit`: chuỗi thay thế, commit ngay.
+   - `delete_before`: số byte cần xóa trước con trỏ (dành cho engine cần thay thế).
+   - `commit`: âm tiết hoàn chỉnh, được gửi khi gặp ký tự ngắt.
    - `forward`: phím có được đi tiếp vào app hay không.
 5. `apply_ime_update()` gọi `delete_surrounding_text()`, `commit_string()` rồi
    `done(false)` trên `zwp_text_input_v3` đang active, và intercept phím nếu
    engine đã tiêu thụ.
 
-Không có preedit: chữ hiện ra ngay trên mỗi lần nhấn, giống thao tác gõ trực
-tiếp của Unikey trên Windows. Ví dụ `ee` → commit `e`, rồi xóa 1 byte và commit
-`ê`.
+Không có preedit: ký tự của âm tiết đang gõ chưa được vẽ trong ứng dụng. Ví dụ
+`ee ` sẽ commit `ê`, rồi dấu cách được ứng dụng nhận như bình thường. Điều này
+tránh lỗi chuỗi bị lặp ở các terminal không áp dụng yêu cầu xóa văn bản lân cận.
 
 ## 3. Đổi ngôn ngữ / kiểu gõ
 

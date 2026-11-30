@@ -206,6 +206,9 @@ impl SeatSink for BabydraState {
     }
 
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
+        if !update.forward && update.commit.is_none() && update.delete_before == 0 {
+            return self.wayland.seat.text_input.has_active();
+        }
         let applied = (update.commit.is_some() || update.delete_before > 0)
             && self
                 .wayland
