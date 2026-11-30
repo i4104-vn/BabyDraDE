@@ -109,3 +109,13 @@ tiếp `text_input.enter()` / `leave()` để client vẫn nhận trạng thái 
   không phải client có `zwp_text_input_v3`.
 - Qt5 dùng text-input v2 nên không nhận chữ từ đường này; cần Qt6 hoặc app dùng
   text-input v3.
+- Chưa hỗ trợ các kiểu gõ khác ngoài `Telex` và `VNI` trong menu `Input Method`
+  của các IME khác: `VNI Bàn phím tiếng Pháp`, `VIQR`, `Microsoft layout`,
+  `Telex 2`, `Telex + VNI`, `Telex W`, `Telex + VNI + VIQR`, `Custom`. Mọi kiểu
+  khác đều bị từ chối qua `ImeSetMethod`.
+- Chưa có lựa chọn bảng mã đầu ra (`Output charset`): ngoài `Unicode` (mặc định,
+  gửi qua `zwp_text_input_v3.commit_string()`), chưa hỗ trợ `BKHCM 1`,
+  `NCR Decimal`, `VNI Windows`, `Windows 1258 codepage`, `Unicode tổ hợp`,
+  `Vietware X`, `Vietware Full`, `Unicode C string Hex`, `VPS`, `UTF-8`,
+  `NCR Hex`, `Unicode C string Decimal`, `TCVN3 (ABC)`, `VIQR`, `VISCII`,
+  `BKHCM 2`. Không chuyển đổi bảng mã trên đường text-input v3.
