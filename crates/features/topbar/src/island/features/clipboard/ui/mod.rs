@@ -1,5 +1,3 @@
-//! UI components for the clipboard island feature.
-
 pub mod popover;
 pub mod render;
 pub mod row;

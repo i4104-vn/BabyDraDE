@@ -1,14 +1,10 @@
-//! Wallpaper configuration and queries matching babydra-core
-
 use std::path::{Path, PathBuf};
 
-/// Embedded default wallpaper image (wallpaper.jpg)
 pub const DEFAULT_WALLPAPER_BYTES: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../assets/wallpaper/wallpaper.jpg"
 ));
 
-/// Supported modes for fitting a wallpaper image to the screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum WallpaperMode {
     #[default]
@@ -17,10 +13,6 @@ pub enum WallpaperMode {
 }
 
 impl WallpaperMode {
-    /// Returns the mode identifier used by desktop settings.
-    ///
-    /// # Returns
-    /// `"static"` for [`WallpaperMode::Static`] or `"live"` for [`WallpaperMode::Live`].
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Static => "static",
@@ -29,20 +21,14 @@ impl WallpaperMode {
     }
 }
 
-/// Returns the embedded default wallpaper binary content
 pub fn get_default_wallpaper_bytes() -> &'static [u8] {
     DEFAULT_WALLPAPER_BYTES
 }
 
-/// Returns the user's wallpaper directory: `~/.babydra/wallpaper`.
 pub fn get_wallpaper_dir() -> PathBuf {
     crate::config::get_wallpaper_dir()
 }
 
-/// Reads the configured wallpaper path.
-///
-/// # Returns
-/// The wallpaper file path, or `None` when no wallpaper is configured.
 pub fn get_wallpaper() -> Option<PathBuf> {
     crate::config::invalidate_cache();
     let wallpaper = crate::config::load_wallpaper_config();
@@ -57,8 +43,6 @@ pub fn get_wallpaper() -> Option<PathBuf> {
     None
 }
 
-/// Sets and saves the user wallpaper into `~/.babydra/wallpaper/<filename>`
-/// and updates `~/.babydra/babydra.conf`.
 pub fn set_wallpaper(source_path: &Path) -> Result<PathBuf, std::io::Error> {
     if !source_path.exists() {
         return Err(std::io::Error::new(

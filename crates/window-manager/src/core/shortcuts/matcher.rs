@@ -1,18 +1,5 @@
-//! Shortcut matching rules.
-
 use super::{Mods, ResolvedShortcut, Shortcut};
 
-/// Finds the command bound to an exact key press.
-///
-/// # Arguments
-///
-/// * `mods` - Modifier mask active during the key press.
-/// * `keysym` - Layout-independent XKB keysym.
-/// * `shortcuts` - Configured shortcuts, searched in order.
-///
-/// # Returns
-///
-/// The command of the first exact match, or `None` when nothing matches.
 pub(crate) fn command_for(mods: Mods, keysym: u32, shortcuts: &[Shortcut]) -> Option<String> {
     shortcuts
         .iter()

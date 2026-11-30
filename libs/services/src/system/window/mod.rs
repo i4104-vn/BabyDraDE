@@ -1,10 +1,4 @@
-//! Active window tracking and window actions for BabyDraDE features.
-//!
-//! Focused-window metadata is published as a retained `window.active` event on
-//! the in-memory protocol bus. Window actions are requests to the compositor's
-//! `wm` peer. Peers exchange framed JSON over a uid-scoped abstract Unix socket;
-//! a router in the compositor owns delivery and retention. No files or queue
-//! directories are involved.
+use std::time::{Duration, Instant};
 
 mod actions;
 mod active;
@@ -23,3 +17,7 @@ pub use identity::{
     get_app_display_name, get_app_display_name_with_pid, get_process_app_name, get_title_app_part,
     get_window_app_candidates, get_window_desktop_entry_id, get_window_icon_id, is_shared_app_id,
 };
+
+pub(crate) fn refresh_due(last: Option<Instant>, now: Instant, interval: Duration) -> bool {
+    last.is_none_or(|at| now.saturating_duration_since(at) >= interval)
+}

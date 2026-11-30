@@ -1,11 +1,5 @@
-//! Smithay-specific transform rotation; sensor maths lives in `services`.
-
 use smithay::utils::Transform;
 
-/// Rotates a transform clockwise by `steps` quarter turns.
-///
-/// Both the plain and flipped families are handled, so a panel mounted
-/// upside down keeps its mirror while rotating.
 pub(crate) fn rotate(transform: Transform, steps: u8) -> Transform {
     let mut result = transform;
     for _ in 0..steps % 4 {

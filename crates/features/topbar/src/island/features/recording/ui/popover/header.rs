@@ -1,15 +1,12 @@
-//! Header view with title and status badge for the recording popover.
-
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Label, Orientation};
+use gtk4::{Align, Label, Orientation};
 use ui_kit::icons::get_icon;
 
-/// Creates the recording popover header containing icon, title, and status badge.
-pub fn create_popover_header() -> (GtkBox, Label) {
-    let header = GtkBox::new(Orientation::Horizontal, 8);
+pub fn create_popover_header() -> (gtk4::Box, Label) {
+    let header = gtk4::Box::new(Orientation::Horizontal, 8);
     header.add_css_class("recording-popover-header");
 
-    let header_left = GtkBox::new(Orientation::Horizontal, 6);
+    let header_left = gtk4::Box::new(Orientation::Horizontal, 6);
     header_left.set_valign(Align::Center);
     let header_icon = get_icon("camera", 14);
     header_icon.set_valign(Align::Center);

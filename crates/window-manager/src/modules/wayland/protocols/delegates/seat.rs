@@ -26,24 +26,23 @@ impl SeatHandler for BabydraState {
                 self.input.cursor_icon = icon;
                 self.input.cursor_visible = true;
             }
-            // Client-supplied cursor surfaces are not part of a theme; keep the
-            // last themed shape visible instead of dropping the pointer.
             CursorImageStatus::Surface(_) => self.input.cursor_visible = true,
         }
     }
 
     fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&WlSurface>) {
+        self.ime.reset_active();
         let client =
             focused.and_then(|surface| self.wayland.display_handle.get_client(surface.id()).ok());
         set_data_device_focus(&self.wayland.display_handle, seat, client);
+
+        self.wayland.seat.text_input.focus_changed(focused.cloned());
     }
 }
 
 delegate_seat!(BabydraState);
 delegate_cursor_shape!(BabydraState);
 
-// Required by the cursor-shape delegate; the tablet protocol itself is not
-// advertised, so there are no tool images to handle.
 impl TabletSeatHandler for BabydraState {}
 
 impl OutputHandler for BabydraState {}

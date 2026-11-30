@@ -1,11 +1,8 @@
-//! Input event context state shared between handlers.
-
 use smithay::backend::input::KeyState;
 use smithay::input::keyboard::ModifiersState;
 
 use common::KeyboardAction;
 
-/// Bundles the state and event data needed by the key-family handlers.
 pub(crate) struct KeyContext<'a, C> {
     pub(crate) state: &'a mut C,
     pub(crate) key_state: KeyState,
@@ -16,41 +13,30 @@ pub(crate) struct KeyContext<'a, C> {
     pub(crate) switcher_active: bool,
 }
 
-/// Pure decision about the final seat dispatch of a pointer button event.
-///
-/// Compositor-owned interactions (titlebars, interactive move/resize, shell
-/// UI) must not be forwarded to whatever client surface happens to have
-/// pointer focus, otherwise e.g. a titlebar drag also starts a selection in a
-/// window below it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) struct ButtonForwarding {
     consumed: bool,
 }
 
 impl ButtonForwarding {
-    /// The compositor did not handle the event: forward it to the client.
     pub(crate) fn unhandled() -> Self {
         Self::default()
     }
 
-    /// The compositor handled the event: suppress the client delivery.
     #[cfg(test)]
     pub(crate) fn consumed() -> Self {
         Self { consumed: true }
     }
 
-    /// Marks the event as handled by the compositor.
     pub(crate) fn consume(&mut self) {
         self.consumed = true;
     }
 
-    /// Whether the event should be sent to the pointer-focused client.
     pub(crate) fn should_forward(&self) -> bool {
         !self.consumed
     }
 }
 
-/// Pointer button event context.
 pub(crate) struct ButtonContext<'a, C> {
     pub(crate) state: &'a mut C,
     pub(crate) serial: smithay::utils::Serial,
@@ -60,7 +46,6 @@ pub(crate) struct ButtonContext<'a, C> {
 }
 
 impl<'a, C> ButtonContext<'a, C> {
-    /// Creates a context for an event the compositor has not consumed yet.
     pub(crate) fn new(
         state: &'a mut C,
         serial: smithay::utils::Serial,
@@ -76,12 +61,10 @@ impl<'a, C> ButtonContext<'a, C> {
         }
     }
 
-    /// Records that the compositor handled this button event itself.
     pub(crate) fn consume(&mut self) {
         self.forwarding.consume();
     }
 
-    /// Whether this event still needs to reach a client surface.
     pub(crate) fn should_forward(&self) -> bool {
         self.forwarding.should_forward()
     }

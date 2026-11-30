@@ -4,10 +4,8 @@ use std::rc::Rc;
 use ui_kit::components::overlay::popover::tooltip::{TooltipPopover, TooltipRow};
 use ui_kit::icons::set_image_from_icon;
 
-/// Keeps long output-device names from stretching the tooltip card.
 const MAX_DEVICE_CHARS: usize = 32;
 
-/// Trims and shortens a device name with a trailing ellipsis when needed.
 fn compact_device_name(name: &str) -> String {
     let name = name.trim();
     if name.chars().count() <= MAX_DEVICE_CHARS {
@@ -21,6 +19,7 @@ fn compact_device_name(name: &str) -> String {
     shortened
 }
 
+/// Builds a callback that refreshes the volume icon and the audio output popover.
 pub fn build_volume_update(vol_icon: &gtk4::Image, vol_popover: &gtk4::Popover) -> Rc<dyn Fn()> {
     let vol_icon_c = vol_icon.clone();
     let vol_popover_c = vol_popover.clone();

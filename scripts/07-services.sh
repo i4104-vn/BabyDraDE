@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# 7. Install and enable greetd as the display manager owning the login TTY.
 set -eu
 . "$(dirname "$0")/common.sh"
 
@@ -15,15 +14,12 @@ fi
 
 step "Configuring greetd display manager on tty1..."
 
-# greetd runs the greeter as an unprivileged dedicated user.
 if ! id greeter >/dev/null 2>&1; then
     run_privileged useradd --system --home-dir /var/lib/greetd \
         --shell /usr/sbin/nologin greeter 2>/dev/null || true
 fi
 run_privileged mkdir -p /etc/greetd /var/lib/greetd 2>/dev/null || true
 
-# Only write a config when none exists (or when a previous BabyDraDE-managed
-# config is present). An existing working distro config is never overwritten.
 config_src="$BABYDRADE_ROOT/packaging/greetd/config.toml"
 if [ -f "$config_src" ]; then
     needs_config=0
@@ -61,9 +57,6 @@ if [ -f "$config_src" ]; then
     fi
 fi
 
-# Use the distro-provided greetd unit (it already owns tty1 via Conflicts and
-# has the correct PAM/keyring settings). Add only a small drop-in when the unit
-# does not explicitly claim the VT.
 dropin_dir="/etc/systemd/system/greetd.service.d"
 if ! systemctl cat greetd.service 2>/dev/null | grep -q "Conflicts=getty@tty1.service"; then
     step "Adding tty1 override to greetd.service..."

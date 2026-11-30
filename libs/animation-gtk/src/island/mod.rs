@@ -1,5 +1,3 @@
-//! Dynamic Island capsule size / zoom transitions.
-
 mod gen;
 mod handler;
 mod resize;

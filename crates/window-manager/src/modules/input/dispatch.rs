@@ -1,69 +1,76 @@
-//! Compositor input processing pipeline.
-//!
-//! Dispatches events from the backend (keyboard, pointer, touchpad, touch)
-//! to the appropriate specialized input sub-modules.
-
 use smithay::{
     backend::input::{InputBackend, InputEvent},
-    utils::SERIAL_COUNTER,
+    desktop::{layer_map_for_output, PopupManager, Window},
+    utils::{Serial, SERIAL_COUNTER},
 };
 
 use crate::modules::input::gestures::WindowIntent;
-use crate::shared::ports::InputContext;
+use crate::shared::ports::{InputContext, WindowControl};
 
 use super::{keyboard, pointer, touch, touchpad};
 
-/// Performs the action chosen by the gesture use case against compositor state.
-///
-/// Returns whether the event was consumed (i.e. must not be replayed to
-/// clients). `MiddleClick` is performed by the touch adapter, which owns the
-/// pointer event synthesis.
+fn with_active_window<C: WindowControl>(
+    state: &mut C,
+    apply: impl FnOnce(&mut C, &Window),
+) -> bool {
+    let Some(window) = state.active_window() else {
+        return false;
+    };
+    apply(state, &window);
+    true
+}
+
+pub(crate) fn raise_and_focus<C: InputContext>(
+    state: &mut C,
+    window: &Window,
+    serial: Serial,
+    activate_without_toplevel: bool,
+) {
+    state.space_mut().raise_element(window, true);
+    state.raise_window(window);
+    let toplevel = window.toplevel();
+    if let Some(toplevel) = toplevel {
+        state.set_keyboard_focus(Some(toplevel.wl_surface().clone()), serial);
+    }
+    if toplevel.is_some() || activate_without_toplevel {
+        state.space().elements().for_each(|w| {
+            let active = w == window;
+            w.set_activated(active);
+            if let Some(top) = w.toplevel() {
+                top.send_pending_configure();
+            }
+        });
+    }
+}
+
+pub(crate) fn dismiss_popups<C: InputContext>(state: &C) {
+    for output in state.space().outputs() {
+        let layer_map = layer_map_for_output(output);
+        for layer in layer_map.layers() {
+            let surface = layer.wl_surface();
+            for (popup, _) in PopupManager::popups_for_surface(surface) {
+                let _ = PopupManager::dismiss_popup(surface, &popup);
+            }
+        }
+    }
+}
+
+/// Applies a window intent produced by a gesture, reporting whether it was handled.
 pub(crate) fn execute_window_intent<C: InputContext>(state: &mut C, intent: WindowIntent) -> bool {
     match intent {
         WindowIntent::Consumed => true,
         WindowIntent::CycleFocus { forward } => {
             keyboard::cycle_window_focus(state, forward, SERIAL_COUNTER.next_serial())
         }
-        WindowIntent::Maximize => {
-            if let Some(window) = state.active_window() {
-                state.toggle_maximize(&window);
-                true
-            } else {
-                false
-            }
-        }
-        WindowIntent::Minimize => {
-            if let Some(window) = state.active_window() {
-                state.minimize_window(&window);
-                true
-            } else {
-                false
-            }
-        }
-        WindowIntent::Fullscreen => {
-            if let Some(window) = state.active_window() {
-                state.toggle_fullscreen(&window);
-                true
-            } else {
-                false
-            }
-        }
-        WindowIntent::Close => {
-            if let Some(window) = state.active_window() {
-                state.close_window(&window);
-                true
-            } else {
-                false
-            }
-        }
+        WindowIntent::Maximize => with_active_window(state, |s, w| s.toggle_maximize(w)),
+        WindowIntent::Minimize => with_active_window(state, |s, w| s.minimize_window(w)),
+        WindowIntent::Fullscreen => with_active_window(state, |s, w| s.toggle_fullscreen(w)),
+        WindowIntent::Close => with_active_window(state, |s, w| s.close_window(w)),
         WindowIntent::MiddleClick => false,
     }
 }
 
-/// Central dispatch function for all hardware and synthetic input events.
-///
-/// Routes incoming [`InputEvent`] variants from the backend to specialized handlers
-/// for keyboard shortcuts, pointer motion and clicks, touchpad gestures, and multi-touch interactions.
+/// Routes a compositor input event to the matching keyboard, pointer, touch, or touchpad handler.
 pub(crate) fn process_input_event<C: InputContext, I: InputBackend>(
     state: &mut C,
     event: InputEvent<I>,

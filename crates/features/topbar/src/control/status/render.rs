@@ -1,5 +1,3 @@
-//! Layout assembly for the status indicators row
-
 use gtk4::prelude::*;
 use services::system::{get_volume_state, is_vpn_active};
 use ui_kit::icons::get_icon;
@@ -41,6 +39,10 @@ pub fn build_status_row() -> (
     inner_layout.append(&vpn_icon);
     inner_layout.append(&net_container);
     inner_layout.append(&vol_icon);
+
+    let monitor_icon = crate::control::system_monitor::create_monitor_icon();
+    monitor_icon.add_css_class("status-icon");
+    inner_layout.append(&monitor_icon);
 
     let bat_widget = create_battery_w();
     if let Some(ref bat_area) = bat_widget {

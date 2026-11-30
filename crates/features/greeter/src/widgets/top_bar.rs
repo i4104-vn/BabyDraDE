@@ -1,10 +1,8 @@
-//! Greeter top bar: clock/date labels and power action buttons.
-
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Button, Label, Orientation};
+use gtk4::{Align, Button, Label, Orientation};
 
 pub(crate) struct TopBarWidget {
-    pub(crate) container: GtkBox,
+    pub(crate) container: gtk4::Box,
     pub(crate) power_btn: Button,
     pub(crate) reboot_btn: Button,
     pub(crate) suspend_btn: Button,
@@ -26,11 +24,11 @@ fn power_button(icon_name: &str, extra_class: Option<&str>, tooltip_key: &str) -
 }
 
 pub(crate) fn build() -> TopBarWidget {
-    let container = GtkBox::new(Orientation::Horizontal, 0);
+    let container = gtk4::Box::new(Orientation::Horizontal, 0);
     container.add_css_class("top-bar");
     container.set_valign(Align::Start);
 
-    let time_box = GtkBox::new(Orientation::Vertical, 0);
+    let time_box = gtk4::Box::new(Orientation::Vertical, 0);
     time_box.set_halign(Align::Start);
 
     let clock_label = Label::new(None);
@@ -40,7 +38,7 @@ pub(crate) fn build() -> TopBarWidget {
     time_box.append(&clock_label);
     time_box.append(&date_label);
 
-    let actions = GtkBox::new(Orientation::Horizontal, 10);
+    let actions = gtk4::Box::new(Orientation::Horizontal, 10);
     actions.set_halign(Align::End);
     actions.set_hexpand(true);
     actions.set_valign(Align::Center);

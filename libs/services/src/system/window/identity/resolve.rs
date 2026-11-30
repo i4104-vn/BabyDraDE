@@ -1,17 +1,13 @@
-//! Matching window evidence against installed desktop entries.
-
 use super::catalogue::{
     basename, clean_app_id, executable_name, icon_token, normalise, push_unique, short_app_id,
     AppEntry,
 };
+use super::WindowContext;
 
-/// Resolved window identity: an authoritative desktop entry when one could be
-/// identified, plus ordered candidates for icon/theme lookup.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct WindowIdentity {
     pub(crate) name: String,
     pub(crate) candidates: Vec<String>,
-    /// Installed desktop entry that supplied `name`, when one was identified.
     pub(crate) desktop_entry_id: Option<String>,
 }
 
@@ -26,8 +22,6 @@ pub(super) fn find_by_id(entries: &[AppEntry], id: &str) -> Option<AppEntry> {
         .cloned()
 }
 
-/// Fallback only: an exact match on the *whole observed string*, never on a
-/// title suffix. A suffix such as " - URL Handler" can never select an entry.
 fn find_by_observed_text(entries: &[AppEntry], candidate: &str) -> Option<AppEntry> {
     let needle = normalise(candidate);
     if needle.is_empty() {
@@ -42,13 +36,6 @@ fn find_by_observed_text(entries: &[AppEntry], candidate: &str) -> Option<AppEnt
         .cloned()
 }
 
-/// Picks the installed entry whose `Exec` matches the real process executable.
-///
-/// Several entries may share one executable (for example an app and its hidden
-/// URL handler). Observed window data is used to break the tie: an entry whose
-/// desktop id matches the Wayland app id, then a visible entry, then an id that
-/// matches the executable itself. These are data-driven rankings; the returned
-/// entry's `Name` is always copied verbatim.
 pub(crate) fn find_by_executable(
     entries: &[AppEntry],
     executable: &str,
@@ -91,22 +78,13 @@ pub(super) fn entry_identity(entry: &AppEntry) -> WindowIdentity {
     }
 }
 
-/// Pure resolution core, with no title heuristics in the authoritative path.
-///
-/// Evidence, in priority order:
-/// 1. the real process executable matched against installed desktop entries;
-/// 2. the Wayland app id matched against installed desktop entries;
-/// 3. the whole window title matched *exactly* against an installed entry;
-/// 4. the raw app id / title, unchanged, when no entry is installed.
-///
-/// An authoritative entry is never trimmed, re-cased, suffixed or otherwise
-/// rewritten: its installed `Name` is returned exactly as found.
 pub(crate) fn resolve_identity(
     entries: &[AppEntry],
-    app_id: &str,
-    title: &str,
+    context: &WindowContext,
     process_executable: Option<&str>,
 ) -> WindowIdentity {
+    let app_id = context.app_id.as_str();
+    let title = context.title.as_str();
     if let Some(exe) = process_executable {
         if let Some(entry) = find_by_executable(entries, exe, app_id) {
             return entry_identity(&entry);
@@ -134,7 +112,6 @@ pub(crate) fn resolve_identity(
     }
 }
 
-/// First usable executable hint from a list observed on the real process tree.
 pub(crate) fn entry_for_executable_hints(
     entries: &[AppEntry],
     hints: &[String],

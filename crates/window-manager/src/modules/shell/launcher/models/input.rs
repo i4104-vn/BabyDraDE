@@ -1,5 +1,3 @@
-//! Launcher state interaction methods.
-
 use animation::NAVIGATION_DURATION;
 use smithay::utils::{Logical, Point};
 
@@ -22,7 +20,6 @@ impl LauncherState {
             self.visible = true;
             self.dock.open(selected, true);
             self.cache_key = None;
-            // A fresh opening always starts from the plain docked capsule.
             self.search.reset();
             self.search_panel_key = None;
             self.search_backdrop_key = None;
@@ -137,8 +134,6 @@ impl LauncherState {
         if self.dock.hovered == Some(index) {
             return false;
         }
-        // Hover changes only the highlight; it must not retarget `position`,
-        // otherwise the carousel moves and hit-testing starts to chase itself.
         self.dock.set_hover(index);
         true
     }

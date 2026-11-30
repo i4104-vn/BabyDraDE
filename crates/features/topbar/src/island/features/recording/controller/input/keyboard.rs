@@ -1,5 +1,3 @@
-//! Keyboard navigation for the recording popover (uses the shared context).
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -10,6 +8,10 @@ use crate::island::features::recording::service;
 use crate::island::features::recording::ui::RecordingPopover;
 use crate::island::IslandCtx;
 
+/// Builds the recording popover's keyboard controller, handling Escape dismissal.
+///
+/// # Returns
+/// `Stop` for Escape, `Proceed` for every other key.
 pub fn create_keyboard_controller(
     popover_rc: Rc<RefCell<Option<RecordingPopover>>>,
     ctx: IslandCtx,

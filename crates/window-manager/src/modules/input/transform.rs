@@ -5,18 +5,6 @@ use smithay::{
 
 use crate::modules::input::InputContext;
 
-/// Transforms raw hardware absolute input coordinates into logical compositor coordinates,
-/// taking into account screen geometry, orientation, and optional touchscreen override transforms.
-///
-/// # Arguments
-///
-/// * `state` - State providing the current output layout.
-/// * `event` - The absolute input position event providing transformed positions relative to screen mode.
-/// * `touch_override` - Whether to use the auto-rotate touch override (used by touchscreens).
-///
-/// # Returns
-///
-/// Returns `Some(Point<f64, Logical>)` clamped to output geometry bounds, or `None` if no output is attached.
 pub(crate) fn transform_absolute_position<B: InputBackend, T: AbsolutePositionEvent<B>>(
     state: &impl InputContext,
     event: &T,

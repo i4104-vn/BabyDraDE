@@ -7,19 +7,13 @@ use gio::AppInfo;
 use super::desktop_entry::parse_desktop_entry;
 use super::target::{MEDIA_EXTENSIONS, TEXT_EXTENSIONS};
 
-/// How many GLib main-context iterations drain launch side effects; a higher
-/// value only delays the launcher, it does not change which app is used.
 const MAIN_CONTEXT_ITERATIONS: usize = 15;
-/// Files at most this small are treated as text when no handler is configured;
-/// raising it risks opening binary files in the notepad.
 const SMALL_TEXT_FILE_LIMIT: u64 = 10 * 1024 * 1024;
 
-/// Spawns a helper binary with arguments.
 pub(super) fn launch(binary: &str, args: &[&OsStr]) -> bool {
     Command::new(binary).args(args).spawn().is_ok()
 }
 
-/// Launches a URI through GIO's registered default application.
 pub(super) fn launch_uri(uri: &str) -> bool {
     let ok = AppInfo::launch_default_for_uri(uri, None::<&gio::AppLaunchContext>).is_ok();
     if ok {
@@ -33,7 +27,6 @@ pub(super) fn launch_uri(uri: &str) -> bool {
     ok
 }
 
-/// Falls back to BabyDra apps, MIME defaults and desktop entries.
 pub(super) fn fallback_open_file(path: &Path, uri: &str) -> bool {
     let ext = path
         .extension()
@@ -53,14 +46,12 @@ pub(super) fn fallback_open_file(path: &Path, uri: &str) -> bool {
     if open_with_mime_default(path, uri) {
         return true;
     }
-    // Last resort: small files are almost certainly text documents.
     let small = std::fs::metadata(path)
         .map(|m| m.len() < SMALL_TEXT_FILE_LIMIT)
         .unwrap_or(false);
     small && launch("babydra-notepad", &[path.as_os_str()])
 }
 
-/// Queries `xdg-mime` for the default desktop entry and launches it.
 fn open_with_mime_default(path: &Path, uri: &str) -> bool {
     let query = |args: &[&str]| {
         let out = Command::new("xdg-mime").args(args).output().ok()?;
@@ -86,7 +77,6 @@ fn open_with_mime_default(path: &Path, uri: &str) -> bool {
     launch(app, &[path.as_os_str()])
 }
 
-/// Launches the `Exec=` line of an installed desktop entry.
 fn launch_desktop_entry(id: &str, path: &Path, uri: &str) -> bool {
     let dirs = [
         dirs::data_dir().map(|d| d.join("applications")),

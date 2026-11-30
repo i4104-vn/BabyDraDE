@@ -1,11 +1,7 @@
-//! Pure arbitration rules: request purging and winner selection.
-
 use std::time::Instant;
 
 use super::ViewRecord;
 
-/// Purges stale flags and marks live views as requested.
-/// Returns the number of live views (used to show the side brackets).
 pub(crate) fn refresh_requests(views: &[ViewRecord], now: Instant, hovered: bool) -> usize {
     let mut alive_count = 0usize;
     for view in views {
@@ -26,9 +22,6 @@ pub(crate) fn refresh_requests(views: &[ViewRecord], now: Instant, hovered: bool
     alive_count
 }
 
-/// 1. An open popover is never hijacked.
-/// 2. Otherwise the most recent explicit override wins.
-/// 3. Otherwise priority wins, tie-broken by most recent request.
 pub(crate) fn select_winner(views: &[ViewRecord], now: Instant) -> Option<usize> {
     if let Some((index, _)) = views
         .iter()

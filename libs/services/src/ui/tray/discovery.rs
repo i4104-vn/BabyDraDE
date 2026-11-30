@@ -1,10 +1,10 @@
-//! Tray host discovery.
-
 use std::time::Instant;
+
+use crate::system::dbus_menu::discovery::list_bus_names;
 
 use super::items::publish_snapshot;
 use super::watcher::state;
-use super::{DBUS_IFACE, DBUS_NAME, DBUS_PATH, ITEM_IFACE, MAX_PROBES_PER_CYCLE, RESCAN_INTERVAL};
+use super::{ITEM_IFACE, MAX_PROBES_PER_CYCLE, RESCAN_INTERVAL};
 
 pub(super) fn refresh(connection: &gio::DBusConnection) {
     let rescan = state()
@@ -24,9 +24,8 @@ pub(super) fn refresh(connection: &gio::DBusConnection) {
     publish_snapshot(connection);
 }
 
-/// Probes bus names that have not been seen yet for a Status Notifier Item.
 pub(super) fn scan_bus_names(connection: &gio::DBusConnection) {
-    let names = list_names(connection);
+    let names = list_bus_names(connection, 500);
     let mut budget = MAX_PROBES_PER_CYCLE;
 
     for name in names {
@@ -36,7 +35,7 @@ pub(super) fn scan_bus_names(connection: &gio::DBusConnection) {
         let known = state()
             .lock()
             .ok()
-            .is_some_and(|state| state.probed.contains_key(&name));
+            .is_some_and(|state| state.probed.get(&name).is_some_and(|path| path.is_some()));
         if known {
             continue;
         }
@@ -49,31 +48,6 @@ pub(super) fn scan_bus_names(connection: &gio::DBusConnection) {
     }
 }
 
-pub(super) fn list_names(connection: &gio::DBusConnection) -> Vec<String> {
-    let reply = connection
-        .call_sync(
-            Some(DBUS_NAME),
-            DBUS_PATH,
-            DBUS_IFACE,
-            "ListNames",
-            None,
-            None,
-            gio::DBusCallFlags::NONE,
-            500,
-            gio::Cancellable::NONE,
-        )
-        .ok();
-    let Some(reply) = reply else {
-        return Vec::new();
-    };
-
-    let names = reply.child_value(0);
-    (0..names.n_children())
-        .filter_map(|index| names.child_value(index).str().map(str::to_string))
-        .collect()
-}
-
-/// Finds the object path exporting `org.kde.StatusNotifierItem` on `service`.
 pub(super) fn find_sni_path(connection: &gio::DBusConnection, service: &str) -> Option<String> {
     const MAX_NODES: usize = 48;
     const MAX_DEPTH: usize = 6;

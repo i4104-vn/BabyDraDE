@@ -1,4 +1,3 @@
-// Bitmap dimensions are owned by `common::constants::rendering`.
 pub(crate) use common::constants::rendering::{CURSOR_HEIGHT, CURSOR_WIDTH};
 
 pub(crate) const CURSOR_PIXELS: &[u8; (CURSOR_WIDTH as usize) * (CURSOR_HEIGHT as usize)] = &[

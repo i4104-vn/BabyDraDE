@@ -1,12 +1,8 @@
-//! Finished annotation and blur rendering on the canvas.
-
 use crate::modules::shell::screenshot::editor::handle::drawing::{
     draw_pixelated_rect, render_shape,
 };
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState};
 
-/// Renders a blur annotation, mapping canvas-space bounds into pixbuf-space
-/// sampling coordinates so the mosaic always samples the correct region.
 pub(super) fn draw_blur_on_canvas(
     cr: &cairo::Context,
     s: &EditorState,
@@ -32,8 +28,6 @@ pub(super) fn draw_blur_on_canvas(
     let src_y = (y * sy).floor() as i32;
     let src_w = ((x + w) * sx).ceil() as i32 - src_x;
     let src_h = ((y + h) * sy).ceil() as i32 - src_y;
-    // `clamp` panics when min > max; tiny images can make the upper bound
-    // negative or smaller than the minimum mosaic size.
     let src_x = src_x.clamp(0, (bg_w - 2).max(0));
     let src_y = src_y.clamp(0, (bg_h - 2).max(0));
     let src_w = src_w.clamp(2, (bg_w - src_x).max(2));
@@ -42,8 +36,6 @@ pub(super) fn draw_blur_on_canvas(
     draw_pixelated_rect(cr, &s.bg_pixbuf, (src_x, src_y, src_w, src_h), (x, y, w, h));
 }
 
-/// Draws the finished annotations and the right-click highlight. Caller has
-/// already clipped to the crop rectangle when one is active.
 pub(super) fn render_annotations(cr: &cairo::Context, s: &EditorState) {
     for drawing in &s.drawings {
         match drawing {

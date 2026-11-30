@@ -1,7 +1,7 @@
 use gio::glib::Variant;
 use gio::DBusConnection;
 
-use super::super::discovery::variant_string;
+use super::super::parse::extract_string;
 use super::ids::{
     AccessibleRef, A11Y_BUS_PATH, A11Y_BUS_SERVICE, ACCESSIBLE_IFACE, ACTION_IFACE,
     CALL_TIMEOUT_MS, PROPERTIES_IFACE,
@@ -91,8 +91,8 @@ pub(super) fn accessible_children(
     (0..children.n_children())
         .filter_map(|index| {
             let child = children.child_value(index);
-            let bus_name = variant_string(&child.child_value(0))?;
-            let object_path = variant_string(&child.child_value(1))?;
+            let bus_name = extract_string(&child.child_value(0))?;
+            let object_path = extract_string(&child.child_value(1))?;
             Some(AccessibleRef {
                 bus_name,
                 object_path,

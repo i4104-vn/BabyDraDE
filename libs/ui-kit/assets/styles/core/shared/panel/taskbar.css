@@ -75,7 +75,6 @@ popover.taskbar-popover>arrow {
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
-/* === Header === */
 .taskbar-popover-header {
     padding: 4px 8px 6px 8px;
 }
@@ -99,7 +98,6 @@ popover.taskbar-popover>arrow {
     min-height: 1px;
 }
 
-/* === Window Rows === */
 .taskbar-popover-items {
     padding: 0;
 }
@@ -200,7 +198,6 @@ button.taskbar-popover-close-btn:hover {
     opacity: 1.0;
 }
 
-/* === Actions Footer === */
 .taskbar-popover-actions {
     padding-top: 2px;
 }

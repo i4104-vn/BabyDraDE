@@ -1,5 +1,3 @@
-//! Touch interaction with the launcher and switcher overlays.
-
 use smithay::{
     backend::input::TouchSlot,
     utils::{Logical, Point, SERIAL_COUNTER},
@@ -7,31 +5,20 @@ use smithay::{
 
 use crate::modules::input::{InputContext, OverlayTouchState};
 
-/// Checks whether a touch-down occurs on an active overlay (launcher or switcher)
-/// and registers tracking state instead of immediately launching/activating.
+/// Captures a touch contact for the switcher or launcher when either overlay is active.
 pub(super) fn handle_overlay_touch_down<C: InputContext>(
     state: &mut C,
     slot: TouchSlot,
     position: Point<f64, Logical>,
 ) -> bool {
-    if !state.switcher_is_active() && state.launcher_is_visible() {
+    let is_switcher = state.switcher_is_active();
+    if is_switcher || state.launcher_is_visible() {
         *state.overlay_touch_mut() = Some(OverlayTouchState {
             slot,
             start_pos: position,
             last_pos: position,
             has_dragged: false,
-            is_switcher: false,
-        });
-        return true;
-    }
-
-    if state.switcher_is_active() {
-        *state.overlay_touch_mut() = Some(OverlayTouchState {
-            slot,
-            start_pos: position,
-            last_pos: position,
-            has_dragged: false,
-            is_switcher: true,
+            is_switcher,
         });
         return true;
     }
@@ -39,9 +26,7 @@ pub(super) fn handle_overlay_touch_down<C: InputContext>(
     false
 }
 
-/// Routes finger movement to an active overlay drag or hover.
-///
-/// Returns `true` when the event was consumed by an overlay.
+/// Drags the active overlay or updates launcher hover for a captured touch contact.
 pub(super) fn handle_overlay_motion<C: InputContext>(
     state: &mut C,
     slot: TouchSlot,
@@ -75,21 +60,17 @@ pub(super) fn handle_overlay_motion<C: InputContext>(
     false
 }
 
-/// Finishes an overlay drag or handles an overlay tap on touch-up.
-///
-/// Returns `true` when the event was consumed by an overlay.
+/// Commits a tap or drag on the active overlay and releases the captured contact.
 pub(super) fn handle_overlay_up<C: InputContext>(state: &mut C, slot: TouchSlot) -> bool {
     if let Some(touch) = state.overlay_touch_mut().take() {
         if touch.slot == slot {
             if touch.has_dragged {
-                // Drag completed: snap to nearest slot
                 if touch.is_switcher {
                     state.switcher_finish_drag();
                 } else if state.launcher_is_visible() {
                     state.launcher_finish_drag();
                 }
             } else {
-                // Tap gesture: launch app or select window
                 if touch.is_switcher {
                     let serial = SERIAL_COUNTER.next_serial();
                     let slide = state.switcher_slide(common::constants::launcher::PANEL_WIDTH);
@@ -119,9 +100,7 @@ pub(super) fn handle_overlay_up<C: InputContext>(state: &mut C, slot: TouchSlot)
     false
 }
 
-/// Finishes an overlay drag when the contact is cancelled.
-///
-/// Returns `true` when the event was consumed by an overlay.
+/// Abandons a captured overlay touch, finishing a drag without selecting anything.
 pub(super) fn handle_overlay_cancel<C: InputContext>(state: &mut C, slot: TouchSlot) -> bool {
     if let Some(touch) = state.overlay_touch_mut().take() {
         if touch.slot == slot {

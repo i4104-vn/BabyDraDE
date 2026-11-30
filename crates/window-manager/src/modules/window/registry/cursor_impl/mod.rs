@@ -1,5 +1,3 @@
-//! Cursor rendering and icon selection.
-
 pub(crate) mod data;
 
 pub(crate) mod handler;

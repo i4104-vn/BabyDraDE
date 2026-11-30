@@ -5,9 +5,8 @@ use std::rc::Rc;
 use ui_kit::drawing::draw_metric_chart;
 
 pub fn build_sys_monitor(
-    capsule: &gtk4::Box,
+    parent: &gtk4::Widget,
 ) -> (
-    gtk4::Label,
     gtk4::Popover,
     gtk4::DrawingArea,
     gtk4::DrawingArea,
@@ -17,13 +16,6 @@ pub fn build_sys_monitor(
     gtk4::Label,
     gtk4::Label,
 ) {
-    capsule.add_css_class("sys-monitor-box");
-    capsule.set_valign(gtk4::Align::Center);
-
-    let sys_label = gtk4::Label::new(Some("CPU: 0%  RAM: 0%"));
-    sys_label.add_css_class("status-text");
-    capsule.append(&sys_label);
-
     let popover = gtk4::Popover::builder()
         .position(gtk4::PositionType::Bottom)
         .has_arrow(false)
@@ -31,7 +23,7 @@ pub fn build_sys_monitor(
         .css_classes(["sys-monitor-popover", "status-popover"])
         .build();
     popover.set_offset(0, 8);
-    popover.set_parent(capsule);
+    popover.set_parent(parent);
 
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
     popover_box.set_size_request(230, -1);
@@ -88,8 +80,7 @@ pub fn build_sys_monitor(
     popover.set_child(Some(&popover_box));
 
     (
-        sys_label, popover, cpu_chart, ram_chart, gpu_chart, cpu_label, ram_label, ram_detail,
-        gpu_label,
+        popover, cpu_chart, ram_chart, gpu_chart, cpu_label, ram_label, ram_detail, gpu_label,
     )
 }
 

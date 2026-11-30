@@ -16,8 +16,6 @@ use crate::app::state::BabydraState;
 impl SelectionHandler for BabydraState {
     type SelectionUserData = ();
 
-    /// A client copied something. Defer the capture until Smithay has stored
-    /// the source, then keep the data in our own cache.
     fn new_selection(
         &mut self,
         ty: SelectionTarget,
@@ -31,7 +29,6 @@ impl SelectionHandler for BabydraState {
         }
     }
 
-    /// A client is pasting from the compositor-owned selection.
     fn send_selection(
         &mut self,
         ty: SelectionTarget,

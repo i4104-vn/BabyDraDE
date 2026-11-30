@@ -1,10 +1,5 @@
-//! DBus Menu Protocol Implementation (com.canonical.dbusmenu)
-//!
-//! Discovery also falls back to AT-SPI accessibility menus, which are the
-//! only menu source exposed by many Electron and Chromium applications.
-
 mod atspi;
-mod discovery;
+pub(crate) mod discovery;
 mod fetch;
 mod models;
 mod parse;

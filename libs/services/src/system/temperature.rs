@@ -1,16 +1,8 @@
-//! System temperature readings from every source the kernel exposes.
-//!
-//! Thermal zones and hwmon sensors are both collected; on most machines they
-//! describe overlapping hardware, so duplicate readings are dropped.
-
 use std::fs;
 use std::path::Path;
 
 mod categories {
-    //! Categorizes temperature sensors for desktop tooltips.
 
-    /// Sensors that are not meaningful to show in a desktop tooltip (peripheral
-    /// batteries, fan controllers and unnamed hwmon placeholders).
     fn is_ignored(label: &str) -> bool {
         let label = label.to_lowercase();
         label.contains("hidpp")
@@ -20,8 +12,6 @@ mod categories {
             || (label.starts_with("temp") && label.ends_with("input"))
     }
 
-    /// Groups a useful reading into a single category so a CPU with 16 cores does
-    /// not fill the tooltip with duplicates.
     pub(super) fn category(label: &str) -> Option<&'static str> {
         let label = label.to_lowercase();
         if is_ignored(&label) {
@@ -63,24 +53,19 @@ mod categories {
         if label.contains("battery") {
             return Some("Battery");
         }
-        // Wi-Fi/peripheral sensor readings are not useful in a desktop tooltip.
         None
     }
 }
 use categories::category;
 
-/// Maximum number of grouped readings returned; matches the category order
-/// below, so it bounds the tooltip length as categories grow.
 const MAX_IMPORTANT_READINGS: usize = 6;
 
-/// Kernel subsystem that reported a temperature reading.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TemperatureSource {
     Thermal,
     Hwmon,
 }
 
-/// A single temperature sensor reading.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TemperatureReading {
     pub label: String,
@@ -158,10 +143,6 @@ fn hwmon_sensors() -> Vec<TemperatureReading> {
     readings
 }
 
-/// Returns every temperature reading from thermal zones and hwmon.
-///
-/// # Returns
-/// A vector of all deduplicated sensor readings.
 pub fn get_all_temperatures() -> Vec<TemperatureReading> {
     let mut readings = thermal_zones();
     readings.extend(hwmon_sensors());
@@ -174,10 +155,6 @@ pub fn get_all_temperatures() -> Vec<TemperatureReading> {
     readings
 }
 
-/// Returns the most relevant temperature readings (CPU, GPU, SoC, etc.).
-///
-/// # Returns
-/// A filtered vector of important sensor readings.
 pub fn get_important_temperatures() -> Vec<TemperatureReading> {
     let order = ["CPU", "GPU", "SoC", "Storage", "System", "Battery"];
     let mut selected: Vec<(&str, TemperatureReading)> = Vec::new();
@@ -209,10 +186,6 @@ pub fn get_important_temperatures() -> Vec<TemperatureReading> {
         .collect()
 }
 
-/// Reads the CPU temperature from the most representative sensor.
-///
-/// # Returns
-/// The CPU temperature in degrees Celsius, or `None` if unavailable.
 pub fn get_cpu_temperature() -> Option<f32> {
     let readings = get_important_temperatures();
     readings

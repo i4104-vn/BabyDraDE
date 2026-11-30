@@ -1,5 +1,3 @@
-//! Editor window assembly: overlay layout, canvas, and toolbar placement.
-
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
 use std::cell::{Cell, RefCell};
@@ -12,18 +10,41 @@ use crate::modules::shell::screenshot::editor::models::EditorState;
 use crate::modules::shell::screenshot::editor::setup_editor_keys;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
-/// Builds the screenshot editor window: overlay layout, cached canvas and toolbars.
-///
-/// # Arguments
-/// * `app` - GTK application that owns the window.
-/// * `temp_path` - Path to the captured image to annotate.
-///
-/// # Returns
-/// The configured editor window, or a bare window when the image cannot be loaded.
-pub fn build_editor_ui(app: &gtk4::Application, temp_path: &str) -> gtk4::ApplicationWindow {
-    let pixbuf = match gdk_pixbuf::Pixbuf::from_file(temp_path) {
-        Ok(pb) => pb,
-        Err(_) => return gtk4::ApplicationWindow::new(app),
+fn load_pixbuf(
+    temp_path: &str,
+    raw_pixels: Option<(&str, i32, i32)>,
+) -> Option<gdk_pixbuf::Pixbuf> {
+    if let Some((path, width, height)) = raw_pixels {
+        if width > 0 && height > 0 {
+            let expected = (width as usize) * (height as usize) * 4;
+            if let Ok(bytes) = std::fs::read(path) {
+                if bytes.len() == expected {
+                    let _ = std::fs::remove_file(path);
+                    return Some(gdk_pixbuf::Pixbuf::from_mut_slice(
+                        bytes,
+                        gdk_pixbuf::Colorspace::Rgb,
+                        true,
+                        8,
+                        width,
+                        height,
+                        width * 4,
+                    ));
+                }
+            }
+            tracing::warn!("[screenshot] raw preview unusable, falling back to PNG");
+        }
+    }
+    gdk_pixbuf::Pixbuf::from_file(temp_path).ok()
+}
+
+pub fn build_editor_ui(
+    app: &gtk4::Application,
+    temp_path: &str,
+    raw_pixels: Option<(&str, i32, i32)>,
+) -> gtk4::ApplicationWindow {
+    let pixbuf = match load_pixbuf(temp_path, raw_pixels) {
+        Some(pb) => pb,
+        None => return gtk4::ApplicationWindow::new(app),
     };
 
     let state = Rc::new(RefCell::new(EditorState::new(pixbuf)));
@@ -56,7 +77,7 @@ pub fn build_editor_ui(app: &gtk4::Application, temp_path: &str) -> gtk4::Applic
     toolbar_wrapper.set_halign(gtk4::Align::Center);
     toolbar_wrapper.set_valign(gtk4::Align::End);
     toolbar_wrapper.set_margin_bottom(30);
-    toolbar_wrapper.set_visible(false); // Hidden initially
+    toolbar_wrapper.set_visible(false);
 
     let anim_generation = Rc::new(Cell::new(0u64));
 
@@ -84,16 +105,6 @@ pub fn build_editor_ui(app: &gtk4::Application, temp_path: &str) -> gtk4::Applic
     window
 }
 
-/// Creates the drawing area and connects its cached canvas render callback.
-///
-/// # Arguments
-///
-/// * `state` - Shared editor state read by the draw function.
-/// * `overlay` - Container that receives the canvas as its child.
-///
-/// # Returns
-///
-/// The configured drawing area.
 fn setup_canvas(state: &Rc<RefCell<EditorState>>, overlay: &gtk4::Overlay) -> gtk4::DrawingArea {
     let drawing_area = gtk4::DrawingArea::new();
     drawing_area.set_hexpand(true);

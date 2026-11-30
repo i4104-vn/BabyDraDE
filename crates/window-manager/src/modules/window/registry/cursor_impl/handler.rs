@@ -12,10 +12,6 @@ use super::data::{CURSOR_HEIGHT, CURSOR_PIXELS, CURSOR_WIDTH};
 use super::models::{Cursor, LoadedCursor, PRELOADED_ICONS};
 
 impl Cursor {
-    /// Builds the cursor cache from the theme selected in `configs/cursor.toml`.
-    ///
-    /// Individual roles missing from the theme fall back to the built-in
-    /// pixel arrow, so partial themes still work.
     pub(crate) fn new() -> Self {
         let config = services::config::load_cursor_config();
         let mut cache = HashMap::new();
@@ -42,14 +38,13 @@ impl Cursor {
         }
     }
 
-    /// The fallback arrow shipped with the compositor.
     fn builtin_image() -> CursorImage {
         let mut rgba = Vec::with_capacity(CURSOR_PIXELS.len() * 4);
         for &pixel_type in CURSOR_PIXELS {
             let pixel = match pixel_type {
-                1 => [0, 0, 0, 255],       // Black outline
-                2 => [230, 248, 255, 255], // Bright cyan-white body
-                _ => [0, 0, 0, 0],         // Transparent
+                1 => [0, 0, 0, 255],
+                2 => [230, 248, 255, 255],
+                _ => [0, 0, 0, 0],
             };
             rgba.extend_from_slice(&pixel);
         }
@@ -88,8 +83,6 @@ impl Cursor {
         }
     }
 
-    /// Lazily loads roles outside the preloaded set (e.g. a client requesting
-    /// an unusual icon for the first time).
     fn ensure_loaded(&mut self, icon: CursorIcon) {
         if self.cache.contains_key(&icon) {
             return;
@@ -102,7 +95,6 @@ impl Cursor {
         }
     }
 
-    /// Switches the active cursor shape.
     pub(crate) fn set_icon(&mut self, icon: CursorIcon) {
         if self.current == icon {
             return;

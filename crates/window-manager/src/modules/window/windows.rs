@@ -1,26 +1,9 @@
-//! Window layout use cases.
-//!
-//! Geometry is pure domain data expressed with [`crate::shared::types::geometry`]
-//! value types. All protocol side effects (mapping, configuring, focusing)
-//! stay in the compositor adapter.
-
 use crate::shared::types::geometry::{Point, Rectangle, Size};
 
-/// Returns the fallback position for a window with no saved geometry.
 pub(crate) fn default_position() -> Point<i32> {
     Point::from((48, 48))
 }
 
-/// Computes the target rectangle for a maximized window.
-///
-/// # Arguments
-///
-/// * `output` - Output geometry in logical coordinates.
-/// * `non_exclusive` - Area left free by layer-shell surfaces.
-///
-/// # Returns
-///
-/// The rectangle the window should occupy.
 pub(crate) fn maximize_target(
     output: Rectangle<i32>,
     non_exclusive: Rectangle<i32>,
@@ -28,16 +11,6 @@ pub(crate) fn maximize_target(
     Rectangle::new(output.loc + non_exclusive.loc, non_exclusive.size)
 }
 
-/// Computes restore geometry from a saved floating state.
-///
-/// # Arguments
-///
-/// * `saved` - Saved location and size, if any.
-/// * `current_size` - Current window size used as fallback.
-///
-/// # Returns
-///
-/// The location and size to restore.
 pub(crate) fn restore_target(
     saved: Option<(Point<i32>, Size<i32>)>,
     current_size: Size<i32>,

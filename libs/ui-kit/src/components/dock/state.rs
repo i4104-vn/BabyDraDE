@@ -1,5 +1,3 @@
-//! Dock selection, presence and hold-to-repeat state.
-
 use animation::{
     animation_tick, Easing, Tween, FADE_IN_DURATION, FADE_OUT_DURATION, HOVER_DURATION,
     SCROLL_DURATION,
@@ -9,7 +7,6 @@ use std::time::{Duration, Instant};
 
 use super::DockSide;
 
-/// Next dock position, wrapping straight to the first/last entry at a boundary.
 fn step_target(current: f64, delta: f64, count: usize) -> (f64, bool) {
     let raw = current + delta;
     let n = count as f64;
@@ -22,15 +19,11 @@ fn step_target(current: f64, delta: f64, count: usize) -> (f64, bool) {
     }
 }
 
-/// Selection, presence and hold-to-repeat state shared by both docks.
 pub struct DockState {
     pub position: Tween,
-    /// Animated highlight position; follows the hovered or selected icon.
     pub highlight: Tween,
     pub presence: Tween,
     pub selected: Option<usize>,
-    /// Icon currently under the pointer. Kept separate from `position` so
-    /// hovering never moves the carousel and cannot feed back into hit-testing.
     pub hovered: Option<usize>,
     pub closing: bool,
     held_direction: Option<i32>,
@@ -67,8 +60,6 @@ impl DockState {
         self.presence.value()
     }
 
-    /// Animated highlight position. Hovering glides this tween without ever
-    /// moving `position`, so hit-testing and icon layout stay stable.
     pub fn display_position(&self) -> f64 {
         self.highlight.value()
     }
@@ -204,7 +195,6 @@ impl DockState {
         }
     }
 
-    /// Continuous drag by a fractional slot delta (e.g. from touch drag).
     pub fn drag_by(&mut self, count: usize, delta: f64) {
         if count == 0 || self.closing {
             return;
@@ -217,7 +207,6 @@ impl DockState {
         self.highlight.snap_to(next);
     }
 
-    /// Snaps to the nearest slot when a drag gesture finishes.
     pub fn finish_drag(&mut self, count: usize) {
         if count == 0 || self.closing {
             return;
@@ -230,7 +219,6 @@ impl DockState {
             .retarget(nearest, SCROLL_DURATION, Easing::EaseOutCubic);
     }
 
-    /// First key press starts repeat tracking; backend repeats are ignored.
     pub fn key_pressed(&mut self, direction: i32) -> bool {
         if self.closing || self.held_direction == Some(direction) {
             return false;
@@ -271,7 +259,6 @@ impl DockState {
         }
     }
 
-    /// Cache tick for animation frames; `u64::MAX` when all tweens rest.
     pub fn animation_tick(&self) -> u64 {
         animation_tick([&self.presence, &self.position, &self.highlight])
     }

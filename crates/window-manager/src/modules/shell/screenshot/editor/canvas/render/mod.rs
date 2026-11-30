@@ -1,5 +1,3 @@
-//! Canvas rendering assembly: cached background plus live editing overlays.
-
 mod annotations;
 mod cache;
 mod overlays;
@@ -13,7 +11,6 @@ use cache::{blit_cache, refresh_cache};
 use overlays::{draw_crop_border, draw_dimming};
 use preview::render_preview;
 
-/// Draws the cached background plus everything that changes while editing.
 pub(crate) fn draw_editor_canvas(
     cr: &cairo::Context,
     s: &EditorState,
@@ -33,11 +30,9 @@ pub(crate) fn draw_editor_canvas(
 
     let has_clip = s.has_selection && s.crop_w > 5.0 && s.crop_h > 5.0;
 
-    // Live dimming (with the crop hole) and outline — no cache rebuild.
     draw_dimming(cr, s, width, height, has_clip);
     draw_crop_border(cr, s);
 
-    // Finished annotations, clipped to the crop selection when present.
     cr.set_antialias(cairo::Antialias::Best);
     if has_clip {
         if let Err(err) = cr.save() {
@@ -53,7 +48,6 @@ pub(crate) fn draw_editor_canvas(
         return;
     }
 
-    // Live preview of the shape currently being dragged.
     cr.set_antialias(cairo::Antialias::None);
     if has_clip {
         if let Err(err) = cr.save() {

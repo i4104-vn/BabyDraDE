@@ -1,10 +1,12 @@
-pub mod calendar;
-mod render;
-
-use crate::control::control_center::{close_all_panels, WindowSlot};
 use gtk4::glib;
 use gtk4::prelude::*;
 
+use crate::control::control_center::{close_all_panels, WindowSlot};
+
+pub mod calendar;
+mod render;
+
+/// Builds the clock button, starts its time updates and wires calendar panel toggling.
 pub fn create_clock_widget(app: &gtk4::Application, cal_slot: WindowSlot) -> gtk4::Button {
     let (clock_button, clock_label, _red_dot, _bell_box) = render::build_clock_ui();
 
@@ -28,15 +30,11 @@ pub fn create_clock_widget(app: &gtk4::Application, cal_slot: WindowSlot) -> gtk
     let cal_inner = cal_slot;
     clock_button.connect_clicked(move |_| {
         let was_open = cal_inner.borrow().is_some();
-        // Closing all panels first guarantees they never stack on top of each other.
         close_all_panels();
         if was_open {
             return;
         }
         let new_win = calendar::show_calendar_window(&app_c, cal_inner.clone());
-        // The slot is not borrowed at this point (close_all_panels has run), so
-        // update it unconditionally: a silent skip would leave the window
-        // untracked and the next click would open a duplicate.
         *cal_inner.borrow_mut() = Some(new_win);
     });
 

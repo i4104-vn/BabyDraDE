@@ -1,10 +1,3 @@
-//! Narrow ports between the shared window adapter and its consumers.
-//!
-//! The input pipeline depends on these capabilities instead of one god trait,
-//! so each adapter only sees the operations it actually needs. `InputContext`
-//! remains as a compatibility aggregate; new code should depend on the
-//! smallest port that covers its use case.
-
 use std::{collections::HashSet, time::Instant};
 
 use smithay::{
@@ -31,6 +24,7 @@ use smithay::{
 };
 
 use common::{Action, ShortcutTarget};
+use ime::{EngineRegistry, EngineUpdate};
 
 use crate::core::shortcuts::Mods;
 use crate::shared::ports::GesturePolicy;
@@ -39,48 +33,29 @@ use crate::modules::window::interaction::{
     MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
 };
 
-/// Toolkit-neutral editing operations exposed by a search query.
-///
-/// The input layer edits text through this port instead of importing the
-/// Granularity of a caret movement step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CaretUnit {
-    /// Move by a single character.
     Character,
-    /// Move by a word boundary.
     Word,
 }
 
-/// Whether a caret movement keeps or clears the current selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CaretSelection {
-    /// Move the caret and drop the selection.
     Move,
-    /// Extend the selection to the new caret position.
     Extend,
 }
 
-/// launcher's concrete query model, keeping the dependency one-way.
 pub(crate) trait QueryText {
-    /// Inserts text at the caret, replacing the current selection.
     fn insert(&mut self, text: &str);
-    /// Deletes the selection or the character before the caret.
     fn backspace(&mut self);
-    /// Deletes the selection or the character after the caret.
     fn delete(&mut self);
-    /// Deletes from the previous word boundary up to the caret.
     fn delete_word(&mut self);
-    /// Moves the caret, optionally by words and optionally extending selection.
     fn move_caret(&mut self, direction: i32, unit: CaretUnit, selection: CaretSelection);
-    /// Moves the caret to the start of the query.
     fn home(&mut self, extend: bool);
-    /// Moves the caret to the end of the query.
     fn end(&mut self, extend: bool);
-    /// Selects the whole query.
     fn select_all(&mut self);
 }
 
-/// Window collection and lifecycle control.
 pub(crate) trait WindowControl {
     fn space(&self) -> &Space<Window>;
     fn space_mut(&mut self) -> &mut Space<Window>;
@@ -96,11 +71,9 @@ pub(crate) trait WindowControl {
     fn minimize_window(&mut self, window: &Window);
     fn toggle_maximize(&mut self, window: &Window);
     fn toggle_fullscreen(&mut self, window: &Window);
-    /// Focuses and raises a window on the seat, using a fresh serial.
     fn focus_window(&mut self, window: Window, serial: smithay::utils::Serial);
 }
 
-/// Pure queries about what lies under a pointer position.
 pub(crate) trait HitTestQuery {
     fn window_under(&self, point: Point<f64, Logical>) -> Option<(Window, Point<i32, Logical>)>;
     fn window_border_under(
@@ -119,7 +92,6 @@ pub(crate) trait HitTestQuery {
     fn saved_window_size(&self, window: &Window) -> Option<Size<i32, Logical>>;
 }
 
-/// In-progress interaction buffers owned by the input pipeline.
 pub(crate) trait InteractionBuffer {
     fn move_state_mut(&mut self) -> &mut Option<MoveState>;
     fn resize_state_mut(&mut self) -> &mut Option<ResizeState>;
@@ -136,13 +108,10 @@ pub(crate) trait InteractionBuffer {
     fn pointer_location(&self) -> Point<f64, Logical>;
     fn set_pointer_location(&mut self, position: Point<f64, Logical>);
     fn set_cursor_visible(&mut self, visible: bool);
-    /// Touch rotation currently applied by the auto-rotate sensor.
     fn touch_transform(&self) -> Option<smithay::utils::Transform>;
-    /// Records the touch rotation used by the next absolute input event.
     fn set_touch_transform(&mut self, transform: Option<smithay::utils::Transform>);
 }
 
-/// Configuration lookups and system-wide actions triggered by input.
 pub(crate) trait SystemActions {
     fn gesture_config(&self) -> &GesturePolicy;
     fn touchpad_natural_scroll(&self) -> bool;
@@ -157,7 +126,6 @@ pub(crate) trait SystemActions {
     fn trigger_screenshot(&self);
 }
 
-/// Shell overlays (launcher, search and Alt+Tab switcher) driven by input.
 pub(crate) trait OverlayBridge {
     fn launcher_is_visible(&self) -> bool;
     fn launcher_arrow_pressed(&mut self, direction: i32) -> bool;
@@ -175,7 +143,6 @@ pub(crate) trait OverlayBridge {
     fn launcher_scroll_by(&mut self, slots: f64);
 
     fn launcher_search_is_active(&self) -> bool;
-    /// Neutral editing handle; no shell-specific type crosses this boundary.
     fn launcher_search_text_mut(&mut self) -> &mut dyn QueryText;
     fn launcher_search_move(&mut self, delta: i32);
     fn launcher_search_escape(&mut self) -> bool;
@@ -198,7 +165,6 @@ pub(crate) trait OverlayBridge {
     fn switcher_selected_window(&self) -> Option<Window>;
 }
 
-/// Seat dispatch: forwards backend events to Smithay with concrete seat data.
 pub(crate) trait SeatSink {
     fn has_keyboard(&self) -> bool;
     fn keyboard_modifiers(&self) -> ModifiersState;
@@ -244,9 +210,12 @@ pub(crate) trait SeatSink {
     fn gesture_pinch_end(&mut self, event: &GesturePinchEndEvent);
     fn gesture_hold_begin(&mut self, event: &GestureHoldBeginEvent);
     fn gesture_hold_end(&mut self, event: &GestureHoldEndEvent);
+    fn ime_mut(&mut self) -> &mut EngineRegistry;
+    fn has_active_text_input(&self) -> bool;
+    fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;
+    fn toggle_ime_language(&mut self);
 }
 
-/// Aggregate of every input-facing port, retained for existing callers.
 pub(crate) trait InputContext:
     WindowControl + HitTestQuery + InteractionBuffer + SystemActions + OverlayBridge + SeatSink
 {

@@ -1,5 +1,3 @@
-//! System Network (Wi-Fi and Ethernet) status feature for the Dynamic Island.
-
 pub mod service;
 
 use std::cell::RefCell;

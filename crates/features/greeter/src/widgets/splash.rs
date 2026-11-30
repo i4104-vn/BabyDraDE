@@ -1,22 +1,20 @@
-//! Greeter splash screen: logo, title and loading spinner.
-
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Label, Orientation, Spinner};
+use gtk4::{Align, Label, Orientation, Spinner};
 
 pub(crate) struct SplashWidget {
-    pub(crate) container: GtkBox,
+    pub(crate) container: gtk4::Box,
 }
 
 pub(crate) fn build() -> SplashWidget {
-    let container = GtkBox::new(Orientation::Vertical, 16);
+    let container = gtk4::Box::new(Orientation::Vertical, 16);
     container.set_valign(Align::Center);
     container.set_halign(Align::Center);
     container.add_css_class("splash-box");
 
-    let content = GtkBox::new(Orientation::Vertical, 12);
+    let content = gtk4::Box::new(Orientation::Vertical, 12);
     content.set_halign(Align::Center);
 
-    let logo_wrapper = GtkBox::new(Orientation::Vertical, 0);
+    let logo_wrapper = gtk4::Box::new(Orientation::Vertical, 0);
     logo_wrapper.add_css_class("splash-logo-wrapper");
     logo_wrapper.set_halign(Align::Center);
     logo_wrapper.append(&ui_kit::icons::get_logo_png(110));

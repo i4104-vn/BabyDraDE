@@ -7,6 +7,7 @@ use crate::app::state::BabydraState;
 use crate::modules::shell::switcher::models::{step_target, AltTabEntry, AltTabSwitcher};
 
 impl BabydraState {
+    /// Opens the switcher or advances its selection, pruning windows that no longer exist.
     pub(crate) fn cycle_alt_tab(&mut self, backwards: bool) {
         if self
             .overlays
@@ -58,18 +59,11 @@ impl BabydraState {
             switcher.selected_index = next.rem_euclid(switcher.entries.len() as i64) as usize;
 
             if entries_changed {
-                // The entry list changed (a window opened or closed): snap the
-                // scroll position so it cannot land on an item that is gone.
                 switcher.scroll.snap_to(switcher.selected_index as f64);
                 switcher.highlight.snap_to(switcher.selected_index as f64);
             } else {
-                // Accumulate onto the target instead of the current position,
-                // so repeated Tab presses do not jump back to the previous step.
                 let (target, wrapped) =
                     step_target(switcher.scroll.target(), direction, switcher.entries.len());
-                // While Tab is held the backend sends repeated presses. Use a
-                // short linear step so the dock glides continuously instead of
-                // restarting a long easing curve and jumping at the end.
                 let rapid = switcher
                     .last_step
                     .is_some_and(|last| last.elapsed() < Duration::from_millis(150));
@@ -96,7 +90,6 @@ impl BabydraState {
             return;
         }
 
-        // The launcher is an overlay too; it must not sit above the switcher.
         if self.overlays.launcher.is_visible() {
             self.overlays.launcher.toggle();
         }
@@ -109,8 +102,6 @@ impl BabydraState {
             .filter(|w| !crate::modules::window::ops::is_window_exiting(w))
             .filter_map(|window| {
                 let metadata = crate::modules::window::metadata::get(window)?;
-                // Use the window's real client pid so the switcher label and icon
-                // come from the same installed entry as the topbar.
                 let process_id = window
                     .toplevel()
                     .and_then(|toplevel| {
@@ -138,11 +129,6 @@ impl BabydraState {
                     app_name
                 };
 
-                // Resolve the icon eagerly here (on the event-loop thread, before any
-                // rendering happens) so the render path never has to call into GTK/GIO.
-                // Wrapped in catch_unwind so a GTK/GIO panic inside icon resolution
-                // cannot take down the whole compositor — the switcher simply falls
-                // back to a coloured badge when the icon is unavailable.
                 let icon_pixbuf =
                     std::panic::catch_unwind(|| ui_kit::get_app_icon_pixbuf_any(&icon_app_id, 32))
                         .inspect_err(|_| {

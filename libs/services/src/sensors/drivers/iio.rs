@@ -1,24 +1,12 @@
-//! Raw Linux IIO sysfs accelerometer driver.
-//!
-//! Supports `_raw` + `_scale` (per-axis or shared) as well as processed `_input`
-//! attributes, applies `in_accel_mount_matrix` / `mount_matrix` when exposed by
-//! the kernel, prefers display/lid sensors over base sensors on dual-accel
-//! convertibles, and normalizes 3-axis readings so flat detection is
-//! unit-independent.
-
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use crate::sensors::{Gravity, RotationDriver};
 
-/// Sysfs roots that may expose IIO accelerometer devices.
 const IIO_ROOTS: [&str; 2] = ["/sys/bus/iio/devices", "/sys/class/iio"];
-/// Standard gravity in m/s², used to normalize scaled `_raw` samples.
 const EARTH_GRAVITY: f64 = 9.80665;
-/// Row-major identity matrix used when the device exposes no mount matrix.
 const IDENTITY_MATRIX: [f64; 9] = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
 
-/// Reads a numeric sysfs attribute.
 fn read_number(path: &Path) -> Option<f64> {
     std::fs::read_to_string(path)
         .ok()?
@@ -27,7 +15,6 @@ fn read_number(path: &Path) -> Option<f64> {
         .ok()
 }
 
-/// Reads a trimmed string sysfs attribute.
 fn read_text(path: &Path) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     let trimmed = text.trim();
@@ -38,7 +25,6 @@ fn read_text(path: &Path) -> Option<String> {
     }
 }
 
-/// Resolves the scale for a single axis, falling back to the shared scale or 1.0.
 fn read_axis_scale(path: &Path, axis: &str) -> (f64, bool) {
     let specific = format!("in_accel_{axis}_scale");
     if let Some(scale) = read_number(&path.join(specific)) {
@@ -50,7 +36,6 @@ fn read_axis_scale(path: &Path, axis: &str) -> (f64, bool) {
     (1.0, false)
 }
 
-/// Parses a 3x3 IIO mount matrix (`a, b, c; d, e, f; g, h, i`).
 fn parse_mount_matrix(raw: &str) -> Option<[f64; 9]> {
     let values: Vec<f64> = raw
         .split([';', ','])
@@ -62,7 +47,6 @@ fn parse_mount_matrix(raw: &str) -> Option<[f64; 9]> {
     values.try_into().ok()
 }
 
-/// Reads `in_accel_mount_matrix` or `mount_matrix` if present, else identity.
 fn read_mount_matrix(path: &Path) -> [f64; 9] {
     ["in_accel_mount_matrix", "mount_matrix"]
         .iter()
@@ -71,7 +55,6 @@ fn read_mount_matrix(path: &Path) -> [f64; 9] {
         .unwrap_or(IDENTITY_MATRIX)
 }
 
-/// Applies a row-major 3x3 mount matrix to a 3-axis acceleration vector.
 fn apply_matrix(m: &[f64; 9], x: f64, y: f64, z: f64) -> (f64, f64, f64) {
     (
         m[0] * x + m[1] * y + m[2] * z,
@@ -95,7 +78,6 @@ impl ChannelMode {
     }
 }
 
-/// Scores an IIO device so display/lid sensors beat base sensors.
 fn device_priority(path: &Path) -> u8 {
     let loc = read_text(&path.join("location")).or_else(|| read_text(&path.join("label")));
     match loc.as_deref() {
@@ -105,7 +87,6 @@ fn device_priority(path: &Path) -> u8 {
     }
 }
 
-/// Inspects a candidate IIO directory and builds a driver if usable.
 fn inspect_device(path: &Path) -> Option<(u8, IioDriver)> {
     let mode = if path.join("in_accel_x_raw").is_file() && path.join("in_accel_y_raw").is_file() {
         ChannelMode::Raw
@@ -158,10 +139,6 @@ pub(crate) struct IioDriver {
 }
 
 impl IioDriver {
-    /// Finds the best sysfs device exposing an accelerometer.
-    ///
-    /// # Returns
-    /// A boxed driver, or `None` when no usable IIO device is present.
     pub(crate) fn probe() -> Option<Box<dyn RotationDriver>> {
         let mut seen = HashSet::new();
         let mut best: Option<(u8, IioDriver)> = None;

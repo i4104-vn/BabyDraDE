@@ -1,6 +1,3 @@
-//! Tests for switcher navigation wrapping.
-
-#[allow(unused_imports)]
 use super::step_target;
 
 #[test]

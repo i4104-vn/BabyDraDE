@@ -1,5 +1,3 @@
-//! Dynamic Island capsule: 150 ms arbitration engine + live features.
-
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -7,9 +5,9 @@ use std::time::Duration;
 
 use crate::island::engine::IslandEngine;
 
+#[derive(Clone)]
 pub struct IslandCapsule {
     root: gtk4::Box,
-    /// Keeps the engine alive for click and tick callbacks registered in `new`.
     _engine: Rc<RefCell<IslandEngine>>,
 }
 
@@ -36,10 +34,6 @@ impl IslandCapsule {
         }
 
         let tick_engine = engine.clone();
-        // Arbitration is also requested immediately by listeners, shortcuts
-        // and IPC (`IslandCtx::tick`). This timer only covers time-based
-        // visibility and progress text, so 250 ms keeps it smooth without
-        // ticking every feature seven times a second.
         glib::timeout_add_local(Duration::from_millis(250), move || {
             let rc = tick_engine.clone();
             rc.borrow_mut().tick(&rc);
@@ -55,6 +49,10 @@ impl IslandCapsule {
 
     pub fn widget(&self) -> &gtk4::Box {
         &self.root
+    }
+
+    pub fn is_open(&self) -> bool {
+        self._engine.borrow().displayed.is_some()
     }
 }
 

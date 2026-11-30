@@ -1,5 +1,3 @@
-//! Pointer motion handling for relative and absolute pointing devices.
-
 use smithay::{
     backend::input::{AbsolutePositionEvent, InputBackend, PointerMotionEvent},
     input::pointer::MotionEvent,
@@ -21,7 +19,6 @@ fn update_overlay_hover<C: InputContext>(state: &mut C, position: Point<f64, Log
     state.switcher_set_hover(index);
 }
 
-/// Handles relative pointer motion events (such as mice and touchpad cursor movements).
 pub(crate) fn handle_pointer_motion<B: InputBackend, P: PointerMotionEvent<B>>(
     state: &mut impl InputContext,
     event: P,
@@ -64,7 +61,6 @@ pub(crate) fn handle_pointer_motion<B: InputBackend, P: PointerMotionEvent<B>>(
     state.pointer_frame();
 }
 
-/// Handles absolute pointer motion events (such as drawing tablets or virtual VM pointers).
 pub(crate) fn handle_absolute_motion<B: InputBackend, P: AbsolutePositionEvent<B>>(
     state: &mut impl InputContext,
     event: P,

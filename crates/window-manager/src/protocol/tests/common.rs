@@ -1,5 +1,3 @@
-//! Shared fixtures for the protocol tests.
-
 use common::protocol::{BusError, Control, Envelope, Kind, MessageId, PeerId, Target};
 
 use crate::protocol::Router;

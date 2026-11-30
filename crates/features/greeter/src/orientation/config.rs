@@ -1,16 +1,10 @@
-//! Locates and loads the display configuration for the greeter session.
-
+use services::config::{load_display_config_from, models::DisplayConfig};
 use std::{
     path::{Path, PathBuf},
     time::SystemTime,
 };
 
-use services::config::{load_display_config_from, models::DisplayConfig};
-
-/// Locates the most recently modified readable display config.
-///
-/// The greeter's home is usually `/`, so the last logged-in user's config is
-/// preferred, with any user under `/home` as a fallback.
+/// Finds the most recently modified readable display configuration across user homes.
 pub(super) fn find_config() -> Option<PathBuf> {
     let mut candidates = Vec::new();
     if let Some(user) = crate::widgets::get_last_user() {
@@ -52,12 +46,10 @@ pub(super) fn find_config() -> Option<PathBuf> {
     })
 }
 
-/// Loads the display config from a resolved path.
 pub(super) fn load_config(path: &Path) -> DisplayConfig {
     load_display_config_from(path)
 }
 
-/// Returns true for names that are safe to match in the passwd database.
 fn valid_username(user: &str) -> bool {
     !user.is_empty()
         && user
@@ -65,7 +57,6 @@ fn valid_username(user: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-/// Resolves a user's home directory from passwd content.
 pub(super) fn user_home(user: &str, passwd: &str) -> Option<PathBuf> {
     for line in passwd.lines() {
         let fields: Vec<&str> = line.split(':').collect();

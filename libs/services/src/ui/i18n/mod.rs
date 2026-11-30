@@ -1,15 +1,12 @@
-//! Internationalization (i18n) support library for the BabyDra workspace.
-//! Provides locale management, translations, and string formatting utilities
-//! for English ("en") and Vietnamese ("vi") locales using service-specific JSON configurations.
-
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
-use std::collections::HashMap;
 
-mod locales;
-use locales::{load_en_map, load_vi_map};
+use std::collections::HashMap;
 use std::sync::{mpsc, OnceLock, RwLock};
 
-/// Resolves the locale config file path (~/.babydra/locale.conf or fallback ~/.config/locale.conf).
+use self::locales::{load_en_map, load_vi_map};
+
+mod locales;
+
 pub fn get_locale_config_path() -> std::path::PathBuf {
     let babydra_file = crate::config::get_babydra_dir().join("locale.conf");
     if babydra_file.exists() {
@@ -24,7 +21,6 @@ pub fn get_locale_config_path() -> std::path::PathBuf {
     babydra_file
 }
 
-/// Returns the default system locale determined from ~/.babydra/locale.conf, ~/.config/locale.conf or `LANG` environment variable.
 fn default_locale() -> String {
     let locale_file = get_locale_config_path();
     if let Ok(content) = std::fs::read_to_string(&locale_file) {
@@ -59,19 +55,11 @@ static CURRENT_LOCALE: OnceLock<RwLock<String>> = OnceLock::new();
 static EN_MAP: OnceLock<HashMap<String, String>> = OnceLock::new();
 static VI_MAP: OnceLock<HashMap<String, String>> = OnceLock::new();
 
-/// Retrieves the current active system locale ("vi" or "en").
-///
-/// A poisoned lock is treated as non-fatal: a warning is logged and the
-/// default locale is returned so translation never crashes the UI.
-///
-/// # Returns
-/// The active locale code (`"vi"` or `"en"`).
 pub fn get_locale() -> String {
     let lock = CURRENT_LOCALE.get_or_init(|| RwLock::new(default_locale()));
     read_locale(lock)
 }
 
-/// Reads a locale lock, falling back to the default locale if it is poisoned.
 fn read_locale(lock: &RwLock<String>) -> String {
     match lock.read() {
         Ok(guard) => guard.clone(),
@@ -82,11 +70,7 @@ fn read_locale(lock: &RwLock<String>) -> String {
     }
 }
 
-/// Sets the current active system locale.
-///
-/// Only `"en"` and `"vi"` are accepted; unsupported values are ignored rather
-/// than silently selecting Vietnamese. A poisoned lock is also ignored so a
-/// translation helper cannot crash the UI.
+/// Updates the in-process locale for a supported language code.
 pub fn set_locale(locale: &str) {
     let normalized = match locale {
         "en" => "en",
@@ -103,12 +87,7 @@ pub fn set_locale(locale: &str) {
     }
 }
 
-/// Persists the locale to `~/.babydra/locale.conf` and `~/.config/locale.conf`.
-///
-/// Process-wide environment variables are intentionally left untouched: a
-/// library must not mutate `LANG`/`LANGUAGE` for unrelated crates. Applications
-/// that need a different process locale should set it at startup.
-///
+/// Applies and writes the locale choice to both config locations.
 pub fn persist_locale(locale: &str) {
     let normalized = if locale == "en" { "en" } else { "vi" };
     let lang_str = if normalized == "vi" {
@@ -132,8 +111,7 @@ pub fn persist_locale(locale: &str) {
     }
 }
 
-/// Watch ~/.babydra/locale.conf (and fallback) and send changed locale values to the caller.
-/// UI crates can bridge this receiver onto their own event loop.
+/// Watches the locale file and reports language changes on a channel.
 pub fn watch_locale_changes() -> mpsc::Receiver<String> {
     let (tx, rx) = mpsc::channel();
     let path = get_locale_config_path();
@@ -175,8 +153,7 @@ pub fn watch_locale_changes() -> mpsc::Receiver<String> {
     rx
 }
 
-/// Translates a given key into the current active locale's string.
-/// If the key is not found, returns the key itself.
+/// Translates a key using the active locale, returning the key when missing.
 pub fn trans(key: &str) -> String {
     let locale = get_locale();
     let map = match locale.as_str() {

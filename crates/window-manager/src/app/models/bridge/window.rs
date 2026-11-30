@@ -1,5 +1,3 @@
-//! Window-related port implementations for `BabydraState`.
-
 use std::{collections::HashSet, time::Instant};
 
 use common::Action;
@@ -114,7 +112,6 @@ impl HitTestQuery for BabydraState {
     }
 
     fn saved_window_size(&self, window: &Window) -> Option<Size<i32, Logical>> {
-        // A poisoned lock keeps the last known geometry rather than crashing.
         lock_window_state(window).saved_size
     }
 }

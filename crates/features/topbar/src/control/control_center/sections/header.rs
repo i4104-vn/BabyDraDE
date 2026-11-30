@@ -1,12 +1,9 @@
-//! Control Center Header Row UI
-
 use gtk4::prelude::*;
 use services::i18n::trans;
-use ui_kit::components::create_icon_button;
+use ui_kit::components::{create_icon_button, IconButtonContext};
 use ui_kit::icons::get_icon;
 use ui_kit::theme::{is_dark_mode, set_dark_mode};
 
-/// Launches settings application.
 fn launch_settings_app() {
     std::thread::spawn(|| {
         if std::process::Command::new("babydra-settings")
@@ -32,7 +29,6 @@ fn launch_settings_app() {
     });
 }
 
-/// Creates a new header row for Control Center.
 pub fn create_header_row() -> gtk4::Box {
     let header_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     header_box.set_hexpand(true);
@@ -49,14 +45,13 @@ pub fn create_header_row() -> gtk4::Box {
     let theme_icon_name = if is_dark { "dark-mode" } else { "brightness" };
     let theme_tooltip = trans("control.dark_mode").replace('\n', " ");
 
-    // Theme toggle button
-    let theme_btn = create_icon_button(
-        theme_icon_name,
-        16,
-        &["circle-btn"],
-        Some(&theme_tooltip),
-        || {},
-    );
+    let theme_btn = create_icon_button(IconButtonContext {
+        icon_name: theme_icon_name,
+        size: 16,
+        classes: &["circle-btn"],
+        tooltip: Some(&theme_tooltip),
+        on_click: || {},
+    });
     let theme_btn_click = theme_btn.clone();
     theme_btn.connect_clicked(move |_| {
         let new_mode = !is_dark_mode();
@@ -66,15 +61,15 @@ pub fn create_header_row() -> gtk4::Box {
         theme_btn_click.set_child(Some(&new_icon));
     });
 
-    let settings_btn = create_icon_button(
-        "settings",
-        16,
-        &["circle-btn"],
-        Some(&trans("control.settings")),
-        || {
+    let settings_btn = create_icon_button(IconButtonContext {
+        icon_name: "settings",
+        size: 16,
+        classes: &["circle-btn"],
+        tooltip: Some(&trans("control.settings")),
+        on_click: || {
             launch_settings_app();
         },
-    );
+    });
 
     btn_box.append(&theme_btn);
     btn_box.append(&settings_btn);

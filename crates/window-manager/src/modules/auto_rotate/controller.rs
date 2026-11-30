@@ -1,9 +1,3 @@
-//! Rotation controller: reads the shared sensor service and applies transforms.
-//!
-//! The controller is independent of the compositor state and of any concrete
-//! driver. It reads through [`RotationDriver`] and writes through
-//! [`RotationTarget`], which keeps the physics and business rules testable.
-
 use std::time::Duration;
 
 use services::sensors::rotation::{RotationDriver, RotationTracker};
@@ -20,7 +14,6 @@ pub(crate) struct AutoRotate<R: RotationDriver> {
 }
 
 impl<R: RotationDriver> AutoRotate<R> {
-    /// Creates a controller around a driver source.
     pub(crate) fn new(source: R) -> Self {
         Self {
             source,
@@ -29,20 +22,15 @@ impl<R: RotationDriver> AutoRotate<R> {
         }
     }
 
-    /// Name of the driver currently producing readings.
     pub(crate) fn driver_name(&self) -> &str {
         self.source.name()
     }
 
-    /// Interval at which this controller should be polled.
     pub(crate) fn poll_interval(&self) -> Duration {
         self.source.poll_interval()
     }
 
-    /// Reads the sensor once and applies a rotation when the reading is stable.
-    ///
-    /// # Arguments
-    /// * `target` - Output state the transforms are applied to.
+    /// Reads the sensor and, after stable readings, applies rotated transforms to all outputs.
     pub(crate) fn poll(&mut self, target: &mut impl RotationTarget) {
         let Some(gravity) = self.source.read() else {
             return;

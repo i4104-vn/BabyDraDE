@@ -1,5 +1,3 @@
-//! Drawing tool and shape button wiring for the editor toolbar.
-
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -9,16 +7,6 @@ use crate::modules::shell::screenshot::editor::popovers::shape::{
     create_shape_popover, is_shape_tool,
 };
 
-/// Wires the drawing tool buttons and the shared shapes button.
-///
-/// # Arguments
-///
-/// * `state` - Shared editor state holding the active tool.
-/// * `pen` - Pen button.
-/// * `shape` - Shared shapes button.
-/// * `blur` - Blur button.
-/// * `eraser` - Eraser button.
-/// * `tool_buttons` - All tool buttons whose selection state is reset.
 pub(super) fn wire(
     state: &Rc<RefCell<EditorState>>,
     pen: &gtk4::Button,

@@ -1,5 +1,3 @@
-//! Compositor render elements for the launcher and search overlay.
-
 use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
     utils::{Scale, Transform},
@@ -10,9 +8,9 @@ use super::LauncherState;
 use crate::modules::render::buffer::render_pixels;
 use crate::modules::render::CustomRenderElements;
 use crate::modules::shell::launcher::backdrop::{
-    buffer_damage, physical_region, render_backdrop_pixels,
+    buffer_damage, physical_region, render_backdrop, BackdropContext,
 };
-use crate::modules::shell::launcher::render::draw_scene;
+use crate::modules::shell::launcher::render::{draw_scene, DockSceneContext};
 use crate::modules::shell::launcher::search::buffer::panel_region;
 use crate::modules::shell::launcher::search::layout::SearchLayout;
 use crate::modules::shell::launcher::{BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO};
@@ -34,8 +32,6 @@ impl LauncherState {
             return Vec::new();
         }
 
-        // GTK may have edited the buffer since the last frame. Reconcile once
-        // here so results/animations stay in step with what the user typed.
         let apps = &self.apps;
         self.search.sync(apps);
 
@@ -44,9 +40,6 @@ impl LauncherState {
         let logical_h = (screen_h as f64 / scale.y).max(1.0);
         self.center_y = logical_h / 2.0;
 
-        // The search overlay fades the docked capsule out in place as it flies
-        // in, and fades it back in on the way out. Both sides share the same
-        // clock-driven tweens, so the crossfade cannot drop frames.
         let search_presence = self.search.presence();
         let search_tick = self.search.animation_tick();
         let dock_tick = self.dock.animation_tick();
@@ -85,14 +78,16 @@ impl LauncherState {
                 render_pixels(region.2, region.3, scale, (region.0, region.1), |ctx| {
                     draw_scene(
                         ctx,
-                        apps,
-                        &panel,
-                        position,
-                        highlight_position,
-                        selected,
-                        logical_w,
-                        dock_presence,
-                        slide_x,
+                        &DockSceneContext {
+                            apps,
+                            panel: &panel,
+                            position,
+                            highlight_position,
+                            selected,
+                            logical_w,
+                            presence: dock_presence,
+                            slide_x,
+                        },
                     )
                 })
             {
@@ -105,8 +100,6 @@ impl LauncherState {
                         dst.copy_from_slice(&pixels);
                         Ok(buffer_damage(region.2, region.3))
                     });
-                    // Only remember pixels that actually reached the buffer;
-                    // otherwise a stale/blank frame would be cached as valid.
                     if uploaded.is_ok() {
                         self.cache_key = Some(key);
                     }
@@ -130,9 +123,14 @@ impl LauncherState {
             || self.backdrop_size != Some(backdrop_size)
             || self.backdrop_cache_key != Some(backdrop_key)
         {
-            if let Some(pixels) =
-                render_backdrop_pixels(backdrop_w, screen_h, scale, gradient_w, dock_presence)
-            {
+            if let Some(pixels) = render_backdrop(&BackdropContext {
+                width: backdrop_w,
+                height: screen_h,
+                scale,
+                gradient_w,
+                presence: dock_presence,
+                gradient_from_right: false,
+            }) {
                 let mut buffer = MemoryRenderBuffer::new(
                     Fourcc::Argb8888,
                     backdrop_size,

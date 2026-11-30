@@ -1,14 +1,7 @@
-//! Pure shortcut rule models.
-//!
-//! These are framework-free value types: they know nothing about config files,
-//! processes or the event loop. Keysym identifiers come from the framework-free
-//! keysyms table in `shared::types`.
-
 use serde::{Deserialize, Serialize};
 
 use crate::core::shortcuts::parser::{parse_modifiers, to_keysym};
 
-/// One configured global shortcut: a key combo and the command it runs.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Shortcut {
     pub(crate) id: usize,
@@ -19,7 +12,6 @@ pub(crate) struct Shortcut {
     pub(crate) enabled: bool,
 }
 
-/// Modifier mask required for a shortcut to match a key press.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub(crate) struct Mods {
     pub(crate) shift: bool,
@@ -28,7 +20,6 @@ pub(crate) struct Mods {
     pub(crate) win: bool,
 }
 
-/// A shortcut parsed into a keysym and its required modifier mask.
 #[derive(Clone, Debug)]
 pub(crate) struct ResolvedShortcut {
     pub(crate) mods: Mods,
@@ -37,15 +28,6 @@ pub(crate) struct ResolvedShortcut {
 }
 
 impl ResolvedShortcut {
-    /// Parses a configured shortcut into a comparable keysym and modifier mask.
-    ///
-    /// # Arguments
-    ///
-    /// * `shortcut` - Raw configuration entry.
-    ///
-    /// # Returns
-    ///
-    /// `None` when the entry is disabled or its combo cannot be parsed.
     pub(crate) fn resolve(shortcut: &Shortcut) -> Option<Self> {
         if !shortcut.enabled {
             return None;

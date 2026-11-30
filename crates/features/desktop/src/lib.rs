@@ -1,12 +1,11 @@
-//! Desktop Shell Window (Wayland Layer::Background)
-
 pub mod bridge;
 pub mod grid;
 pub mod wallpaper;
 
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, Overlay};
-use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
+use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
 use crate::wallpaper::WallpaperFreeze;
 
@@ -17,16 +16,22 @@ pub fn build_desktop_window(app: &Application) -> (ApplicationWindow, WallpaperF
         .decorated(false)
         .build();
 
-    // Layer Shell: Layer::Background, anchor to all edges
-    window.init_layer_shell();
-    window.set_layer(Layer::Background);
-    window.set_namespace(Some("babydra-desktop"));
-    window.set_keyboard_mode(KeyboardMode::None);
-    window.set_anchor(Edge::Top, true);
-    window.set_anchor(Edge::Bottom, true);
-    window.set_anchor(Edge::Left, true);
-    window.set_anchor(Edge::Right, true);
-    window.set_exclusive_zone(-1);
+    init_layer_window(
+        &window,
+        &LayerWindowConfig {
+            layer: Layer::Background,
+            keyboard_mode: KeyboardMode::None,
+            exclusive_zone: -1,
+            anchors: &[
+                (Edge::Top, true),
+                (Edge::Bottom, true),
+                (Edge::Left, true),
+                (Edge::Right, true),
+            ],
+            margin_bottom: 0,
+            namespace: Some("babydra-desktop"),
+        },
+    );
 
     window.add_css_class("desktop-window");
 

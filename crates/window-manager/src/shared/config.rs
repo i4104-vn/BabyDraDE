@@ -1,24 +1,9 @@
-//! Configuration adapters.
-//!
-//! All filesystem access, default export, watcher threads and parsing live
-//! here. Adapters receive ready-made snapshots instead of reading config.
-
 pub(crate) use gesture::gesture_policy;
 
 pub(crate) mod gesture {
-    //! Configuration adapter — translates services config models into core policies.
 
     use crate::shared::ports::GesturePolicy;
 
-    /// Converts the persisted gesture model into the framework-free policy.
-    ///
-    /// # Arguments
-    ///
-    /// * `cfg` - Gesture configuration loaded from disk.
-    ///
-    /// # Returns
-    ///
-    /// The policy snapshot consumed by the gesture use case.
     impl From<&services::models::GestureConfig> for GesturePolicy {
         fn from(cfg: &services::models::GestureConfig) -> Self {
             Self {
@@ -39,20 +24,12 @@ pub(crate) mod gesture {
         }
     }
 
-    /// Reloads gesture settings from disk.
-    ///
-    /// # Returns
-    ///
-    /// A fresh policy snapshot for the compositor state.
     pub(crate) fn gesture_policy() -> GesturePolicy {
         GesturePolicy::from(&services::config::load_gesture_config())
     }
 }
 
 pub(crate) mod keymap {
-    //! Keymap loading and hot-reload.
-    //!
-    //! Keymap configuration models.
 
     use std::{
         collections::HashMap,
@@ -68,7 +45,6 @@ pub(crate) mod keymap {
     const DEFAULT_KEYMAP: &str = include_str!("../../resources/keymap.toml");
     const WATCH_INTERVAL: Duration = Duration::from_secs(2);
 
-    /// Shortcut table shared with the hot-reload watcher.
     pub(crate) type SharedShortcuts = Arc<RwLock<Vec<Shortcut>>>;
 
     #[derive(Deserialize, Default)]
@@ -77,7 +53,6 @@ pub(crate) mod keymap {
         pub(super) shortcuts: HashMap<String, String>,
     }
 
-    /// Loads global shortcuts from `~/.babydra/configs/keymap.toml`.
     pub(crate) fn load() -> Vec<Shortcut> {
         let path = services::config::get_keymap_path();
         export_default(&path);
@@ -99,9 +74,6 @@ pub(crate) mod keymap {
             }
         };
 
-        // HashMap iteration is randomised; assign ids in a stable order so a
-        // reload produces the same table (and the same winner for two combos
-        // that normalise to the same keysym/modifiers).
         let mut entries: Vec<_> = config.shortcuts.into_iter().collect();
         entries.sort_by(|a, b| a.0.cmp(&b.0));
         for (combo, command) in entries {
@@ -126,10 +98,6 @@ pub(crate) mod keymap {
         shortcuts
     }
 
-    /// Exposes the keymap loader through the application's `ShortcutRepository`
-    /// port. The loader degrades gracefully (it logs and returns an empty table
-    /// when the file is missing or malformed), so no failure needs wrapping today;
-    /// `ConfigError` keeps the port ready for future fallible loaders.
     #[derive(Debug, Default)]
     pub(crate) struct KeymapRepository;
 
@@ -139,7 +107,6 @@ pub(crate) mod keymap {
         }
     }
 
-    /// Watches the keymap file and replaces the shared table when it changes.
     pub(crate) fn spawn_watcher(shared: SharedShortcuts) {
         if let Err(e) = std::thread::Builder::new()
             .name("babydra-keymap-watch".to_string())
@@ -166,7 +133,6 @@ pub(crate) mod keymap {
         std::fs::metadata(path).and_then(|m| m.modified()).ok()
     }
 
-    /// Exports the bundled keymap template on first startup.
     fn export_default(path: &std::path::Path) {
         if path.exists() {
             return;
@@ -236,9 +202,5 @@ pub(crate) mod keymap {
 }
 
 pub(crate) mod snapshot {
-    //! Cached configuration snapshot used by the input pipeline.
-    //!
-    //! The model itself belongs to the application layer; it is re-exported here
-    //! so `shared::config::snapshot::ConfigSnapshot` keeps resolving.
     pub(crate) use crate::app::models::state::ConfigSnapshot;
 }

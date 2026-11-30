@@ -1,7 +1,5 @@
-/* BabyDraDE-only selectors retained alongside the core style source. */
 
 
-/* ── Text & Base Colors ──────────────────────────────────────────── */
 .topbar-box
 {
     color: rgba(17, 24, 39, 0.95);
@@ -52,7 +50,6 @@ button.func-btn,
 }
 
 
-/* ── Left Cluster (Light) ───────────────────────────────────────────── */
 .left-cluster button.panel-logo-btn
 {
     background-color: rgb(28, 28, 32);
@@ -132,7 +129,6 @@ button.func-btn,
 }
 
 
-/* ── Desktop Shell ───────────────────────────────────────────────── */
 .desktop-wallpaper-container
 {
     background-color: #f3f4f6;
@@ -290,7 +286,6 @@ scale.pill-slider highlight
 }
 
 
-/* Control Popovers (Light) */
 popover.clean-popover>contents,
 popover.vpn-popover>contents
 {

@@ -1,5 +1,3 @@
-//! Udev/DRM backend: session context, hotplug handling, GPU init and rendering.
-
 pub(crate) mod context;
 pub(crate) mod gpu;
 pub(crate) mod handler;
@@ -16,7 +14,6 @@ use tracing::info;
 
 use crate::{app::state::CalloopData, modules::window::cursor_impl::Cursor};
 
-// Compatibility aliases for the old `udev::session` / `udev::surface` paths.
 pub(crate) use crate::infra::models::{UdevSession, UdevState};
 
 pub(crate) fn init(

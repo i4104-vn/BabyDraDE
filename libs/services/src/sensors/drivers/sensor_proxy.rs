@@ -1,5 +1,3 @@
-//! Generic `iio-sensor-proxy` accelerometer driver.
-
 use crate::sensors::{Gravity, RotationDriver};
 
 use super::proxy::ProxyClient;
@@ -10,10 +8,6 @@ pub(crate) struct SensorProxyDriver {
 }
 
 impl SensorProxyDriver {
-    /// Connects to the proxy and verifies that an accelerometer is available.
-    ///
-    /// # Returns
-    /// A boxed driver, or `None` when the proxy has no usable accelerometer.
     pub(crate) fn probe() -> Option<Box<dyn RotationDriver>> {
         let mut client = ProxyClient::connect()?;
         if !client.has_accelerometer() {

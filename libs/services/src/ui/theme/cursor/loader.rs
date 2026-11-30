@@ -1,23 +1,15 @@
-//! Resolves configured cursor themes into decoded images.
-//!
-//! Themes follow the GTK/Xcursor layout:
-//!
-//! ```text
-//! ~/.babydra/cursor/<theme>/
-//!   index.theme        # optional, [Icon Theme] with Inherits=
-//!   cursors/
-//!     left_ptr         # Xcursor image (no extension)
-//!     text.png         # PNG image (alternative)
-//! ```
+use cursor_icon::CursorIcon;
 
 use std::fs;
 
-mod png {
-    //! PNG cursor image decoding via cairo (no GTK involved).
+use self::png::parse_png;
+use super::reader::{cursor_theme_search_paths, valid_theme_name};
+use super::xcursor::parse_xcursor;
+use super::CursorImage;
 
+mod png {
     use super::CursorImage;
 
-    /// Decodes PNG bytes into a [`CursorImage`], clamping the hotspot to the image.
     pub(super) fn parse_png(bytes: &[u8], hotspot_x: u32, hotspot_y: u32) -> Option<CursorImage> {
         let surface = cairo::ImageSurface::create_from_png(&mut &bytes[..]).ok()?;
         let width = surface.width() as u32;
@@ -26,8 +18,6 @@ mod png {
             return None;
         }
 
-        // Cairo PNGs with alpha load as ARGB32; opaque ones may use another format.
-        // Convert those so the pixel extraction below has a single layout to handle.
         let mut surface = if surface.format() == cairo::Format::ARgb32 {
             surface
         } else {
@@ -53,7 +43,6 @@ mod png {
         for y in 0..height as usize {
             let row = &data[y * stride..y * stride + row_bytes];
             for chunk in row.as_chunks::<4>().0 {
-                // cairo ARGB32 is premultiplied and stored in native byte order.
                 let argb = u32::from_ne_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
                 let a = (argb >> 24) as u8;
                 let r = ((argb >> 16) & 0xff) as u8;
@@ -76,21 +65,15 @@ mod png {
     }
 }
 
-use cursor_icon::CursorIcon;
-
-use super::{
-    reader::{cursor_theme_search_paths, valid_theme_name},
-    xcursor::parse_xcursor,
-    CursorImage,
-};
-use png::parse_png;
-
-/// Maximum number of inherited themes followed while looking for a cursor image.
 const MAX_INHERIT_DEPTH: usize = 8;
 
-/// Loads the default pointer image for `theme`.
-///
-/// Kept as a convenience wrapper around [`load_cursor_icon`].
+#[derive(Debug, Clone, Copy)]
+struct CursorRenderContext {
+    size: u32,
+    hotspot_x: u32,
+    hotspot_y: u32,
+}
+
 pub fn load_cursor_image(
     theme: &str,
     size: u32,
@@ -100,11 +83,6 @@ pub fn load_cursor_image(
     load_cursor_icon(theme, CursorIcon::Default, size, hotspot_x, hotspot_y)
 }
 
-/// Loads the image for a specific cursor role (arrow, text, wait, resize, ...).
-///
-/// The W3C name of the icon is tried first, followed by its legacy Xcursor
-/// aliases, so themes that use either naming convention work. Theme
-/// inheritance from `index.theme` is honoured when an image is missing.
 pub fn load_cursor_icon(
     theme: &str,
     icon: CursorIcon,
@@ -112,6 +90,11 @@ pub fn load_cursor_icon(
     hotspot_x: u32,
     hotspot_y: u32,
 ) -> Option<CursorImage> {
+    let context = CursorRenderContext {
+        size,
+        hotspot_x,
+        hotspot_y,
+    };
     let theme = theme.trim();
     if !valid_theme_name(theme) {
         return None;
@@ -129,7 +112,7 @@ pub fn load_cursor_icon(
         }
         visited.push(name.clone());
 
-        if let Some(image) = load_from_theme(&name, &names, size, hotspot_x, hotspot_y) {
+        if let Some(image) = load_from_theme(&name, &names, &context) {
             return Some(image);
         }
 
@@ -147,9 +130,7 @@ pub fn load_cursor_icon(
 fn load_from_theme(
     theme: &str,
     names: &[&str],
-    size: u32,
-    hotspot_x: u32,
-    hotspot_y: u32,
+    context: &CursorRenderContext,
 ) -> Option<CursorImage> {
     if !valid_theme_name(theme) {
         return None;
@@ -162,14 +143,14 @@ fn load_from_theme(
         for name in names {
             let xcursor_path = dir.join(name);
             if let Ok(bytes) = fs::read(&xcursor_path) {
-                if let Some(image) = parse_xcursor(&bytes, size) {
+                if let Some(image) = parse_xcursor(&bytes, context.size) {
                     return Some(image);
                 }
             }
 
             let png_path = dir.join(format!("{name}.png"));
             if let Ok(bytes) = fs::read(&png_path) {
-                if let Some(image) = parse_png(&bytes, hotspot_x, hotspot_y) {
+                if let Some(image) = parse_png(&bytes, context.hotspot_x, context.hotspot_y) {
                     return Some(image);
                 }
             }
@@ -179,7 +160,6 @@ fn load_from_theme(
     None
 }
 
-/// Reads `Inherits=` from a theme's `index.theme` `[Icon Theme]` section.
 fn read_inherits(theme: &str) -> Vec<String> {
     for base in cursor_theme_search_paths() {
         let path = base.join(theme).join("index.theme");
@@ -206,7 +186,6 @@ fn read_inherits(theme: &str) -> Vec<String> {
                     value
                         .split(',')
                         .map(str::trim)
-                        // Some themes quote values, e.g. Inherits="hicolor".
                         .map(|parent| parent.trim_matches('"').trim_matches('\''))
                         .filter(|parent| valid_theme_name(parent))
                         .map(str::to_string),

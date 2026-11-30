@@ -1,8 +1,6 @@
-/* BabyDraDE-only selectors retained alongside the core style source. */
 
 
 
-/* Tabular figures for metrics and clocks */
 .sys-monitor-val,
 .control-slider-val,
 .clean-target-size,
@@ -14,7 +12,6 @@
 }
 
 
-/* Transparent Window Base */
 window.desktop-window
 {
     background: transparent;
@@ -24,7 +21,6 @@ window.desktop-window
 }
 
 
-/* ── Topbar Containers & Capsules ────────────────────────────────────── */
 .topbar-box
 {
     background-color: transparent;
@@ -56,7 +52,6 @@ window.desktop-window
 }
 
 
-/* ── Left Cluster: circular logo + separate app pill ─────────────────── */
 .left-cluster
 {
     background-color: transparent;
@@ -66,9 +61,6 @@ window.desktop-window
 }
 
 
-/* The logo sits in its own circle; the app title and menu bar live in a
- * separate capsule next to it. Higher specificity keeps these rules ahead
- * of the core panel styles that are loaded afterwards. */
 .left-cluster button.panel-logo-btn
 {
     border-radius: 9999px;
@@ -100,7 +92,6 @@ window.desktop-window
 }
 
 
-/* Vertical Separator */
 .separator
 {
     font-size: 9px;
@@ -123,9 +114,6 @@ button.func-btn,
 }
 
 
-/* App title and D-Bus menu buttons blend into the pill instead of showing
- * the default GTK gray button background. Hover/active colors are themed
- * separately in dark.css / light.css. */
 .left-cluster .left-app-pill button.app-title-btn,
 .left-cluster .left-app-pill button.func-btn
 {
@@ -187,7 +175,6 @@ button.func-btn,
 }
 
 
-/* ── Context Menu Overlay ────────────────────────────────────────── */
 @keyframes context-menu-pop {
     0% {
         opacity: 0;
@@ -219,7 +206,6 @@ button.func-btn,
 }
 
 
-/* ── Desktop Shell ───────────────────────────────────────────────── */
 .desktop-window
 {
     background-color: transparent;
@@ -283,9 +269,6 @@ button.func-btn,
 }
 
 
-/* ========================================================================= */
-/* Screenshot Editor Styles                                                  */
-/* ========================================================================= */
 window.screenshot-window,
 window.screenshot-window.background
 {
@@ -351,9 +334,6 @@ button.color-dot-btn.color-dot-black
 }
 
 
-/* ========================================================================= */
-/* Lock Screen Styles                                                        */
-/* ========================================================================= */
 @keyframes shake {
     0% { margin-left: 0px; margin-right: 0px; }
     15% { margin-left: -12px; margin-right: 12px; }
@@ -651,7 +631,6 @@ label.recording-capsule-timer
 }
 
 
-/* Quick Toggle Tiles */
 .control-center-grid
 {
     min-height: 120px;
@@ -707,7 +686,6 @@ scale.pill-slider slider
 }
 
 
-/* Control Popovers */
 popover.clean-popover>contents,
 popover.vpn-popover>contents
 {

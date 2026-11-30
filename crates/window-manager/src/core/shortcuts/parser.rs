@@ -1,17 +1,6 @@
-//! Shortcut parsing rules.
-
 use super::Mods;
 use crate::shared::types::keysyms;
 
-/// Parses a modifier specification such as `"S"` or `"W-S"`.
-///
-/// # Arguments
-///
-/// * `spec` - Dash-separated modifier tokens (`S`, `C`, `A`, `W`).
-///
-/// # Returns
-///
-/// `None` if any token is unknown.
 pub(crate) fn parse_modifiers(spec: &str) -> Option<Mods> {
     let mut mods = Mods::default();
     for token in spec.split('-') {
@@ -27,18 +16,6 @@ pub(crate) fn parse_modifiers(spec: &str) -> Option<Mods> {
     Some(mods)
 }
 
-/// Splits a keymap combo such as `"W-S-t"` into `("W-S", "t")`.
-///
-/// A global shortcut needs at least one modifier, so combos without a dash
-/// or with an empty side are rejected.
-///
-/// # Arguments
-///
-/// * `combo` - Raw combo string from config or a registration request.
-///
-/// # Returns
-///
-/// The modifier spec and key name, or `None` when the combo is malformed.
 pub(crate) fn parse_combo(combo: &str) -> Option<(String, String)> {
     let (modifiers, key) = combo.rsplit_once('-')?;
     if modifiers.is_empty() || key.is_empty() {
@@ -47,15 +24,6 @@ pub(crate) fn parse_combo(combo: &str) -> Option<(String, String)> {
     Some((modifiers.to_string(), key.to_string()))
 }
 
-/// Maps a config key name to an XKB keysym.
-///
-/// # Arguments
-///
-/// * `name` - Key name such as `"Tab"`, `"F12"` or `"s"`.
-///
-/// # Returns
-///
-/// The keysym, or `None` when the name is not recognised.
 pub(crate) fn to_keysym(name: &str) -> Option<u32> {
     let up = name.to_ascii_uppercase();
 

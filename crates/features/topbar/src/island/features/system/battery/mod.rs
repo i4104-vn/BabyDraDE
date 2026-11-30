@@ -1,8 +1,3 @@
-//! System Battery status feature for the Dynamic Island.
-//!
-//! Shows a capsule when the charger is plugged in (5 s) or when the battery
-//! drops to <= 20% while discharging.
-
 pub mod service;
 
 use std::cell::RefCell;

@@ -1,5 +1,3 @@
-//! Finalization of drag gestures into committed drawings.
-
 use animation_gtk::{slide_in_cancelable, slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -7,7 +5,7 @@ use std::rc::Rc;
 
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};
 
-/// Commits the active drawing when a drag gesture ends.
+/// Commits the in-progress annotation and toggles the toolbar after a drag ends.
 pub(super) fn finish_drag(
     state: &Rc<RefCell<EditorState>>,
     canvas: &gtk4::DrawingArea,
@@ -31,7 +29,6 @@ pub(super) fn finish_drag(
                 s.crop_w = 0.0;
                 s.crop_h = 0.0;
             }
-            s.invalidate();
         }
         Tool::Pen => {
             let color = s.current_color;
@@ -43,7 +40,6 @@ pub(super) fn finish_drag(
                         color,
                         width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -58,7 +54,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -73,7 +68,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -81,7 +75,6 @@ pub(super) fn finish_drag(
             if let Some((x, y, w, h)) = s.active_rect.take() {
                 if w > 5.0 && h > 5.0 {
                     s.drawings.push(Drawing::Blur { x, y, w, h });
-                    s.invalidate();
                 }
             }
         }
@@ -96,7 +89,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -111,7 +103,6 @@ pub(super) fn finish_drag(
                         color: s.current_color,
                         width: s.current_width,
                     });
-                    s.invalidate();
                 }
             }
         }
@@ -121,7 +112,6 @@ pub(super) fn finish_drag(
     let has_selection = s.has_selection;
     drop(s_mut);
 
-    // Smoothly fly in from bottom when selection becomes active; slide out if selection is removed
     if has_selection != had_selection_before || (!toolbar.is_visible() && has_selection) {
         let next_gen = anim_generation.get() + 1;
         anim_generation.set(next_gen);

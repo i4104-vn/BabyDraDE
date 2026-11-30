@@ -1,5 +1,3 @@
-//! Shortcut dispatch use case.
-
 mod shortcut_service;
 
 #[cfg(test)]

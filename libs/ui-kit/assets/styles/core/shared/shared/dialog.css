@@ -1,15 +1,8 @@
-/* ══════════════════════════════════════════════════════════════════
- * BabyDra Unified Dialog & Modal Design System
- * Modern acrylic cards, squircle icon badges, pill action buttons,
- * and high-contrast OLED dark styling across Settings, Explore, and Desktop.
- * ══════════════════════════════════════════════════════════════════ */
 
-/* ── 1. Scrim Backdrop Layer ── */
 .modal-scrim-layer {
     background-color: rgba(0, 0, 0, 0.65);
 }
 
-/* ── 2. Modern Elevated Modal Cards ── */
 .modern-modal-card,
 .auth-dialog-card {
     border-radius: 20px;
@@ -21,7 +14,6 @@
     box-shadow: none;
 }
 
-/* Explore & Desktop Window Dialogs */
 window.explore-dialog,
 .explore-dialog {
     border-top: none;
@@ -33,7 +25,6 @@ window.explore-dialog,
     padding: 0;
 }
 
-/* ── 3. Squircle Icon Badges ── */
 .modern-dialog-badge,
 .modern-dialog-badge.badge-primary,
 .modern-dialog-badge.badge-blue,
@@ -61,7 +52,6 @@ window.explore-dialog,
     -gtk-icon-palette: error #ffffff, success #ffffff, warning #ffffff;
 }
 
-/* ── 4. Dialog Typography ── */
 .modern-dialog-title,
 .recovery-modal-title {
     font-size: 16px;
@@ -85,7 +75,6 @@ window.explore-dialog,
     margin-top: 4px;
 }
 
-/* ── 5. Callouts & Banners ── */
 .modern-dialog-warning,
 .recovery-warning-banner {
     border-radius: 12px;
@@ -116,7 +105,6 @@ window.explore-dialog,
     line-height: 1.4;
 }
 
-/* Safety Acknowledgment Checkbox Card */
 .modern-dialog-ack-card,
 .recovery-ack-card {
     border-radius: 12px;
@@ -140,7 +128,6 @@ window.explore-dialog,
     line-height: 1.35;
 }
 
-/* ── 6. Form Inputs & Text Fields ── */
 .modern-dialog-entry,
 .explore-dialog entry {
     min-height: 28px;
@@ -185,7 +172,6 @@ window.explore-dialog,
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.20);
 }
 
-/* ── 7. Unified Action Buttons (Synchronized with BabyDra Design System) ── */
 button.modern-dialog-cancel-btn,
 .explore-dialog button.connect-pill-btn,
 .explore-dialog button.properties-btn-cancel {
@@ -314,7 +300,6 @@ button.modern-dialog-danger-btn:disabled,
     box-shadow: none;
 }
 
-/* ── 8. Modern Terminal Progress & Console Dialog ── */
 .modern-terminal-dialog {
     border-radius: 20px;
     padding: 20px 22px;
@@ -434,7 +419,6 @@ button.modern-dialog-danger-btn:disabled,
     box-shadow: none;
 }
 
-/* ── 8. BabyDra Modern File Chooser Dialog ── */
 window.file-chooser-window,
 .file-chooser-window {
     border-radius: 16px;

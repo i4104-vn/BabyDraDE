@@ -1,5 +1,3 @@
-//! Cairo Drawing helpers for BabyDraDE
-
 pub mod battery;
 pub mod cairo;
 pub mod chart;

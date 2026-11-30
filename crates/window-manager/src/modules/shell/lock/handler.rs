@@ -1,5 +1,3 @@
-//! BabyDraDE Lock Screen — Multi-monitor lock screen with PAM authentication.
-
 use super::render::{
     capture_transition_images, create_lock_window, reverse_lock_transition, KeyboardRole,
     LockTransition,
@@ -11,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 static LOCK_SCREEN_RUNNING: AtomicBool = AtomicBool::new(false);
 
-/// Starts the lock screen inside the window-manager process.
+/// Starts the lock-screen GTK thread once, ignoring later requests while it runs.
 pub(crate) fn spawn() {
     if LOCK_SCREEN_RUNNING
         .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
@@ -27,13 +25,12 @@ pub(crate) fn spawn() {
             LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
         })
     {
-        // The flag was already claimed above; release it or every later lock
-        // request would be silently ignored for the rest of the session.
         tracing::warn!("cannot start lock-screen thread: {err}");
         LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
     }
 }
 
+/// Parses the wallpaper argument, builds one lock window per monitor, and removes transition images on exit.
 fn run() {
     let args: Vec<String> = std::env::args().collect();
     let mut custom_image = None;

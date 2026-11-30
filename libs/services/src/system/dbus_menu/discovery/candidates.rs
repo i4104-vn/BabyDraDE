@@ -2,8 +2,6 @@ use std::collections::HashSet;
 
 use super::{connection_process_id, service_matches_app_id};
 
-/// Standard locations used by GTK, Qt/KDE, Chromium and Electron app-menu
-/// exporters. A service may use any one of them, so all are probed.
 const CANDIDATE_PATHS: &[&str] = &[
     "/MenuBar",
     "/MenuBar/1",
@@ -25,9 +23,7 @@ pub(super) const MAX_PATHS: usize = 16;
 #[derive(Debug, Clone)]
 pub(super) struct Candidate {
     pub(super) service: String,
-    /// Empty when the standard paths should be probed.
     pub(super) registered_path: String,
-    /// Lower is more trustworthy (registered menu before name guesses).
     pub(super) priority: u8,
 }
 
@@ -73,8 +69,6 @@ pub(super) fn build_candidates(
         }
     };
 
-    // Registrar entries are authoritative: they were published by the app.
-    // Unrelated registrations are excluded so an empty/wrong menu cannot win.
     for (service, path) in registered {
         let belongs_to_app = service_matches_app_id(service, app_id)
             || process_id.is_some_and(|pid| connection_process_id(conn, service) == Some(pid));
@@ -92,8 +86,6 @@ pub(super) fn build_candidates(
         }
     }
 
-    // KDE's application-menu aggregator exports the focused window's menubar.
-    // It is a provider, not an application name, and is used as a last resort.
     for name in names {
         let lower = name.to_ascii_lowercase();
         if lower == "org.kde.kappmenu"

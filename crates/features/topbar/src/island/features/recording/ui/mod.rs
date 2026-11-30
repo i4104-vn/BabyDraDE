@@ -1,5 +1,3 @@
-//! UI components for recording feature on Dynamic Island.
-
 mod controls;
 pub mod popover;
 

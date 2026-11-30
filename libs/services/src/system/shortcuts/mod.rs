@@ -1,5 +1,3 @@
-//! Bus-backed shortcut registration declarations and re-exports.
-
 mod api;
 mod transport;
 

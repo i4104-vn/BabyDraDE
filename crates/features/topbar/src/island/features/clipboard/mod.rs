@@ -1,9 +1,3 @@
-//! Clipboard history Dynamic Island feature.
-//!
-//! Follows the common island pattern: one `IslandFeature::build(ctx)` wires the
-//! view, its popover, keyboard controllers and IPC trigger through the shared
-//! context. `service.rs` only exposes clipboard data operations.
-
 pub mod controller;
 pub mod service;
 pub mod ui;
@@ -105,7 +99,6 @@ impl IslandFeature for ClipboardFeature {
             )
         });
 
-        // One IPC callback, registered through the shared context.
         let trigger_popover = popover_rc.clone();
         let trigger_selected = selected.clone();
         let ctx_for_trigger = ctx.clone();

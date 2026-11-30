@@ -1,15 +1,10 @@
-//! Drawing and state models for the screenshot editor.
-
-/// Types of drawing annotations that can be overlayed on the screenshot.
 #[derive(Clone)]
 pub(crate) enum Drawing {
-    /// Vector path drawing with points, color, and thickness.
     Stroke {
         points: Vec<(f64, f64)>,
         color: (f64, f64, f64),
         width: f64,
     },
-    /// A simple outlined rectangle.
     Rect {
         x: f64,
         y: f64,
@@ -18,7 +13,6 @@ pub(crate) enum Drawing {
         color: (f64, f64, f64),
         width: f64,
     },
-    /// An outlined ellipse inscribed in the bounding box.
     Ellipse {
         x: f64,
         y: f64,
@@ -27,7 +21,6 @@ pub(crate) enum Drawing {
         color: (f64, f64, f64),
         width: f64,
     },
-    /// A straight line segment from (x1, y1) to (x2, y2).
     Line {
         x1: f64,
         y1: f64,
@@ -36,7 +29,6 @@ pub(crate) enum Drawing {
         color: (f64, f64, f64),
         width: f64,
     },
-    /// A straight arrow from (x1, y1) pointing to (x2, y2).
     Arrow {
         x1: f64,
         y1: f64,
@@ -45,17 +37,18 @@ pub(crate) enum Drawing {
         color: (f64, f64, f64),
         width: f64,
     },
-    /// A pixelated area to conceal sensitive information.
-    Blur { x: f64, y: f64, w: f64, h: f64 },
+    Blur {
+        x: f64,
+        y: f64,
+        w: f64,
+        h: f64,
+    },
 }
 
 impl Drawing {
-    /// Bounding box of the drawing in canvas coordinates.
     pub(crate) fn bounds(&self) -> (f64, f64, f64, f64) {
         const STROKE_PAD: f64 = 8.0;
         match self {
-            // An empty stroke has no geometry; without this guard the
-            // min/max sentinels below would produce infinite bounds.
             Drawing::Stroke { points, .. } if points.is_empty() => (0.0, 0.0, 0.0, 0.0),
             Drawing::Stroke { points, width, .. } => {
                 let pad = width.max(STROKE_PAD);
@@ -104,7 +97,6 @@ impl Drawing {
         }
     }
 
-    /// Returns `true` if the point is close enough to the drawing to select it.
     pub(crate) fn hit_test(&self, px: f64, py: f64) -> bool {
         match self {
             Drawing::Stroke { points, width, .. } => {
@@ -153,7 +145,6 @@ impl Drawing {
     }
 }
 
-/// Squared-distance-free check for being within `t` of a rectangle outline.
 fn near_rect_outline(px: f64, py: f64, x: f64, y: f64, w: f64, h: f64, t: f64) -> bool {
     let inside_x = px >= x - t && px <= x + w + t;
     let inside_y = py >= y - t && py <= y + h + t;
@@ -164,7 +155,6 @@ fn near_rect_outline(px: f64, py: f64, x: f64, y: f64, w: f64, h: f64, t: f64) -
     (inside_y && (on_left || on_right)) || (inside_x && (on_top || on_bottom))
 }
 
-/// Perpendicular distance from point to line segment.
 pub(crate) fn distance_to_segment(px: f64, py: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
     let dx = x2 - x1;
     let dy = y2 - y1;
@@ -178,7 +168,6 @@ pub(crate) fn distance_to_segment(px: f64, py: f64, x1: f64, y1: f64, x2: f64, y
     ((px - cx).powi(2) + (py - cy).powi(2)).sqrt()
 }
 
-/// Tools available in the screenshot editor.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Tool {
     Select,
@@ -191,5 +180,4 @@ pub(crate) enum Tool {
     Eraser,
 }
 
-/// Default stroke widths offered by the style popover.
 pub(crate) const STROKE_WIDTHS: [f64; 3] = [3.0, 5.5, 9.0];

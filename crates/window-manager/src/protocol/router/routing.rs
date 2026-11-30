@@ -1,5 +1,3 @@
-//! Frame dispatch: validation, correlation and target-specific delivery.
-
 use std::time::{Duration, Instant};
 
 use common::protocol::{
@@ -9,11 +7,6 @@ use common::protocol::{
 use super::state::{Pending, Retained, Router, State, RETAINED_TTL};
 
 impl Router {
-    /// Feeds one decoded frame into the state machine.
-    ///
-    /// # Arguments
-    /// * `from` - Connection that sent the frame.
-    /// * `envelope` - Frame to route; its `source` is overwritten.
     pub fn route(&mut self, from: PeerId, mut envelope: Envelope) {
         let Some((state, origin_name)) = self.validate_frame(from, &envelope) else {
             return;
@@ -26,15 +19,6 @@ impl Router {
         self.route_ready(from, origin_name, envelope);
     }
 
-    /// Validates the sender connection and the frame's protocol version.
-    ///
-    /// # Arguments
-    /// * `from` - Connection that sent the frame.
-    /// * `envelope` - Frame to validate.
-    ///
-    /// # Returns
-    /// The sender's state and name when routing may continue, or `None` after
-    /// the frame was silently dropped or answered with an error frame.
     fn validate_frame(&mut self, from: PeerId, envelope: &Envelope) -> Option<(State, PeerName)> {
         let (state, name) = match self.peers.get(&from) {
             Some(peer) if peer.state != State::Closing => {
@@ -53,12 +37,6 @@ impl Router {
         Some((state, name))
     }
 
-    /// Handles the first frame of a connection that is still handshaking.
-    ///
-    /// # Arguments
-    /// * `from` - Handshaking connection.
-    /// * `origin_name` - Name currently registered for it, if any.
-    /// * `envelope` - First frame received from the connection.
     fn route_hello(&mut self, from: PeerId, origin_name: &str, envelope: &Envelope) {
         let request = envelope.target == Target::Router && envelope.kind == Kind::Request;
         let hello = request.then(|| envelope.control()).flatten();
@@ -76,12 +54,6 @@ impl Router {
         }
     }
 
-    /// Routes a frame from a fully registered connection.
-    ///
-    /// # Arguments
-    /// * `from` - Sending connection.
-    /// * `origin_name` - Registered name of the sender.
-    /// * `envelope` - Frame whose `source` has already been stamped.
     fn route_ready(&mut self, from: PeerId, origin_name: PeerName, envelope: Envelope) {
         if envelope.kind == Kind::Response {
             self.route_response(from, envelope);
@@ -98,12 +70,6 @@ impl Router {
         }
     }
 
-    /// Handles request frames addressed to the router.
-    ///
-    /// # Arguments
-    /// * `from` - Sending connection.
-    /// * `origin_name` - Registered name of the sender.
-    /// * `envelope` - Router control frame.
     fn route_control(&mut self, from: PeerId, origin_name: PeerName, envelope: Envelope) {
         match (envelope.kind, envelope.control()) {
             (Kind::Request, Some(Control::Subscribe { topic })) => {
@@ -122,12 +88,6 @@ impl Router {
         }
     }
 
-    /// Delivers a request to one ready peer and records it as pending.
-    ///
-    /// # Arguments
-    /// * `from` - Sending connection.
-    /// * `origin_name` - Registered name of the sender.
-    /// * `envelope` - Request frame.
     fn route_request(&mut self, from: PeerId, origin_name: PeerName, envelope: Envelope) {
         let Some((target_id, target_name)) = self.request_peer(from, &origin_name, &envelope)
         else {
@@ -145,15 +105,6 @@ impl Router {
         self.push_to(target_id, envelope);
     }
 
-    /// Resolves a request's single-peer target, rejecting invalid targets.
-    ///
-    /// # Arguments
-    /// * `from` - Sending connection.
-    /// * `origin_name` - Registered name of the sender.
-    /// * `envelope` - Request frame whose target is inspected.
-    ///
-    /// # Returns
-    /// The target connection id and name, or `None` after sending an error.
     fn request_peer(
         &mut self,
         from: PeerId,
@@ -184,38 +135,21 @@ impl Router {
         None
     }
 
-    /// Forwards a response to the origin recorded for `(sender, id)`.
-    ///
-    /// # Arguments
-    /// * `from` - Peer sending the response.
-    /// * `envelope` - Response frame correlated by sender and id.
     fn route_response(&mut self, from: PeerId, envelope: Envelope) {
         if let Some(pending) = self.pending.remove(&(from, envelope.id)) {
             self.push_to(pending.origin, envelope);
         }
     }
 
-    /// Delivers an event according to its target selector.
-    ///
-    /// # Arguments
-    /// * `from` - Sending connection.
-    /// * `envelope` - Event frame.
     fn route_event(&mut self, from: PeerId, envelope: Envelope) {
         match envelope.target.clone() {
             Target::Peer(name) => self.route_peer_event(name, envelope),
             Target::Topic(topic) => self.route_topic_event(from, topic, envelope),
             Target::Broadcast => self.route_broadcast_event(from, envelope),
-            // `route_ready` diverts every Router-targeted frame to `route_control`
-            // before dispatching by kind, so this arm is unreachable.
             Target::Router => {}
         }
     }
 
-    /// Delivers an event to one peer, or queues it while the peer is offline.
-    ///
-    /// # Arguments
-    /// * `name` - Name of the target peer.
-    /// * `envelope` - Event frame.
     fn route_peer_event(&mut self, name: PeerName, envelope: Envelope) {
         let target = self.names.get(&name).copied();
         let ready = target
@@ -228,12 +162,6 @@ impl Router {
         }
     }
 
-    /// Fans an event out to subscribers and caches it when retained.
-    ///
-    /// # Arguments
-    /// * `from` - Sending connection, excluded from delivery.
-    /// * `topic` - Topic to publish on.
-    /// * `envelope` - Event frame.
     fn route_topic_event(&mut self, from: PeerId, topic: Topic, envelope: Envelope) {
         let subscribers: Vec<PeerId> = self
             .peers
@@ -251,11 +179,6 @@ impl Router {
         }
     }
 
-    /// Stores a retained event with its effective expiration time.
-    ///
-    /// # Arguments
-    /// * `topic` - Topic whose retained value is replaced.
-    /// * `envelope` - Event frame to cache.
     fn retain_event(&mut self, topic: Topic, envelope: Envelope) {
         let now = Instant::now();
         let ttl = envelope
@@ -271,11 +194,6 @@ impl Router {
         );
     }
 
-    /// Fans an event out to every ready peer except the sender.
-    ///
-    /// # Arguments
-    /// * `from` - Sending connection, excluded from delivery.
-    /// * `envelope` - Event frame.
     fn route_broadcast_event(&mut self, from: PeerId, envelope: Envelope) {
         let recipients: Vec<PeerId> = self
             .peers

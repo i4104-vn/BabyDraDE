@@ -1,16 +1,3 @@
-//! Search overlay owned by the launcher.
-//!
-//! Typing any printable key while the docked launcher is open expands it into a
-//! centered, full-screen search surface. Results are grouped into three stable
-//! categories — applications, files/folders and a web-search fallback — so the
-//! panel layout never depends on which category happened to match first.
-//!
-//! The split mirrors the rest of the desktop adapters: [`state`] owns mutable
-//! input/animation state (the query itself lives in [`text`]), [`index`]
-//! builds the result set, [`layout`] computes geometry shared by drawing and
-//! hit-testing, [`draw`] owns Cairo drawing and [`buffer`] owns the off-screen
-//! pixel work.
-
 use std::path::PathBuf;
 
 use gtk4::gdk_pixbuf::Pixbuf;
@@ -18,10 +5,7 @@ use gtk4::gdk_pixbuf::Pixbuf;
 pub(crate) use state::SearchState;
 pub(crate) use text::SearchText;
 
-/// A physical region covered by an off-screen buffer: `(x, y, width, height)`.
 pub(crate) type SearchRegion = (i32, i32, i32, i32);
-/// Panel cache key: query, caret, selection, selected row, animation tick,
-/// blink phase and physical region — everything the panel drawing reads.
 pub(crate) type SearchPanelKey = (
     String,
     usize,
@@ -31,10 +15,8 @@ pub(crate) type SearchPanelKey = (
     u64,
     SearchRegion,
 );
-/// Full-screen dimmer cache key: physical size, animation tick and presence bits.
 pub(crate) type SearchBackdropKey = ((i32, i32), u64, u64);
 
-/// The three fixed sections of the search panel, in display order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SearchCategory {
     Apps,
@@ -43,7 +25,6 @@ pub(crate) enum SearchCategory {
 }
 
 impl SearchCategory {
-    /// Localized heading drawn above the first row of this section.
     pub(crate) fn title(self) -> String {
         match self {
             Self::Apps => services::i18n::trans("launcher.apps"),
@@ -53,26 +34,19 @@ impl SearchCategory {
     }
 }
 
-/// What happens when a result row is activated with Enter or a click.
 #[derive(Clone, Debug)]
 pub(crate) enum SearchAction {
-    /// Index into the launcher's application list.
     App(usize),
-    /// Open a matching file or folder with its default handler.
     Path(PathBuf),
-    /// Open the query in the default web browser.
     Web(String),
 }
 
-/// One selectable row in the search results.
 #[derive(Clone, Debug)]
 pub(crate) struct SearchItem {
     pub(crate) category: SearchCategory,
     pub(crate) label: String,
     pub(crate) detail: String,
-    /// Application icon; `None` makes the drawer paint a shape-based badge.
     pub(crate) icon: Option<Pixbuf>,
-    /// Whether the badge should look like a folder rather than a file.
     pub(crate) is_dir: bool,
     pub(crate) action: SearchAction,
 }

@@ -1,10 +1,7 @@
-//! Live preview of the drawing currently being dragged.
-
 use super::annotations::draw_blur_on_canvas;
 use crate::modules::shell::screenshot::editor::handle::drawing::render_shape;
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};
 
-/// Draws a live preview of the shape currently being dragged.
 pub(super) fn render_preview(cr: &cairo::Context, s: &EditorState) {
     if let Some(points) = &s.active_stroke {
         if points.len() >= 2 {

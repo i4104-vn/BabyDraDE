@@ -1,24 +1,11 @@
-//! Cairo battery drawing helper.
-
 use gtk4::cairo;
 
-/// Charging / healthy fill: green (#22c55e).
 const GREEN: (f64, f64, f64) = (0.13, 0.77, 0.36);
-/// Mid-level warning fill: amber (#f59e0b).
 const AMBER: (f64, f64, f64) = (0.96, 0.62, 0.04);
-/// Low-level warning fill: red (#ef4444).
 const RED: (f64, f64, f64) = (0.94, 0.27, 0.27);
-/// Normal (discharging) fill: white (#ffffff).
 const WHITE: (f64, f64, f64) = (1.0, 1.0, 1.0);
-/// Neutral foreground used on light themes (also used for the shell and tip).
 const LIGHT_INK: (f64, f64, f64) = (0.15, 0.15, 0.15);
 
-/// Battery fill color.
-///
-/// * Charging: always green, regardless of percentage (the lightning bolt is
-///   drawn separately in [`draw_cairo_battery`]).
-/// * Discharging: white when normal/high (`> 30%`), amber for mid
-///   (`16..=30%`), red when low (`<= 15%`).
 pub fn get_battery_rgb(percentage: u32, is_charging: bool) -> (f64, f64, f64) {
     if is_charging {
         return GREEN;
@@ -31,11 +18,6 @@ pub fn get_battery_rgb(percentage: u32, is_charging: bool) -> (f64, f64, f64) {
     }
 }
 
-/// Fill color actually painted, accounting for the theme.
-///
-/// Pure white would be invisible on a light panel, so the "normal" level uses
-/// the theme's neutral foreground instead (dark ink on light themes, white on
-/// dark themes). Charging green and the amber/red warnings stay untouched.
 fn fill_rgb(percentage: u32, is_charging: bool, is_dark: bool) -> (f64, f64, f64) {
     let rgb = get_battery_rgb(percentage, is_charging);
     if rgb == WHITE && !is_dark {
@@ -74,13 +56,11 @@ pub fn draw_cairo_battery(
         cr.close_path();
     };
 
-    // 1. Draw outer shell border
     draw_rr(shell_x, shell_y, shell_w, shell_h, corner_r);
     cr.set_line_width((height * 0.08).clamp(1.5, 3.0));
     cr.set_source_rgba(fg_r, fg_g, fg_b, 0.85);
     let _ = cr.stroke();
 
-    // 2. Draw terminal tip on right
     let tip_x = shell_x + shell_w + 1.5;
     let tip_h = shell_h * 0.45;
     let tip_y = shell_y + (shell_h - tip_h) / 2.0;
@@ -88,7 +68,6 @@ pub fn draw_cairo_battery(
     cr.set_source_rgba(fg_r, fg_g, fg_b, 0.85);
     let _ = cr.fill();
 
-    // 3. Draw inner fill bar
     let pad = (height * 0.10).clamp(2.0, 5.0);
     let fill_max_w = shell_w - (pad * 2.0);
     let fill_h = shell_h - (pad * 2.0);
@@ -104,7 +83,6 @@ pub fn draw_cairo_battery(
     cr.set_source_rgba(fill_r, fill_g, fill_b, 0.95);
     let _ = cr.fill();
 
-    // 4. Draw lightning bolt if charging
     if is_charging {
         let cx = shell_x + shell_w / 2.0;
         let cy = shell_y + shell_h / 2.0;
@@ -136,15 +114,12 @@ mod tests {
 
     #[test]
     fn discharging_colors_follow_thresholds() {
-        // Low: 0..=15% -> red.
         for pct in [0, 1, 14, 15] {
             assert_eq!(get_battery_rgb(pct, false), RED, "pct = {}", pct);
         }
-        // Mid: 16..=30% -> amber.
         for pct in [16, 17, 29, 30] {
             assert_eq!(get_battery_rgb(pct, false), AMBER, "pct = {}", pct);
         }
-        // Normal/high: > 30% -> white.
         for pct in [31, 32, 50, 100, 120] {
             assert_eq!(get_battery_rgb(pct, false), WHITE, "pct = {}", pct);
         }

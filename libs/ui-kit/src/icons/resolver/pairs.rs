@@ -1,5 +1,3 @@
-//! Generated name-to-asset-pair mapping.
-
 macro_rules! icon_pairs {
     ($input:ident; $($name:literal => ($dark:ident, $light:ident),)*) => {
         match $input {

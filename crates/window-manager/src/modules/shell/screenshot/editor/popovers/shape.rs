@@ -4,7 +4,6 @@ use std::rc::Rc;
 
 use crate::modules::shell::screenshot::editor::models::{EditorState, Tool};
 
-/// A shape entry shown inside the shapes popover.
 const SHAPES: &[(Tool, &str)] = &[
     (Tool::Rect, "rect"),
     (Tool::Ellipse, "ellipse"),
@@ -12,13 +11,10 @@ const SHAPES: &[(Tool, &str)] = &[
     (Tool::Arrow, "arrow"),
 ];
 
-/// Returns `true` when the tool belongs to the shared shapes button.
 pub(crate) fn is_shape_tool(tool: Tool) -> bool {
     SHAPES.iter().any(|(t, _)| *t == tool)
 }
 
-/// Creates a Popover letting the user pick which shape the shared toolbar
-/// button draws. Picking one also swaps the parent button icon to match.
 pub(crate) fn create_shape_popover(
     parent: &gtk4::Button,
     state: Rc<RefCell<EditorState>>,

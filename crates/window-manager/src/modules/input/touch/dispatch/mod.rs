@@ -1,5 +1,3 @@
-//! Multi-touch input event handlers: touch down, motion, up, cancel, and frame.
-
 pub(crate) mod gesture_state;
 pub(crate) mod overlay;
 

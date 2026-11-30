@@ -1,5 +1,3 @@
-//! Keyboard navigation for the power popover (uses the shared context).
-
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -9,6 +7,10 @@ use gtk4::glib;
 use crate::island::features::power::ui::{execute_power_action, highlight_selection, PowerPopover};
 use crate::island::IslandCtx;
 
+/// Builds the power popover's keyboard controller for selection and action execution.
+///
+/// # Returns
+/// `Stop` when a key is handled, `Proceed` otherwise.
 pub fn create_keyboard_controller(
     selected: Rc<Cell<usize>>,
     popover_rc: Rc<RefCell<Option<PowerPopover>>>,

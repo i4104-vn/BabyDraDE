@@ -8,6 +8,7 @@ members = [
     "libs/animation",
     "libs/animation-gtk",
     "libs/common",
+    "libs/ime",
     "libs/services",
     "libs/ui-kit",
 ]
@@ -31,8 +32,6 @@ authors = ["BabyDraDE Contributors"]
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
-# Guardrails shared by every workspace member. Keep these lints clean so the
-# workspace builds warning-free without external enforcement tooling.
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"
 unused_must_use = "deny"

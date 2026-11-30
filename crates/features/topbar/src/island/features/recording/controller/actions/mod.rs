@@ -1,5 +1,3 @@
-//! Re-exports for recording controller actions.
-
 pub mod area;
 pub mod audio;
 pub mod lifecycle;

@@ -1,10 +1,9 @@
-/// Cursor theme discovery.
+use std::fs;
+use std::path::{Path, PathBuf};
+
 pub mod cursor;
-/// GTK settings and CSS discovery.
 pub mod gtk;
-/// Icon theme discovery.
 pub mod icons;
-/// GTK theme configuration model.
 pub mod model;
 
 pub use cursor::{
@@ -18,30 +17,45 @@ pub use gtk::{
 pub use icons::{find_icon_theme_path, get_icon_search_paths, list_available_icon_themes};
 pub use model::{DesktopTheme, GtkThemeConfig};
 
-/// Reads GTK theme settings from the user environment.
+pub(crate) fn list_themes(paths: Vec<PathBuf>, marker: impl Fn(&Path) -> bool) -> Vec<String> {
+    let mut themes = Vec::new();
+    for base in paths {
+        let Ok(entries) = fs::read_dir(base) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !marker(&path) {
+                continue;
+            }
+            if let Some(name) = path.file_name() {
+                let name = name.to_string_lossy().into_owned();
+                if !themes.contains(&name) {
+                    themes.push(name);
+                }
+            }
+        }
+    }
+    themes.sort();
+    themes
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct GtkThemeReader;
 
 impl GtkThemeReader {
-    /// Creates a GTK theme reader.
-    ///
-    /// # Returns
-    /// A reader instance.
     pub fn new() -> Self {
         Self
     }
 
-    /// Reads and parses the user's current GTK4 / GTK3 configuration (~/.config/gtk-4.0/settings.ini)
     pub fn read(&self) -> GtkThemeConfig {
         read_gtk_settings()
     }
 
-    /// Reads the currently configured cursor theme and size
     pub fn read_cursor(&self) -> CursorThemeInfo {
         read_active_cursor_theme()
     }
 
-    /// Reads custom GTK4 CSS (~/.config/gtk-4.0/gtk.css) if present
     pub fn read_css(&self) -> Option<String> {
         read_gtk4_css()
     }

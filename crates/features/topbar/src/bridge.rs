@@ -1,48 +1,49 @@
-//! Bridge from the topbar feature to the compositor.
-//!
-//! The GTK widgets only call the small helpers here. All protocol details —
-//! the abstract-socket connection, framing, correlation ids and retained
-//! topics — live in `services::protocol`, so features never link the
-//! compositor itself.
+use std::{
+    cell::RefCell,
+    io,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        OnceLock,
+    },
+};
 
-use std::io;
-use std::sync::OnceLock;
+use services::protocol::{Bus, Event, Incoming, Request, WindowAction, IME_TOPIC};
 
-use services::protocol::{Bus, Event, Incoming, Request, WindowAction};
-
-/// Stable feature id used to namespace shortcut bindings and requests.
 pub const OWNER: &str = "org.babydrade.topbar";
 
-/// Connects (once) to the protocol bus as the topbar peer.
-///
-/// # Returns
-/// The shared bus handle.
-///
-/// # Errors
-/// Returns the socket error raised while connecting.
-fn bus() -> io::Result<&'static Bus> {
-    // Store the connection *attempt* so concurrent callers share one connect
-    // and a failed connect stays cached instead of being raced/retried.
-    static BUS: OnceLock<io::Result<Bus>> = OnceLock::new();
-    BUS.get_or_init(|| Bus::connect(OWNER))
-        .as_ref()
-        .map_err(|error| io::Error::new(error.kind(), error.to_string()))
+static IME_SUBSCRIBED: AtomicBool = AtomicBool::new(false);
+
+thread_local! {
+    static IME_EVENTS: RefCell<Vec<Event>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Requests a window lifecycle action from the compositor.
-///
-/// # Arguments
-/// * `action` - Lifecycle action to apply to the focused window.
+fn bus() -> io::Result<&'static Bus> {
+    static BUS: OnceLock<Bus> = OnceLock::new();
+    if let Some(bus) = BUS.get() {
+        return Ok(bus);
+    }
+    let bus = Bus::connect(OWNER)?;
+    let _ = BUS.set(bus);
+    BUS.get()
+        .ok_or_else(|| io::Error::other("protocol bus unavailable"))
+}
+
+fn decode_ime(incoming: Incoming) -> Option<Event> {
+    match incoming {
+        Incoming::Event(message) => match message.decode::<Event>().ok()? {
+            event @ Event::ImeStateChanged { .. } => Some(event),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 pub fn window_action(action: WindowAction) {
     if let Ok(bus) = bus() {
         let _ = bus.request("wm", &Request::WindowAction { action });
     }
 }
 
-/// Returns compositor events received since the last call.
-///
-/// # Returns
-/// Decoded events; malformed frames and non-event traffic are discarded.
 pub fn poll_events() -> Vec<Event> {
     let Ok(bus) = bus() else {
         return Vec::new();
@@ -56,10 +57,53 @@ pub fn poll_events() -> Vec<Event> {
         .collect()
 }
 
-/// Discards pending bus traffic so the reader thread cannot grow an unbounded
-/// inbox when no widget polls events.
 pub fn drain() {
-    if let Ok(bus) = bus() {
-        let _ = bus.drain();
+    let _ = subscribe_ime();
+    let Ok(bus) = bus() else {
+        return;
+    };
+    for incoming in bus.drain() {
+        if let Some(event) = decode_ime(incoming) {
+            IME_EVENTS.with(|slot| slot.borrow_mut().push(event));
+        }
     }
+}
+
+pub fn subscribe_ime() -> io::Result<()> {
+    if IME_SUBSCRIBED.load(Ordering::Relaxed) {
+        return Ok(());
+    }
+    bus()?.subscribe(IME_TOPIC)?;
+    IME_SUBSCRIBED.store(true, Ordering::Relaxed);
+    Ok(())
+}
+
+pub fn poll_ime_events() -> Vec<Event> {
+    IME_EVENTS.with(|slot| std::mem::take(&mut *slot.borrow_mut()))
+}
+
+pub fn ime_set_language(language: &str) {
+    let Ok(bus) = bus() else {
+        eprintln!("IME request failed: protocol bus unavailable");
+        return;
+    };
+    let _ = bus.request(
+        "wm",
+        &Request::ImeSetLanguage {
+            language: language.to_string(),
+        },
+    );
+}
+
+pub fn ime_set_method(method: &str) {
+    let Ok(bus) = bus() else {
+        eprintln!("IME request failed: protocol bus unavailable");
+        return;
+    };
+    let _ = bus.request(
+        "wm",
+        &Request::ImeSetMethod {
+            method: method.to_string(),
+        },
+    );
 }

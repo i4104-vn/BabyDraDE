@@ -1,5 +1,3 @@
-//! GPU blur pipeline setup and frame rendering.
-
 use smithay::{
     backend::renderer::element::Id,
     utils::{Physical, Rectangle},
@@ -16,7 +14,6 @@ impl BlurEngine {
         if self.pipeline.is_some() || self.pipeline_failed {
             return;
         }
-        // SAFETY: GL context is current and object names come from this pipeline.
         unsafe {
             match BlurPipeline::new(gl) {
                 Ok(p) => self.pipeline = Some(p),
@@ -28,11 +25,6 @@ impl BlurEngine {
         }
     }
 
-    /// Render Dual Kawase blur over the destination physical rectangle.
-    ///
-    /// Captures the framebuffer background, blurs it, and composites the result
-    /// on every call. GPU texture objects are cached per element Id so that the
-    /// allocation cost is paid only once per blurred window.
     pub(crate) fn render_blur(
         &mut self,
         gl: &glow::Context,
@@ -52,8 +44,6 @@ impl BlurEngine {
             }
         }
 
-        // Take the pipeline out of the struct so that the caches can be borrowed
-        // at the same time.
         let Some(mut pipeline) = self.pipeline.take() else {
             return;
         };
@@ -62,7 +52,6 @@ impl BlurEngine {
         self.frame = self.frame.wrapping_add(1);
 
         if !self.backdrops.contains_key(id) {
-            // SAFETY: GL context is current and object names come from this pipeline.
             let cache = match unsafe { BlurCache::new(gl) } {
                 Ok(cache) => Some(cache),
                 Err(err) => {
@@ -79,7 +68,6 @@ impl BlurEngine {
         };
         cache.last_used = frame;
 
-        // SAFETY: GL context is current and object names come from this pipeline.
         unsafe {
             pipeline.render_blur(gl, dst, corner_radius, projection, &self.params, cache);
         }
@@ -89,8 +77,6 @@ impl BlurEngine {
         self.prune_caches(gl, id, frame);
     }
 
-    /// Drops the caches of elements that are gone and keeps the memory usage
-    /// of the remaining ones bounded.
     fn prune_caches(&mut self, gl: &glow::Context, keep: &Id, frame: u64) {
         let mut expired = Vec::new();
         self.backdrops.retain(|id, cache| {
@@ -105,7 +91,6 @@ impl BlurEngine {
 
         for id in expired {
             if let Some(Some(mut cache)) = self.backdrops.remove(&id) {
-                // SAFETY: GL context is current and object names come from this pipeline.
                 unsafe { cache.release(gl) };
             }
         }
@@ -120,8 +105,6 @@ impl BlurEngine {
             return;
         }
 
-        // Drop the least recently used caches until the memory usage is back
-        // below the limit.
         let mut entries: Vec<(u64, Id)> = self
             .backdrops
             .iter()
@@ -138,7 +121,6 @@ impl BlurEngine {
             }
             if let Some(Some(mut cache)) = self.backdrops.remove(&id) {
                 total = total.saturating_sub(cache.bytes);
-                // SAFETY: GL context is current and object names come from this pipeline.
                 unsafe { cache.release(gl) };
             }
         }

@@ -1,8 +1,3 @@
-//! Display-independent icon loading shared by every consumer.
-//!
-//! These helpers never require a GDK display, so they work in a bare TTY
-//! compositor session as well as inside a GTK app.
-
 use std::path::Path;
 
 use gtk4::{
@@ -10,7 +5,6 @@ use gtk4::{
     gio::{prelude::*, FileIcon, Icon, ThemedIcon},
 };
 
-/// Common icon-theme subdirectory names, largest first.
 const SIZES: &[&str] = &[
     "scalable", "128x128", "96x96", "64x64", "48x48", "32x32", "24x24", "22x22", "16x16",
 ];
@@ -22,8 +16,6 @@ fn load_at(path: &str, size: i32) -> Option<Pixbuf> {
     Pixbuf::from_file_at_scale(path, size, size, true).ok()
 }
 
-/// Resolves an icon name (or absolute path) to a Pixbuf by scanning icon
-/// theme directories on disk, without a GDK display.
 pub fn get_icon_pixbuf_from_filesystem(name: &str, size: i32) -> Option<Pixbuf> {
     let path = Path::new(name);
     if path.is_absolute() {
@@ -48,7 +40,6 @@ pub fn get_icon_pixbuf_from_filesystem(name: &str, size: i32) -> Option<Pixbuf> 
                 }
             }
         }
-        // Prefer common themes, then whatever else is installed.
         themes.sort_by_key(|theme| {
             let priority = match theme.as_str() {
                 "hicolor" => 0,
@@ -101,8 +92,6 @@ fn theme_icon(base: &Path, theme: &str, sub: &str, name: &str, size: i32) -> Opt
     None
 }
 
-/// Loads a Pixbuf from a `gio::Icon` without requiring a GDK display.
-/// Handles file icons and themed icons (using the first available name).
 pub fn pixbuf_from_gicon(icon: &Icon, size: i32) -> Option<Pixbuf> {
     if let Ok(file_icon) = icon.clone().downcast::<FileIcon>() {
         if let Some(path) = file_icon.file().path() {

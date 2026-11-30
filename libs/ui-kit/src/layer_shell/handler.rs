@@ -1,22 +1,7 @@
-//! Applies layer-shell configuration to GTK windows.
-
 use gtk4_layer_shell::{Edge, LayerShell};
 
 use super::LayerWindowConfig;
 
-/// Configures a GTK window as a layer-shell surface.
-///
-/// Does nothing when the compositor does not support the layer-shell protocol.
-///
-/// # Arguments
-///
-/// * `window` - Application window to configure as a layer-shell surface.
-/// * `config` - Layer, keyboard mode, exclusive zone, anchors, margin, and namespace to apply.
-///
-/// # Returns
-///
-/// Nothing. The window is configured in place, or left untouched if layer shell
-/// is unsupported.
 pub fn init_layer_window(window: &gtk4::ApplicationWindow, config: &LayerWindowConfig<'_>) {
     if !gtk4_layer_shell::is_supported() {
         return;

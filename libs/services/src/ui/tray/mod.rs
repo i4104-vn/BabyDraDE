@@ -1,22 +1,13 @@
-//! System Tray Support (`org.kde.StatusNotifierWatcher` / `org.kde.StatusNotifierItem`).
-//!
-//! The compositor's topbar acts as a Status Notifier Host: it owns the watcher
-//! well-known name, accepts registrations from applications, discovers items
-//! already present on the session bus, and keeps a snapshot of the active
-//! items. GTK widgets only ever read that snapshot, so D-Bus traffic never
-//! blocks the main loop.
-//!
-//! Status Notifier Host internals: watcher D-Bus object, item discovery and
-//! property polling. Everything here runs on the tray host thread only.
+use std::collections::BTreeSet;
+use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
+
+use self::watcher::run;
 
 mod discovery;
 mod items;
 mod registration;
 mod watcher;
-
-use std::collections::BTreeSet;
-use std::sync::{Mutex, OnceLock};
-use std::time::Duration;
 
 pub(super) const ITEM_IFACE: &str = "org.kde.StatusNotifierItem";
 
@@ -32,39 +23,28 @@ const REFRESH_INTERVAL: Duration = Duration::from_millis(500);
 const RESCAN_INTERVAL: Duration = Duration::from_secs(10);
 const MAX_PROBES_PER_CYCLE: usize = 48;
 
-/// One Status Notifier Item as displayed by a panel.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct TrayItem {
-    /// Bus name that owns the item.
     pub service: String,
-    /// Object path exporting `org.kde.StatusNotifierItem`.
     pub path: String,
-    /// Icon name (or absolute file path) advertised by the item.
     pub icon_name: String,
-    /// Human readable tooltip / title.
     pub title: String,
-    /// `Active`, `Attention` or `Passive`. Passive items are hidden.
     pub status: String,
-    /// When true, a primary click opens the item's menu instead of activating it.
     pub item_is_menu: bool,
-    /// Object path of the item's `com.canonical.dbusmenu` menu, when provided.
     pub menu_path: String,
 }
 
-/// Maximum time in milliseconds to wait for a tray item activation reply.
 const ITEM_ACTIVATION_TIMEOUT_MS: i32 = 1000;
 
 pub(super) type ItemKey = (String, String);
 
 #[derive(Default)]
 pub(super) struct HostState {
-    /// Object path found for each probed bus name. `None` means "not an SNI item".
     pub(super) probed: std::collections::HashMap<String, Option<String>>,
-    /// Items that explicitly called `RegisterStatusNotifierItem` on our watcher.
     pub(super) registered: BTreeSet<ItemKey>,
-    /// Last full re-scan of the bus, used to catch late registrations.
     pub(super) last_probe: Option<std::time::Instant>,
+    pub(super) property_subscriptions: BTreeSet<String>,
 }
 
 pub(super) static HOST_STATE: OnceLock<Mutex<HostState>> = OnceLock::new();
@@ -78,13 +58,6 @@ pub(super) fn snapshot() -> &'static Mutex<Vec<TrayItem>> {
     SNAPSHOT.get_or_init(|| Mutex::new(Vec::new()))
 }
 
-pub(super) use watcher::run;
-
-/// Starts the Status Notifier Host in a dedicated thread with its own GLib main
-/// context. Safe to call repeatedly; only one host is ever started.
-///
-/// Call this during shell startup, before applications are launched, so apps
-/// that check for `org.kde.StatusNotifierWatcher` register their icons with us.
 pub fn start_tray_host() {
     static STARTED: OnceLock<()> = OnceLock::new();
     STARTED.get_or_init(|| {
@@ -94,13 +67,11 @@ pub fn start_tray_host() {
         {
             tracing::warn!("failed to start tray host thread: {err}");
         }
-        // Touch the state early so registration callbacks never race initialization.
         let _ = host_state();
         let _ = snapshot();
     });
 }
 
-/// Returns the most recent snapshot of visible tray items. Non-blocking.
 pub fn get_tray_items() -> Vec<TrayItem> {
     snapshot()
         .lock()
@@ -108,10 +79,7 @@ pub fn get_tray_items() -> Vec<TrayItem> {
         .unwrap_or_default()
 }
 
-/// Activates a tray item for a pointer button (`1` primary, `2` middle, `3` secondary).
-///
-/// The D-Bus call runs on a helper thread so callers can invoke it directly
-/// from a GTK event handler.
+/// Sends an activation or context-menu request for a tray item in a background thread.
 pub fn activate_item(item: &TrayItem, x: i32, y: i32, button: u32) {
     let service = item.service.clone();
     let path = item.path.clone();
@@ -183,7 +151,6 @@ mod tests {
 
     #[test]
     fn properties_dict_unwraps_variant_values() {
-        // `Properties.GetAll` returns a{sv}; every value is wrapped in a `v`.
         let properties = VariantDict::new(None);
         properties.insert("Status", Variant::from("Active"));
         properties.insert("ItemIsMenu", Variant::from(true));

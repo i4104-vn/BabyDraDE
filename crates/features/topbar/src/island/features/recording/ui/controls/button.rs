@@ -1,12 +1,10 @@
-//! Interactive button widget for the recording popover controls.
-
 use std::cell::RefCell;
 use std::ops::Deref;
 use std::rc::Rc;
 
 use gtk4::prelude::*;
 use gtk4::Button;
-use ui_kit::components::create_icon_button;
+use ui_kit::components::{create_icon_button, IconButtonContext};
 use ui_kit::icons::get_icon;
 
 #[derive(Clone)]
@@ -21,7 +19,13 @@ impl RecordingButtonWidget {
         if !css_class.is_empty() {
             classes.push(css_class);
         }
-        let button = create_icon_button(icon_name, 18, &classes, Some(tooltip), || {});
+        let button = create_icon_button(IconButtonContext {
+            icon_name,
+            size: 18,
+            classes: &classes,
+            tooltip: Some(tooltip),
+            on_click: || {},
+        });
         button.set_cursor_from_name(Some("pointer"));
 
         Self {

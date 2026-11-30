@@ -1,19 +1,9 @@
-//! Glob and MIME matching used by the file chooser filter dropdown.
-
 use std::path::Path;
 
 use gio::content_type_guess;
 
 use super::super::FileFilter;
 
-/// Checks a filename against a simple glob such as `*.png`, `foo.*` or `*`.
-///
-/// # Arguments
-/// * `filename` - File name without its parent directory.
-/// * `pattern` - Glob pattern to match.
-///
-/// # Returns
-/// `true` when the name matches the pattern.
 pub fn matches_pattern(filename: &str, pattern: &str) -> bool {
     let pat = pattern.trim().to_ascii_lowercase();
     let name = filename.to_ascii_lowercase();
@@ -30,14 +20,6 @@ pub fn matches_pattern(filename: &str, pattern: &str) -> bool {
     name == pat
 }
 
-/// Checks whether a path satisfies a [`FileFilter`].
-///
-/// # Arguments
-/// * `path` - Candidate file path.
-/// * `filter` - Filter to apply.
-///
-/// # Returns
-/// `true` when the path matches a glob pattern or one of the MIME types.
 pub fn matches_filter(path: &Path, filter: &FileFilter) -> bool {
     if filter.patterns.is_empty() && filter.mime_types.is_empty() {
         return true;

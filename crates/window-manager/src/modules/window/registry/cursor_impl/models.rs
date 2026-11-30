@@ -6,7 +6,6 @@ use smithay::{
     utils::{Physical, Point},
 };
 
-/// Icons loaded up front so switching shapes never stalls a frame.
 pub(super) const PRELOADED_ICONS: &[CursorIcon] = &[
     CursorIcon::Default,
     CursorIcon::ContextMenu,
@@ -46,20 +45,11 @@ pub(super) const PRELOADED_ICONS: &[CursorIcon] = &[
     CursorIcon::AllResize,
 ];
 
-/// A decoded theme image uploaded into a renderable memory buffer.
 pub(super) struct LoadedCursor {
     pub(super) buffer: MemoryRenderBuffer,
-    /// Position of the pointer tip inside the image, in buffer pixels.
     pub(super) hotspot: Point<i32, Physical>,
 }
 
-/// Software cursor drawn by the compositor from a configurable theme.
-///
-/// Images for every cursor role (arrow, text, wait, resize, ...) are decoded
-/// by `services` — Xcursor or PNG, with no GTK involved — and cached as
-/// [`MemoryRenderBuffer`]s. The active image follows the last cursor requested
-/// by a Wayland client, with compositor-side overrides while moving or
-/// resizing windows.
 pub(crate) struct Cursor {
     pub(super) theme: String,
     pub(super) size: u32,

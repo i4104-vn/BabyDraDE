@@ -1,23 +1,20 @@
-//! Action context models for recording popover event connections.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gtk4::{Box as GtkBox, Button, DropDown, Label, Switch};
+use gtk4::{Button, DropDown, Label, Switch};
 
 use super::config::RecordingConfig;
 use crate::island::features::recording::ui::RecordingButtonWidget;
 use crate::island::ui::IslandPopover;
 
-/// Widgets and configuration state needed to wire recording popover interactions.
 pub struct PopoverActionsContext {
     pub popover: IslandPopover,
     pub config: Rc<RefCell<RecordingConfig>>,
     pub mode_combo: DropDown,
     pub output_dropdown: DropDown,
-    pub display_output_row: GtkBox,
+    pub display_output_row: gtk4::Box,
     pub output_names: Vec<String>,
-    pub area_row: GtkBox,
+    pub area_row: gtk4::Box,
     pub area_label: Label,
     pub area_button: Button,
     pub resolution: DropDown,
@@ -25,7 +22,7 @@ pub struct PopoverActionsContext {
     pub format: DropDown,
     pub hdr: Switch,
     pub audio: Switch,
-    pub audio_device_row: GtkBox,
+    pub audio_device_row: gtk4::Box,
     pub audio_device: DropDown,
     pub audio_device_names: Vec<String>,
     pub codec: DropDown,
@@ -36,8 +33,8 @@ pub struct PopoverActionsContext {
     pub btn_mute_audio: RecordingButtonWidget,
     pub btn_mute_mic: RecordingButtonWidget,
     pub timer_label: Label,
-    pub settings: GtkBox,
-    pub action_row: GtkBox,
-    pub live_row: GtkBox,
+    pub settings: gtk4::Box,
+    pub action_row: gtk4::Box,
+    pub live_row: gtk4::Box,
     pub status_badge: Label,
 }

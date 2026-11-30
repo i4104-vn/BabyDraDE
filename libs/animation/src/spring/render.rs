@@ -1,95 +1,56 @@
-//! Evaluates spring state into the values consumed by renderers.
-
 use std::time::Instant;
 
 use super::handler::Spring;
 use common::SpringConfig;
 
 impl Spring {
-    /// Current interpolated position.
-    ///
-    /// # Returns
-    /// The position at the current instant.
     #[inline]
     pub fn value(&self) -> f64 {
         self.value_at(Instant::now())
     }
 
-    /// Current velocity (units per second).
-    ///
-    /// # Returns
-    /// The velocity at the current instant.
     #[inline]
     pub fn velocity(&self) -> f64 {
         self.velocity_at(Instant::now())
     }
 
-    /// Whether the spring is still actively oscillating or moving.
-    ///
-    /// # Returns
-    /// `true` while the spring has not settled.
     #[inline]
     pub fn is_animating(&self) -> bool {
         self.is_animating_at(Instant::now())
     }
 
-    /// Target position the spring pulls towards.
     #[inline]
     pub fn target(&self) -> f64 {
         self.to
     }
 
-    /// Position the spring started from.
     #[inline]
     pub fn from(&self) -> f64 {
         self.from
     }
 
-    /// Configuration used by this spring.
     #[inline]
     pub fn config(&self) -> SpringConfig {
         self.config
     }
 
-    /// Start timestamp of current spring phase.
     #[inline]
     pub fn started_at(&self) -> Instant {
         self.started_at
     }
 
-    /// Evaluated position at `now`.
-    ///
-    /// # Arguments
-    /// * `now` - Timestamp to evaluate.
-    ///
-    /// # Returns
-    /// The interpolated position.
     #[inline]
     pub fn value_at(&self, now: Instant) -> f64 {
         let (val, _, _) = self.solve_at(now);
         val
     }
 
-    /// Evaluated velocity at `now`.
-    ///
-    /// # Arguments
-    /// * `now` - Timestamp to evaluate.
-    ///
-    /// # Returns
-    /// The instantaneous velocity.
     #[inline]
     pub fn velocity_at(&self, now: Instant) -> f64 {
         let (_, vel, _) = self.solve_at(now);
         vel
     }
 
-    /// Whether the spring is still animating at `now`.
-    ///
-    /// # Arguments
-    /// * `now` - Timestamp to evaluate.
-    ///
-    /// # Returns
-    /// `true` while motion continues.
     #[inline]
     pub fn is_animating_at(&self, now: Instant) -> bool {
         let (_, _, settled) = self.solve_at(now);

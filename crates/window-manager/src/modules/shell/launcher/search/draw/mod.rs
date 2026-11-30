@@ -1,10 +1,3 @@
-//! Cairo drawing for the flat, card-less search column.
-//!
-//! There is no panel surface: the content sits directly on the full-screen
-//! dimmer. The query input and every result element each own a slice of one
-//! master timeline, so they fade and fly in one after another from top to
-//! bottom instead of appearing as a single block.
-
 use animation::Easing;
 use cairo::{Context, FontSlant, FontWeight};
 use common::constants::launcher::{
@@ -30,7 +23,6 @@ fn set_regular_font(context: &Context, size: f64) {
     context.set_font_size(size);
 }
 
-/// Baseline that vertically centers a line of text within `[top, top+height]`.
 fn centered_baseline(context: &Context, top: f64, height: f64) -> Result<f64, cairo::Error> {
     let font = context.font_extents()?;
     Ok(top + (height - (font.ascent() + font.descent())) / 2.0 + font.ascent())
@@ -44,7 +36,6 @@ fn element_dy(progress: f64) -> f64 {
     (1.0 - Easing::EaseOutBack.apply(progress)) * SEARCH_ELEMENT_FLY_DISTANCE
 }
 
-/// GTK `TextIter` offsets count characters, not UTF-8 bytes.
 fn prefix(text: &str, characters: usize) -> String {
     text.chars().take(characters).collect()
 }

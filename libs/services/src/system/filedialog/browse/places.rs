@@ -1,22 +1,15 @@
-//! Standard bookmark resolution for the file chooser sidebar.
-
 use std::path::PathBuf;
 
 use crate::i18n::trans;
 
 use super::super::QuickAccessPlace;
 
-/// Resolves user directories and system roots shown as quick access entries.
-///
-/// # Returns
-/// Bookmarks that exist on this system, plus the filesystem root.
 pub fn default_places() -> Vec<QuickAccessPlace> {
     let mut places = Vec::new();
     let Some(home) = dirs::home_dir() else {
         return vec![root_place()];
     };
 
-    // Derive the trash path before moving `home` into the bookmark below.
     let trash = home.join(".local/share/Trash/files");
     places.push(place("file_dialog.place_home", home, "user-home"));
 
@@ -61,7 +54,6 @@ pub fn default_places() -> Vec<QuickAccessPlace> {
     places
 }
 
-/// Builds one translated sidebar bookmark.
 fn place(key: &str, path: PathBuf, icon: &str) -> QuickAccessPlace {
     QuickAccessPlace {
         name: trans(key),
@@ -70,7 +62,6 @@ fn place(key: &str, path: PathBuf, icon: &str) -> QuickAccessPlace {
     }
 }
 
-/// Returns the filesystem-root bookmark.
 fn root_place() -> QuickAccessPlace {
     place(
         "file_dialog.place_root",

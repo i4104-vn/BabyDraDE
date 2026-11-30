@@ -1,5 +1,3 @@
-//! Parsed MPRIS metadata from `playerctl`.
-
 #[derive(Default, Clone, Debug)]
 pub struct PlayerMeta {
     pub playing: bool,
@@ -11,8 +9,6 @@ pub struct PlayerMeta {
     pub len_secs: f64,
 }
 
-/// Parses one `playerctl metadata --format` line.
-/// Returns `(metadata, player_active)` — active for both Playing and Paused.
 pub fn parse_metadata(line: &str) -> (PlayerMeta, bool) {
     let mut meta = PlayerMeta::default();
     let parts: Vec<&str> = line.split("|//|").collect();
@@ -35,7 +31,6 @@ pub fn parse_metadata(line: &str) -> (PlayerMeta, bool) {
     (meta, active)
 }
 
-/// Keeps track identity across a transiently incomplete MPRIS update.
 pub fn merge_transient_metadata(previous: &PlayerMeta, mut incoming: PlayerMeta) -> PlayerMeta {
     if previous.title.is_empty() && previous.artist.is_empty() {
         return incoming;

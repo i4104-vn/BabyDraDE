@@ -1,10 +1,7 @@
-//! Touchscreen interactive window movement and resizing handling.
-
 use smithay::utils::Point;
 
 use crate::modules::input::InputContext;
 
-/// Processes active interactive window movement driven by touchscreen dragging.
 pub(crate) fn handle_touch_drag<C: InputContext>(
     state: &mut C,
     position: Point<f64, smithay::utils::Logical>,
@@ -55,7 +52,6 @@ pub(crate) fn handle_touch_drag<C: InputContext>(
     false
 }
 
-/// Processes active interactive window resizing driven by touchscreen dragging.
 pub(crate) fn handle_touch_resize<C: InputContext>(
     state: &mut C,
     position: Point<f64, smithay::utils::Logical>,

@@ -52,7 +52,7 @@ Do not edit until the tree is written down.
 
 ## Step 3 — Split work among sub-agents (disjoint scopes)
 
-Give each agent a distinct top-level path set; never let two own the same file. Every prompt must include: the rules below, the exact violations/target tree, "preserve public paths via re-exports, no logic/signature/behavior changes", "use `git mv`", and "**do not run cargo**" (central verification only).
+Give each agent a distinct top-level path set; never let two own the same file. Every prompt must include: the rules below, the exact violations/target tree, "preserve public paths via re-exports **only where cheap** — in a genuinely large refactor let exports change and update call sites instead of accumulating shims; no logic/signature/behavior changes", "use `git mv`", and "**do not run cargo**" (central verification only).
 
 Typical split for a large crate: `app/core/shared/root` · `protocol/infra` · `modules/input + window` · `modules/blur + render + wayland` · `modules/shell`.
 
@@ -132,10 +132,16 @@ Done **after** the tree is clean — never mix with folder moves.
 | Reusable widgets, panels, popovers, dialogs, render helpers | `libs/ui-kit/src/components/<component>/` | Name after **what the component is** (`file_chooser`, `context_menu`, `slider`), not the service (`tray_widget`, `greeter_panel`) |
 | Service implementations, hardware drivers | stay in `libs/services` or feature crate | — |
 
-Procedure:
+Dedup & context pass — run in this order, before the general procedure below:
+
+1. **Merge near-identical functions into one.** Inventory functions (`grep -rnE '^[[:space:]]*(pub )?fn ' crates libs --include='*.rs'`) and compare **bodies**, not just names. When two functions do the same job under different names or with small variations, keep one canonical implementation, parameterize the real difference, repoint every caller, and delete the copy. Move the survivor into the right `libs` location (table above); keep the old path as a `pub use` re-export only when it is a cheap shim. No forked twins.
+2. **Collapse long parameter lists into a context.** For any function with many params (≈5+) or the same param group passed repeatedly, introduce a context struct named after the **concept** (`RenderContext`, `SessionContext`, `InputContext`) and take `&Context` / `Context`. One context may serve several functions — do not mint one per function.
+3. **Dedupe the contexts themselves.** Compare candidate contexts by **fields and meaning**, not names. If two overlap, or one can serve both callers, keep a single context and move it to `libs/common/src/contexts/` (or the matching concept folder). Re-export old paths only where cheap, update all call sites, delete the duplicate, and reuse the common context everywhere it fits — no per-crate copies.
+
+Procedure (applies to every move above):
 1. Inventory duplicates: `grep -rnE '^(pub )?(enum|const|struct) ' crates libs --include='*.rs'`. Compare fields, not just names.
 2. Pick owner by concept, not current caller.
-3. Move the definition; update all call sites. Keep the old path with a `pub use` **re-export** (one source of truth, no duplicated definition).
+3. Move the definition; update all call sites. Keep the old path with a `pub use` **re-export only when it is a small compatibility shim** (one source of truth, no duplicated definition). For a genuinely large refactor, change the export and repoint callers — do not pile up re-exports to freeze every old path.
 4. Ensure consuming crates depend on `common`/`ui-kit` in `Cargo.toml`; versions via `[workspace.dependencies]`.
 5. `libs` code must be library-grade: derive common traits, `Display`/`Error` for errors, `&str`/`&[T]`/`impl AsRef<_>` params, no `Rc`/`RefCell`/`Arc` in public signatures, `# Errors`/`# Panics` docs.
 6. Re-run Step 4 script in both donor and destination crates.
@@ -145,13 +151,26 @@ Procedure:
 ## Step 8 — Clean code & comments
 
 - Delete dead imports, no-ops, redundant `return`/derefs, commented-out code, stale TODOs, comments restating the identifier.
-- **Keep** `//!`/`///`, `# Errors`/`# Panics`/`# Safety`, `// SAFETY:`, and "why" comments (quirks, workarounds, contracts).
-- Fix **inaccurate** docs rather than deleting them.
-- Write concise rustdoc: first sentence one line ≈15 words, says what the signature cannot; never restates the name.
+- **All `use` statements at the top of the file** — grouped with the crate/external/std/self blocks, never between items in the middle of a file. Move any stray `use` up; do not leave one next to the code that consumes it.
+- **Never `use ... as`.** If two names collide, qualify one with its full path or rename at the definition; do not alias imports.
+- **No field comments.** Never add `///` or `//` to fields of a model, struct, or impl block; the name and type must speak for themselves. Remove existing ones.
+- **Docs go on functions in handler/processing paths only** (handlers, callbacks, service/use-case entry points). Skip getters, DTOs, wiring, and private helpers.
+- Shape: a **1–2 line summary** stating exactly what the function does, then only the tags that carry real information — `# Params`, `# Returns`, `# Errors` (Rust's "throw") / `# Panics`.
   ```rust
-  /// Converts a configured orientation into the Wayland protocol transform.  // good
-  /// Converts orientation.                                                    // noise
+  /// Resolves the target output and applies the requested transform.
+  ///
+  /// # Params
+  /// - `output`: target Wayland output.
+  /// - `orientation`: transform to apply.
+  ///
+  /// # Returns
+  /// `Ok(())` once the transform is applied.
+  ///
+  /// # Errors
+  /// `ConfigError` when the output is unknown.
   ```
+- One fact per line: short, on-topic, non-redundant. Never restate the signature; omit a tag when it adds nothing.
+- **Keep** existing `//!` module docs, `# Errors`/`# Panics`/`# Safety`, `// SAFETY:`, and "why" comments (quirks, workarounds, contracts). Fix **inaccurate** docs rather than deleting them.
 - Leave suspicious but load-bearing code alone and report it (e.g. deliberate double initializer, required clone for recursion).
 
 ---
