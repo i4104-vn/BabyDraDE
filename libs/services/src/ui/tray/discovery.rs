@@ -32,12 +32,10 @@ pub(super) fn scan_bus_names(connection: &gio::DBusConnection) {
         if budget == 0 {
             break;
         }
-        let known = state().lock().ok().is_some_and(|state| {
-            state
-                .probed
-                .get(&name)
-                .is_some_and(|path| path.is_some())
-        });
+        let known = state()
+            .lock()
+            .ok()
+            .is_some_and(|state| state.probed.get(&name).is_some_and(|path| path.is_some()));
         if known {
             continue;
         }

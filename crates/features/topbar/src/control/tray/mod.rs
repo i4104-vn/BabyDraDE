@@ -13,8 +13,8 @@ use gtk4::prelude::*;
 use services::tray::{get_tray_items, TrayItem};
 
 use render::{
-    build_tray_button, build_tray_container, compact_row_width, full_row_width,
-    update_tray_button, COMPACT_ICON_COUNT,
+    build_tray_button, build_tray_container, compact_row_width, full_row_width, update_tray_button,
+    COMPACT_ICON_COUNT,
 };
 
 mod ime;
@@ -301,8 +301,11 @@ impl TrayController {
         if old_survivors != new_order {
             self.generation.set(self.generation.get().wrapping_add(1));
             for (index, btn) in next_buttons.iter().enumerate() {
-                let after: Option<&gtk4::Button> =
-                    if index == 0 { None } else { Some(&next_buttons[index - 1]) };
+                let after: Option<&gtk4::Button> = if index == 0 {
+                    None
+                } else {
+                    Some(&next_buttons[index - 1])
+                };
                 self.widget.reorder_child_after(btn, after);
             }
         }

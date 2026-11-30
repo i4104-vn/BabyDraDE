@@ -241,5 +241,4 @@ impl SeatSink for BabydraState {
         tracing::info!("input language switched to {next}");
         crate::app::bridge::publish_ime_state(self);
     }
-
 }
