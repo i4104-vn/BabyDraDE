@@ -1,6 +1,7 @@
+use crate::sensors::proxy::SensorProxyDriver;
+
 use super::selection::DriverEntry;
 use super::{DriverManager, DriverSelection, RotationDriver};
-use super::sensor_proxy::SensorProxyDriver;
 
 #[derive(Debug, Default)]
 pub struct DriverFactory {

@@ -1,6 +1,6 @@
 use crate::sensors::{Gravity, RotationDriver};
 
-use super::proxy::ProxyClient;
+use super::client::ProxyClient;
 
 #[derive(Debug)]
 pub(crate) struct SensorProxyDriver {

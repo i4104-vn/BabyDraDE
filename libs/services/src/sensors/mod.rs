@@ -1,4 +1,5 @@
 mod driver;
+mod proxy;
 mod tracker;
 mod worker;
 
