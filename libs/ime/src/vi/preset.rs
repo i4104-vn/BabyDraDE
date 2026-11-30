@@ -54,9 +54,6 @@ impl PresetEngine {
         if self.raw.is_empty() {
             return String::new();
         }
-        // Orthographic auto-correction drops several mark transformations in the
-        // newer presets (Microsoft layout, Telex 2 brackets), so keys are applied
-        // exactly as the input method defines them.
         let config = Config {
             auto_correct: false,
             ..Config::default()
@@ -107,6 +104,9 @@ impl InputEngine for PresetEngine {
 
         match event.sym {
             BACKSPACE => {
+                if self.raw.is_empty() {
+                    return EngineUpdate::forward();
+                }
                 self.raw.pop();
                 return self.update();
             }
@@ -185,5 +185,25 @@ mod tests {
         let update = press(&mut engine, ' ');
         assert_eq!(update.commit.as_deref(), Some("hòa"));
         assert!(update.forward);
+    }
+
+    #[test]
+    fn backspace_edits_preedit_then_forwards_after_commit() {
+        let mut engine = PresetEngine::new(
+            crate::MethodId::TELEX,
+            MethodSource::Preset(InputMethodPreset::Telex),
+        );
+        for key in ['h', 'o'] {
+            press(&mut engine, key);
+        }
+        let update = engine.process(KeyEvent::pressed(0xff08));
+        assert_eq!(update.preedit.as_deref(), Some("h"));
+        assert!(!update.forward);
+
+        assert_eq!(press(&mut engine, ' ').commit.as_deref(), Some("h"));
+        let update = engine.process(KeyEvent::pressed(0xff08));
+        assert!(update.forward);
+        assert!(update.preedit.is_none());
+        assert!(update.commit.is_none());
     }
 }
