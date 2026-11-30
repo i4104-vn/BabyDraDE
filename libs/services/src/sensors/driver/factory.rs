@@ -1,6 +1,6 @@
 use super::selection::DriverEntry;
 use super::{DriverManager, DriverSelection, RotationDriver};
-use crate::sensors::drivers;
+use super::sensor_proxy::SensorProxyDriver;
 
 #[derive(Debug, Default)]
 pub struct DriverFactory {
@@ -11,22 +11,8 @@ impl DriverFactory {
     pub fn with_builtins() -> Self {
         Self::default().register(
             "sensor-proxy",
-            &[
-                "proxy",
-                "dbus",
-                "iio-sensor-proxy",
-                "gaokun3",
-                "gaokun",
-                "ssc",
-                "slpi",
-                "iio",
-                "sysfs",
-                "accelerometer",
-                "evdev",
-                "input",
-                "event",
-            ],
-            drivers::sensor_proxy::SensorProxyDriver::probe,
+            &["proxy", "dbus", "iio-sensor-proxy"],
+            SensorProxyDriver::probe,
         )
     }
 

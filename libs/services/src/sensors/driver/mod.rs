@@ -4,7 +4,9 @@ use super::Gravity;
 
 mod factory;
 mod manager;
+mod proxy;
 mod selection;
+mod sensor_proxy;
 
 #[cfg(test)]
 mod tests;
