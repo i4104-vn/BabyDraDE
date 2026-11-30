@@ -91,6 +91,8 @@ impl KeyEvent {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct EngineUpdate {
+    /// Text currently being composed. An empty string clears the client preedit.
+    pub preedit: Option<String>,
     pub commit: Option<String>,
     pub delete_before: u32,
     pub forward: bool,

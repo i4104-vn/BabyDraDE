@@ -64,7 +64,12 @@ impl CompositorTextInputState {
         self.active_index().is_some()
     }
 
-    pub(crate) fn apply(&mut self, delete_before: u32, commit: Option<&str>) -> bool {
+    pub(crate) fn apply(
+        &mut self,
+        preedit: Option<&str>,
+        delete_before: u32,
+        commit: Option<&str>,
+    ) -> bool {
         let Some(index) = self.active_index() else {
             return false;
         };
@@ -72,11 +77,19 @@ impl CompositorTextInputState {
         if delete_before > 0 {
             instance.resource.delete_surrounding_text(delete_before, 0);
         }
+        if let Some(text) = preedit {
+            let text = (!text.is_empty()).then_some(text.to_owned());
+            instance.resource.preedit_string(text, 0, 0);
+        }
         if let Some(text) = commit {
             instance.resource.commit_string(Some(text.to_owned()));
         }
         instance.resource.done(instance.serial);
         true
+    }
+
+    pub(crate) fn clear_preedit(&mut self) {
+        let _ = self.apply(Some(""), 0, None);
     }
 
     fn active_index(&self) -> Option<usize> {

@@ -2,7 +2,7 @@ use crate::{
     engine::InputEngine,
     model::{EngineId, EngineUpdate, KeyEvent, KeyState, MethodId},
     vi::{
-        compose,
+        compose::{self, rendered},
         rules::{Shape, Tone, Vowel},
     },
 };
@@ -23,7 +23,10 @@ impl VniEngine {
     }
 
     fn update(&self) -> EngineUpdate {
-        EngineUpdate::default()
+        EngineUpdate {
+            preedit: Some(rendered(&self.buffer, self.upper_first)),
+            ..EngineUpdate::default()
+        }
     }
 
     fn toggle_shape(vowel: Vowel, shape: Shape) -> Vowel {
@@ -94,7 +97,11 @@ impl InputEngine for VniEngine {
             }
             ESCAPE => {
                 self.reset();
-                return EngineUpdate::forward();
+                return EngineUpdate {
+                    preedit: Some(String::new()),
+                    forward: true,
+                    ..EngineUpdate::default()
+                };
             }
             _ => {}
         }

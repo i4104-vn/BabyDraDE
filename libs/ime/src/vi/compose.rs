@@ -66,7 +66,11 @@ pub(crate) fn finish(
 ) -> EngineUpdate {
     let commit = (!buffer.is_empty()).then(|| rendered(buffer, *upper_first));
     discard(buffer, upper_first);
-    EngineUpdate { commit, ..update }
+    EngineUpdate {
+        preedit: Some(String::new()),
+        commit,
+        ..update
+    }
 }
 
 pub(crate) fn backspace(buffer: &mut String, upper_first: &mut bool) -> EngineUpdate {
@@ -77,7 +81,10 @@ pub(crate) fn backspace(buffer: &mut String, upper_first: &mut bool) -> EngineUp
     if buffer.is_empty() {
         *upper_first = false;
     }
-    EngineUpdate::default()
+    EngineUpdate {
+        preedit: Some(rendered(buffer, *upper_first)),
+        ..EngineUpdate::default()
+    }
 }
 
 pub(crate) fn is_breaking(sym: u32, ch: char) -> bool {

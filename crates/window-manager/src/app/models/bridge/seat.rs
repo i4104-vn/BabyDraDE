@@ -206,15 +206,13 @@ impl SeatSink for BabydraState {
     }
 
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
-        if !update.forward && update.commit.is_none() && update.delete_before == 0 {
-            return self.wayland.seat.text_input.has_active();
-        }
-        let applied = (update.commit.is_some() || update.delete_before > 0)
-            && self
-                .wayland
-                .seat
-                .text_input
-                .apply(update.delete_before, update.commit.as_deref());
+        let applied =
+            (update.preedit.is_some() || update.commit.is_some() || update.delete_before > 0)
+                && self.wayland.seat.text_input.apply(
+                    update.preedit.as_deref(),
+                    update.delete_before,
+                    update.commit.as_deref(),
+                );
         !update.forward && applied
     }
 
@@ -226,6 +224,7 @@ impl SeatSink for BabydraState {
         };
         if self.ime.activate(next).is_ok() {
             self.ime.reset_active();
+            self.wayland.seat.text_input.clear_preedit();
         }
         tracing::info!("input language switched to {next}");
         crate::app::bridge::publish_ime_state(self);

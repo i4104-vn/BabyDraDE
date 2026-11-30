@@ -3,8 +3,8 @@ use crate::{
     model::{EngineId, EngineUpdate, KeyEvent, KeyState, MethodId},
     vi::{
         compose::{
-            backspace, discard, finish, is_breaking, last_vowel, replace_vowel, target_vowel,
-            vowels,
+            backspace, discard, finish, is_breaking, last_vowel, rendered, replace_vowel,
+            target_vowel, vowels,
         },
         rules::{tone_for_key, Shape, Vowel},
     },
@@ -26,7 +26,10 @@ impl TelexEngine {
     }
 
     fn update(&self) -> EngineUpdate {
-        EngineUpdate::default()
+        EngineUpdate {
+            preedit: Some(rendered(&self.buffer, self.upper_first)),
+            ..EngineUpdate::default()
+        }
     }
 
     fn shape_with_w(&mut self, index: usize, len: usize, vowel: Vowel) {
@@ -87,7 +90,11 @@ impl InputEngine for TelexEngine {
             }
             ESCAPE => {
                 self.reset();
-                return EngineUpdate::forward();
+                return EngineUpdate {
+                    preedit: Some(String::new()),
+                    forward: true,
+                    ..EngineUpdate::default()
+                };
             }
             _ => {}
         }
@@ -189,8 +196,9 @@ mod tests {
         let mut engine = TelexEngine::new();
         let mut text = String::new();
 
-        for key in ['h', 'o', 'a', 'f'] {
+        for (key, expected_preedit) in [('h', "h"), ('o', "ho"), ('a', "hoa"), ('f', "hoà")] {
             let update = press(&mut engine, key);
+            assert_eq!(update.preedit.as_deref(), Some(expected_preedit));
             assert!(update.commit.is_none());
             assert!(!update.forward);
         }
