@@ -16,6 +16,8 @@ pub const SWIPE_FOUR_FINGERS: u32 = 4;
 
 pub const DEFAULT_SWIPE_THRESHOLD: f64 = 120.0;
 
+pub const TOUCH_EDGE_SWIPE_ZONE: f64 = 48.0;
+
 pub const KEY_REPEAT_DELAY_MS: u64 = 250;
 
 pub const KEY_REPEAT_INTERVAL_MS: u64 = 70;

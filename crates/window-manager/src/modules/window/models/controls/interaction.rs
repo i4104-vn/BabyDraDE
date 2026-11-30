@@ -63,11 +63,19 @@ pub(crate) struct TrackpadSwipeBuffer {
     pub(crate) scrub_base_index: usize,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TouchEdge {
+    Top,
+    Bottom,
+    Left,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct TouchSlotData {
     pub(crate) start: Point<f64, Logical>,
     pub(crate) current: Point<f64, Logical>,
     pub(crate) start_time_ms: u64,
+    pub(crate) edge: Option<TouchEdge>,
 }
 
 #[derive(Debug, Clone, Default)]

@@ -55,6 +55,33 @@ impl BabydraState {
         });
         self.update_active_window(next_top.as_ref());
     }
+    /// Minimizes every visible window, or restores them on a second call.
+    pub(crate) fn show_desktop(&mut self) -> bool {
+        if !self.show_desktop_minimized.is_empty() {
+            let windows = std::mem::take(&mut self.show_desktop_minimized);
+            for window in &windows {
+                self.unminimize_window(window);
+            }
+            return true;
+        }
+
+        let windows: Vec<Window> = self
+            .windows
+            .space
+            .elements()
+            .filter(|window| !is_window_exiting(window) && !lock_window_state(window).is_minimized)
+            .cloned()
+            .collect();
+        if windows.is_empty() {
+            return false;
+        }
+        for window in &windows {
+            self.minimize_window(window);
+        }
+        self.show_desktop_minimized = windows;
+        true
+    }
+
     pub(crate) fn unminimize_window(&mut self, window: &Window) {
         let was_minimized = {
             let mut state_guard = lock_window_state(window);

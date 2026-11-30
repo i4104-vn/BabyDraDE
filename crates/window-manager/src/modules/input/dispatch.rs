@@ -1,10 +1,12 @@
 use smithay::{
-    backend::input::{InputBackend, InputEvent},
+    backend::input::{InputBackend, InputEvent, KeyState},
     desktop::{layer_map_for_output, PopupManager, Window},
+    input::keyboard::{FilterResult, Keycode},
     utils::{Serial, SERIAL_COUNTER},
 };
 
 use crate::modules::input::gestures::WindowIntent;
+use crate::shared::models::keysyms::KEY_XF86Back;
 use crate::shared::ports::{InputContext, WindowControl};
 
 use super::{keyboard, pointer, touch, touchpad};
@@ -67,7 +69,38 @@ pub(crate) fn execute_window_intent<C: InputContext>(state: &mut C, intent: Wind
         WindowIntent::Fullscreen => with_active_window(state, |s, w| s.toggle_fullscreen(w)),
         WindowIntent::Close => with_active_window(state, |s, w| s.close_window(w)),
         WindowIntent::MiddleClick => false,
+        WindowIntent::ShowDesktop => state.show_desktop(),
+        WindowIntent::OpenLauncher => {
+            state.launcher_toggle();
+            true
+        }
+        WindowIntent::Back => synthesize_back_key(state),
     }
+}
+
+/// Sends XF86Back to the focused client using the keycode bound in the active keymap.
+fn synthesize_back_key<C: InputContext>(state: &mut C) -> bool {
+    let serial = SERIAL_COUNTER.next_serial();
+    let time = 0;
+    let keycode = (8u32..=255).find_map(|raw| {
+        let keycode = Keycode::from(raw);
+        let matched =
+            state.keyboard_input(keycode, KeyState::Released, serial, time, |_, _, handle| {
+                FilterResult::Intercept(u32::from(handle.modified_sym()) == KEY_XF86Back)
+            });
+        matched.filter(|matched| *matched).map(|_| keycode)
+    });
+    let Some(keycode) = keycode else {
+        return false;
+    };
+
+    state.keyboard_input(keycode, KeyState::Pressed, serial, time, |_, _, _| {
+        FilterResult::Forward::<()>
+    });
+    state.keyboard_input(keycode, KeyState::Released, serial, time, |_, _, _| {
+        FilterResult::Forward::<()>
+    });
+    true
 }
 
 /// Routes a compositor input event to the matching keyboard, pointer, touch, or touchpad handler.

@@ -69,6 +69,7 @@ pub(crate) trait WindowControl {
     fn unmaximize_window(&mut self, window: &Window);
     fn close_window(&mut self, window: &Window);
     fn minimize_window(&mut self, window: &Window);
+    fn show_desktop(&mut self) -> bool;
     fn toggle_maximize(&mut self, window: &Window);
     fn toggle_fullscreen(&mut self, window: &Window);
     fn focus_window(&mut self, window: Window, serial: smithay::utils::Serial);

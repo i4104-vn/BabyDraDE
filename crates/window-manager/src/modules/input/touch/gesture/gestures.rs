@@ -1,19 +1,19 @@
 use smithay::{
     backend::input::TouchSlot,
     input::pointer::ButtonEvent,
-    utils::{Point, SERIAL_COUNTER},
+    utils::{Logical, Point, SERIAL_COUNTER},
 };
 
+use common::constants::{BTN_MIDDLE, TOUCH_EDGE_SWIPE_ZONE};
+
 use crate::modules::input::InputContext;
-use crate::modules::input::{execute_window_intent, TouchSlotData};
+use crate::modules::input::{execute_window_intent, TouchEdge, TouchSlotData};
 use crate::{
     modules::input::gestures::{
         should_start_scrub, three_finger_tap_intent, two_finger_touch_intent, WindowIntent,
     },
     shared::ports::GesturePolicy,
 };
-
-use common::constants::BTN_MIDDLE;
 
 pub(crate) fn on_touch_down<C: InputContext>(
     state: &mut C,
@@ -23,14 +23,56 @@ pub(crate) fn on_touch_down<C: InputContext>(
 ) {
     state.touch_gesture_mut().consumed = false;
     state.touch_gesture_mut().scrubbing = false;
+    let edge = edge_at(state, position);
     state.touch_gesture_mut().slots.insert(
         slot,
         TouchSlotData {
             start: position,
             current: position,
             start_time_ms: time_ms,
+            edge,
         },
     );
+}
+
+fn edge_at<C: InputContext>(state: &C, position: Point<f64, Logical>) -> Option<TouchEdge> {
+    let output = state.space().outputs().next()?;
+    let geo = state.space().output_geometry(output)?;
+    let left = geo.loc.x as f64;
+    let top = geo.loc.y as f64;
+    let right = (geo.loc.x + geo.size.w) as f64;
+    let bottom = (geo.loc.y + geo.size.h) as f64;
+
+    if position.x >= left && position.x <= right && position.y <= top + TOUCH_EDGE_SWIPE_ZONE {
+        return Some(TouchEdge::Top);
+    }
+    if position.x >= left && position.x <= right && position.y >= bottom - TOUCH_EDGE_SWIPE_ZONE {
+        return Some(TouchEdge::Bottom);
+    }
+    if position.y >= top && position.y <= bottom && position.x <= left + TOUCH_EDGE_SWIPE_ZONE {
+        return Some(TouchEdge::Left);
+    }
+    None
+}
+
+fn edge_swipe_intent<C: InputContext>(
+    state: &C,
+    slot: TouchSlot,
+    threshold: f64,
+) -> Option<WindowIntent> {
+    let data = state.touch_gesture().slots.get(&slot)?;
+    let dx = data.current.x - data.start.x;
+    let dy = data.current.y - data.start.y;
+    match data.edge? {
+        TouchEdge::Bottom if dy <= -threshold && dx.abs() * 2.0 < dy.abs() => {
+            Some(WindowIntent::ShowDesktop)
+        }
+        TouchEdge::Top if dy >= threshold && dx.abs() * 2.0 < dy.abs() => {
+            Some(WindowIntent::OpenLauncher)
+        }
+        TouchEdge::Left if dx >= threshold && dy.abs() * 2.0 < dx.abs() => Some(WindowIntent::Back),
+        _ => None,
+    }
 }
 
 pub(crate) fn on_touch_motion<C: InputContext>(
@@ -91,9 +133,17 @@ pub(crate) fn on_touch_up<C: InputContext>(state: &mut C, slot: TouchSlot, time_
     }
     let consumed = state.touch_gesture().consumed || scrubbing;
 
-    if !consumed && n >= 2 {
+    if !consumed {
         let cfg = state.gesture_config().clone();
-        let _ = try_fire_touch_gesture(state, n, time_ms, &cfg);
+        if n == 1 {
+            if let Some(intent) = edge_swipe_intent(state, slot, cfg.touch_swipe_threshold) {
+                if execute_window_intent(state, intent) {
+                    state.touch_gesture_mut().consumed = true;
+                }
+            }
+        } else if n >= 2 {
+            let _ = try_fire_touch_gesture(state, n, time_ms, &cfg);
+        }
     }
 
     state.touch_gesture_mut().slots.remove(&slot);
