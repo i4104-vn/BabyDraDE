@@ -18,12 +18,12 @@ Engine nằm ở crate `libs/ime`, tách hoàn toàn khỏi Smithay:
 - `InputEngine`: trait chung cho mọi engine.
 - `EngineRegistry`: chứa các ngôn ngữ, chọn ngôn ngữ active.
 - `en`: `EnglishEngine` — forward mọi phím, không compose.
-- `vi`: `VietnameseEngine` — có registry con chứa 10 kiểu gõ (xem mục 4) và áp
+- `vi`: `VietnameseEngine` — có registry con chứa 9 kiểu gõ (xem mục 4) và áp
   dụng charset đầu ra cho cả preedit lẫn commit.
 
-Các kiểu gõ mới dùng `PresetEngine`, wrapper quanh định nghĩa của `bamboo-core`;
-`telex` và `vni` giữ nguyên engine cũ. Muốn thêm kiểu gõ: implement `InputEngine`
-hoặc tạo `PresetEngine` rồi `register()` vào registry của `vi`.
+Cả 9 kiểu gõ đều dùng `PresetEngine`, wrapper quanh định nghĩa của
+`bamboo-core`. Muốn thêm kiểu gõ: chọn preset của `bamboo-core`, tạo
+`PresetEngine` rồi `register()` vào registry của `vi`.
 
 Bảng mã đầu ra do `Charset` (17 lựa chọn) định nghĩa, chuyển đổi qua
 `encode_charset()` của `bamboo-core`. Chọn bằng `ImeSetCharset`; chữ vẫn đi qua
@@ -62,7 +62,7 @@ Ngoài phím tắt, icon IME nằm ngay trong tray của topbar do compositor v�
 ô nhiệt độ. Icon hiển thị ngôn ngữ hiện tại (`EN` / `VI`) và có menu:
 
 - `English` / `Tiếng Việt`.
-- Submenu `Kiểu gõ` → 10 kiểu gõ (mục 4).
+- Submenu `Kiểu gõ` → 9 kiểu gõ (mục 4).
 - Submenu `Bảng mã` → 17 charset đầu ra (mục 4).
 
 Icon và menu này dùng chung protocol bus của dự án, không phải D-Bus hay một
@@ -102,7 +102,7 @@ Các kiểu gõ còn lại (dùng chung định nghĩa của `bamboo-core`):
 
 | Kiểu gõ | Ghi chú |
 |---|---|
-| `Telex`, `VNI` | Engine cũ, giữ hành vi trước đây. |
+| `Telex`, `VNI` | Preset chuẩn của bamboo-core. |
 | `VIQR` | Dấu bằng dấu câu: `^`, `'`, `` ` ``, `?`, `~`, `.`, `+`, `(`, `dd`. |
 | `Microsoft layout` | Phím số `1`–`9` cho dấu và hình thái âm. |
 | `Telex 2` | Telex + `[` / `]` / `{` / `}` cho `ơ` / `ư` hoa thường. |
@@ -110,7 +110,6 @@ Các kiểu gõ còn lại (dùng chung định nghĩa của `bamboo-core`):
 | `Telex + VNI` | Chấp nhận cả chữ cái Telex lẫn chữ số VNI. |
 | `Telex + VNI + VIQR` | Cả ba nhóm phím trên. |
 | `VNI Bàn phím tiếng Pháp` | AZERTY: `é`, `"`, `'`, `(`, `-`, `è`, `_`, `ç`, `à`, `&`. |
-| `Custom` | Phím được cấu hình qua `VietnameseEngine::set_custom_rules()`. |
 
 Bảng mã đầu ra (`ImeSetCharset`): `Unicode` (mặc định), `TCVN3 (ABC)`,
 `VNI Windows`, `Unicode tổ hợp`, `Windows 1258 codepage`, `VIQR`, `VISCII`,
@@ -139,8 +138,6 @@ tiếp `text_input.enter()` / `leave()` để client vẫn nhận trạng thái 
   không phải client có `zwp_text_input_v3`.
 - Qt5 dùng text-input v2 nên không nhận chữ từ đường này; cần Qt6 hoặc app dùng
   text-input v3.
-- Chưa có UI cho phép nhập quy tắc `Custom`; chỉ đổi được qua API
-  `VietnameseEngine::set_custom_rules()`.
 - Các bảng mã 1 byte (TCVN3, VNI Windows, VISCII, VPS, BKHCM, Vietware) tạo ra
   chuỗi có điểm code tương ứng với byte legacy; cần font/encoding phù hợp ở
   client để hiển thị đúng.

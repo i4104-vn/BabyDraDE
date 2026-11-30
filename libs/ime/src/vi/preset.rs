@@ -1,5 +1,3 @@
-use std::sync::{Arc, Mutex};
-
 use bamboo_core::{Config, Engine, InputMethod, InputMethodPreset, Mode};
 
 use crate::{
@@ -10,6 +8,8 @@ use crate::{
 
 const BACKSPACE: u32 = 0xff08;
 const ESCAPE: u32 = 0xff1b;
+/// X11 function/modifier keys live in this range and are never text input.
+const SPECIAL_KEYSYM_START: u32 = 0xff00;
 /// Keeps a stuck composition from growing without bound when no break key arrives.
 const MAX_RAW_LEN: usize = 64;
 
@@ -23,7 +23,6 @@ pub(crate) enum MethodSource {
         preset: InputMethodPreset,
         map: &'static [(char, char)],
     },
-    Custom(Arc<Mutex<Vec<(String, String)>>>),
 }
 
 /// Input engine backed by a Bamboo input-method definition.
@@ -47,13 +46,6 @@ impl PresetEngine {
         match &self.source {
             MethodSource::Preset(preset) | MethodSource::Mapped { preset, .. } => {
                 InputMethod::from_preset(*preset)
-            }
-            MethodSource::Custom(rules) => {
-                let entries = rules
-                    .lock()
-                    .expect("custom IME rules lock poisoned")
-                    .clone();
-                InputMethod::from_definition("Custom", entries)
             }
         }
     }
@@ -105,7 +97,6 @@ impl InputEngine for PresetEngine {
         match &self.source {
             MethodSource::Preset(preset) => preset.name(),
             MethodSource::Mapped { name, .. } => name,
-            MethodSource::Custom(_) => "Custom",
         }
     }
 
@@ -130,6 +121,9 @@ impl InputEngine for PresetEngine {
             _ => {}
         }
 
+        if event.sym >= SPECIAL_KEYSYM_START {
+            return self.finish(EngineUpdate::forward());
+        }
         let Some(ch) = char::from_u32(event.sym) else {
             return self.finish(EngineUpdate::forward());
         };

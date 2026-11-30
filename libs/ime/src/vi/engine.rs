@@ -1,29 +1,25 @@
-use std::sync::{Arc, Mutex};
-
 use crate::{
     engine::InputEngine,
     error::ImeError,
     model::{Charset, EngineId, EngineUpdate, KeyEvent, MethodId},
     registry::EngineRegistry,
-    vi::{charset, methods, telex::TelexEngine, vni::VniEngine},
+    vi::{charset, methods},
 };
 
 #[derive(Debug)]
 pub struct VietnameseEngine {
     methods: EngineRegistry,
     charset: Charset,
-    custom_rules: Arc<Mutex<Vec<(String, String)>>>,
 }
 
 impl VietnameseEngine {
     pub fn new() -> Self {
-        let custom_rules = Arc::new(Mutex::new(Vec::new()));
         let mut methods = EngineRegistry::new();
         methods
-            .register(Box::new(TelexEngine::new()))
+            .register(Box::new(methods::core::telex()))
             .expect("method identifiers are unique");
         methods
-            .register(Box::new(VniEngine::new()))
+            .register(Box::new(methods::core::vni()))
             .expect("method identifiers are unique");
         methods
             .register(Box::new(methods::standard::viqr()))
@@ -46,25 +42,10 @@ impl VietnameseEngine {
         methods
             .register(Box::new(methods::combined::vni_french()))
             .expect("method identifiers are unique");
-        methods
-            .register(Box::new(methods::combined::custom(Arc::clone(
-                &custom_rules,
-            ))))
-            .expect("method identifiers are unique");
         Self {
             methods,
             charset: Charset::default(),
-            custom_rules,
         }
-    }
-
-    /// Replaces the rules used by the `custom` typing method.
-    pub fn set_custom_rules(&mut self, entries: Vec<(String, String)>) {
-        *self
-            .custom_rules
-            .lock()
-            .expect("custom IME rules lock poisoned") = entries;
-        self.methods.reset_active();
     }
 }
 
@@ -145,7 +126,6 @@ mod tests {
             crate::MethodId::TELEX_VNI,
             crate::MethodId::TELEX_VNI_VIQR,
             crate::MethodId::VNI_FRENCH,
-            crate::MethodId::CUSTOM,
         ] {
             engine
                 .select_method(method)

@@ -35,7 +35,6 @@ impl MethodId {
     pub const TELEX_W: Self = Self("telex_w");
     pub const TELEX_VNI_VIQR: Self = Self("telex_vni_viqr");
     pub const VNI_FRENCH: Self = Self("vni_french");
-    pub const CUSTOM: Self = Self("custom");
 
     pub const fn new(name: &'static str) -> Self {
         Self(name)

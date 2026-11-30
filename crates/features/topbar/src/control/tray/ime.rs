@@ -9,7 +9,7 @@ use ui_kit::overlay::context_menu::ContextMenu;
 
 const POLL_INTERVAL_MS: u64 = 250;
 
-const METHODS: [(&str, &str); 10] = [
+const METHODS: [(&str, &str); 9] = [
     ("telex", "Telex"),
     ("vni", "VNI"),
     ("viqr", "VIQR"),
@@ -19,7 +19,6 @@ const METHODS: [(&str, &str); 10] = [
     ("telex_vni", "Telex + VNI"),
     ("telex_vni_viqr", "Telex + VNI + VIQR"),
     ("vni_french", "VNI Bàn phím tiếng Pháp"),
-    ("custom", "Custom"),
 ];
 
 const CHARSETS: [(&str, &str); 17] = [

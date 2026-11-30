@@ -1,13 +1,6 @@
-mod custom;
 mod telex_vni;
 mod telex_vni_viqr;
 mod vni_french;
-
-pub(crate) fn custom(
-    rules: std::sync::Arc<std::sync::Mutex<Vec<(String, String)>>>,
-) -> crate::vi::preset::PresetEngine {
-    custom::engine(rules)
-}
 
 pub(crate) fn telex_vni() -> crate::vi::preset::PresetEngine {
     telex_vni::engine()

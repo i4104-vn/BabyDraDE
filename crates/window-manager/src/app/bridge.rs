@@ -161,7 +161,6 @@ fn handle_ime_set_method(id: MessageId, method: String, state: &mut BabydraState
         "telex_vni" => MethodId::TELEX_VNI,
         "telex_vni_viqr" => MethodId::TELEX_VNI_VIQR,
         "vni_french" => MethodId::VNI_FRENCH,
-        "custom" => MethodId::CUSTOM,
         _ => {
             return Response::Error {
                 request_id: id,
