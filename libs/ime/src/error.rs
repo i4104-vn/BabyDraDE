@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::model::{EngineId, MethodId};
+use crate::model::{Charset, EngineId, MethodId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ImeError {
@@ -11,6 +11,7 @@ pub enum ImeError {
         language: EngineId,
         method: MethodId,
     },
+    UnsupportedCharset(Charset),
 }
 
 impl fmt::Display for ImeError {
@@ -24,6 +25,9 @@ impl fmt::Display for ImeError {
                     f,
                     "method `{method}` is not supported by engine `{language}`"
                 )
+            }
+            Self::UnsupportedCharset(charset) => {
+                write!(f, "charset `{charset}` is not supported by this engine")
             }
         }
     }

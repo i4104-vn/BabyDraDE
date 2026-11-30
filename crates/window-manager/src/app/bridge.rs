@@ -4,7 +4,7 @@ use crate::protocol::{
     Event, Message, MessageId, ProtocolError, Request, Response, WindowAction, WindowTarget,
     IME_TOPIC,
 };
-use ime::{EngineId, MethodId};
+use ime::{Charset, EngineId, MethodId};
 use smithay::{desktop::Window, utils::SERIAL_COUNTER};
 
 use crate::{
@@ -27,6 +27,7 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
         Request::SystemAction { target } => handle_system(id, target, state),
         Request::ImeSetLanguage { language } => handle_ime_set_language(id, language, state),
         Request::ImeSetMethod { method } => handle_ime_set_method(id, method, state),
+        Request::ImeSetCharset { charset } => handle_ime_set_charset(id, charset, state),
         Request::Ping => Response::Ok { request_id: id },
     }
 }
@@ -153,6 +154,14 @@ fn handle_ime_set_method(id: MessageId, method: String, state: &mut BabydraState
     let method_id = match method.as_str() {
         "telex" => MethodId::TELEX,
         "vni" => MethodId::VNI,
+        "viqr" => MethodId::VIQR,
+        "microsoft" => MethodId::MICROSOFT,
+        "telex2" => MethodId::TELEX_2,
+        "telex_w" => MethodId::TELEX_W,
+        "telex_vni" => MethodId::TELEX_VNI,
+        "telex_vni_viqr" => MethodId::TELEX_VNI_VIQR,
+        "vni_french" => MethodId::VNI_FRENCH,
+        "custom" => MethodId::CUSTOM,
         _ => {
             return Response::Error {
                 request_id: id,
@@ -182,6 +191,26 @@ fn handle_ime_set_method(id: MessageId, method: String, state: &mut BabydraState
     Response::Ok { request_id: id }
 }
 
+fn handle_ime_set_charset(id: MessageId, charset: String, state: &mut BabydraState) -> Response {
+    let Ok(charset_id) = charset.parse::<Charset>() else {
+        return Response::Error {
+            request_id: id,
+            error: ProtocolError::Failed(format!("unsupported output charset: {charset}")),
+        };
+    };
+    if let Err(error) = state.ime.select_charset(charset_id) {
+        return Response::Error {
+            request_id: id,
+            error: ProtocolError::Failed(error.to_string()),
+        };
+    }
+    state.ime.reset_active();
+    state.wayland.seat.text_input.clear_preedit();
+    publish_ime_state(state);
+    tracing::info!("IME charset set to {charset}");
+    Response::Ok { request_id: id }
+}
+
 pub(crate) fn publish_ime_state(state: &mut BabydraState) {
     let language = state
         .ime
@@ -194,7 +223,16 @@ pub(crate) fn publish_ime_state(state: &mut BabydraState) {
         .and_then(|engine| engine.active_method())
         .map(|id| id.to_string())
         .unwrap_or_default();
-    let event = Event::ImeStateChanged { language, method };
+    let charset = state
+        .ime
+        .active_charset()
+        .map(|charset| charset.as_str().to_string())
+        .unwrap_or_default();
+    let event = Event::ImeStateChanged {
+        language,
+        method,
+        charset,
+    };
     let _ = state
         .bus
         .publish_retained(IME_TOPIC, &event, Duration::from_secs(60));

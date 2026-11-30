@@ -1,7 +1,7 @@
 use crate::{
     engine::InputEngine,
     error::ImeError,
-    model::{EngineId, EngineUpdate, KeyEvent, MethodId},
+    model::{Charset, EngineId, EngineUpdate, KeyEvent, MethodId},
 };
 
 #[derive(Debug, Default)]
@@ -79,5 +79,16 @@ impl EngineRegistry {
         if let Some(index) = self.active {
             self.engines[index].set_surrounding_text(text, cursor);
         }
+    }
+
+    pub fn select_charset(&mut self, charset: Charset) -> Result<(), ImeError> {
+        match self.active {
+            Some(index) => self.engines[index].select_charset(charset),
+            None => Err(ImeError::UnsupportedCharset(charset)),
+        }
+    }
+
+    pub fn active_charset(&self) -> Option<Charset> {
+        self.active().and_then(|engine| engine.active_charset())
     }
 }
