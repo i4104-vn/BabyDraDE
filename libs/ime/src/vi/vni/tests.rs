@@ -157,3 +157,57 @@ fn release_events_are_forwarded_unchanged() {
     assert_eq!(engine.id(), EngineId::new("vni"));
     assert_eq!(engine.display_name(), "VNI");
 }
+
+fn type_phrase(engine: &mut VniEngine, phrase: &str) -> String {
+    let mut result = String::new();
+    for byte in phrase.bytes() {
+        let update = engine.process(KeyEvent::pressed(u32::from(byte)));
+        if byte == b' ' {
+            result.push(' ');
+            continue;
+        }
+        if let Some(commit) = &update.commit {
+            let keep = result.len().saturating_sub(update.delete_before as usize);
+            result.truncate(keep);
+            result.push_str(commit);
+        }
+    }
+    result
+}
+
+#[test]
+fn common_vietnamese_phrases() {
+    let cases = [
+        ("tie6ng1 Vie6t5", "tiếng Việt"),
+        ("ddia5 chi3", "địa chỉ"),
+        ("tho7i2 gian", "thời gian"),
+        ("phu7o7ng ti6en5", "phương tiện"),
+        ("con", "con"),
+        ("nha2", "nhà"),
+        ("tru7o7ng2", "trường"),
+        ("nu7o7c1", "nước"),
+    ];
+
+    for (input, expected) in cases {
+        let mut engine = VniEngine::new();
+        assert_eq!(type_phrase(&mut engine, input), expected, "input {input}");
+    }
+}
+
+#[test]
+fn tone_placement_in_ia_ua_ura_diphthongs() {
+    let cases = [
+        ("ddia5", "địa"),
+        ("mua2", "mùa"),
+        ("cua3", "của"),
+        ("thua3", "thừa"),
+        ("qua1", "quá"),
+        ("gia1", "giá"),
+        ("nghia4", "nghĩa"),
+    ];
+
+    for (input, expected) in cases {
+        let mut engine = VniEngine::new();
+        assert_eq!(text(&type_word(&mut engine, input)), expected, "input {input}");
+    }
+}

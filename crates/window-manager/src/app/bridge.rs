@@ -166,6 +166,7 @@ fn handle_ime_set_method(id: MessageId, method: String, state: &mut BabydraState
                 error: ProtocolError::Failed(error.to_string()),
             };
         }
+        state.ime.reset_active();
     }
     if let Err(error) = state.ime.select_method(EngineId::VI, method_id) {
         return Response::Error {
@@ -173,6 +174,7 @@ fn handle_ime_set_method(id: MessageId, method: String, state: &mut BabydraState
             error: ProtocolError::Failed(error.to_string()),
         };
     }
+    state.ime.reset_active();
     publish_ime_state(state);
     tracing::info!("IME method set to {method}");
     Response::Ok { request_id: id }

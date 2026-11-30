@@ -12,7 +12,7 @@ use super::tray::TrayController;
 
 const HOVER_GRACE: Duration = Duration::from_millis(150);
 
-const POLL_INTERVAL: Duration = Duration::from_millis(100);
+const POLL_INTERVAL: Duration = Duration::from_millis(500);
 
 const ISLAND_RESTORE_DELAY: Duration = Duration::from_millis(200);
 
@@ -52,6 +52,7 @@ struct Inner {
     last_target: Cell<Option<i32>>,
     last_signature: Cell<Signature>,
     was_menu_open: Cell<bool>,
+    tracking_active_window: Cell<bool>,
 }
 
 #[derive(Clone)]
@@ -82,6 +83,7 @@ impl LayoutCoordinator {
             last_target: Cell::new(None),
             last_signature: Cell::new((usize::MAX, -1, -1, -1)),
             was_menu_open: Cell::new(false),
+            tracking_active_window: Cell::new(false),
         });
         let coordinator = Rc::new(Self { inner });
         let motion = gtk4::EventControllerMotion::new();
@@ -134,11 +136,19 @@ impl LayoutCoordinator {
     }
 
     fn poll(&self) {
-        if active_window_changed() {
-            ui_kit::overlay::context_menu::dismiss_all();
-            self.inner.pointer_in_tray.set(false);
-            self.bump_generation();
-            self.set_expanded(false);
+        let menu_open = ui_kit::overlay::context_menu::any_open();
+        let needs_tracking = menu_open || self.inner.expanded.get();
+        if needs_tracking {
+            let changed = active_window_changed();
+            if self.inner.tracking_active_window.get() && changed {
+                ui_kit::overlay::context_menu::dismiss_all();
+                self.inner.pointer_in_tray.set(false);
+                self.bump_generation();
+                self.set_expanded(false);
+            }
+            self.inner.tracking_active_window.set(true);
+        } else {
+            self.inner.tracking_active_window.set(false);
         }
         let menu_open = ui_kit::overlay::context_menu::any_open();
         if menu_open != self.inner.was_menu_open.get() {

@@ -14,8 +14,14 @@ pub(crate) fn target_vowel(buffer: &str) -> Option<(usize, usize, Vowel)> {
         1 => vowels.into_iter().next(),
         _ => {
             let last = vowels[vowels.len() - 1].2.base();
-            let prev = vowels[vowels.len() - 2].2.base();
-            let backoff = matches!(last, 'i' | 'y' | 'u') || (last == 'ơ' && prev == 'ư');
+            let (prev_index, _, prev_vowel) = vowels[vowels.len() - 2];
+            let prev = prev_vowel.base();
+            let prefix = &buffer[..prev_index];
+            let backoff_from_a = last == 'a'
+                && matches!(prev, 'i' | 'u')
+                && !prefix.ends_with('g')
+                && !prefix.ends_with('q');
+            let backoff = matches!(last, 'i' | 'y' | 'u') || backoff_from_a;
             let index = if backoff {
                 vowels.len() - 2
             } else {

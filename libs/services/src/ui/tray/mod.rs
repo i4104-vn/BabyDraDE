@@ -44,6 +44,7 @@ pub(super) struct HostState {
     pub(super) probed: std::collections::HashMap<String, Option<String>>,
     pub(super) registered: BTreeSet<ItemKey>,
     pub(super) last_probe: Option<std::time::Instant>,
+    pub(super) property_subscriptions: BTreeSet<String>,
 }
 
 pub(super) static HOST_STATE: OnceLock<Mutex<HostState>> = OnceLock::new();

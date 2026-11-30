@@ -16,7 +16,7 @@ use smithay::{
     utils::{Logical, Point, Serial},
 };
 
-use ime::{EngineId, EngineRegistry, EngineUpdate, MethodId};
+use ime::{EngineId, EngineRegistry, EngineUpdate};
 use smithay::wayland::text_input::TextInputSeat;
 
 use crate::app::models::runtime::BabydraState;
@@ -242,25 +242,4 @@ impl SeatSink for BabydraState {
         crate::app::bridge::publish_ime_state(self);
     }
 
-    fn cycle_ime_method(&mut self) {
-        if self.ime.active_id() != Some(EngineId::VI) {
-            let _ = self.ime.activate(EngineId::VI);
-            tracing::info!("input language switched to {}", EngineId::VI);
-            crate::app::bridge::publish_ime_state(self);
-            return;
-        }
-        let current = self
-            .ime
-            .active()
-            .and_then(|engine| engine.active_method())
-            .unwrap_or(MethodId::TELEX);
-        let next = if current == MethodId::TELEX {
-            MethodId::VNI
-        } else {
-            MethodId::TELEX
-        };
-        let _ = self.ime.select_method(EngineId::VI, next);
-        tracing::info!("typing method switched to {next}");
-        crate::app::bridge::publish_ime_state(self);
-    }
 }

@@ -214,7 +214,6 @@ pub(crate) trait SeatSink {
     fn has_active_text_input(&self) -> bool;
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;
     fn toggle_ime_language(&mut self);
-    fn cycle_ime_method(&mut self);
 }
 
 pub(crate) trait InputContext:

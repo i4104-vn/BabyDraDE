@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use gio::glib::Variant;
 
-use super::watcher::{state, WATCHER_XML};
+use super::watcher::{state, subscribe_property_changes, WATCHER_XML};
 use super::{ItemKey, DBUS_IFACE, DBUS_NAME, DBUS_PATH, WATCHER_IFACE, WATCHER_NAME, WATCHER_PATH};
 
 const DO_NOT_QUEUE: u32 = 4;
@@ -80,6 +80,7 @@ pub(super) fn register_watcher(connection: &gio::DBusConnection) -> Result<(), g
                         state.probed.insert(key.0.clone(), Some(key.1.clone()));
                     }
                     tracing::debug!("tray item registered: {}:{}", key.0, key.1);
+                    subscribe_property_changes(&watcher_connection, &key.0);
 
                     let _ = watcher_connection.emit_signal(
                         None,

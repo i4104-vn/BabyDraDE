@@ -53,6 +53,15 @@ pub fn build_tray_container() -> gtk4::Box {
 pub fn build_tray_button(item: &TrayItem) -> gtk4::Button {
     let btn = gtk4::Button::new();
     btn.add_css_class("panel-tray-item-btn");
+    btn.set_valign(gtk4::Align::Center);
+    btn.set_halign(gtk4::Align::Center);
+    btn.set_receives_default(false);
+    btn.set_focusable(false);
+    update_tray_button(&btn, item, true);
+    btn
+}
+
+pub(crate) fn update_tray_button(btn: &gtk4::Button, item: &TrayItem, icon_changed: bool) {
     let tooltip = if item.title.trim().is_empty() {
         if item.icon_name.is_empty() {
             &item.service
@@ -63,15 +72,12 @@ pub fn build_tray_button(item: &TrayItem) -> gtk4::Button {
         &item.title
     };
     btn.set_tooltip_text(Some(tooltip));
-    btn.set_valign(gtk4::Align::Center);
-    btn.set_halign(gtk4::Align::Center);
-    btn.set_receives_default(false);
-    btn.set_focusable(false);
-    btn.set_child(Some(&get_theme_or_svg_icon(
-        &item.icon_name,
-        TRAY_ICON_SIZE,
-    )));
-    btn
+    if icon_changed {
+        btn.set_child(Some(&get_theme_or_svg_icon(
+            &item.icon_name,
+            TRAY_ICON_SIZE,
+        )));
+    }
 }
 
 #[cfg(test)]

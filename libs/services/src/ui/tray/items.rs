@@ -48,7 +48,9 @@ pub(super) fn publish_snapshot(connection: &gio::DBusConnection) {
     });
 
     if let Ok(mut current) = snapshot().lock() {
-        *current = items;
+        if *current != items {
+            *current = items;
+        }
     }
 }
 

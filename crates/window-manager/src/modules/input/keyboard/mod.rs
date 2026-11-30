@@ -58,7 +58,9 @@ pub(crate) fn handle_keyboard<B: InputBackend, K: KeyboardKeyEvent<B>>(
         execute_action(state, action, serial);
     }
     if let Some(direction) = alt_tab_hold {
-        state.switcher_tab_pressed(direction);
+        if state.switcher_is_active() {
+            state.switcher_tab_pressed(direction);
+        }
     }
 }
 

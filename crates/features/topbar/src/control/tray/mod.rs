@@ -1,5 +1,7 @@
 use std::cell::{Cell, RefCell};
 
+use std::collections::HashMap;
+
 use std::rc::Rc;
 
 use std::time::Duration;
@@ -11,7 +13,8 @@ use gtk4::prelude::*;
 use services::tray::{get_tray_items, TrayItem};
 
 use render::{
-    build_tray_button, build_tray_container, compact_row_width, full_row_width, COMPACT_ICON_COUNT,
+    build_tray_button, build_tray_container, compact_row_width, full_row_width,
+    update_tray_button, COMPACT_ICON_COUNT,
 };
 
 mod ime;
@@ -92,17 +95,17 @@ impl TrayController {
             generation: Rc::new(Cell::new(0)),
         };
         let initial_items = get_tray_items();
-        controller.rebuild(&initial_items);
+        controller.sync_items(&initial_items);
         let compact = controller.compact_width();
         controller.target_width.set(compact);
         let refresh = controller.clone();
-        glib::timeout_add_local(Duration::from_millis(500), move || {
+        glib::timeout_add_local(Duration::from_millis(200), move || {
             if active_window_changed() {
                 ui_kit::overlay::context_menu::dismiss_all();
             }
             let items = get_tray_items();
             if *refresh.snapshot.borrow() != items {
-                refresh.rebuild(&items);
+                refresh.sync_items(&items);
             }
             glib::ControlFlow::Continue
         });
@@ -225,32 +228,96 @@ impl TrayController {
             btn.set_visible(index >= start);
         }
     }
-    fn rebuild(&self, items: &[TrayItem]) {
-        self.generation.set(self.generation.get().wrapping_add(1));
-        for btn in self.buttons.borrow_mut().drain(..) {
-            self.widget.remove(&btn);
+    fn sync_items(&self, items: &[TrayItem]) {
+        let old_items = self.snapshot.borrow();
+        let mut buttons = self.buttons.borrow_mut();
+        let mut widths = self.icon_widths.borrow_mut();
+
+        let mut old_positions: HashMap<(String, String), usize> =
+            HashMap::with_capacity(old_items.len());
+        for (index, item) in old_items.iter().enumerate() {
+            old_positions.insert((item.service.clone(), item.path.clone()), index);
         }
-        let mut created = Vec::with_capacity(items.len());
+        let mut new_keys: HashMap<(String, String), usize> = HashMap::with_capacity(items.len());
+        for (index, item) in items.iter().enumerate() {
+            new_keys.insert((item.service.clone(), item.path.clone()), index);
+        }
+
+        let mut next_buttons = Vec::with_capacity(items.len());
+        let mut next_widths = Vec::with_capacity(items.len());
+
         for item in items {
-            let btn = build_tray_button(item);
-            menu::attach_tray_click_gesture(&btn, item, &self.window);
-            created.push(btn);
+            let key = (item.service.clone(), item.path.clone());
+            if let Some(&index) = old_positions.get(&key) {
+                let old = &old_items[index];
+                let btn = buttons[index].clone();
+                let icon_changed = old.icon_name != item.icon_name;
+                if icon_changed || old.title != item.title {
+                    update_tray_button(&btn, item, icon_changed);
+                }
+                let width = if icon_changed {
+                    let measured = natural_width(&btn);
+                    if measured > 0 {
+                        measured
+                    } else {
+                        self.icon_width.get().max(1)
+                    }
+                } else {
+                    widths[index]
+                };
+                next_buttons.push(btn);
+                next_widths.push(width);
+            } else {
+                let btn = build_tray_button(item);
+                menu::attach_tray_click_gesture(&btn, item, &self.window);
+                self.widget.prepend(&btn);
+                let measured = natural_width(&btn);
+                let width = if measured > 0 {
+                    measured
+                } else {
+                    render::FALLBACK_CELL_WIDTH
+                };
+                next_buttons.push(btn);
+                next_widths.push(width);
+            }
         }
-        for btn in created.iter().rev() {
-            self.widget.prepend(btn);
+
+        for (index, item) in old_items.iter().enumerate() {
+            let key = (item.service.clone(), item.path.clone());
+            if !new_keys.contains_key(&key) {
+                self.widget.remove(&buttons[index]);
+            }
         }
-        let measured: Vec<i32> = created.iter().map(natural_width).collect();
-        let icon_width = measured
+
+        let old_survivors: Vec<(String, String)> = old_items
+            .iter()
+            .map(|item| (item.service.clone(), item.path.clone()))
+            .filter(|key| new_keys.contains_key(key))
+            .collect();
+        let new_order: Vec<(String, String)> = items
+            .iter()
+            .map(|item| (item.service.clone(), item.path.clone()))
+            .collect();
+        if old_survivors != new_order {
+            self.generation.set(self.generation.get().wrapping_add(1));
+            for (index, btn) in next_buttons.iter().enumerate() {
+                let after: Option<&gtk4::Button> =
+                    if index == 0 { None } else { Some(&next_buttons[index - 1]) };
+                self.widget.reorder_child_after(btn, after);
+            }
+        }
+
+        let icon_width = next_widths
             .iter()
             .copied()
             .find(|width| *width > 0)
             .unwrap_or(render::FALLBACK_CELL_WIDTH);
-        let widths = measured
-            .into_iter()
-            .map(|width| if width > 0 { width } else { icon_width })
-            .collect();
-        *self.icon_widths.borrow_mut() = widths;
-        *self.buttons.borrow_mut() = created;
+        for width in next_widths.iter_mut() {
+            if *width <= 0 {
+                *width = icon_width;
+            }
+        }
+
         let temperature_width = {
             let width = natural_width(&self.temperature);
             if width > 0 {
@@ -276,7 +343,14 @@ impl TrayController {
         self.full_width
             .set(full_row_width(items.len(), icon_width, fixed_width));
         self.item_count.set(items.len());
+
+        drop(old_items);
         *self.snapshot.borrow_mut() = items.to_vec();
+        *buttons = next_buttons;
+        *widths = next_widths;
+        drop(buttons);
+        drop(widths);
+
         let visible = if self.target_width.get() == 0 {
             items.len().min(COMPACT_ICON_COUNT)
         } else {

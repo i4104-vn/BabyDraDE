@@ -17,6 +17,17 @@ use crate::modules::input::{
 };
 use crate::shared::ports::{CaretSelection, CaretUnit};
 
+fn ime_key_sym(handle: &KeysymHandle<'_>) -> u32 {
+    let modified: u32 = handle.modified_sym().into();
+    if char::from_u32(modified).is_some_and(|ch| ch.is_ascii()) {
+        return modified;
+    }
+    handle
+        .raw_latin_sym_or_raw_current_sym()
+        .map(u32::from)
+        .unwrap_or(modified)
+}
+
 pub(crate) fn handle_launcher<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
@@ -167,6 +178,9 @@ pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> b
         && ctx.key_state == KeyState::Released
         && (sym == keysyms::KEY_Tab || sym == keysyms::KEY_ISO_Left_Tab)
     {
+        let backwards = modifiers.shift || sym == keysyms::KEY_ISO_Left_Tab;
+        ctx.state
+            .switcher_tab_released(if backwards { -1 } else { 1 });
         return true;
     }
 
@@ -181,7 +195,10 @@ pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> b
 
     if switcher_active
         && ctx.key_state == KeyState::Released
-        && (!modifiers.alt || sym == keysyms::KEY_Alt_L || sym == keysyms::KEY_Alt_R)
+        && matches!(
+            sym,
+            keysyms::KEY_Alt_L | keysyms::KEY_Alt_R | keysyms::KEY_Tab | keysyms::KEY_ISO_Left_Tab
+        )
     {
         *ctx.action = Some(KeyboardAction::AltTabCommit);
     }
@@ -193,14 +210,18 @@ pub(crate) fn handle_ime<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
 ) -> bool {
-    let sym: u32 = handle.modified_sym().into();
-
-    if ctx.key_state == KeyState::Pressed && sym == keysyms::KEY_space && ctx.modifiers.logo {
-        if ctx.modifiers.shift {
-            ctx.state.cycle_ime_method();
-        } else {
-            ctx.state.toggle_ime_language();
-        }
+    if ctx.key_state == KeyState::Pressed
+        && ctx.modifiers.ctrl
+        && ctx.modifiers.shift
+        && matches!(
+            ctx.sym,
+            keysyms::KEY_Shift_L
+                | keysyms::KEY_Shift_R
+                | keysyms::KEY_Control_L
+                | keysyms::KEY_Control_R
+        )
+    {
+        ctx.state.toggle_ime_language();
         return true;
     }
 
@@ -218,7 +239,10 @@ pub(crate) fn handle_ime<C: InputContext>(
         return false;
     }
 
-    let update = ctx.state.ime_mut().process(KeyEvent::pressed(sym));
+    let update = ctx
+        .state
+        .ime_mut()
+        .process(KeyEvent::pressed(ime_key_sym(handle)));
     ctx.state.apply_ime_update(update)
 }
 

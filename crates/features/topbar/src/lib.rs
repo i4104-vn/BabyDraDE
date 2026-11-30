@@ -30,9 +30,11 @@ pub fn run() {
         .build();
 
     app.connect_startup(|_| {
-        services::config::ensure_babydra_dirs();
         ui_kit::init_theme();
-        services::tray::start_tray_host();
+        gtk4::glib::timeout_add_local_once(std::time::Duration::ZERO, || {
+            services::config::ensure_babydra_dirs();
+            services::tray::start_tray_host();
+        });
     });
 
     app.connect_activate(|app| {
@@ -84,7 +86,7 @@ pub fn run() {
         window.set_child(Some(&center_box));
         window.present();
 
-        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(500), || {
+        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(1500), || {
             bridge::drain();
             gtk4::glib::ControlFlow::Continue
         });

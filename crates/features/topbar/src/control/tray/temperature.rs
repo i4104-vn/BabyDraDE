@@ -47,7 +47,7 @@ pub(crate) fn create_temperature_widget() -> gtk4::Button {
         }
     };
     refresh();
-    glib::timeout_add_seconds_local(2, move || {
+    glib::timeout_add_seconds_local(5, move || {
         refresh();
         glib::ControlFlow::Continue
     });

@@ -184,3 +184,57 @@ fn release_events_are_forwarded_unchanged() {
     assert_eq!(engine.id(), EngineId::new("telex"));
     assert_eq!(engine.display_name(), "Telex");
 }
+
+fn type_phrase(engine: &mut TelexEngine, phrase: &str) -> String {
+    let mut result = String::new();
+    for byte in phrase.bytes() {
+        let update = engine.process(KeyEvent::pressed(u32::from(byte)));
+        if byte == b' ' {
+            result.push(' ');
+            continue;
+        }
+        if let Some(commit) = &update.commit {
+            let keep = result.len().saturating_sub(update.delete_before as usize);
+            result.truncate(keep);
+            result.push_str(commit);
+        }
+    }
+    result
+}
+
+#[test]
+fn common_vietnamese_phrases() {
+    let cases = [
+        ("tieengs Vieetj", "tiếng Việt"),
+        ("ddiaj chij", "địa chỉ"),
+        ("thowif gian", "thời gian"),
+        ("phuowng tieenj", "phương tiện"),
+        ("con", "con"),
+        ("nhaf", "nhà"),
+        ("truowngf", "trường"),
+        ("nuwowcs", "nước"),
+    ];
+
+    for (input, expected) in cases {
+        let mut engine = TelexEngine::new();
+        assert_eq!(type_phrase(&mut engine, input), expected, "input {input}");
+    }
+}
+
+#[test]
+fn tone_placement_in_ia_ua_ura_diphthongs() {
+    let cases = [
+        ("ddiaj", "địa"),
+        ("muaf", "mùa"),
+        ("curaf", "của"),
+        ("thuwaf", "thừa"),
+        ("quaf", "quá"),
+        ("giaf", "giá"),
+        ("nghiaf", "nghĩa"),
+    ];
+
+    for (input, expected) in cases {
+        let mut engine = TelexEngine::new();
+        assert_eq!(text(&type_word(&mut engine, input)), expected, "input {input}");
+    }
+}

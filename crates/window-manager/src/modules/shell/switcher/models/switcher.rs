@@ -84,6 +84,9 @@ impl AltTabSwitcher {
     }
 
     pub(crate) fn tick_key_repeat(&mut self) {
+        if self.closing {
+            return;
+        }
         let Some(direction) = self.held_direction else {
             return;
         };
