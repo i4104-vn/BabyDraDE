@@ -177,3 +177,39 @@ impl InputEngine for TelexEngine {
         discard(&mut self.buffer, &mut self.upper_first, &mut self.committed);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::TelexEngine;
+    use crate::{engine::InputEngine, model::KeyEvent};
+
+    fn press(engine: &mut TelexEngine, key: char) -> crate::EngineUpdate {
+        engine.process(KeyEvent::pressed(key.into()))
+    }
+
+    #[test]
+    fn composes_a_tone_from_the_committed_syllable() {
+        let mut engine = TelexEngine::new();
+        let mut text = String::new();
+
+        for key in ['h', 'o', 'a', 'f'] {
+            let update = press(&mut engine, key);
+            if update.delete_before > 0 {
+                let new_len = text.len() - update.delete_before as usize;
+                text.truncate(new_len);
+            }
+            text.push_str(update.commit.as_deref().expect("letter is committed"));
+            assert!(!update.forward);
+        }
+
+        assert_eq!(text, "hoà");
+    }
+
+    #[test]
+    fn modifier_and_non_text_keysyms_are_forwarded() {
+        let mut engine = TelexEngine::new();
+
+        assert!(engine.process(KeyEvent::pressed(0xffe9)).forward);
+        assert!(engine.process(KeyEvent::pressed(0xff09)).forward);
+    }
+}

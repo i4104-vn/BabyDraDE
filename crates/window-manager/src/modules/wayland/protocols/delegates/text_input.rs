@@ -1,5 +1,195 @@
-use smithay::delegate_text_input_manager;
+//! Minimal `text-input-v3` server support for the compositor-owned IME.
+//!
+//! Smithay's built-in handler deliberately ignores `text-input-v3` state when
+//! no `input-method-v2` client is connected. BabyDraDE commits text itself, so
+//! it must retain that state without an external input-method process.
+
+use smithay::reexports::{
+    wayland_protocols::wp::text_input::zv3::server::{
+        zwp_text_input_manager_v3::{self, ZwpTextInputManagerV3},
+        zwp_text_input_v3::{self, ZwpTextInputV3},
+    },
+    wayland_server::{
+        backend::GlobalId, protocol::wl_surface::WlSurface, Client, DataInit, Dispatch,
+        DisplayHandle, GlobalDispatch, New, Resource,
+    },
+};
 
 use crate::app::state::BabydraState;
 
-delegate_text_input_manager!(BabydraState);
+#[derive(Debug)]
+struct TextInputInstance {
+    resource: ZwpTextInputV3,
+    enabled: bool,
+    pending_enabled: Option<bool>,
+    serial: u32,
+}
+
+#[derive(Debug)]
+pub(crate) struct CompositorTextInputState {
+    _global: GlobalId,
+    focused: Option<WlSurface>,
+    instances: Vec<TextInputInstance>,
+}
+
+impl CompositorTextInputState {
+    pub(crate) fn new(display: &DisplayHandle) -> Self {
+        Self {
+            _global: display.create_global::<BabydraState, ZwpTextInputManagerV3, _>(1, ()),
+            focused: None,
+            instances: Vec::new(),
+        }
+    }
+
+    pub(crate) fn focus_changed(&mut self, focused: Option<WlSurface>) {
+        if let Some(previous) = self.focused.take() {
+            for instance in &self.instances {
+                if instance.resource.id().same_client_as(&previous.id()) {
+                    instance.resource.leave(&previous);
+                }
+            }
+        }
+
+        self.focused = focused;
+        if let Some(current) = self.focused.as_ref() {
+            for instance in &self.instances {
+                if instance.resource.id().same_client_as(&current.id()) {
+                    instance.resource.enter(current);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn has_active(&self) -> bool {
+        self.active_index().is_some()
+    }
+
+    pub(crate) fn apply(&mut self, delete_before: u32, commit: Option<&str>) -> bool {
+        let Some(index) = self.active_index() else {
+            return false;
+        };
+        let instance = &self.instances[index];
+        if delete_before > 0 {
+            instance.resource.delete_surrounding_text(delete_before, 0);
+        }
+        if let Some(text) = commit {
+            instance.resource.commit_string(Some(text.to_owned()));
+        }
+        instance.resource.done(instance.serial);
+        true
+    }
+
+    fn active_index(&self) -> Option<usize> {
+        let focused = self.focused.as_ref()?;
+        self.instances.iter().position(|instance| {
+            instance.enabled
+                && instance.resource.is_alive()
+                && instance.resource.id().same_client_as(&focused.id())
+        })
+    }
+
+    fn add(&mut self, resource: ZwpTextInputV3) {
+        if let Some(focused) = self.focused.as_ref() {
+            if resource.id().same_client_as(&focused.id()) {
+                resource.enter(focused);
+            }
+        }
+        self.instances.push(TextInputInstance {
+            resource,
+            enabled: false,
+            pending_enabled: None,
+            serial: 0,
+        });
+    }
+
+    fn request(&mut self, resource: &ZwpTextInputV3, request: zwp_text_input_v3::Request) {
+        let Some(focused) = self.focused.as_ref() else {
+            return;
+        };
+        if !resource.id().same_client_as(&focused.id()) {
+            return;
+        }
+        let Some(instance) = self
+            .instances
+            .iter_mut()
+            .find(|instance| instance.resource == *resource)
+        else {
+            return;
+        };
+
+        match request {
+            zwp_text_input_v3::Request::Enable => instance.pending_enabled = Some(true),
+            zwp_text_input_v3::Request::Disable => instance.pending_enabled = Some(false),
+            zwp_text_input_v3::Request::Commit => {
+                instance.serial = instance.serial.wrapping_add(1);
+                if let Some(enabled) = instance.pending_enabled.take() {
+                    instance.enabled = enabled;
+                }
+            }
+            zwp_text_input_v3::Request::Destroy => {}
+            zwp_text_input_v3::Request::SetSurroundingText { .. }
+            | zwp_text_input_v3::Request::SetTextChangeCause { .. }
+            | zwp_text_input_v3::Request::SetContentType { .. }
+            | zwp_text_input_v3::Request::SetCursorRectangle { .. } => {}
+            _ => unreachable!("unknown text-input-v3 request"),
+        }
+    }
+
+    fn remove(&mut self, resource: &ZwpTextInputV3) {
+        self.instances
+            .retain(|instance| instance.resource != *resource);
+    }
+}
+
+impl GlobalDispatch<ZwpTextInputManagerV3, (), BabydraState> for BabydraState {
+    fn bind(
+        _: &mut BabydraState,
+        _: &DisplayHandle,
+        _: &Client,
+        resource: New<ZwpTextInputManagerV3>,
+        _: &(),
+        data_init: &mut DataInit<'_, BabydraState>,
+    ) {
+        data_init.init(resource, ());
+    }
+}
+
+impl Dispatch<ZwpTextInputManagerV3, (), BabydraState> for BabydraState {
+    fn request(
+        state: &mut BabydraState,
+        _: &Client,
+        _: &ZwpTextInputManagerV3,
+        request: zwp_text_input_manager_v3::Request,
+        _: &(),
+        _: &DisplayHandle,
+        data_init: &mut DataInit<'_, BabydraState>,
+    ) {
+        if let zwp_text_input_manager_v3::Request::GetTextInput { id, seat: _ } = request {
+            let resource = data_init.init(id, ());
+            state.wayland.seat.text_input.add(resource);
+        }
+    }
+}
+
+impl Dispatch<ZwpTextInputV3, (), BabydraState> for BabydraState {
+    fn request(
+        state: &mut BabydraState,
+        _: &Client,
+        resource: &ZwpTextInputV3,
+        request: zwp_text_input_v3::Request,
+        _: &(),
+        _: &DisplayHandle,
+        _: &mut DataInit<'_, BabydraState>,
+    ) {
+        state.wayland.seat.text_input.request(resource, request);
+    }
+
+    fn destroyed(
+        state: &mut BabydraState,
+        _: smithay::reexports::wayland_server::backend::ClientId,
+        resource: &ZwpTextInputV3,
+        _: &(),
+    ) {
+        state.wayland.seat.text_input.remove(resource);
+    }
+}

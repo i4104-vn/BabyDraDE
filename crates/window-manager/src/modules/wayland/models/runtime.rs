@@ -12,11 +12,11 @@ use smithay::{
             xdg::{decoration::XdgDecorationState, XdgShellState},
         },
         shm::ShmState,
-        text_input::TextInputManagerState,
     },
 };
 
 use crate::app::state::BabydraState;
+use crate::modules::wayland::protocols::delegates::text_input::CompositorTextInputState;
 
 pub(crate) struct WaylandRuntime {
     pub(crate) display_handle: DisplayHandle,
@@ -33,13 +33,13 @@ pub(crate) struct ProtocolExtensions {
     pub(crate) _pointer_gestures_state: PointerGesturesState,
     pub(crate) _cursor_shape_state: CursorShapeManagerState,
     pub(crate) _output_manager_state: OutputManagerState,
-    pub(crate) _text_input_state: TextInputManagerState,
 }
 
 pub(crate) struct SeatRuntime {
     pub(crate) seat: Seat<BabydraState>,
     pub(crate) seat_state: SeatState<BabydraState>,
     pub(crate) data_device_state: DataDeviceState,
+    pub(crate) text_input: CompositorTextInputState,
 }
 
 impl WaylandRuntime {
@@ -54,7 +54,7 @@ impl WaylandRuntime {
         let output_manager_state =
             OutputManagerState::new_with_xdg_output::<BabydraState>(display_handle);
         let data_device_state = DataDeviceState::new::<BabydraState>(display_handle);
-        let text_input_state = TextInputManagerState::new::<BabydraState>(display_handle);
+        let text_input_state = CompositorTextInputState::new(display_handle);
         let mut seat_state = SeatState::new();
         let mut seat = seat_state.new_wl_seat(display_handle, "babydrade");
 
@@ -74,12 +74,12 @@ impl WaylandRuntime {
                 _pointer_gestures_state: pointer_gestures_state,
                 _cursor_shape_state: cursor_shape_state,
                 _output_manager_state: output_manager_state,
-                _text_input_state: text_input_state,
             },
             seat: SeatRuntime {
                 seat,
                 seat_state,
                 data_device_state,
+                text_input: text_input_state,
             },
         }
     }

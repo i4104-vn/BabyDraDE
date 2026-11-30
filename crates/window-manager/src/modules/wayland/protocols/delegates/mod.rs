@@ -1,3 +1,3 @@
 mod seat;
 mod selection;
-mod text_input;
+pub(crate) mod text_input;

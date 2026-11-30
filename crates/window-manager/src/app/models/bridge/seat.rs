@@ -17,7 +17,6 @@ use smithay::{
 };
 
 use ime::{EngineId, EngineRegistry, EngineUpdate};
-use smithay::wayland::text_input::TextInputSeat;
 
 use crate::app::models::runtime::BabydraState;
 use crate::shared::ports::SeatSink;
@@ -203,29 +202,16 @@ impl SeatSink for BabydraState {
     }
 
     fn has_active_text_input(&self) -> bool {
-        let handle = self.wayland.seat().text_input().clone();
-        let mut found = false;
-        handle.with_active_text_input(|_, _| found = true);
-        found
+        self.wayland.seat.text_input.has_active()
     }
 
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
-        let handle = self.wayland.seat().text_input().clone();
-        let mut applied = false;
-        if update.commit.is_some() || update.delete_before > 0 {
-            handle.with_active_text_input(|text_input, _| {
-                applied = true;
-                if update.delete_before > 0 {
-                    text_input.delete_surrounding_text(update.delete_before, 0);
-                }
-                if let Some(text) = &update.commit {
-                    text_input.commit_string(Some(text.clone()));
-                }
-            });
-            if applied {
-                handle.done(false);
-            }
-        }
+        let applied = (update.commit.is_some() || update.delete_before > 0)
+            && self
+                .wayland
+                .seat
+                .text_input
+                .apply(update.delete_before, update.commit.as_deref());
         !update.forward && applied
     }
 

@@ -4,7 +4,7 @@ use smithay::{
     reexports::wayland_server::{protocol::wl_surface::WlSurface, Resource},
     wayland::{
         output::OutputHandler, selection::data_device::set_data_device_focus,
-        tablet_manager::TabletSeatHandler, text_input::TextInputSeat,
+        tablet_manager::TabletSeatHandler,
     },
 };
 
@@ -36,12 +36,7 @@ impl SeatHandler for BabydraState {
             focused.and_then(|surface| self.wayland.display_handle.get_client(surface.id()).ok());
         set_data_device_focus(&self.wayland.display_handle, seat, client);
 
-        let text_input = seat.text_input().clone();
-        if focused.is_some() {
-            text_input.enter();
-        } else {
-            text_input.leave();
-        }
+        self.wayland.seat.text_input.focus_changed(focused.cloned());
     }
 }
 
