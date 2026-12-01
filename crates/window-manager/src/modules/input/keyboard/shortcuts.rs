@@ -37,7 +37,7 @@ pub(crate) fn check_key_shortcut(modifiers: &ModifiersState, sym: u32) -> Option
         && !modifiers.shift
         && !modifiers.ctrl
         && !modifiers.alt
-        && (sym == keysyms::KEY_s || sym == keysyms::KEY_S)
+        && (sym == keysyms::KEY_i || sym == keysyms::KEY_I)
     {
         return Some(KeyboardAction::ToggleSettings);
     }
@@ -118,7 +118,7 @@ pub(crate) fn execute_action<C: InputContext>(
             state.trigger_screenshot();
         }
         KeyboardAction::ToggleSettings => {
-            info!("Super+S pressed: opening settings panel");
+            info!("Super+I pressed: opening settings panel");
             state.open_settings();
         }
         KeyboardAction::ToggleMaximize => {
