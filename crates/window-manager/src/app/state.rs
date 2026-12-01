@@ -131,6 +131,9 @@ impl BabydraState {
         );
     }
     pub(crate) fn effective_cursor_icon(&self) -> CursorIcon {
+        if let Some(cursor) = self.input.forced_cursor {
+            return cursor;
+        }
         if let Some(ref resize) = self.input.resize_state {
             return resize_cursor_icon(resize.edges);
         }

@@ -109,6 +109,7 @@ pub(crate) trait InteractionBuffer {
     fn pointer_location(&self) -> Point<f64, Logical>;
     fn set_pointer_location(&mut self, position: Point<f64, Logical>);
     fn set_cursor_visible(&mut self, visible: bool);
+    fn pointer_input_locked(&self) -> bool;
     fn touch_transform(&self) -> Option<smithay::utils::Transform>;
     fn set_touch_transform(&mut self, transform: Option<smithay::utils::Transform>);
 }

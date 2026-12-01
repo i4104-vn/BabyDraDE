@@ -5,7 +5,7 @@ use crate::protocol::{
     IME_TOPIC,
 };
 use ime::{Charset, EngineId, MethodId};
-use smithay::{desktop::Window, utils::SERIAL_COUNTER};
+use smithay::{desktop::Window, input::pointer::CursorIcon, utils::SERIAL_COUNTER};
 
 use crate::{
     app::state::BabydraState,
@@ -15,6 +15,12 @@ use crate::{
 
 fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response {
     match request {
+        Request::PointerControl {
+            state: pointer_state,
+        } => {
+            apply_pointer_state(state, pointer_state);
+            Response::Ok { request_id: id }
+        }
         Request::WindowAction { action } => handle_window(id, action, state),
         Request::CloseTargeted { target } => handle_close_targeted(id, target, state),
         Request::ShortcutRegister { owner, binding } => register_shortcut(id, owner, binding),
@@ -29,6 +35,27 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
         Request::ImeSetMethod { method } => handle_ime_set_method(id, method, state),
         Request::ImeSetCharset { charset } => handle_ime_set_charset(id, charset, state),
         Request::Ping => Response::Ok { request_id: id },
+    }
+}
+
+fn apply_pointer_state(state: &mut BabydraState, pointer_state: crate::protocol::PointerState) {
+    match pointer_state {
+        crate::protocol::PointerState::HiddenLocked => {
+            state.input.pointer_input_locked = true;
+            state.input.cursor_visible = false;
+            state.input.forced_cursor = None;
+        }
+        crate::protocol::PointerState::Loading => {
+            state.input.pointer_input_locked = false;
+            state.input.cursor_visible = true;
+            state.input.forced_cursor = Some(CursorIcon::Wait);
+        }
+        crate::protocol::PointerState::Normal => {
+            state.input.pointer_input_locked = false;
+            state.input.cursor_visible = true;
+            state.input.forced_cursor = None;
+            state.input.cursor_icon = CursorIcon::Default;
+        }
     }
 }
 

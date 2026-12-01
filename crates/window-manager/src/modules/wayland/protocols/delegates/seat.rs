@@ -20,6 +20,9 @@ impl SeatHandler for BabydraState {
     }
 
     fn cursor_image(&mut self, _seat: &Seat<Self>, image: CursorImageStatus) {
+        if self.input.pointer_input_locked || self.input.forced_cursor.is_some() {
+            return;
+        }
         match image {
             CursorImageStatus::Hidden => self.input.cursor_visible = false,
             CursorImageStatus::Named(icon) => {

@@ -189,6 +189,10 @@ impl InteractionBuffer for BabydraState {
         self.input.cursor_visible = visible;
     }
 
+    fn pointer_input_locked(&self) -> bool {
+        self.input.pointer_input_locked
+    }
+
     fn touch_transform(&self) -> Option<Transform> {
         self.input.touch_transform
     }
