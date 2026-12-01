@@ -76,6 +76,7 @@ pub(crate) struct TouchSlotData {
     pub(crate) current: Point<f64, Logical>,
     pub(crate) start_time_ms: u64,
     pub(crate) edge: Option<TouchEdge>,
+    pub(crate) max_pull: f64,
 }
 
 #[derive(Debug, Clone, Default)]

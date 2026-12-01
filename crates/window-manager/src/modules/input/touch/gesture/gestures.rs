@@ -31,6 +31,7 @@ pub(crate) fn on_touch_down<C: InputContext>(
             current: position,
             start_time_ms: time_ms,
             edge,
+            max_pull: 0.0,
         },
     );
 }
@@ -55,24 +56,74 @@ fn edge_at<C: InputContext>(state: &C, position: Point<f64, Logical>) -> Option<
     None
 }
 
+const EDGE_CANCEL_ZONE: f64 = 24.0;
+const RETREAT_CANCEL_RATIO: f64 = 0.6;
+
+fn pull_for(
+    edge: Option<TouchEdge>,
+    start: Point<f64, Logical>,
+    current: Point<f64, Logical>,
+) -> f64 {
+    match edge {
+        Some(TouchEdge::Left) => current.x - start.x,
+        Some(TouchEdge::Top) => current.y - start.y,
+        Some(TouchEdge::Bottom) => start.y - current.y,
+        None => 0.0,
+    }
+}
+
+fn edge_distance<C: InputContext>(
+    state: &C,
+    position: Point<f64, Logical>,
+    edge: TouchEdge,
+) -> f64 {
+    let Some(output) = state.space().outputs().next() else {
+        return f64::INFINITY;
+    };
+    let Some(geo) = state.space().output_geometry(output) else {
+        return f64::INFINITY;
+    };
+    match edge {
+        TouchEdge::Left => position.x - geo.loc.x as f64,
+        TouchEdge::Top => position.y - geo.loc.y as f64,
+        TouchEdge::Bottom => (geo.loc.y + geo.size.h) as f64 - position.y,
+    }
+}
+
+/// Decide the intent from the released position, cancelling when the finger
+/// was pulled back towards the edge instead of away from it.
+fn edge_intent(
+    data: &TouchSlotData,
+    threshold: f64,
+    distance_to_edge: f64,
+) -> Option<WindowIntent> {
+    let pull = pull_for(data.edge, data.start, data.current);
+    if distance_to_edge <= EDGE_CANCEL_ZONE
+        || pull < threshold
+        || pull < data.max_pull * RETREAT_CANCEL_RATIO
+    {
+        return None;
+    }
+
+    let dx = data.current.x - data.start.x;
+    let dy = data.current.y - data.start.y;
+    match data.edge? {
+        TouchEdge::Bottom if dx.abs() * 2.0 < pull => Some(WindowIntent::ShowDesktop),
+        TouchEdge::Top if dx.abs() * 2.0 < pull => Some(WindowIntent::OpenLauncher),
+        TouchEdge::Left if dy.abs() * 2.0 < pull => Some(WindowIntent::Back),
+        _ => None,
+    }
+}
+
 fn edge_swipe_intent<C: InputContext>(
     state: &C,
     slot: TouchSlot,
     threshold: f64,
 ) -> Option<WindowIntent> {
     let data = state.touch_gesture().slots.get(&slot)?;
-    let dx = data.current.x - data.start.x;
-    let dy = data.current.y - data.start.y;
-    match data.edge? {
-        TouchEdge::Bottom if dy <= -threshold && dx.abs() * 2.0 < dy.abs() => {
-            Some(WindowIntent::ShowDesktop)
-        }
-        TouchEdge::Top if dy >= threshold && dx.abs() * 2.0 < dy.abs() => {
-            Some(WindowIntent::OpenLauncher)
-        }
-        TouchEdge::Left if dx >= threshold && dy.abs() * 2.0 < dx.abs() => Some(WindowIntent::Back),
-        _ => None,
-    }
+    let edge = data.edge?;
+    let distance = edge_distance(state, data.current, edge);
+    edge_intent(data, threshold, distance)
 }
 
 pub(crate) fn on_touch_motion<C: InputContext>(
@@ -82,6 +133,8 @@ pub(crate) fn on_touch_motion<C: InputContext>(
 ) {
     if let Some(data) = state.touch_gesture_mut().slots.get_mut(&slot) {
         data.current = position;
+        let pull = pull_for(data.edge, data.start, position);
+        data.max_pull = data.max_pull.max(pull);
     }
 
     let mut snapshot: Vec<_> = state
@@ -209,6 +262,44 @@ fn try_fire_touch_gesture<C: InputContext>(
         state.touch_gesture_mut().consumed = true;
     }
     fired
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn slot(
+        edge: Option<TouchEdge>,
+        start: (f64, f64),
+        current: (f64, f64),
+        max_pull: f64,
+    ) -> TouchSlotData {
+        TouchSlotData {
+            start: Point::from(start),
+            current: Point::from(current),
+            start_time_ms: 0,
+            edge,
+            max_pull,
+        }
+    }
+
+    #[test]
+    fn edge_intent_uses_only_the_released_position() {
+        let data = slot(Some(TouchEdge::Left), (5.0, 300.0), (200.0, 305.0), 195.0);
+        assert_eq!(edge_intent(&data, 120.0, 195.0), Some(WindowIntent::Back));
+    }
+
+    #[test]
+    fn edge_intent_cancels_when_finger_returns_to_the_edge() {
+        let data = slot(Some(TouchEdge::Left), (5.0, 300.0), (10.0, 300.0), 220.0);
+        assert_eq!(edge_intent(&data, 120.0, 10.0), None);
+    }
+
+    #[test]
+    fn edge_intent_cancels_after_a_large_retreat() {
+        let data = slot(Some(TouchEdge::Left), (5.0, 300.0), (130.0, 300.0), 300.0);
+        assert_eq!(edge_intent(&data, 120.0, 130.0), None);
+    }
 }
 
 fn synthesize_middle_click<C: InputContext>(state: &mut C, time_ms: u64) -> bool {
