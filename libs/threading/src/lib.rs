@@ -1,0 +1,77 @@
+//! Shared worker-thread primitives for BabyDraDE apps.
+//!
+//! Long-lived workers use one stop-signal + join protocol so a process can
+//! shut them all down without waiting out their polling intervals.
+
+mod registry;
+mod stop;
+mod worker;
+
+pub use registry::{register, registry, shutdown_all, WorkerRegistry};
+pub use stop::{stop_channel, StopReceiver, StopSender};
+pub use worker::{spawn_named, spawn_worker, WorkerHandle};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn worker_exits_on_signal_without_waiting_out_interval() {
+        let exited = Arc::new(AtomicBool::new(false));
+        let worker_exited = Arc::clone(&exited);
+        let worker = spawn_worker("test-signal", move |stop| {
+            while !stop.sleep_or_stop(Duration::from_secs(60)) {}
+            worker_exited.store(true, Ordering::Release);
+        })
+        .expect("worker should spawn");
+
+        let started = Instant::now();
+        worker.shutdown();
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "shutdown waited out the interval"
+        );
+        assert!(
+            exited.load(Ordering::Acquire),
+            "worker did not observe the stop signal"
+        );
+    }
+
+    #[test]
+    fn stop_signal_wakes_sleep_immediately() {
+        let (sender, receiver) = stop_channel();
+        sender.stop();
+        assert!(receiver.sleep_or_stop(Duration::from_secs(60)));
+    }
+
+    #[test]
+    fn sleep_times_out_without_a_stop_signal() {
+        let (_sender, receiver) = stop_channel();
+        assert!(!receiver.sleep_or_stop(Duration::from_millis(1)));
+    }
+
+    #[test]
+    fn registry_signals_every_worker_before_joining() {
+        let registry = WorkerRegistry::new();
+        let flags: Vec<Arc<AtomicBool>> =
+            (0..3).map(|_| Arc::new(AtomicBool::new(false))).collect();
+        for flag in &flags {
+            let worker_flag = Arc::clone(flag);
+            let worker = spawn_worker("test-registry", move |stop| {
+                while !stop.sleep_or_stop(Duration::from_secs(60)) {}
+                worker_flag.store(true, Ordering::Release);
+            })
+            .expect("worker should spawn");
+            registry.register(worker);
+        }
+
+        registry.shutdown_all();
+        assert!(
+            flags.iter().all(|flag| flag.load(Ordering::Acquire)),
+            "some workers missed the shutdown signal"
+        );
+    }
+}
