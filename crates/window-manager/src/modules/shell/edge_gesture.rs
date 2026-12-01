@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use smithay::{
     backend::allocator::Fourcc,
     backend::renderer::{
@@ -20,8 +22,10 @@ use crate::modules::window::interaction::TouchGestureBuffer;
 
 const OVERLAY_START_PULL: f64 = 14.0;
 const MIN_ACTIVE_DEPTH: f64 = 3.0;
-const OVERLAY_MAX_DEPTH: f64 = 26.0;
+const OVERLAY_MAX_DEPTH: f64 = 40.0;
 const OVERLAY_PAD: f64 = 6.0;
+const CENTER_SMOOTHING_TAU: f64 = 1.0;
+const MAX_FRAME_DELTA: f64 = 5.0;
 
 type RenderKey = (i32, i32, i32, i32, EdgeGestureSide, u64, u64, u64);
 
@@ -32,6 +36,8 @@ pub(crate) struct EdgeGestureOverlay {
     last_key: Option<RenderKey>,
     style: EdgeGestureStyle,
     active: bool,
+    smoothed_center: Option<f64>,
+    last_frame: Option<Instant>,
 }
 
 impl EdgeGestureOverlay {
@@ -42,6 +48,8 @@ impl EdgeGestureOverlay {
             last_key: None,
             style: EdgeGestureStyle::default(),
             active: false,
+            smoothed_center: None,
+            last_frame: None,
         }
     }
 
@@ -64,6 +72,8 @@ impl EdgeGestureOverlay {
             self.buffer = None;
             self.region = None;
             self.last_key = None;
+            self.smoothed_center = None;
+            self.last_frame = None;
             return Vec::new();
         };
 
@@ -72,6 +82,21 @@ impl EdgeGestureOverlay {
             EdgeGestureSide::Left | EdgeGestureSide::Right => logical_h,
             EdgeGestureSide::Top | EdgeGestureSide::Bottom => logical_w,
         };
+
+        let now = Instant::now();
+        let dt = self
+            .last_frame
+            .map_or(1.0 / 60.0, |previous| {
+                now.duration_since(previous).as_secs_f64()
+            })
+            .clamp(0.0, MAX_FRAME_DELTA);
+        self.last_frame = Some(now);
+
+        // Only the apex follows the finger; the two tails stay pinned to the
+        // screen corners through `shape.length`.
+        let alpha = 1.0 - (-dt / CENTER_SMOOTHING_TAU).exp();
+        shape.center = smooth_center(self.smoothed_center, shape.center, alpha, shape.length);
+        self.smoothed_center = Some(shape.center);
 
         let region = overlay_region(&shape, (scale.x, scale.y), screen_w, screen_h);
         if region.2 <= 0 || region.3 <= 0 {
@@ -145,6 +170,14 @@ impl EdgeGestureOverlay {
 
         elements
     }
+}
+
+fn smooth_center(previous: Option<f64>, target: f64, alpha: f64, length: f64) -> f64 {
+    match previous {
+        Some(previous) => previous + (target - previous) * alpha,
+        None => target,
+    }
+    .clamp(0.0, length)
 }
 
 fn overlay_region(
@@ -342,6 +375,17 @@ mod tests {
         );
         let shape = extract_edge_shape(&buffer, 120.0, 1920.0, 1080.0, true).expect("shape");
         assert!(shape.depth > 0.0 && shape.depth < MIN_ACTIVE_DEPTH);
+    }
+
+    #[test]
+    fn smooth_center_follows_the_finger_between_the_corners() {
+        assert_eq!(smooth_center(None, 900.0, 0.5, 1000.0), 900.0);
+
+        let eased = smooth_center(Some(200.0), 900.0, 0.5, 1000.0);
+        assert!(eased > 200.0 && eased < 900.0);
+
+        assert_eq!(smooth_center(Some(500.0), -100.0, 1.0, 1000.0), 0.0);
+        assert_eq!(smooth_center(Some(500.0), 1200.0, 1.0, 1000.0), 1000.0);
     }
 
     #[test]

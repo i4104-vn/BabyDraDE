@@ -20,8 +20,7 @@ mod tests {
         let context = Context::new(&surface).expect("context");
         let style = EdgeGestureStyle::default();
 
-        // draw_chevron runs for depth > 10; the old upper bound (depth - 12)
-        // was smaller than the lower bound (8) for every depth below 20.
+        // Render across shallow and deep pulls, including the old panic range.
         for depth in [1.5, 10.1, 12.0, 15.0, 19.9, 20.0, 30.0, 57.5] {
             let shape = EdgeGestureShape {
                 side: EdgeGestureSide::Left,
@@ -36,6 +35,35 @@ mod tests {
                 "depth {depth} should render"
             );
         }
+    }
+
+    #[test]
+    fn gradient_is_strongest_at_the_finger() {
+        let mut surface = ImageSurface::create(Format::ARgb32, 100, 1000).expect("surface");
+        let context = Context::new(&surface).expect("context");
+        let shape = EdgeGestureShape {
+            side: EdgeGestureSide::Left,
+            edge_pos: 0.0,
+            center: 500.0,
+            length: 1000.0,
+            depth: 36.0,
+            progress: 1.0,
+        };
+        draw_edge_gesture(&context, &shape, &EdgeGestureStyle::default()).expect("draw");
+        drop(context);
+
+        let stride = surface.stride() as usize;
+        let data = surface.data().expect("pixels");
+        let alpha_at = |x: usize, y: usize| data[y * stride + x * 4 + 3];
+
+        let middle = alpha_at(2, 500);
+        let top_corner = alpha_at(2, 10);
+        let bottom_corner = alpha_at(2, 990);
+        assert!(middle > top_corner, "middle {middle} vs top {top_corner}");
+        assert!(
+            middle > bottom_corner,
+            "middle {middle} vs bottom {bottom_corner}"
+        );
     }
 
     #[test]
