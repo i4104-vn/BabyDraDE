@@ -2,7 +2,7 @@ use gtk4::prelude::*;
 use gtk4::{Align, CenterBox, Label};
 use ui_kit::icons::get_icon;
 
-pub(super) fn build_greeting() -> gtk4::Widget {
+pub fn build_greeting() -> gtk4::Widget {
     let content = CenterBox::builder()
         .css_classes(["notch-content", "welcome-notch"])
         .hexpand(true)

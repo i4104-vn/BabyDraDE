@@ -1,9 +1,9 @@
-pub mod animation;
 pub mod ui;
 
 use std::time::Duration;
 
 use crate::island::{IslandCtx, IslandFeature};
+use ui::{build_greeting, schedule};
 
 pub const PRIORITY: u32 = 100;
 const DISPLAY_DURATION: Duration = Duration::from_secs(5);
@@ -41,13 +41,13 @@ impl IslandFeature for WelcomeFeature {
 
     fn build(&mut self, ctx: &IslandCtx) -> gtk4::Widget {
         ctx.override_show_for(DISPLAY_DURATION);
-        ui::build_greeting()
+        build_greeting()
     }
 
     fn on_show(&mut self) {
         if !self.animation_started {
             self.animation_started = true;
-            animation::schedule(Duration::ZERO);
+            schedule(Duration::ZERO);
         }
     }
 }

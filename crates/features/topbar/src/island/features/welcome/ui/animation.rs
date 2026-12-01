@@ -23,7 +23,7 @@ thread_local! {
     static ACTIVE: Cell<bool> = const { Cell::new(false) };
 }
 
-pub(super) fn schedule(delay: Duration) {
+pub fn schedule(delay: Duration) {
     ACTIVE.with(|active| {
         if active.replace(true) {
             return;
