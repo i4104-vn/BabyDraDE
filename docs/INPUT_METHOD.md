@@ -18,7 +18,8 @@ app (phím thô) → handle_ime() → EngineRegistry → EngineUpdate
 Engine nằm ở crate `libs/ime`, tách hoàn toàn khỏi Smithay:
 
 - `InputEngine`: trait chung cho mọi engine.
-- `EngineRegistry`: chứa các ngôn ngữ, chọn ngôn ngữ active.
+- `EngineRegistry`: chứa các ngôn ngữ, chọn ngôn ngữ active, và có chế độ
+  bypass (forward raw, không compose) cho ô nhạy cảm.
 - `en`: `EnglishEngine` — forward mọi phím, không compose.
 - `vi`: `VietnameseEngine` — có registry con chứa 9 kiểu gõ (xem mục 4) và áp
   dụng charset đầu ra cho cả preedit lẫn commit.
@@ -42,7 +43,10 @@ Bảng mã đầu ra do `Charset` (17 lựa chọn) định nghĩa, chuyển đ�
    IME. IME là filter cuối cùng, chỉ chạy sau khi các shortcut đã được xử lý.
 2. `filters::handle_ime()` bỏ qua phím nếu có Ctrl/Alt/Super/AltGr, hoặc ô nhập
    đang focus không có `zwp_text_input_v3` active (launcher, terminal thuần...).
-3. `EngineRegistry::process()` đưa keysym vào engine active.
+   Trước khi đưa phím vào engine, `sync_ime_bypass()` đối chiếu trạng thái
+   bypass với loại nội dung của ô đang focus (xem "Ô mật khẩu" bên dưới).
+3. `EngineRegistry::process()` đưa keysym vào engine active, hoặc chỉ forward
+   raw nếu đang ở chế độ bypass.
 4. `EngineUpdate` gồm:
    - `delete_before`: số byte cần xóa trước con trỏ (dành cho engine cần thay thế).
    - `preedit`: âm tiết đang gõ, hiển thị ngay trong ứng dụng.

@@ -238,6 +238,7 @@ pub(crate) fn handle_ime<C: InputContext>(
     {
         return false;
     }
+    ctx.state.sync_ime_bypass();
     if !ctx.state.has_active_text_input() {
         return false;
     }

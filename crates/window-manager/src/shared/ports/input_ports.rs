@@ -213,6 +213,7 @@ pub(crate) trait SeatSink {
     fn gesture_hold_end(&mut self, event: &GestureHoldEndEvent);
     fn ime_mut(&mut self) -> &mut EngineRegistry;
     fn has_active_text_input(&self) -> bool;
+    fn sync_ime_bypass(&mut self);
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;
     fn toggle_ime_language(&mut self);
 }
