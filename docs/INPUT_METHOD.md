@@ -66,14 +66,31 @@ khi preedit rỗng thì chỉ forward. Với các preset bật `auto_correct`, t
 `ádf`. Cách này tránh lỗi chuỗi bị lặp ở các terminal không áp dụng yêu cầu
 xóa văn bản lân cận.
 
+### Ô mật khẩu / nội dung nhạy cảm
+
+Client báo loại nội dung qua `zwp_text_input_v3.set_content_type`. Khi purpose
+là `password` / `pin`, hoặc hint có cờ `sensitive_data`, compositor bật chế độ
+**bypass** của `EngineRegistry`: phím nào cũng được forward nguyên vẹn như gõ
+tiếng Anh, không sinh preedit. Âm tiết đang gõ ở ô trước đó bị hủy (không được
+commit) và preedit trên client bị xóa ngay khi chuyển sang ô nhạy cảm.
+
+Engine đang chọn **không đổi**: rời ô password là gõ tiếng Việt bình thường lại
+ngay, kể cả khi đang ở `vi`. Nói cách khác, chỉ có việc compose bị tạm tắt,
+ngôn ngữ/kiểu gõ/bảng mã người dùng chọn vẫn được giữ nguyên.
+
+Terminal thuần không có `zwp_text_input_v3` nên đã luôn IME bỏ qua sẵn. Terminal
+có text-input nhưng không báo purpose `password` (ví dụ prompt `sudo`) thì vẫn
+gõ tiếng Việt như thường; muốn gõ raw ở đó thì tự đổi sang `en` bằng tổ hợp ở
+mục 3.
+
 ## 3. Đổi ngôn ngữ / kiểu gõ
 
 | Tổ hợp | Tác dụng |
 |---|---|
-| `Super + Space` | đổi `en` ↔ `vi` |
-| `Super + Shift + Space` | đổi `telex` ↔ `vni` (bật `vi` nếu đang ở `en`) |
+| Giữ `Ctrl + Shift`, bấm lại `Shift` hoặc `Control` | đổi `en` ↔ `vi` |
 
-Engine được reset khi đổi ngôn ngữ, đổi kiểu gõ, hoặc khi focus thay đổi.
+Engine được reset khi đổi ngôn ngữ, đổi kiểu gõ, hoặc khi focus thay đổi. Kiểu
+gõ và bảng mã chọn qua tray của topbar (xem bên dưới).
 
 Ngoài phím tắt, icon IME nằm ngay trong tray của topbar do compositor vẽ, cạnh
 ô nhiệt độ. Icon hiển thị ngôn ngữ hiện tại (`EN` / `VI`) và có menu:
@@ -153,7 +170,8 @@ Unicode, nên cần font/encoding phù hợp ở phía client.
 ## 5. Protocol được giữ lại / bỏ đi
 
 - Giữ: `zwp_text_input_v3` (`TextInputManagerState` + `delegate_text_input_manager!`).
-  Đây là đường duy nhất để đưa chữ vào client.
+  Đây là đường duy nhất để đưa chữ vào client, và cũng là nơi compositor đọc
+  `set_content_type` để nhận diện ô mật khẩu.
 - Bỏ: `zwp_input_method_v2`, `zwp_virtual_keyboard_v1`, keyboard grab, popup
   role `zwp_input_popup_surface_v2`, env `QT_IM_MODULE`/`GTK_IM_MODULE`/...,
   và không khởi chạy IME bên ngoài.
@@ -170,6 +188,9 @@ tiếp `text_input.enter()` / `leave()` để client vẫn nhận trạng thái 
   đặc biệt luôn được commit rồi forward nguyên vẹn cho client, engine không nuốt.
 - Chưa gõ được vào ô search của launcher nội bộ: ô đó là UI do compositor vẽ,
   không phải client có `zwp_text_input_v3`.
+- Terminal có text-input v3 nhưng không báo purpose `password` (ví dụ prompt
+  `sudo` của terminal emulator) không tự nhận diện được là ô mật khẩu; phải đổi
+  sang `en` bằng tay.
 - Qt5 dùng text-input v2 nên không nhận chữ từ đường này; cần Qt6 hoặc app dùng
   text-input v3.
 - Các bảng mã 1 byte (TCVN3, VNI Windows, VISCII, VPS, BKHCM, Vietware) tạo ra
