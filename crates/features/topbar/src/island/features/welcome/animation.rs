@@ -10,7 +10,7 @@ use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
 const FALL_DURATION: Duration = Duration::from_millis(650);
-const SETTLE_DURATION: Duration = Duration::from_millis(600);
+const SETTLE_DURATION: Duration = Duration::from_millis(800);
 const MORPH_DURATION: Duration = Duration::from_millis(360);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2000);
 
@@ -28,7 +28,7 @@ pub(super) fn schedule(delay: Duration) {
         if active.replace(true) {
             return;
         }
-        glib::timeout_add_local_once(delay, show);
+        glib::timeout_add_local_once(delay + Duration::from_millis(500), show);
     });
 }
 
