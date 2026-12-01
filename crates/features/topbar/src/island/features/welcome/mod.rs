@@ -6,7 +6,7 @@ use crate::island::{IslandCtx, IslandFeature};
 use ui::{build_greeting, schedule};
 
 pub const PRIORITY: u32 = 100;
-const DISPLAY_DURATION: Duration = Duration::from_secs(5);
+const DISPLAY_DURATION: Duration = Duration::from_secs(3);
 
 pub struct WelcomeFeature {
     animation_started: bool,

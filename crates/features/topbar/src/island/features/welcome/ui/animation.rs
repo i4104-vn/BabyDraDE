@@ -15,7 +15,7 @@ const MORPH_DURATION: Duration = Duration::from_millis(360);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2000);
 
 const DROP_START_Y: f64 = 26.0;
-const DROP_TARGET_Y: f64 = 80.0;
+const DROP_TARGET_Y: f64 = 100.0;
 const BASE_RADIUS: f64 = 12.0;
 const TARGET_CURSOR_RADIUS: f64 = 8.0;
 
