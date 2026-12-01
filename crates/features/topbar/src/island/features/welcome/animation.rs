@@ -11,7 +11,7 @@ use ui_kit::is_dark_mode;
 
 const FALL_DURATION: Duration = Duration::from_millis(840);
 const SETTLE_DURATION: Duration = Duration::from_millis(1000);
-const MORPH_DURATION: Duration = Duration::from_millis(560);
+const MORPH_DURATION: Duration = Duration::from_millis(360);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2500);
 
 const DROP_START_Y: f64 = 18.0;
