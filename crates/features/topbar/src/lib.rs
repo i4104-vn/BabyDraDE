@@ -86,7 +86,7 @@ pub fn run() {
         window.set_child(Some(&center_box));
         window.present();
 
-        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(1500), || {
+        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(3000), || {
             bridge::drain();
             gtk4::glib::ControlFlow::Continue
         });
