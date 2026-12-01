@@ -12,12 +12,12 @@ use ui_kit::is_dark_mode;
 const FALL_DURATION: Duration = Duration::from_millis(550);
 const SETTLE_DURATION: Duration = Duration::from_millis(650);
 const MORPH_DURATION: Duration = Duration::from_millis(350);
-const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2000);
+const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(1500);
 
 const DROP_START_Y: f64 = 26.0;
-const DROP_TARGET_Y: f64 = 100.0;
+const DROP_TARGET_Y: f64 = 120.0;
 const BASE_RADIUS: f64 = 12.0;
-const TARGET_CURSOR_RADIUS: f64 = 8.0;
+const TARGET_CURSOR_RADIUS: f64 = 12.0;
 
 thread_local! {
     static ACTIVE: Cell<bool> = const { Cell::new(false) };
@@ -48,7 +48,7 @@ fn show() {
     window.set_child(Some(&drawing_area));
     window.present();
 
-    let total = drop_duration();
+    let total = FALL_DURATION + SETTLE_DURATION + MORPH_DURATION;
     drawing_area.add_tick_callback(move |widget, _| {
         widget.queue_draw();
         if started_at.elapsed() < total {
@@ -65,7 +65,7 @@ fn show() {
         crate::bridge::set_pointer_state_at(PointerState::Loading, target);
         glib::timeout_add_local_once(LOADING_CURSOR_DURATION, || {
             crate::bridge::set_pointer_state(PointerState::Normal);
-            finish();
+            ACTIVE.with(|active| active.set(false));
         });
     });
 }
@@ -91,14 +91,6 @@ fn create_window() -> Window {
         window.set_margin(edge, 0);
     }
     window
-}
-
-fn finish() {
-    ACTIVE.with(|active| active.set(false));
-}
-
-fn drop_duration() -> Duration {
-    FALL_DURATION + SETTLE_DURATION + MORPH_DURATION
 }
 
 struct CircleFrame {
