@@ -45,9 +45,13 @@ pub fn window_action(action: WindowAction) {
 }
 
 pub fn set_pointer_state(state: PointerState) {
+    set_pointer_state_at(state, None);
+}
+
+pub fn set_pointer_state_at(state: PointerState, position: Option<(f64, f64)>) {
     match bus() {
         Ok(bus) => {
-            if let Err(err) = bus.request("wm", &Request::PointerControl { state }) {
+            if let Err(err) = bus.request("wm", &Request::PointerControl { state, position }) {
                 tracing::warn!("failed to send pointer control {state:?}: {err}");
             }
         }

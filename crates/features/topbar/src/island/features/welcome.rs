@@ -1,4 +1,4 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use gtk4::prelude::*;
 use gtk4::{Align, CenterBox, Label};
@@ -9,27 +9,16 @@ use crate::island::{IslandCtx, IslandFeature};
 mod animation;
 
 const DISPLAY_DURATION: Duration = Duration::from_secs(5);
-const ANIMATION_DELAY: Duration = Duration::from_secs(1);
 
-/// Greets the signed-in user before handing off to the startup animation.
+/// Greets the signed-in user and triggers the startup drop animation when shown.
 pub struct WelcomeFeature {
-    started_at: Option<Instant>,
     animation_started: bool,
 }
 
 impl WelcomeFeature {
     pub fn new() -> Self {
         Self {
-            started_at: None,
             animation_started: false,
-        }
-    }
-
-    fn maybe_schedule_animation(&mut self) {
-        let elapsed = self.started_at.map(|started| started.elapsed());
-        if !self.animation_started && elapsed.is_some_and(|duration| duration >= DISPLAY_DURATION) {
-            self.animation_started = true;
-            animation::schedule(ANIMATION_DELAY);
         }
     }
 }
@@ -54,7 +43,6 @@ impl IslandFeature for WelcomeFeature {
     }
 
     fn build(&mut self, ctx: &IslandCtx) -> gtk4::Widget {
-        self.started_at = Some(Instant::now());
         ctx.override_show_for(DISPLAY_DURATION);
 
         let content = CenterBox::builder()
@@ -79,13 +67,10 @@ impl IslandFeature for WelcomeFeature {
         content.upcast()
     }
 
-    fn tick(&mut self, ctx: &IslandCtx) {
-        if !ctx.is_current() {
-            self.maybe_schedule_animation();
+    fn on_show(&mut self) {
+        if !self.animation_started {
+            self.animation_started = true;
+            animation::schedule(Duration::ZERO);
         }
-    }
-
-    fn on_hide(&mut self) {
-        self.maybe_schedule_animation();
     }
 }

@@ -1,5 +1,6 @@
 use std::cell::Cell;
 use std::f64::consts::PI;
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gtk4::prelude::*;
@@ -8,17 +9,15 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
-const FALL_DURATION: Duration = Duration::from_millis(520);
-const IMPACT_SQUASH_DURATION: Duration = Duration::from_millis(65);
-const BOUNCE_ONE_DURATION: Duration = Duration::from_millis(260);
-const BOUNCE_TWO_DURATION: Duration = Duration::from_millis(150);
-const SETTLE_DURATION: Duration = Duration::from_millis(90);
+const FALL_DURATION: Duration = Duration::from_millis(440);
+const IMPACT_SQUASH_DURATION: Duration = Duration::from_millis(55);
+const BOUNCE_DURATION: Duration = Duration::from_millis(220);
+const MORPH_DURATION: Duration = Duration::from_millis(160);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(900);
 
-const BASE_RADIUS: f64 = 16.0;
-const BOUNCE_ONE_HEIGHT: f64 = 34.0;
-const BOUNCE_TWO_HEIGHT: f64 = 10.0;
-const CIRCLE_BEZIER: f64 = 0.552_284_75;
+const BASE_RADIUS: f64 = 15.0;
+const TARGET_CURSOR_RADIUS: f64 = 5.0;
+const BOUNCE_HEIGHT: f64 = 18.0;
 
 thread_local! {
     static ACTIVE: Cell<bool> = const { Cell::new(false) };
@@ -37,25 +36,32 @@ fn show() {
     let window = create_window();
     let drawing_area = DrawingArea::builder().hexpand(true).vexpand(true).build();
     let started_at = Instant::now();
+    let dimensions = Rc::new(Cell::new((0.0_f64, 0.0_f64)));
+    let draw_dims = dimensions.clone();
+
     drawing_area.set_draw_func(move |_, context, width, height| {
-        draw_drop(context, width as f64, height as f64, started_at.elapsed());
+        let (w, h) = (width as f64, height as f64);
+        draw_dims.set((w, h));
+        draw_circle(context, w, h, started_at.elapsed());
     });
     window.set_child(Some(&drawing_area));
     window.present();
 
-    let redraw = drawing_area.clone();
-    glib::timeout_add_local(Duration::from_millis(16), move || {
-        redraw.queue_draw();
-        if started_at.elapsed() < drop_duration() {
+    let total = drop_duration();
+    drawing_area.add_tick_callback(move |widget, _| {
+        widget.queue_draw();
+        if started_at.elapsed() < total {
             glib::ControlFlow::Continue
         } else {
             glib::ControlFlow::Break
         }
     });
 
-    glib::timeout_add_local_once(drop_duration(), move || {
+    glib::timeout_add_local_once(total, move || {
+        let (w, h) = dimensions.get();
+        let target = (w > 0.0 && h > 0.0).then_some((w / 2.0, h / 3.0));
         window.close();
-        crate::bridge::set_pointer_state(PointerState::Loading);
+        crate::bridge::set_pointer_state_at(PointerState::Loading, target);
         glib::timeout_add_local_once(LOADING_CURSOR_DURATION, || {
             crate::bridge::set_pointer_state(PointerState::Normal);
             finish();
@@ -91,146 +97,117 @@ fn finish() {
 }
 
 fn drop_duration() -> Duration {
-    FALL_DURATION
-        + IMPACT_SQUASH_DURATION
-        + BOUNCE_ONE_DURATION
-        + BOUNCE_TWO_DURATION
-        + SETTLE_DURATION
+    FALL_DURATION + IMPACT_SQUASH_DURATION + BOUNCE_DURATION + MORPH_DURATION
 }
 
-struct DropFrame {
+struct CircleFrame {
     y: f64,
     scale_x: f64,
     scale_y: f64,
     alpha: f64,
+    ring_alpha: f64,
 }
 
-fn compute_frame(height: f64, elapsed: Duration) -> DropFrame {
+fn compute_frame(height: f64, elapsed: Duration) -> CircleFrame {
     let start = 24.0;
-    let destination = height / 2.0;
+    let destination = height / 3.0;
 
     let fall_ms = FALL_DURATION.as_secs_f64() * 1000.0;
     let squash_ms = IMPACT_SQUASH_DURATION.as_secs_f64() * 1000.0;
-    let bounce1_ms = BOUNCE_ONE_DURATION.as_secs_f64() * 1000.0;
-    let bounce2_ms = BOUNCE_TWO_DURATION.as_secs_f64() * 1000.0;
-    let settle_ms = SETTLE_DURATION.as_secs_f64() * 1000.0;
+    let bounce_ms = BOUNCE_DURATION.as_secs_f64() * 1000.0;
+    let morph_ms = MORPH_DURATION.as_secs_f64() * 1000.0;
 
-    let t_ms = elapsed.as_secs_f64() * 1000.0;
+    let mut t = elapsed.as_secs_f64() * 1000.0;
 
-    if t_ms < fall_ms {
-        let u = (t_ms / fall_ms).clamp(0.0, 1.0);
+    if t < fall_ms {
+        let u = (t / fall_ms).clamp(0.0, 1.0);
         let gravity = u * u;
-        let y = start + (destination - start) * gravity;
-        let scale_x = 1.0 - 0.10 * u;
-        let scale_y = 1.0 + 0.18 * u;
-        let alpha = (u / 0.15).clamp(0.0, 1.0);
-        DropFrame {
-            y,
-            scale_x,
-            scale_y,
-            alpha,
-        }
-    } else if t_ms < fall_ms + squash_ms {
-        let u = ((t_ms - fall_ms) / squash_ms).clamp(0.0, 1.0);
+        return CircleFrame {
+            y: start + (destination - start) * gravity,
+            scale_x: 1.0 - 0.06 * u,
+            scale_y: 1.0 + 0.09 * u,
+            alpha: (u / 0.12).clamp(0.0, 1.0),
+            ring_alpha: 0.0,
+        };
+    }
+    t -= fall_ms;
+
+    if t < squash_ms {
+        let u = (t / squash_ms).clamp(0.0, 1.0);
         let squash = (u * PI).sin();
-        DropFrame {
-            y: destination + 3.5 * squash,
-            scale_x: 1.0 + 0.24 * squash,
-            scale_y: 1.0 - 0.22 * squash,
+        return CircleFrame {
+            y: destination + BASE_RADIUS * 0.16 * squash,
+            scale_x: 1.0 + 0.20 * squash,
+            scale_y: 1.0 - 0.16 * squash,
             alpha: 1.0,
-        }
-    } else if t_ms < fall_ms + squash_ms + bounce1_ms {
-        let u = ((t_ms - fall_ms - squash_ms) / bounce1_ms).clamp(0.0, 1.0);
+            ring_alpha: 0.0,
+        };
+    }
+    t -= squash_ms;
+
+    if t < bounce_ms {
+        let u = (t / bounce_ms).clamp(0.0, 1.0);
         let arc = 4.0 * u * (1.0 - u);
-        let y = destination - BOUNCE_ONE_HEIGHT * arc;
-        let stretch = (1.0 - arc) * 0.08;
-        DropFrame {
-            y,
-            scale_x: 1.0 - stretch * 0.6,
+        let stretch = (1.0 - arc) * 0.05;
+        return CircleFrame {
+            y: destination - BOUNCE_HEIGHT * arc,
+            scale_x: 1.0 - stretch * 0.5,
             scale_y: 1.0 + stretch,
             alpha: 1.0,
-        }
-    } else if t_ms < fall_ms + squash_ms + bounce1_ms + bounce2_ms {
-        let u = ((t_ms - fall_ms - squash_ms - bounce1_ms) / bounce2_ms).clamp(0.0, 1.0);
-        let arc = 4.0 * u * (1.0 - u);
-        let y = destination - BOUNCE_TWO_HEIGHT * arc;
-        DropFrame {
-            y,
-            scale_x: 1.0,
-            scale_y: 1.0,
-            alpha: 1.0,
-        }
-    } else {
-        let u =
-            ((t_ms - fall_ms - squash_ms - bounce1_ms - bounce2_ms) / settle_ms).clamp(0.0, 1.0);
-        DropFrame {
-            y: destination,
-            scale_x: 1.0 - 0.15 * u,
-            scale_y: 1.0 - 0.15 * u,
-            alpha: 1.0 - u,
-        }
+            ring_alpha: 0.0,
+        };
+    }
+    t -= bounce_ms;
+
+    let u = (t / morph_ms).clamp(0.0, 1.0);
+    let eased = 1.0 - (1.0 - u) * (1.0 - u);
+    let target_scale = TARGET_CURSOR_RADIUS / BASE_RADIUS;
+    let scale = 1.0 + (target_scale - 1.0) * eased;
+    CircleFrame {
+        y: destination,
+        scale_x: scale,
+        scale_y: scale,
+        alpha: 1.0 - eased * 0.85,
+        ring_alpha: (eased * 1.6).min(1.0) * (1.0 - u * 0.4),
     }
 }
 
-fn draw_drop(context: &cairo::Context, width: f64, height: f64, elapsed: Duration) {
+fn draw_circle(context: &cairo::Context, width: f64, height: f64, elapsed: Duration) {
     let frame = compute_frame(height, elapsed);
-    if frame.alpha <= 0.01 {
-        return;
-    }
-
     let x = width / 2.0;
-    let rx = BASE_RADIUS * frame.scale_x;
-    let ry = BASE_RADIUS * frame.scale_y;
-    let bulb_y = frame.y + 4.0 * frame.scale_y;
-    let tail_len = 2.4 * BASE_RADIUS * frame.scale_y;
-    let tip_y = bulb_y - tail_len;
-
-    context.new_path();
-    context.move_to(x, tip_y);
-    context.curve_to(
-        x + rx * 0.05,
-        tip_y + tail_len * 0.36,
-        x + rx,
-        bulb_y - ry * 0.62,
-        x + rx,
-        bulb_y,
-    );
-    context.curve_to(
-        x + rx,
-        bulb_y + ry * CIRCLE_BEZIER,
-        x + rx * CIRCLE_BEZIER,
-        bulb_y + ry,
-        x,
-        bulb_y + ry,
-    );
-    context.curve_to(
-        x - rx * CIRCLE_BEZIER,
-        bulb_y + ry,
-        x - rx,
-        bulb_y + ry * CIRCLE_BEZIER,
-        x - rx,
-        bulb_y,
-    );
-    context.curve_to(
-        x - rx,
-        bulb_y - ry * 0.62,
-        x - rx * 0.05,
-        tip_y + tail_len * 0.36,
-        x,
-        tip_y,
-    );
-    context.close_path();
 
     let dark = is_dark_mode();
     let (fill, stroke) = if dark {
-        ((0.055, 0.055, 0.071, 0.96), (1.0, 1.0, 1.0, 0.18))
+        ((0.055, 0.055, 0.071, 0.96), (1.0, 1.0, 1.0, 0.20))
     } else {
-        ((1.0, 1.0, 1.0, 0.97), (0.0, 0.0, 0.0, 0.14))
+        ((1.0, 1.0, 1.0, 0.97), (0.0, 0.0, 0.0, 0.16))
     };
 
-    context.set_source_rgba(fill.0, fill.1, fill.2, fill.3 * frame.alpha);
-    let _ = context.fill_preserve();
-    context.set_source_rgba(stroke.0, stroke.1, stroke.2, stroke.3 * frame.alpha);
-    context.set_line_width(1.0);
-    let _ = context.stroke();
+    if frame.alpha > 0.01 {
+        let _ = context.save();
+        context.translate(x, frame.y);
+        context.scale(frame.scale_x, frame.scale_y);
+        context.new_path();
+        context.arc(0.0, 0.0, BASE_RADIUS, 0.0, 2.0 * PI);
+        context.close_path();
+
+        context.set_source_rgba(fill.0, fill.1, fill.2, fill.3 * frame.alpha);
+        let _ = context.fill_preserve();
+        context.set_source_rgba(stroke.0, stroke.1, stroke.2, stroke.3 * frame.alpha);
+        context.set_line_width(1.0);
+        let _ = context.stroke();
+        let _ = context.restore();
+    }
+
+    if frame.ring_alpha > 0.01 {
+        let _ = context.save();
+        context.translate(x, frame.y);
+        context.new_path();
+        context.arc(0.0, 0.0, 7.5, -0.4, PI * 1.15);
+        context.set_source_rgba(1.0, 1.0, 1.0, 0.92 * frame.ring_alpha);
+        context.set_line_cap(cairo::LineCap::Round);
+        context.set_line_width(2.2);
+        let _ = context.stroke();
+        let _ = context.restore();
+    }
 }

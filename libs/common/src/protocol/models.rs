@@ -59,6 +59,8 @@ impl WindowAction {
 pub enum Request {
     PointerControl {
         state: PointerState,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        position: Option<(f64, f64)>,
     },
     WindowAction {
         action: WindowAction,
@@ -204,6 +206,7 @@ mod tests {
     fn pointer_state_request_round_trips() {
         let request = Request::PointerControl {
             state: PointerState::HiddenLocked,
+            position: Some((960.0, 360.0)),
         };
         let encoded = serde_json::to_string(&request).expect("pointer request serializes");
         let decoded: Request = serde_json::from_str(&encoded).expect("pointer request decodes");
