@@ -9,9 +9,9 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
-const FALL_DURATION: Duration = Duration::from_millis(340);
+const FALL_DURATION: Duration = Duration::from_millis(840);
 const SETTLE_DURATION: Duration = Duration::from_millis(1000);
-const MORPH_DURATION: Duration = Duration::from_millis(360);
+const MORPH_DURATION: Duration = Duration::from_millis(560);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2500);
 
 const DROP_START_Y: f64 = 38.0;
@@ -28,7 +28,7 @@ pub(super) fn schedule(delay: Duration) {
         if active.replace(true) {
             return;
         }
-        glib::timeout_add_local_once(delay, show);
+        glib::timeout_add_local_once(delay + Duration::from_millis(1000), show);
     });
 }
 
