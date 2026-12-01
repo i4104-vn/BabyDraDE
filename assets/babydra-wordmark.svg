@@ -7,5 +7,5 @@
       <stop offset="100%" stop-color="#F7A323"/>
     </linearGradient>
   </defs>
-  <text x="6" y="106" font-family="Inter, DejaVu Sans, sans-serif" font-size="108" font-weight="800" letter-spacing="-4" fill="url(#dragon)" stroke="#600C13" stroke-width="1.5" paint-order="stroke">babydra</text>
+  <text x="6" y="106" font-family="Inter, DejaVu Sans, sans-serif" font-size="108" font-weight="800" letter-spacing="-4" fill="url(#dragon)" stroke="#600C13" stroke-width="1.5" paint-order="stroke">BabyDra</text>
 </svg>

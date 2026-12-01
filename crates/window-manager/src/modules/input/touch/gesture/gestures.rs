@@ -44,14 +44,14 @@ fn edge_at<C: InputContext>(state: &C, position: Point<f64, Logical>) -> Option<
     let right = (geo.loc.x + geo.size.w) as f64;
     let bottom = (geo.loc.y + geo.size.h) as f64;
 
-    if position.x >= left && position.x <= right && position.y <= top + TOUCH_EDGE_SWIPE_ZONE {
-        return Some(TouchEdge::Top);
-    }
     if position.x >= left && position.x <= right && position.y >= bottom - TOUCH_EDGE_SWIPE_ZONE {
         return Some(TouchEdge::Bottom);
     }
     if position.y >= top && position.y <= bottom && position.x <= left + TOUCH_EDGE_SWIPE_ZONE {
         return Some(TouchEdge::Left);
+    }
+    if position.y >= top && position.y <= bottom && position.x >= right - TOUCH_EDGE_SWIPE_ZONE {
+        return Some(TouchEdge::Right);
     }
     None
 }
@@ -66,7 +66,7 @@ fn pull_for(
 ) -> f64 {
     match edge {
         Some(TouchEdge::Left) => current.x - start.x,
-        Some(TouchEdge::Top) => current.y - start.y,
+        Some(TouchEdge::Right) => start.x - current.x,
         Some(TouchEdge::Bottom) => start.y - current.y,
         None => 0.0,
     }
@@ -85,7 +85,7 @@ fn edge_distance<C: InputContext>(
     };
     match edge {
         TouchEdge::Left => position.x - geo.loc.x as f64,
-        TouchEdge::Top => position.y - geo.loc.y as f64,
+        TouchEdge::Right => (geo.loc.x + geo.size.w) as f64 - position.x,
         TouchEdge::Bottom => (geo.loc.y + geo.size.h) as f64 - position.y,
     }
 }
@@ -109,8 +109,8 @@ fn edge_intent(
     let dy = data.current.y - data.start.y;
     match data.edge? {
         TouchEdge::Bottom if dx.abs() * 2.0 < pull => Some(WindowIntent::ShowDesktop),
-        TouchEdge::Top if dx.abs() * 2.0 < pull => Some(WindowIntent::OpenLauncher),
-        TouchEdge::Left if dy.abs() * 2.0 < pull => Some(WindowIntent::Back),
+        TouchEdge::Left if dy.abs() * 2.0 < pull => Some(WindowIntent::OpenLauncher),
+        TouchEdge::Right if dy.abs() * 2.0 < pull => Some(WindowIntent::Back),
         _ => None,
     }
 }
@@ -284,9 +284,37 @@ mod tests {
     }
 
     #[test]
-    fn edge_intent_uses_only_the_released_position() {
+    fn left_edge_pull_opens_the_launcher() {
         let data = slot(Some(TouchEdge::Left), (5.0, 300.0), (200.0, 305.0), 195.0);
+        assert_eq!(
+            edge_intent(&data, 120.0, 195.0),
+            Some(WindowIntent::OpenLauncher)
+        );
+    }
+
+    #[test]
+    fn right_edge_pull_goes_back() {
+        let data = slot(
+            Some(TouchEdge::Right),
+            (1900.0, 300.0),
+            (1700.0, 305.0),
+            200.0,
+        );
         assert_eq!(edge_intent(&data, 120.0, 195.0), Some(WindowIntent::Back));
+    }
+
+    #[test]
+    fn bottom_edge_pull_shows_the_desktop() {
+        let data = slot(
+            Some(TouchEdge::Bottom),
+            (800.0, 1070.0),
+            (805.0, 870.0),
+            200.0,
+        );
+        assert_eq!(
+            edge_intent(&data, 120.0, 195.0),
+            Some(WindowIntent::ShowDesktop)
+        );
     }
 
     #[test]

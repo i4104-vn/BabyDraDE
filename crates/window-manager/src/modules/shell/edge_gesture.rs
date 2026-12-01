@@ -240,17 +240,17 @@ fn extract_edge_shape(
                 dx.max(MIN_ACTIVE_DEPTH),
             )
         }
-        TouchEdge::Top => {
-            let dx = slot_data.current.x - slot_data.start.x;
+        TouchEdge::Right => {
+            let dx = slot_data.start.x - slot_data.current.x;
             let dy = slot_data.current.y - slot_data.start.y;
-            if !active && (dy <= OVERLAY_START_PULL || dx.abs() * 1.5 > dy.abs()) {
+            if !active && (dx <= OVERLAY_START_PULL || dy.abs() * 1.5 > dx.abs()) {
                 return None;
             }
             (
-                EdgeGestureSide::Top,
-                0.0,
-                slot_data.current.x.clamp(0.0, screen_w),
-                dy.max(MIN_ACTIVE_DEPTH),
+                EdgeGestureSide::Right,
+                screen_w,
+                slot_data.current.y.clamp(0.0, screen_h),
+                dx.max(MIN_ACTIVE_DEPTH),
             )
         }
         TouchEdge::Bottom => {
@@ -316,6 +316,26 @@ mod tests {
         );
         let shape = extract_edge_shape(&buffer, 120.0, 1920.0, 1080.0, false).expect("shape");
         assert_eq!(shape.side, EdgeGestureSide::Left);
+        assert_eq!(shape.center, 305.0);
+        assert!(shape.depth > 0.0);
+    }
+
+    #[test]
+    fn extract_edge_shape_tracks_right_edge_pull() {
+        let mut buffer = TouchGestureBuffer::default();
+        let slot = TouchSlot::from(Some(1));
+        buffer.slots.insert(
+            slot,
+            crate::modules::window::interaction::TouchSlotData {
+                start: Point::from((1915.0, 300.0)),
+                current: Point::from((1865.0, 305.0)),
+                start_time_ms: 0,
+                edge: Some(TouchEdge::Right),
+                max_pull: 0.0,
+            },
+        );
+        let shape = extract_edge_shape(&buffer, 120.0, 1920.0, 1080.0, false).expect("shape");
+        assert_eq!(shape.side, EdgeGestureSide::Right);
         assert_eq!(shape.center, 305.0);
         assert!(shape.depth > 0.0);
     }

@@ -65,7 +65,7 @@ pub(crate) struct TrackpadSwipeBuffer {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TouchEdge {
-    Top,
+    Right,
     Bottom,
     Left,
 }
