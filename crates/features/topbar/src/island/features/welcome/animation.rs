@@ -9,15 +9,15 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
-const FALL_DURATION: Duration = Duration::from_millis(440);
-const IMPACT_SQUASH_DURATION: Duration = Duration::from_millis(55);
-const BOUNCE_DURATION: Duration = Duration::from_millis(220);
-const MORPH_DURATION: Duration = Duration::from_millis(160);
-const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(900);
+const FALL_DURATION: Duration = Duration::from_millis(220);
+const SETTLE_DURATION: Duration = Duration::from_millis(120);
+const MORPH_DURATION: Duration = Duration::from_millis(120);
+const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(1000);
 
-const BASE_RADIUS: f64 = 15.0;
+const DROP_START_Y: f64 = 38.0;
+const DROP_TARGET_Y: f64 = 72.0;
+const BASE_RADIUS: f64 = 8.0;
 const TARGET_CURSOR_RADIUS: f64 = 5.0;
-const BOUNCE_HEIGHT: f64 = 18.0;
 
 thread_local! {
     static ACTIVE: Cell<bool> = const { Cell::new(false) };
@@ -58,8 +58,8 @@ fn show() {
     });
 
     glib::timeout_add_local_once(total, move || {
-        let (w, h) = dimensions.get();
-        let target = (w > 0.0 && h > 0.0).then_some((w / 2.0, h / 3.0));
+        let (w, _) = dimensions.get();
+        let target = (w > 0.0).then_some((w / 2.0, DROP_TARGET_Y));
         window.close();
         crate::bridge::set_pointer_state_at(PointerState::Loading, target);
         glib::timeout_add_local_once(LOADING_CURSOR_DURATION, || {
@@ -97,7 +97,7 @@ fn finish() {
 }
 
 fn drop_duration() -> Duration {
-    FALL_DURATION + IMPACT_SQUASH_DURATION + BOUNCE_DURATION + MORPH_DURATION
+    FALL_DURATION + SETTLE_DURATION + MORPH_DURATION
 }
 
 struct CircleFrame {
@@ -108,63 +108,46 @@ struct CircleFrame {
     ring_alpha: f64,
 }
 
-fn compute_frame(height: f64, elapsed: Duration) -> CircleFrame {
-    let start = 24.0;
-    let destination = height / 3.0;
-
+fn compute_frame(_height: f64, elapsed: Duration) -> CircleFrame {
     let fall_ms = FALL_DURATION.as_secs_f64() * 1000.0;
-    let squash_ms = IMPACT_SQUASH_DURATION.as_secs_f64() * 1000.0;
-    let bounce_ms = BOUNCE_DURATION.as_secs_f64() * 1000.0;
+    let settle_ms = SETTLE_DURATION.as_secs_f64() * 1000.0;
     let morph_ms = MORPH_DURATION.as_secs_f64() * 1000.0;
 
     let mut t = elapsed.as_secs_f64() * 1000.0;
 
     if t < fall_ms {
         let u = (t / fall_ms).clamp(0.0, 1.0);
-        let gravity = u * u;
+        let eased = 1.0 - (1.0 - u) * (1.0 - u);
+        let stretch = (u * PI).sin();
         return CircleFrame {
-            y: start + (destination - start) * gravity,
-            scale_x: 1.0 - 0.06 * u,
-            scale_y: 1.0 + 0.09 * u,
-            alpha: (u / 0.12).clamp(0.0, 1.0),
+            y: DROP_START_Y + (DROP_TARGET_Y - DROP_START_Y) * eased,
+            scale_x: 1.0 - 0.14 * stretch,
+            scale_y: 1.0 + 0.35 * stretch,
+            alpha: (u / 0.15).clamp(0.0, 1.0),
             ring_alpha: 0.0,
         };
     }
     t -= fall_ms;
 
-    if t < squash_ms {
-        let u = (t / squash_ms).clamp(0.0, 1.0);
-        let squash = (u * PI).sin();
+    if t < settle_ms {
+        let u = (t / settle_ms).clamp(0.0, 1.0);
+        let bounce = (u * PI).sin();
         return CircleFrame {
-            y: destination + BASE_RADIUS * 0.16 * squash,
-            scale_x: 1.0 + 0.20 * squash,
-            scale_y: 1.0 - 0.16 * squash,
+            y: DROP_TARGET_Y + 2.0 * bounce,
+            scale_x: 1.0 + 0.12 * bounce,
+            scale_y: 1.0 - 0.10 * bounce,
             alpha: 1.0,
             ring_alpha: 0.0,
         };
     }
-    t -= squash_ms;
-
-    if t < bounce_ms {
-        let u = (t / bounce_ms).clamp(0.0, 1.0);
-        let arc = 4.0 * u * (1.0 - u);
-        let stretch = (1.0 - arc) * 0.05;
-        return CircleFrame {
-            y: destination - BOUNCE_HEIGHT * arc,
-            scale_x: 1.0 - stretch * 0.5,
-            scale_y: 1.0 + stretch,
-            alpha: 1.0,
-            ring_alpha: 0.0,
-        };
-    }
-    t -= bounce_ms;
+    t -= settle_ms;
 
     let u = (t / morph_ms).clamp(0.0, 1.0);
     let eased = 1.0 - (1.0 - u) * (1.0 - u);
     let target_scale = TARGET_CURSOR_RADIUS / BASE_RADIUS;
     let scale = 1.0 + (target_scale - 1.0) * eased;
     CircleFrame {
-        y: destination,
+        y: DROP_TARGET_Y,
         scale_x: scale,
         scale_y: scale,
         alpha: 1.0 - eased * 0.85,
