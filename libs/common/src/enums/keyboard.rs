@@ -7,6 +7,7 @@ pub enum KeyboardAction {
     ReloadConfig,
     ToggleLauncher,
     Screenshot,
+    ToggleSettings,
     ToggleMaximize,
     Minimize,
     ToggleFullscreen,
