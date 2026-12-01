@@ -9,13 +9,13 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
-const FALL_DURATION: Duration = Duration::from_millis(220);
-const SETTLE_DURATION: Duration = Duration::from_millis(120);
-const MORPH_DURATION: Duration = Duration::from_millis(120);
+const FALL_DURATION: Duration = Duration::from_millis(340);
+const SETTLE_DURATION: Duration = Duration::from_millis(180);
+const MORPH_DURATION: Duration = Duration::from_millis(160);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(1000);
 
 const DROP_START_Y: f64 = 38.0;
-const DROP_TARGET_Y: f64 = 72.0;
+const DROP_TARGET_Y: f64 = 96.0;
 const BASE_RADIUS: f64 = 8.0;
 const TARGET_CURSOR_RADIUS: f64 = 5.0;
 
@@ -117,13 +117,13 @@ fn compute_frame(_height: f64, elapsed: Duration) -> CircleFrame {
 
     if t < fall_ms {
         let u = (t / fall_ms).clamp(0.0, 1.0);
-        let eased = 1.0 - (1.0 - u) * (1.0 - u);
+        let eased = u * u * (3.0 - 2.0 * u);
         let stretch = (u * PI).sin();
         return CircleFrame {
             y: DROP_START_Y + (DROP_TARGET_Y - DROP_START_Y) * eased,
-            scale_x: 1.0 - 0.14 * stretch,
-            scale_y: 1.0 + 0.35 * stretch,
-            alpha: (u / 0.15).clamp(0.0, 1.0),
+            scale_x: 1.0 - 0.10 * stretch,
+            scale_y: 1.0 + 0.24 * stretch,
+            alpha: (u / 0.18).clamp(0.0, 1.0),
             ring_alpha: 0.0,
         };
     }
@@ -131,11 +131,12 @@ fn compute_frame(_height: f64, elapsed: Duration) -> CircleFrame {
 
     if t < settle_ms {
         let u = (t / settle_ms).clamp(0.0, 1.0);
-        let bounce = (u * PI).sin();
+        let decay = 1.0 - u;
+        let bounce = (u * PI).sin() * decay;
         return CircleFrame {
-            y: DROP_TARGET_Y + 2.0 * bounce,
-            scale_x: 1.0 + 0.12 * bounce,
-            scale_y: 1.0 - 0.10 * bounce,
+            y: DROP_TARGET_Y + 2.5 * bounce,
+            scale_x: 1.0 + 0.10 * bounce,
+            scale_y: 1.0 - 0.08 * bounce,
             alpha: 1.0,
             ring_alpha: 0.0,
         };
