@@ -10,9 +10,9 @@ use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
 const FALL_DURATION: Duration = Duration::from_millis(340);
-const SETTLE_DURATION: Duration = Duration::from_millis(180);
-const MORPH_DURATION: Duration = Duration::from_millis(160);
-const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(1000);
+const SETTLE_DURATION: Duration = Duration::from_millis(1000);
+const MORPH_DURATION: Duration = Duration::from_millis(360);
+const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2500);
 
 const DROP_START_Y: f64 = 38.0;
 const DROP_TARGET_Y: f64 = 96.0;
