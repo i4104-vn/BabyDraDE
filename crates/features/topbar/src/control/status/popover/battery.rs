@@ -3,7 +3,6 @@ use services::system::BatteryReader;
 use std::rc::Rc;
 use ui_kit::components::overlay::popover::tooltip::{TooltipPopover, TooltipRow};
 
-/// Builds a callback that refreshes the battery popover when a battery is present.
 pub fn build_battery_update(bat_popover_opt: &Option<gtk4::Popover>) -> Rc<dyn Fn()> {
     let bat_popover_c = bat_popover_opt.clone();
 

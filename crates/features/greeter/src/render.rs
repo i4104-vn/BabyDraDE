@@ -36,7 +36,6 @@ fn build_wallpaper() -> Picture {
     picture
 }
 
-/// Builds the greeter window with wallpaper, top bar, splash, and login panels.
 pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     ui_kit::init_theme();
 

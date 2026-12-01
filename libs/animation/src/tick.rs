@@ -13,7 +13,6 @@ impl Tween {
     }
 }
 
-/// Returns the latest frame tick among animating tweens, or `SETTLED_TICK` when all are idle.
 #[inline]
 pub fn animation_tick<'a>(tweens: impl IntoIterator<Item = &'a Tween>) -> u64 {
     tweens

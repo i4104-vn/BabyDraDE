@@ -30,7 +30,6 @@ impl<R: RotationDriver> AutoRotate<R> {
         self.source.poll_interval()
     }
 
-    /// Reads the sensor and, after stable readings, applies rotated transforms to all outputs.
     pub(crate) fn poll(&mut self, target: &mut impl RotationTarget) {
         let Some(gravity) = self.source.read() else {
             return;

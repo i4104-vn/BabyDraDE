@@ -4,7 +4,6 @@ use std::{
     time::SystemTime,
 };
 
-/// Finds the most recently modified readable display configuration across user homes.
 pub(super) fn find_config() -> Option<PathBuf> {
     let mut candidates = Vec::new();
     if let Some(user) = crate::widgets::get_last_user() {

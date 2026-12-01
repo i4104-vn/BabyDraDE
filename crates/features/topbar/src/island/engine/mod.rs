@@ -98,7 +98,6 @@ impl IslandEngine {
         handle
     }
 
-    /// Dispatches a capsule click to the currently displayed feature.
     pub fn handle_click(&mut self) {
         if let Some(index) = self.displayed {
             if let Some(view) = self.views.get_mut(index) {
@@ -107,7 +106,6 @@ impl IslandEngine {
         }
     }
 
-    /// Advances feature state, arbitration and capsule geometry for one tick.
     pub fn tick(&mut self, engine_rc: &Rc<RefCell<IslandEngine>>) {
         let now = Instant::now();
         let hovered = self.hovered.get();

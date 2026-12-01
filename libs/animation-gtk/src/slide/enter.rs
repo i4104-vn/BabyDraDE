@@ -8,7 +8,6 @@ use super::handler::{
     SlideDirection, SlideMargins, VisibilityAfter,
 };
 
-/// Slides a widget in, aborting when the generation cell no longer matches.
 pub fn slide_in_cancelable(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -27,7 +26,6 @@ pub fn slide_in_cancelable(
     );
 }
 
-/// Slides a widget in under an explicit generation token.
 pub fn slide_in_generated(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -48,7 +46,6 @@ pub fn slide_in_generated(
     );
 }
 
-/// Slides a widget in from an edge using an eased opacity and margin.
 pub fn slide_in(
     widget: &gtk4::Widget,
     direction: SlideDirection,

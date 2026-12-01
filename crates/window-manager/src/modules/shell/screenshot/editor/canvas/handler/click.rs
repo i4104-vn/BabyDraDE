@@ -5,7 +5,6 @@ use std::rc::Rc;
 use super::selection::pick_drawing;
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Installs the right-click controller that picks an annotation and opens the style popover.
 pub(super) fn setup_click(
     drawing_area: &gtk4::DrawingArea,
     state: Rc<RefCell<EditorState>>,

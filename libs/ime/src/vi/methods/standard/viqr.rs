@@ -25,7 +25,7 @@ mod tests {
     #[test]
     fn composes_viqr_marks() {
         let mut im = engine();
-        // The VIQR preset maps `^` to a circumflex and `'` to the acute tone.
+
         assert_eq!(press(&mut im, 'a').preedit.as_deref(), Some("a"));
         assert_eq!(press(&mut im, '^').preedit.as_deref(), Some("â"));
         assert_eq!(press(&mut im, '\'').preedit.as_deref(), Some("ấ"));

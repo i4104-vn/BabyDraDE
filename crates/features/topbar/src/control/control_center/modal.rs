@@ -98,7 +98,6 @@ fn rebuild_cc_contents(
     main_box.append(&storage::create_disk_list_box());
 }
 
-/// Builds, populates and presents the control-center panel and registers it as open.
 pub fn create_cc_window(
     app: &gtk4::Application,
     control_center_window: WindowSlot,

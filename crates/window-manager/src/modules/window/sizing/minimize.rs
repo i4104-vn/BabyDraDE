@@ -55,7 +55,7 @@ impl BabydraState {
         });
         self.update_active_window(next_top.as_ref());
     }
-    /// Minimizes every visible window, or restores them on a second call.
+
     pub(crate) fn show_desktop(&mut self) -> bool {
         if !self.show_desktop_minimized.is_empty() {
             let windows = std::mem::take(&mut self.show_desktop_minimized);

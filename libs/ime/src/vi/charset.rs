@@ -1,6 +1,5 @@
 use crate::model::Charset;
 
-/// Encodes Unicode Vietnamese text into the requested output charset.
 pub(crate) fn encode(charset: Charset, text: &str) -> String {
     if charset == Charset::Unicode || text.is_empty() {
         return text.to_string();

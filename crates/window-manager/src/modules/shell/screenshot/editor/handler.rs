@@ -6,7 +6,6 @@ use crate::modules::shell::screenshot::editor::handle::clipboard::copy_to_clipbo
 use crate::modules::shell::screenshot::editor::handle::drawing::trigger_save;
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Wires Escape, save, copy, and delete shortcuts to the editor window.
 pub(crate) fn setup_editor_keys(
     window: &gtk4::ApplicationWindow,
     state: Rc<RefCell<EditorState>>,

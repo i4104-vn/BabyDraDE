@@ -6,7 +6,6 @@ use crate::app::state::CalloopData;
 
 use super::super::controller::AutoRotate;
 
-/// Starts the rotation worker and a timer that polls it when auto-rotation is enabled.
 pub(crate) fn spawn(event_loop: &mut EventLoop<'_, CalloopData>) {
     let config = services::config::load_display_config();
     if !config.auto_rotate.unwrap_or(true) {

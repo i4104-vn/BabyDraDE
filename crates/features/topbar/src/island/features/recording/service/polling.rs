@@ -21,7 +21,6 @@ fn read_recording_state() -> IslandRecordingState {
     state
 }
 
-/// Polls recorder state on a background thread and caches the latest snapshot for the UI.
 pub fn spawn_recording_polling() -> Rc<RefCell<IslandRecordingState>> {
     spawn_cached_poller(
         "island-recorder-poll",

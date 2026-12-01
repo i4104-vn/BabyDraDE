@@ -25,7 +25,7 @@ mod tests {
     #[test]
     fn composes_microsoft_layout_marks() {
         let mut im = engine();
-        // Microsoft layout appends `ă` for `1` and marks the last vowel for `8`.
+
         assert_eq!(press(&mut im, 'a').preedit.as_deref(), Some("a"));
         assert_eq!(press(&mut im, '1').preedit.as_deref(), Some("aă"));
         assert_eq!(press(&mut im, '8').preedit.as_deref(), Some("aắ"));

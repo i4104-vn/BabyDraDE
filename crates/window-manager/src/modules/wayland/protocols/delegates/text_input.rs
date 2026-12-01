@@ -1,9 +1,3 @@
-//! Minimal `text-input-v3` server support for the compositor-owned IME.
-//!
-//! Smithay's built-in handler deliberately ignores `text-input-v3` state when
-//! no `input-method-v2` client is connected. BabyDraDE commits text itself, so
-//! it must retain that state without an external input-method process.
-
 use smithay::reexports::{
     wayland_protocols::wp::text_input::zv3::server::{
         zwp_text_input_manager_v3::{self, ZwpTextInputManagerV3},
@@ -17,12 +11,12 @@ use smithay::reexports::{
 
 use crate::app::state::BabydraState;
 
-/// Byte offset of the caret inside the preedit string. The composing buffer is
-/// always built left-to-right, so the caret belongs right after the last
-/// character. `zwp_text_input_v3.preedit_string` counts offsets in bytes, not
-/// in Unicode scalar values.
 fn preedit_cursor(text: &str) -> i32 {
     text.len() as i32
+}
+
+fn preedit_argument(text: &str) -> Option<String> {
+    (!text.is_empty()).then(|| text.to_owned())
 }
 
 #[derive(Debug)]
@@ -87,12 +81,14 @@ impl CompositorTextInputState {
         }
         if let Some(text) = preedit {
             let cursor = preedit_cursor(text);
-            let text = (!text.is_empty()).then_some(text.to_owned());
-            instance.resource.preedit_string(text, cursor, cursor);
+            instance
+                .resource
+                .preedit_string(preedit_argument(text), cursor, cursor);
         }
         if let Some(text) = commit {
             instance.resource.commit_string(Some(text.to_owned()));
         }
+
         instance.resource.done(instance.serial);
         true
     }
@@ -225,6 +221,6 @@ mod tests {
         assert_eq!(preedit_cursor(""), 0);
         assert_eq!(preedit_cursor("h"), 1);
         assert_eq!(preedit_cursor("hoa"), 3);
-        assert_eq!(preedit_cursor("hoà"), 4); // 'à' is two bytes in UTF-8
+        assert_eq!(preedit_cursor("hoà"), 4);
     }
 }

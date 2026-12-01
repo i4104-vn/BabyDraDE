@@ -17,15 +17,18 @@ use crate::modules::input::{
 };
 use crate::shared::ports::{CaretSelection, CaretUnit};
 
-fn ime_key_sym(handle: &KeysymHandle<'_>) -> u32 {
-    let modified: u32 = handle.modified_sym().into();
+fn ime_key_sym_from(modified: u32, raw_latin: Option<u32>) -> u32 {
     if char::from_u32(modified).is_some_and(|ch| ch.is_ascii()) {
         return modified;
     }
-    handle
-        .raw_latin_sym_or_raw_current_sym()
-        .map(u32::from)
-        .unwrap_or(modified)
+    raw_latin.unwrap_or(modified)
+}
+
+fn ime_key_sym(handle: &KeysymHandle<'_>) -> u32 {
+    ime_key_sym_from(
+        handle.modified_sym().into(),
+        handle.raw_latin_sym_or_raw_current_sym().map(u32::from),
+    )
 }
 
 pub(crate) fn handle_launcher<C: InputContext>(

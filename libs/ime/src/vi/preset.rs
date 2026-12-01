@@ -1,4 +1,4 @@
-use bamboo_core::{Config, Engine, InputMethod, InputMethodPreset, Mode};
+use bamboo_core::{Config, Engine, InputMethodPreset, Mode};
 
 use crate::{
     engine::InputEngine,
@@ -8,16 +8,22 @@ use crate::{
 
 const BACKSPACE: u32 = 0xff08;
 const ESCAPE: u32 = 0xff1b;
-/// X11 function/modifier keys live in this range and are never text input.
-const SPECIAL_KEYSYM_START: u32 = 0xff00;
-/// Keeps a stuck composition from growing without bound when no break key arrives.
-const MAX_RAW_LEN: usize = 64;
 
-/// Source of the transformation rules used by a [`PresetEngine`].
+const SPECIAL_KEYSYM_START: u32 = 0xff00;
+
+fn config_for(preset: InputMethodPreset) -> Config {
+    match preset {
+        InputMethodPreset::MicrosoftLayout | InputMethodPreset::Telex2 => {
+            Config::builder().auto_correct(false).build()
+        }
+        _ => Config::default(),
+    }
+}
+
 #[derive(Debug)]
 pub(crate) enum MethodSource {
     Preset(InputMethodPreset),
-    /// AZERTY/French keys are mapped to equivalent VNI digits before composing.
+
     Mapped {
         name: &'static str,
         preset: InputMethodPreset,
@@ -25,62 +31,49 @@ pub(crate) enum MethodSource {
     },
 }
 
-/// Input engine backed by a Bamboo input-method definition.
 #[derive(Debug)]
 pub(crate) struct PresetEngine {
     method: MethodId,
     source: MethodSource,
-    raw: String,
+    engine: Engine,
 }
 
 impl PresetEngine {
     pub(crate) fn new(method: MethodId, source: MethodSource) -> Self {
+        let preset = match &source {
+            MethodSource::Preset(preset) | MethodSource::Mapped { preset, .. } => *preset,
+        };
+        let engine = Engine::from_preset_with_config(preset, config_for(preset));
         Self {
             method,
             source,
-            raw: String::new(),
+            engine,
         }
     }
 
-    fn input_method(&self) -> InputMethod {
+    fn map_key(&self, ch: char) -> char {
         match &self.source {
-            MethodSource::Preset(preset) | MethodSource::Mapped { preset, .. } => {
-                InputMethod::from_preset(*preset)
-            }
+            MethodSource::Mapped { map, .. } => map
+                .iter()
+                .find(|(from, _)| *from == ch)
+                .map(|(_, to)| *to)
+                .unwrap_or(ch),
+            MethodSource::Preset(_) => ch,
         }
     }
 
-    fn render(&self) -> String {
-        if self.raw.is_empty() {
-            return String::new();
+    fn commit_and_forward(&mut self) -> EngineUpdate {
+        let preedit = self.engine.output_str();
+        if preedit.is_empty() {
+            return EngineUpdate::forward();
         }
-        let config = Config {
-            auto_correct: false,
-            ..Config::default()
-        };
-        Engine::with_config(self.input_method(), config)
-            .process_str(&self.raw, Mode::Vietnamese)
-            .output()
-            .into_owned()
-    }
-
-    fn update(&self) -> EngineUpdate {
-        EngineUpdate {
-            preedit: Some(self.render()),
-            ..EngineUpdate::default()
-        }
-    }
-
-    fn finish(&mut self, update: EngineUpdate) -> EngineUpdate {
-        let commit = {
-            let rendered = self.render();
-            (!rendered.is_empty()).then_some(rendered)
-        };
-        self.raw.clear();
+        let commit = preedit.to_owned();
+        self.engine.reset();
         EngineUpdate {
             preedit: Some(String::new()),
-            commit,
-            ..update
+            commit: Some(commit),
+            forward: true,
+            ..EngineUpdate::default()
         }
     }
 }
@@ -103,18 +96,21 @@ impl InputEngine for PresetEngine {
         }
 
         match event.sym {
-            BACKSPACE => {
-                if self.raw.is_empty() {
-                    return EngineUpdate::forward();
-                }
-                self.raw.pop();
-                return self.update();
-            }
             ESCAPE => {
-                self.raw.clear();
+                self.engine.reset();
                 return EngineUpdate {
                     preedit: Some(String::new()),
                     forward: true,
+                    ..EngineUpdate::default()
+                };
+            }
+            BACKSPACE => {
+                if self.engine.output_str().is_empty() {
+                    return EngineUpdate::forward();
+                }
+                self.engine.undo_last_key();
+                return EngineUpdate {
+                    preedit: Some(self.engine.output_str().to_owned()),
                     ..EngineUpdate::default()
                 };
             }
@@ -122,36 +118,38 @@ impl InputEngine for PresetEngine {
         }
 
         if event.sym >= SPECIAL_KEYSYM_START {
-            return self.finish(EngineUpdate::forward());
+            return self.commit_and_forward();
         }
         let Some(ch) = char::from_u32(event.sym) else {
-            return self.finish(EngineUpdate::forward());
+            return self.commit_and_forward();
         };
         if ch.is_whitespace() || ch.is_control() {
-            return self.finish(EngineUpdate::forward());
+            return self.commit_and_forward();
         }
-        if self.raw.len() >= MAX_RAW_LEN {
-            let committed = self.finish(EngineUpdate::default());
-            self.raw.push(ch);
-            return EngineUpdate {
-                commit: committed.commit,
-                ..self.update()
-            };
+
+        let key = self.map_key(ch);
+        if !self.engine.can_process_key(key) {
+            return self.commit_and_forward();
         }
-        let key = match &self.source {
-            MethodSource::Mapped { map, .. } => map
-                .iter()
-                .find(|(from, _)| *from == ch)
-                .map(|(_, to)| *to)
-                .unwrap_or(ch),
-            _ => ch,
-        };
-        self.raw.push(key);
-        self.update()
+
+        let previous_preedit = self.engine.output_str().to_owned();
+        self.engine.process_key(key, Mode::Vietnamese);
+        let preedit = self.engine.output_str().to_owned();
+        let commit = self
+            .engine
+            .just_committed()
+            .then_some(previous_preedit)
+            .filter(|text| !text.is_empty());
+
+        EngineUpdate {
+            preedit: Some(preedit),
+            commit,
+            ..EngineUpdate::default()
+        }
     }
 
     fn reset(&mut self) {
-        self.raw.clear();
+        self.engine.reset();
     }
 
     fn select_charset(&mut self, _charset: Charset) -> Result<(), ImeError> {

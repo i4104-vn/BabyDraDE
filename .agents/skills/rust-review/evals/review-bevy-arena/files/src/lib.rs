@@ -1,36 +1,36 @@
-//! A wave-based arena: the player fights waves of enemies that walk toward them.
+
 
 use bevy::prelude::*;
 
-/// Hit points. An entity at zero is dead and gets despawned.
+
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Health(pub u32);
 
-/// Flat damage reduction applied to every hit.
+
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Armor(pub u32);
 
-/// World position in pixels.
+
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct Position(pub Vec2);
 
-/// Movement in pixels per second.
+
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct Velocity(pub Vec2);
 
-/// Marks the player.
+
 #[derive(Component, Debug)]
 pub struct Player;
 
-/// Marks an enemy.
+
 #[derive(Component, Debug)]
 pub struct Enemy;
 
-/// A stunned unit neither moves nor deals contact damage.
+
 #[derive(Component, Debug)]
 pub struct Stunned;
 
-/// Damage queued against an entity this frame.
+
 #[derive(Message, Debug, Clone, Copy)]
 pub struct Hit {
     pub target: Entity,
@@ -38,18 +38,18 @@ pub struct Hit {
     pub critical: bool,
 }
 
-/// Wave progress.
+
 #[derive(Resource, Debug, Default)]
 pub struct Wave {
     pub number: u32,
     pub cleared: bool,
 }
 
-/// Points for kills.
+
 #[derive(Resource, Debug, Default)]
 pub struct Score(pub u32);
 
-/// Tuning values for the arena.
+
 #[derive(Resource, Debug, Clone)]
 pub struct ArenaConfig {
     pub enemies_per_wave: u32,
@@ -73,7 +73,7 @@ impl Default for ArenaConfig {
     }
 }
 
-/// Adds the arena's resources and systems.
+
 pub struct ArenaPlugin;
 
 impl Plugin for ArenaPlugin {
@@ -88,7 +88,7 @@ impl Plugin for ArenaPlugin {
     }
 }
 
-/// Spawns the player at the center of the arena.
+
 pub fn spawn_player(mut commands: Commands) {
     commands.spawn((
         Player,
@@ -99,7 +99,7 @@ pub fn spawn_player(mut commands: Commands) {
     ));
 }
 
-/// Moves every unit that isn't stunned.
+
 pub fn move_units(time: Res<Time>, mut units: Query<(&mut Position, &Velocity), Without<Stunned>>) {
     let dt = time.delta_secs();
     for (mut position, velocity) in &mut units {
@@ -107,7 +107,7 @@ pub fn move_units(time: Res<Time>, mut units: Query<(&mut Position, &Velocity), 
     }
 }
 
-/// Enemies touching the player hit them.
+
 pub fn contact_damage(
     config: Res<ArenaConfig>,
     player: Query<(Entity, &Position), With<Player>>,
@@ -126,7 +126,7 @@ pub fn contact_damage(
     }
 }
 
-/// Applies this frame's hits, despawns whatever dies, and scores enemy kills.
+
 pub fn apply_hits(
     mut commands: Commands,
     mut hits: MessageReader<Hit>,
@@ -154,8 +154,8 @@ pub fn apply_hits(
     }
 }
 
-/// Enemies hurt below a quarter of their health, plus their armor, are stunned for the
-/// rest of the wave.
+
+
 pub fn stun_wounded(
     mut commands: Commands,
     config: Res<ArenaConfig>,
@@ -169,7 +169,7 @@ pub fn stun_wounded(
     }
 }
 
-/// Damage left after armor; critical hits deal half again as much.
+
 pub fn damage_after_armor(raw: u32, armor: u32, critical: bool) -> u32 {
     let base = raw.saturating_sub(armor);
     if critical {
@@ -179,7 +179,7 @@ pub fn damage_after_armor(raw: u32, armor: u32, critical: bool) -> u32 {
     }
 }
 
-/// Spawns the next wave in a ring around the player once the last one is cleared.
+
 pub fn spawn_wave(mut commands: Commands, config: Res<ArenaConfig>, mut wave: ResMut<Wave>) {
     if !wave.cleared {
         return;
@@ -196,7 +196,7 @@ pub fn spawn_wave(mut commands: Commands, config: Res<ArenaConfig>, mut wave: Re
     }
 }
 
-/// Starts the next wave once no enemies are left.
+
 pub fn check_wave_cleared(enemies: Query<(), With<Enemy>>, mut wave: ResMut<Wave>) {
     if !wave.cleared && enemies.is_empty() {
         wave.number += 1;

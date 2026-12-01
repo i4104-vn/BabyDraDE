@@ -70,7 +70,6 @@ fn read_locale(lock: &RwLock<String>) -> String {
     }
 }
 
-/// Updates the in-process locale for a supported language code.
 pub fn set_locale(locale: &str) {
     let normalized = match locale {
         "en" => "en",
@@ -87,7 +86,6 @@ pub fn set_locale(locale: &str) {
     }
 }
 
-/// Applies and writes the locale choice to both config locations.
 pub fn persist_locale(locale: &str) {
     let normalized = if locale == "en" { "en" } else { "vi" };
     let lang_str = if normalized == "vi" {
@@ -111,7 +109,6 @@ pub fn persist_locale(locale: &str) {
     }
 }
 
-/// Watches the locale file and reports language changes on a channel.
 pub fn watch_locale_changes() -> mpsc::Receiver<String> {
     let (tx, rx) = mpsc::channel();
     let path = get_locale_config_path();
@@ -153,7 +150,6 @@ pub fn watch_locale_changes() -> mpsc::Receiver<String> {
     rx
 }
 
-/// Translates a key using the active locale, returning the key when missing.
 pub fn trans(key: &str) -> String {
     let locale = get_locale();
     let map = match locale.as_str() {

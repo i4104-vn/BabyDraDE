@@ -5,7 +5,6 @@ use crate::{
     vi::preset::{MethodSource, PresetEngine},
 };
 
-/// AZERTY key positions mapped to their equivalent VNI digit keys.
 const FRENCH_TO_VNI: [(char, char); 10] = [
     ('é', '1'),
     ('"', '2'),

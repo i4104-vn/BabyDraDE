@@ -55,7 +55,6 @@ impl fmt::Display for MethodId {
     }
 }
 
-/// Output encoding applied to committed text and preedit.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Charset {
     #[default]
@@ -121,7 +120,6 @@ impl Charset {
         }
     }
 
-    /// Human-readable name from the `Output charset` menu.
     pub const fn display_name(self) -> &'static str {
         match self {
             Self::Unicode => "Unicode",
@@ -209,7 +207,6 @@ impl KeyEvent {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct EngineUpdate {
-    /// Text currently being composed. An empty string clears the client preedit.
     pub preedit: Option<String>,
     pub commit: Option<String>,
     pub delete_before: u32,
