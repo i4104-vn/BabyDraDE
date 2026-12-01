@@ -134,7 +134,6 @@ impl IslandPopover {
         }
     }
 
-    /// Toggles the popover, running the open/close animation when it is not already in progress.
     pub fn toggle(&self) {
         animation::toggle(
             &self.popover,

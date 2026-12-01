@@ -30,8 +30,6 @@ pub(super) fn run_tick_animation<Init, Frame, Finish>(
     let anim_gen = super::gen::next_anim_gen();
     init(widget);
 
-    // The tick callback is an `Fn`, so keep the one-shot finish step behind a
-    // RefCell and take it exactly once when the animation completes.
     let finish = std::cell::RefCell::new(Some(finish));
     let start_time = std::cell::Cell::new(0i64);
     let dur_us = duration_ms as i64 * 1000;

@@ -33,7 +33,6 @@ fn read_metadata() -> Option<String> {
         })
 }
 
-/// Polls `playerctl` metadata on a background thread and caches the latest line for the UI.
 pub fn spawn_playerctl_polling() -> Rc<RefCell<Option<String>>> {
     spawn_cached_poller(
         "island-playerctl-poll",
@@ -43,7 +42,6 @@ pub fn spawn_playerctl_polling() -> Rc<RefCell<Option<String>>> {
     )
 }
 
-/// Runs a `playerctl` command without waiting for it to finish.
 pub fn playerctl(command: &str) {
     let _ = std::process::Command::new("playerctl").arg(command).spawn();
 }

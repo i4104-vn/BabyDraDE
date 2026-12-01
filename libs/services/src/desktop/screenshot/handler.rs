@@ -7,7 +7,6 @@ use std::{
 
 const CLIPBOARD_TEMP_PATH: &str = "/tmp/babydra-screenshot-copy.png";
 
-/// Builds a timestamped PNG path inside the Pictures/Screenshots directory.
 pub fn get_screenshot_path() -> PathBuf {
     let pictures_dir = dirs::picture_dir().unwrap_or_else(|| {
         let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/tmp"));
@@ -29,7 +28,6 @@ fn timestamp() -> String {
         .unwrap_or_default()
 }
 
-/// Writes a cairo surface to a PNG file, returning false on I/O failure.
 pub fn save_png(surface: &cairo::ImageSurface, path: &Path) -> bool {
     let mut file = match File::create(path) {
         Ok(file) => file,
@@ -45,14 +43,12 @@ pub fn save_png(surface: &cairo::ImageSurface, path: &Path) -> bool {
     true
 }
 
-/// Sends a desktop notification through `notify-send`.
 pub fn notify(title: &str, body: &str) {
     let _ = Command::new("notify-send")
         .args(["-a", "BabyDra", title, body])
         .spawn();
 }
 
-/// Copies PNG bytes to the Wayland clipboard via `wl-copy`.
 pub fn copy_to_clipboard(png_bytes: &[u8]) -> bool {
     let _ = fs::write(CLIPBOARD_TEMP_PATH, png_bytes);
 

@@ -10,7 +10,6 @@ use crate::modules::shell::screenshot::editor::models::EditorState;
 
 pub(crate) use selection::delete_selected;
 
-/// Installs the drag and click gesture controllers on the editor canvas.
 pub(crate) fn setup_editor_gest(
     drawing_area: &gtk4::DrawingArea,
     state: Rc<RefCell<EditorState>>,

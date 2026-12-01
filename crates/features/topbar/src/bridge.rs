@@ -107,3 +107,16 @@ pub fn ime_set_method(method: &str) {
         },
     );
 }
+
+pub fn ime_set_charset(charset: &str) {
+    let Ok(bus) = bus() else {
+        eprintln!("IME request failed: protocol bus unavailable");
+        return;
+    };
+    let _ = bus.request(
+        "wm",
+        &Request::ImeSetCharset {
+            charset: charset.to_string(),
+        },
+    );
+}

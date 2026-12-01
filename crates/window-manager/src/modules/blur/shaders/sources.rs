@@ -104,7 +104,6 @@ float rounded_box_sdf(vec2 p, vec2 b, float r) {
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
 
-// High quality triangular dithering function that eliminates color banding without coarse grain
 float triangular_dither(vec2 p) {
     vec2 p1 = fract(p * vec2(443.897, 441.423));
     p1 += dot(p1, p1.yx + 19.19);

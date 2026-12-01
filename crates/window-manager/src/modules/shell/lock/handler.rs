@@ -9,7 +9,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 static LOCK_SCREEN_RUNNING: AtomicBool = AtomicBool::new(false);
 
-/// Starts the lock-screen GTK thread once, ignoring later requests while it runs.
 pub(crate) fn spawn() {
     if LOCK_SCREEN_RUNNING
         .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
@@ -30,7 +29,6 @@ pub(crate) fn spawn() {
     }
 }
 
-/// Parses the wallpaper argument, builds one lock window per monitor, and removes transition images on exit.
 fn run() {
     let args: Vec<String> = std::env::args().collect();
     let mut custom_image = None;

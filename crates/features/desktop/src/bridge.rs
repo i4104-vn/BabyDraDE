@@ -28,7 +28,6 @@ fn ensure_bus() -> bool {
     })
 }
 
-/// Drains pending bus events and reports whether a config reload was requested.
 pub fn take_reload() -> bool {
     if !ensure_bus() {
         return false;

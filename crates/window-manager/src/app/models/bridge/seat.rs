@@ -21,6 +21,10 @@ use ime::{EngineId, EngineRegistry, EngineUpdate};
 use crate::app::models::runtime::BabydraState;
 use crate::shared::ports::SeatSink;
 
+fn should_intercept_ime(update: &EngineUpdate, applied: bool) -> bool {
+    !update.forward && applied
+}
+
 impl SeatSink for BabydraState {
     fn has_keyboard(&self) -> bool {
         self.wayland.seat().get_keyboard().is_some()
@@ -205,6 +209,16 @@ impl SeatSink for BabydraState {
         self.wayland.seat.text_input.has_active()
     }
 
+    fn sync_ime_bypass(&mut self) {
+        let bypass = self.wayland.seat.text_input.has_sensitive();
+        if self.ime.is_bypassed() == bypass {
+            return;
+        }
+        self.ime.set_bypass(bypass);
+        self.wayland.seat.text_input.clear_preedit();
+        tracing::debug!(bypass, "IME passthrough updated for text input content");
+    }
+
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
         let applied =
             (update.preedit.is_some() || update.commit.is_some() || update.delete_before > 0)
@@ -213,7 +227,7 @@ impl SeatSink for BabydraState {
                     update.delete_before,
                     update.commit.as_deref(),
                 );
-        !update.forward && applied
+        should_intercept_ime(&update, applied)
     }
 
     fn toggle_ime_language(&mut self) {

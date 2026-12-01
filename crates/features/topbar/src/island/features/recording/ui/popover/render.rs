@@ -4,7 +4,6 @@ use super::RecordingPopover;
 use crate::island::features::recording::service::IslandRecordingState;
 
 impl RecordingPopover {
-    /// Resets the recorder popover to its idle configuration view.
     pub(crate) fn reset_to_config(&self) {
         self.timer_label.set_text("00:00:00");
         self.settings.set_visible(true);
@@ -17,7 +16,6 @@ impl RecordingPopover {
             .set_text(&services::i18n::trans("recorder.status_idle"));
     }
 
-    /// Renders recorder state into the popover's live or idle controls.
     pub(crate) fn update_data(&self, state: &IslandRecordingState) {
         if !state.is_recording {
             self.reset_to_config();

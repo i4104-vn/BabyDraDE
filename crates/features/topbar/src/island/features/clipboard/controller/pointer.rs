@@ -7,7 +7,6 @@ use crate::island::features::clipboard::service;
 use crate::island::features::clipboard::ui::{render_popover, ClipboardPopover, MAX_VISIBLE_ITEMS};
 use crate::island::IslandCtx;
 
-/// Connects clipboard row clicks and scroll gestures to selection and copy actions.
 pub(crate) fn wire(
     popover: &ClipboardPopover,
     selected: Rc<Cell<usize>>,

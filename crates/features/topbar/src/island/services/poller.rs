@@ -31,7 +31,6 @@ where
         .ok();
 }
 
-/// Polls on a background thread and exposes the latest sample through a shared cell.
 pub fn spawn_cached_poller<T, R>(
     name: &'static str,
     interval: Duration,

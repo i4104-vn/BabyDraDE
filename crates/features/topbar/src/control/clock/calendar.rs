@@ -136,7 +136,6 @@ fn setup_notifications_list(notif_stack: &gtk4::Box, clear_btn: &gtk4::Button) {
     });
 }
 
-/// Opens the calendar panel, wiring dismissal, notifications and panel registration.
 pub fn show_calendar_window(
     app: &gtk4::Application,
     cw_clone: WindowSlot,

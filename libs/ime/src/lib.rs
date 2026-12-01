@@ -8,7 +8,7 @@ mod vi;
 pub use en::EnglishEngine;
 pub use engine::InputEngine;
 pub use error::ImeError;
-pub use model::{EngineId, EngineUpdate, KeyEvent, KeyState, MethodId, Modifiers};
+pub use model::{Charset, EngineId, EngineUpdate, KeyEvent, KeyState, MethodId, Modifiers};
 pub use registry::EngineRegistry;
 pub use vi::VietnameseEngine;
 

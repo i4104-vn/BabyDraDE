@@ -19,7 +19,6 @@ pub(super) struct PopoverTileContext {
     pub on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>,
 }
 
-/// Builds a square tile that pops up its configured popover and reports open/closed state.
 pub(super) fn create_popover_tile(context: PopoverTileContext) -> gtk4::Button {
     let btn = create_color_btn(ColorButtonContext {
         icon_name: context.icon_name,

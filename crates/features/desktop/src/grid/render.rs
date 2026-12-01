@@ -8,7 +8,6 @@ use ui_kit::overlay::context_menu::ContextMenu;
 use std::process::Command;
 use std::rc::Rc;
 
-/// Builds one desktop icon with selection, activation, and context-menu handling.
 pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
     let icon_box = Box::builder()
         .orientation(Orientation::Vertical)

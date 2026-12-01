@@ -26,7 +26,6 @@ impl XdgShellHandler for BabydraState {
         &mut self.wayland.xdg_shell_state
     }
 
-    /// Registers a new toplevel, places it in the space, and focuses it.
     fn new_toplevel(&mut self, surface: ToplevelSurface) {
         let window = Window::new_wayland_window(surface.clone());
         crate::modules::window::metadata::refresh(&window);
@@ -52,12 +51,10 @@ impl XdgShellHandler for BabydraState {
         self.update_active_window(Some(&window));
     }
 
-    /// Refreshes cached metadata after the toplevel's title changes.
     fn title_changed(&mut self, surface: ToplevelSurface) {
         refresh_window_metadata(self, &surface);
     }
 
-    /// Refreshes cached metadata after the toplevel's app id changes.
     fn app_id_changed(&mut self, surface: ToplevelSurface) {
         refresh_window_metadata(self, &surface);
     }
@@ -106,7 +103,6 @@ impl XdgShellHandler for BabydraState {
         window_ops::unfullscreen_request(self, surface);
     }
 
-    /// Applies the negotiated popup geometry and acknowledges the reposition token.
     fn reposition_request(
         &mut self,
         surface: PopupSurface,

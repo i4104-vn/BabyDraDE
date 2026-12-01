@@ -49,7 +49,6 @@ pub fn invalidate_revision() {
     });
 }
 
-/// Copies an entry with `wl-copy` and records it as the current clipboard selection.
 pub fn copy_to_system_clipboard(entry: &ClipboardEntry) {
     if let Ok(mut child) = Command::new("wl-copy").stdin(Stdio::piped()).spawn() {
         if let Some(mut stdin) = child.stdin.take() {

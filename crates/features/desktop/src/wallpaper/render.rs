@@ -53,7 +53,6 @@ mod imp {
 
             let progress = self.progress.get();
 
-            // Calculate cover / aspect-fill geometry
             let tex_w = texture.width() as f32;
             let tex_h = texture.height() as f32;
             let (target_w, target_h, offset_x, offset_y) = if tex_w > 0.0 && tex_h > 0.0 {
@@ -69,19 +68,20 @@ mod imp {
             let image_rect = graphene::Rect::new(offset_x, offset_y, target_w, target_h);
 
             if progress >= 1.0 {
-                // Completed: zero clipping overhead, direct GPU texture blit
                 snapshot.append_texture(texture, &image_rect);
                 return;
             }
 
-            // Always render dark background behind reveal
             snapshot.append_color(&bg_color, &full_rect);
 
             if progress <= 0.0 {
                 return;
             }
 
-            let (cx, cy) = self.center.get().unwrap_or((width as f64 * 0.5, height as f64 * 0.5));
+            let (cx, cy) = self
+                .center
+                .get()
+                .unwrap_or((width as f64 * 0.5, height as f64 * 0.5));
             let cx = cx as f32;
             let cy = cy as f32;
 
@@ -97,15 +97,8 @@ mod imp {
                 current_radius * 2.0,
             );
             let corner = graphene::Size::new(current_radius, current_radius);
-            let rounded_clip = gsk::RoundedRect::new(
-                circle_rect,
-                corner,
-                corner,
-                corner,
-                corner,
-            );
+            let rounded_clip = gsk::RoundedRect::new(circle_rect, corner, corner, corner, corner);
 
-            // GPU clip node: handled directly by Vulkan/GL/GSK shader in compositor
             snapshot.push_rounded_clip(&rounded_clip);
             snapshot.append_texture(texture, &image_rect);
             snapshot.pop();
@@ -155,7 +148,6 @@ impl Default for WallpaperWidget {
     }
 }
 
-/// Loads the configured wallpaper as a GPU-ready gdk::Texture.
 pub fn load_wallpaper_texture(path: Option<&Path>) -> Option<gdk::Texture> {
     if let Some(p) = path {
         if p.exists() {
@@ -164,7 +156,6 @@ pub fn load_wallpaper_texture(path: Option<&Path>) -> Option<gdk::Texture> {
                 return Some(texture);
             }
 
-            // Fallback for svg/pixbuf
             if let Ok(pb) = Pixbuf::from_file(p) {
                 return Some(gdk::Texture::for_pixbuf(&pb));
             }

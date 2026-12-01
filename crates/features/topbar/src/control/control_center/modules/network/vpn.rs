@@ -6,7 +6,6 @@ use services::system::vpn::is_vpn_active;
 
 use super::super::{create_popover_tile, PopoverTileContext};
 
-/// Fills the VPN popover with the current connection status.
 fn setup_vpn_popover(popover: &gtk4::Popover) {
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     popover_box.add_css_class("media-popover-box");
@@ -45,7 +44,6 @@ fn setup_vpn_popover(popover: &gtk4::Popover) {
     popover.set_child(Some(&popover_box));
 }
 
-/// Builds the VPN square tile with its status popover.
 pub fn create_vpn_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) -> gtk4::Button {
     let active = is_vpn_active();
     create_popover_tile(PopoverTileContext {

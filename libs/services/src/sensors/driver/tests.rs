@@ -1,6 +1,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use super::{DriverFactory, DriverSelection, Gravity, RotationDriver};
+use crate::sensors::Gravity;
+
+use super::{DriverFactory, DriverSelection, RotationDriver};
 
 #[derive(Debug)]
 struct FakeDriver {

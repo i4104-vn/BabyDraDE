@@ -4,7 +4,6 @@ use std::cell::RefCell;
 
 use super::handler::{interpolate, run_tick_animation};
 
-/// Animates a widget's width to the target and invokes a callback when it settles.
 pub fn island_animate_width<F>(
     widget: &gtk4::Widget,
     start_width: i32,
@@ -32,7 +31,6 @@ pub fn island_animate_width<F>(
     );
 }
 
-/// Animates a widget's width and height together, fading out when either target is zero.
 pub fn island_animate_size<F>(
     widget: &gtk4::Widget,
     start_width: i32,

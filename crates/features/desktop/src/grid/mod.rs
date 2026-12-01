@@ -20,7 +20,6 @@ struct DesktopMenuContext {
     rebuild: RebuildCallback,
 }
 
-/// Builds the icon grid and wires rebuild, resize, and context-menu callbacks.
 pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, Rc<dyn Fn()>) {
     let fixed = Fixed::new();
     fixed.set_hexpand(true);
@@ -122,7 +121,6 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, R
     (fixed, rebuild_fn)
 }
 
-/// Opens the desktop context menu with actions for files, sorting, and wallpaper.
 fn show_desktop_context_menu(ctx: &DesktopMenuContext) {
     let rebuild_folder = ctx.rebuild.clone();
     let rebuild_doc = ctx.rebuild.clone();
@@ -174,17 +172,14 @@ fn unique_desktop_path(stem: &str, suffix: &str) -> PathBuf {
     target
 }
 
-/// Creates a uniquely named folder on the desktop.
 fn create_desktop_folder() {
     let _ = std::fs::create_dir(unique_desktop_path("New Folder", ""));
 }
 
-/// Creates a uniquely named empty text document on the desktop.
 fn create_desktop_document() {
     let _ = std::fs::write(unique_desktop_path("New Document", ".txt"), "");
 }
 
-/// Opens a terminal in the desktop directory, trying Alacritty then Foot.
 fn open_terminal_in_desktop() {
     let desktop = get_desktop_dir();
     let _ = Command::new("alacritty")
@@ -199,7 +194,6 @@ fn open_terminal_in_desktop() {
         });
 }
 
-/// Shows an image file chooser and applies the selected wallpaper.
 fn open_wallpaper_picker(parent_win: &gtk4::ApplicationWindow) {
     let dialog = gtk4::FileChooserNative::new(
         Some("Select Wallpaper"),

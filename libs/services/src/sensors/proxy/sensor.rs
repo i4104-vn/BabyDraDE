@@ -1,6 +1,6 @@
 use crate::sensors::{Gravity, RotationDriver};
 
-use super::proxy::ProxyClient;
+use super::client::ProxyClient;
 
 #[derive(Debug)]
 pub(crate) struct SensorProxyDriver {
@@ -9,11 +9,11 @@ pub(crate) struct SensorProxyDriver {
 
 impl SensorProxyDriver {
     pub(crate) fn probe() -> Option<Box<dyn RotationDriver>> {
-        let mut client = ProxyClient::connect()?;
+        let client = ProxyClient::connect()?;
         if !client.has_accelerometer() {
+            tracing::warn!("iio-sensor-proxy has no accelerometer; auto-rotate unavailable");
             return None;
         }
-        client.read()?;
         Some(Box::new(Self { client }))
     }
 }

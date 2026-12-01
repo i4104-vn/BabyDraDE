@@ -41,7 +41,7 @@ mod runtime {
 mod state {
 
     use crate::protocol::BusSender;
-    use smithay::reexports::wayland_server::DisplayHandle;
+    use smithay::{desktop::Window, reexports::wayland_server::DisplayHandle};
 
     use crate::modules::window::WindowRegistry;
 
@@ -71,6 +71,7 @@ mod state {
         pub(crate) input: InputState,
         pub(crate) overlays: OverlayState,
         pub(crate) windows: WindowRegistry,
+        pub(crate) show_desktop_minimized: Vec<Window>,
         pub(crate) resources: RuntimeResources,
     }
 }

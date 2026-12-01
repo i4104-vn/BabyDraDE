@@ -7,8 +7,8 @@ const PROXY_PATH: &str = "/net/hadess/SensorProxy";
 const PROXY_IFACE: &str = "net.hadess.SensorProxy";
 const EARTH_GRAVITY: f64 = 9.80665;
 const FLAT_GRAVITY: Gravity = Gravity { x: 0.0, y: 0.0 };
-const PROPERTY_TIMEOUT_MS: i32 = 250;
-const CLAIM_TIMEOUT_MS: i32 = 500;
+const PROPERTY_TIMEOUT_MS: i32 = 1500;
+const CLAIM_TIMEOUT_MS: i32 = 3000;
 
 fn gravity_from_orientation(value: &str) -> Option<Gravity> {
     match value {
@@ -51,32 +51,25 @@ impl std::fmt::Debug for ProxyClient {
 
 impl ProxyClient {
     pub(crate) fn connect() -> Option<Self> {
-        let system = gio::bus_get_sync(gio::BusType::System, gio::Cancellable::NONE).ok();
-        if let Some(conn) = system {
-            if proxy_responds(&conn) {
+        if let Ok(system) = gio::bus_get_sync(gio::BusType::System, gio::Cancellable::NONE) {
+            if proxy_responds(&system) {
                 return Some(Self {
-                    connection: conn,
+                    connection: system,
                     claimed: false,
                 });
             }
-            if let Ok(session) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) {
-                if proxy_responds(&session) {
-                    return Some(Self {
-                        connection: session,
-                        claimed: false,
-                    });
-                }
-            }
-            return Some(Self {
-                connection: conn,
-                claimed: false,
-            });
+            tracing::debug!("iio-sensor-proxy does not respond on the system bus");
         }
-        let session = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
-        Some(Self {
-            connection: session,
-            claimed: false,
-        })
+        if let Ok(session) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) {
+            if proxy_responds(&session) {
+                return Some(Self {
+                    connection: session,
+                    claimed: false,
+                });
+            }
+            tracing::debug!("iio-sensor-proxy does not respond on the session bus");
+        }
+        None
     }
 
     fn call(&self, method: &str, timeout: i32) -> Option<Variant> {

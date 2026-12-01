@@ -5,7 +5,6 @@ use std::rc::Rc;
 
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};
 
-/// Commits the in-progress annotation and toggles the toolbar after a drag ends.
 pub(super) fn finish_drag(
     state: &Rc<RefCell<EditorState>>,
     canvas: &gtk4::DrawingArea,

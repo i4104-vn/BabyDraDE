@@ -16,7 +16,6 @@ pub struct StatusPopovers {
 }
 
 impl StatusPopovers {
-    /// Closes every status popover that belongs to this group.
     pub fn popdown_all(&self) {
         self.vpn_popover.popdown();
         self.net_popover.popdown();
@@ -34,7 +33,6 @@ pub struct StatusPopoverContext<'a> {
     pub battery: &'a Option<gtk4::DrawingArea>,
 }
 
-/// Creates status tooltips, connects hover updates and starts their periodic refresh.
 pub fn setup_status_popover(context: StatusPopoverContext<'_>) -> StatusPopovers {
     let vpn_tooltip = TooltipPopover::new(context.vpn_icon, gtk4::PositionType::Bottom);
     let net_tooltip = TooltipPopover::with_align(
