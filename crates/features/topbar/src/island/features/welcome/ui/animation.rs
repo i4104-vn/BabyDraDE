@@ -9,16 +9,15 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
-const START_DELAY: Duration = Duration::from_millis(1000);
-const FALL_DURATION: Duration = Duration::from_millis(340);
-const SETTLE_DURATION: Duration = Duration::from_millis(500);
-const MORPH_DURATION: Duration = Duration::from_millis(160);
+const FALL_DURATION: Duration = Duration::from_millis(650);
+const SETTLE_DURATION: Duration = Duration::from_millis(800);
+const MORPH_DURATION: Duration = Duration::from_millis(360);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2000);
 
-const DROP_START_Y: f64 = 18.0;
-const DROP_TARGET_Y: f64 = 96.0;
-const BASE_RADIUS: f64 = 8.0;
-const TARGET_CURSOR_RADIUS: f64 = 5.0;
+const DROP_START_Y: f64 = 26.0;
+const DROP_TARGET_Y: f64 = 80.0;
+const BASE_RADIUS: f64 = 12.0;
+const TARGET_CURSOR_RADIUS: f64 = 8.0;
 
 thread_local! {
     static ACTIVE: Cell<bool> = const { Cell::new(false) };
@@ -30,7 +29,7 @@ pub fn schedule(delay: Duration) {
         if active.replace(true) {
             return;
         }
-        glib::timeout_add_local_once(delay + START_DELAY, show);
+        glib::timeout_add_local_once(delay + Duration::from_millis(500), show);
     });
 }
 
@@ -61,7 +60,7 @@ fn show() {
 
     glib::timeout_add_local_once(total, move || {
         let (w, _) = dimensions.get();
-        let target = (w > 0.0).then_some((w / 2.0, DROP_TARGET_Y + 12.0));
+        let target = (w > 0.0).then_some((w / 2.0, DROP_TARGET_Y - 2.0));
         window.close();
         crate::bridge::set_pointer_state_at(PointerState::Loading, target);
         glib::timeout_add_local_once(LOADING_CURSOR_DURATION, || {
@@ -86,7 +85,7 @@ fn create_window() -> Window {
     window.set_namespace(Some("babydra-welcome-animation"));
     window.set_layer(Layer::Overlay);
     window.set_keyboard_mode(KeyboardMode::None);
-    window.set_exclusive_zone(0);
+    window.set_exclusive_zone(-1);
     for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
         window.set_anchor(edge, true);
         window.set_margin(edge, 0);
