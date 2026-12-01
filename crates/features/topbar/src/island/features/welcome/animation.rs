@@ -14,7 +14,7 @@ const SETTLE_DURATION: Duration = Duration::from_millis(1000);
 const MORPH_DURATION: Duration = Duration::from_millis(560);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2500);
 
-const DROP_START_Y: f64 = 38.0;
+const DROP_START_Y: f64 = 18.0;
 const DROP_TARGET_Y: f64 = 96.0;
 const BASE_RADIUS: f64 = 8.0;
 const TARGET_CURSOR_RADIUS: f64 = 5.0;
@@ -59,7 +59,7 @@ fn show() {
 
     glib::timeout_add_local_once(total, move || {
         let (w, _) = dimensions.get();
-        let target = (w > 0.0).then_some((w / 2.0, DROP_TARGET_Y));
+        let target = (w > 0.0).then_some((w / 2.0, DROP_TARGET_Y + 12.0));
         window.close();
         crate::bridge::set_pointer_state_at(PointerState::Loading, target);
         glib::timeout_add_local_once(LOADING_CURSOR_DURATION, || {
