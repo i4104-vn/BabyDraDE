@@ -24,6 +24,14 @@ impl WelcomeFeature {
             animation_started: false,
         }
     }
+
+    fn maybe_schedule_animation(&mut self) {
+        let elapsed = self.started_at.map(|started| started.elapsed());
+        if !self.animation_started && elapsed.is_some_and(|duration| duration >= DISPLAY_DURATION) {
+            self.animation_started = true;
+            animation::schedule(ANIMATION_DELAY);
+        }
+    }
 }
 
 impl Default for WelcomeFeature {
@@ -71,11 +79,13 @@ impl IslandFeature for WelcomeFeature {
         content.upcast()
     }
 
-    fn on_hide(&mut self) {
-        let elapsed = self.started_at.map(|started| started.elapsed());
-        if !self.animation_started && elapsed.is_some_and(|duration| duration >= DISPLAY_DURATION) {
-            self.animation_started = true;
-            animation::schedule(ANIMATION_DELAY);
+    fn tick(&mut self, ctx: &IslandCtx) {
+        if !ctx.is_current() {
+            self.maybe_schedule_animation();
         }
+    }
+
+    fn on_hide(&mut self) {
+        self.maybe_schedule_animation();
     }
 }

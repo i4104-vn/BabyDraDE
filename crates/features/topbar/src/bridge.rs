@@ -45,8 +45,15 @@ pub fn window_action(action: WindowAction) {
 }
 
 pub fn set_pointer_state(state: PointerState) {
-    if let Ok(bus) = bus() {
-        let _ = bus.request("wm", &Request::PointerControl { state });
+    match bus() {
+        Ok(bus) => {
+            if let Err(err) = bus.request("wm", &Request::PointerControl { state }) {
+                tracing::warn!("failed to send pointer control {state:?}: {err}");
+            }
+        }
+        Err(err) => {
+            tracing::warn!("failed to connect protocol bus for pointer control {state:?}: {err}");
+        }
     }
 }
 

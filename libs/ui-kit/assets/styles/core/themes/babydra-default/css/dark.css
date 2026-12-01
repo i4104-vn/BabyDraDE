@@ -671,6 +671,7 @@ popover>arrow {
 }
 
 
+.panel-notch,
 .panel-notch.active-music,
 .island-badge {
     background-color: rgb(14, 14, 18);
@@ -706,6 +707,7 @@ popover>arrow {
     color: rgba(255, 255, 255, 0.80);
 }
 
+.panel-notch:not(.popover-open):hover,
 .panel-notch.active-music:not(.popover-open):hover {
     background-color: rgb(24, 24, 28);
 }
@@ -3925,6 +3927,7 @@ scrollbar slider:hover:active {
 
 
 
+.panel-notch,
 .panel-notch.active-music,
 .island-badge {
     border-radius: 9999px;
@@ -3935,6 +3938,7 @@ scrollbar slider:hover:active {
     box-shadow: none;
 }
 
+.panel-notch:not(.popover-open):hover,
 .panel-notch.active-music:not(.popover-open):hover {
     background-color: rgb(24, 24, 28);
 }

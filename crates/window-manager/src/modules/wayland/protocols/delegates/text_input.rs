@@ -249,13 +249,11 @@ impl Dispatch<ZwpTextInputV3, (), BabydraState> for BabydraState {
 
 #[cfg(test)]
 mod tests {
-    use smithay::{
-        reexports::{
-            wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
-                ContentHint, ContentPurpose,
-            },
-            wayland_server::WEnum,
+    use smithay::reexports::{
+        wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
+            ContentHint, ContentPurpose,
         },
+        wayland_server::WEnum,
     };
 
     use super::{is_sensitive_content, preedit_cursor};

@@ -86,6 +86,8 @@ impl IslandEngine {
 
         let container = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Horizontal)
+            .halign(gtk4::Align::Fill)
+            .hexpand(true)
             .visible(false)
             .build();
         container.append(&widget);

@@ -38,7 +38,8 @@ pub(crate) fn build() -> Shell {
     let content = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
         .valign(gtk4::Align::Center)
-        .halign(gtk4::Align::Center)
+        .halign(gtk4::Align::Fill)
+        .hexpand(true)
         .css_classes(["notch-content"])
         .build();
     capsule.append(&content);

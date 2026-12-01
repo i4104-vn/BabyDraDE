@@ -9,7 +9,6 @@ use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, CenterBox};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use island::DynamicIsland;
-use services::protocol::PointerState;
 use std::cell::RefCell;
 use system::LeftPill;
 
@@ -31,7 +30,6 @@ pub fn run() {
         .build();
 
     app.connect_startup(|_| {
-        bridge::set_pointer_state(PointerState::HiddenLocked);
         ui_kit::init_theme();
         gtk4::glib::timeout_add_local_once(std::time::Duration::ZERO, || {
             services::config::ensure_babydra_dirs();
@@ -40,7 +38,6 @@ pub fn run() {
     });
 
     app.connect_activate(|app| {
-        bridge::set_pointer_state(PointerState::HiddenLocked);
         let window = ApplicationWindow::builder()
             .application(app)
             .title("BabyDraDE TopBar")

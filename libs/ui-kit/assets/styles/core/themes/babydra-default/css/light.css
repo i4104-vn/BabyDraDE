@@ -689,6 +689,7 @@ popover>arrow {
 }
 
 
+.panel-notch,
 .panel-notch.active-music {
     background-color: rgba(255, 255, 255, 0.98);
     border-top: 1px solid rgba(255, 255, 255, 1.0);
@@ -733,6 +734,7 @@ popover>arrow {
     color: rgba(28, 28, 30, 0.80);
 }
 
+.panel-notch:not(.popover-open):hover,
 .panel-notch.active-music:not(.popover-open):hover {
     background-color: #f3f4f6;
 }
@@ -4125,6 +4127,7 @@ button.modern-dialog-danger-btn:disabled,
 }
 
 
+.panel-notch,
 .panel-notch.active-music,
 .island-badge {
     border-radius: 9999px;
@@ -4135,6 +4138,7 @@ button.modern-dialog-danger-btn:disabled,
     box-shadow: none;
 }
 
+.panel-notch:not(.popover-open):hover,
 .panel-notch.active-music:not(.popover-open):hover {
     background-color: #f3f4f6;
 }
