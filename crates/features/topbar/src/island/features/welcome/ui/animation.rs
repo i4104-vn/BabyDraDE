@@ -9,9 +9,9 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use services::protocol::PointerState;
 use ui_kit::is_dark_mode;
 
-const FALL_DURATION: Duration = Duration::from_millis(650);
-const SETTLE_DURATION: Duration = Duration::from_millis(800);
-const MORPH_DURATION: Duration = Duration::from_millis(360);
+const FALL_DURATION: Duration = Duration::from_millis(550);
+const SETTLE_DURATION: Duration = Duration::from_millis(650);
+const MORPH_DURATION: Duration = Duration::from_millis(350);
 const LOADING_CURSOR_DURATION: Duration = Duration::from_millis(2000);
 
 const DROP_START_Y: f64 = 26.0;
