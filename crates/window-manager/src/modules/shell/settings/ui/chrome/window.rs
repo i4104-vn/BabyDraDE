@@ -211,6 +211,12 @@ fn build_stack() -> gtk4::Stack {
     let about_page = wrap_scroll_page(&[sections::build_about(&info), sections::build_hardware(&info)]);
     stack.add_named(&about_page, Some("about"));
 
+    let wifi_page = wrap_scroll_page(&[sections::build_wifi()]);
+    stack.add_named(&wifi_page, Some("wifi"));
+
+    let vpn_page = wrap_scroll_page(&[sections::build_vpn()]);
+    stack.add_named(&vpn_page, Some("vpn"));
+
     let certificates_page = wrap_scroll_page(&[sections::build_certificates()]);
     stack.add_named(&certificates_page, Some("certificates"));
 
@@ -237,22 +243,10 @@ fn build_stack() -> gtk4::Stack {
 
     const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[
         (
-            "wifi",
-            "wifi",
-            "Wi-Fi",
-            "Wi-Fi connections and saved networks will appear here.",
-        ),
-        (
             "bluetooth",
             "settings",
             "Bluetooth",
             "Bluetooth devices and pairing controls will appear here.",
-        ),
-        (
-            "vpn",
-            "shield",
-            "VPN & Privacy",
-            "VPN profiles and privacy controls will appear here.",
         ),
         (
             "display",

@@ -12,6 +12,7 @@ pub mod shortcuts;
 pub mod temperature;
 pub mod volume;
 pub mod vpn;
+pub mod wifi;
 pub mod window;
 
 pub use clipboard::{clear_history, history as clipboard_history, store_selection, ClipboardEntry};

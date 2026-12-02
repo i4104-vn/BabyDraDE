@@ -8,6 +8,8 @@ mod hosts;
 mod power;
 mod sound_effects;
 mod startup;
+mod vpn;
+mod wifi;
 
 pub(crate) use about::build_about;
 pub(crate) use appearance::build_appearance;
@@ -19,3 +21,5 @@ pub(crate) use hosts::build_hosts;
 pub(crate) use power::build_power;
 pub(crate) use sound_effects::build_sound_effects;
 pub(crate) use startup::build_startup;
+pub(crate) use vpn::build_vpn;
+pub(crate) use wifi::build_wifi;
