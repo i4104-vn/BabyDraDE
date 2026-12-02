@@ -12,6 +12,7 @@ pub struct WifiNetwork {
 
 pub fn get_wifi_enabled() -> bool {
     Command::new("nmcli")
+        .env("LC_ALL", "C")
         .args(["radio", "wifi"])
         .output()
         .ok()
@@ -22,6 +23,7 @@ pub fn get_wifi_enabled() -> bool {
 pub fn set_wifi_enabled(enabled: bool) -> Result<(), String> {
     let state = if enabled { "on" } else { "off" };
     let output = Command::new("nmcli")
+        .env("LC_ALL", "C")
         .args(["radio", "wifi", state])
         .output()
         .map_err(|err| format!("Failed to run nmcli: {err}"))?;
@@ -35,6 +37,7 @@ pub fn set_wifi_enabled(enabled: bool) -> Result<(), String> {
 fn saved_wifi_ssids() -> HashSet<String> {
     let mut saved = HashSet::new();
     let Ok(output) = Command::new("nmcli")
+        .env("LC_ALL", "C")
         .args(["-t", "-f", "NAME,TYPE", "con", "show"])
         .output()
     else {
@@ -56,10 +59,11 @@ pub fn scan_wifi_networks() -> Vec<WifiNetwork> {
     }
     let saved_set = saved_wifi_ssids();
     let Ok(output) = Command::new("nmcli")
+        .env("LC_ALL", "C")
         .args([
             "-t",
             "-f",
-            "ACTIVE,SSID,SIGNAL,SECURITY",
+            "IN-USE,SSID,SIGNAL,SECURITY",
             "dev",
             "wifi",
             "list",
@@ -76,7 +80,7 @@ pub fn scan_wifi_networks() -> Vec<WifiNetwork> {
         if parts.len() < 4 {
             continue;
         }
-        let active = parts[0] == "yes";
+        let active = parts[0].trim() == "*" || parts[0].trim().eq_ignore_ascii_case("yes");
         let ssid = parts[1].trim().to_string();
         if ssid.is_empty() || !seen.insert(ssid.clone()) {
             continue;

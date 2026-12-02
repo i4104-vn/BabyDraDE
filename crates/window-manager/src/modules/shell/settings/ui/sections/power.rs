@@ -323,6 +323,8 @@ fn build_performance_section(active_profile_val: gtk4::Label) -> gtk4::Box {
     let section = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     section.add_css_class("glass-panel");
     section.set_hexpand(true);
+    section.set_vexpand(false);
+    section.set_valign(gtk4::Align::Start);
 
     let header = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
     let title = gtk4::Label::new(Some(&trans("settings.power_perf_profile")));
@@ -341,6 +343,8 @@ fn build_performance_section(active_profile_val: gtk4::Label) -> gtk4::Box {
 
     let options_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
     options_box.set_homogeneous(true);
+    options_box.set_vexpand(false);
+    options_box.set_valign(gtk4::Align::Start);
     options_box.set_margin_top(4);
 
     let saver_btn = create_profile_button("settings.power_saver", "settings.power_saver_desc", "refresh");
@@ -384,6 +388,8 @@ fn build_performance_section(active_profile_val: gtk4::Label) -> gtk4::Box {
 pub(crate) fn build_power() -> gtk4::Widget {
     let container = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
     container.set_hexpand(true);
+    container.set_vexpand(false);
+    container.set_valign(gtk4::Align::Start);
 
     let title_lbl = gtk4::Label::new(Some(&trans("settings.power_title")));
     title_lbl.add_css_class("settings-page-title");

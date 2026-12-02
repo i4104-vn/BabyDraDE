@@ -9,11 +9,15 @@ fn hardware_card(icon: &str, label: &str, value: &str) -> gtk4::Overlay {
     card.set_valign(gtk4::Align::Fill);
     card.set_hexpand(true);
 
-    let icon_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    let icon_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     icon_box.add_css_class("settings-hardware-icon");
+    icon_box.set_size_request(42, 42);
     icon_box.set_halign(gtk4::Align::Center);
-    let icon_widget = ui_kit::get_icon(icon, 24);
-    icon_widget.set_hexpand(true);
+    icon_box.set_valign(gtk4::Align::Center);
+    icon_box.set_hexpand(false);
+    icon_box.set_vexpand(false);
+    let icon_widget = ui_kit::get_icon(icon, 22);
+    icon_widget.set_pixel_size(22);
     icon_widget.set_vexpand(true);
     icon_widget.set_halign(gtk4::Align::Center);
     icon_widget.set_valign(gtk4::Align::Center);
