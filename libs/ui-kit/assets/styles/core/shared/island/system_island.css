@@ -57,12 +57,12 @@ popover.clipboard-popover {
 popover.clipboard-popover>contents {
     background-image: none;
     border-radius: 20px;
-    padding: 14px 16px;
+    padding: 0;
     box-shadow: none;
 }
 
 .clipboard-popover-box {
-    padding: 0;
+    padding: 14px 16px;
     min-width: 290px;
     background-color: transparent;
     border: none;
@@ -313,19 +313,26 @@ popover.media-popover {
     border: none;
 }
 
-popover.media-popover>contents {
+popover.media-popover>contents,
+popover.recording-popover>contents,
+popover.power-popover>contents {
     background-image: none;
     border-radius: 20px;
-    padding: 16px;
+    padding: 0;
+    box-shadow: none;
+}
+
+.media-popover-box,
+.recording-popover-box,
+.power-popover-box {
+    padding: 14px 16px;
+    background-color: transparent;
+    border: none;
     box-shadow: none;
 }
 
 .media-popover-box {
-    padding: 0;
     min-width: 240px;
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
 }
 
 .media-popover-header {

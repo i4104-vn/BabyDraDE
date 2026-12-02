@@ -77,7 +77,7 @@ impl IslandPopover {
         let popover_box = Self::content_box(style.box_css_class, style.modal);
         popover.set_child(Some(&ui_kit::components::wrap_with_spotlight(
             &popover_box,
-            18.0,
+            24.0,
         )));
         popover.add_controller(registry::escape_controller(&popover));
         registry::track(&popover, capsule);
