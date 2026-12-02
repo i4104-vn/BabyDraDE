@@ -1788,6 +1788,19 @@ window.settings-window>overlay>box {
     background-color: #F2F2F7;
 }
 
+.wifi-category-title {
+    color: rgba(28, 28, 30, 0.55);
+}
+
+.wifi-info-btn {
+    color: rgba(28, 28, 30, 0.55);
+}
+
+.wifi-info-btn:hover {
+    background: transparent;
+    color: #1C1C1E;
+}
+
 .settings-panel-surface .settings-dock {
     background-color: rgba(0, 0, 0, 0.03);
     border-right: 1px solid rgba(0, 0, 0, 0.08);

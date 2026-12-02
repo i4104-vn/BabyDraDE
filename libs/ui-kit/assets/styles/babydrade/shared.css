@@ -887,3 +887,133 @@ window.settings-window,
     font-size: 13px;
     font-weight: 600;
 }
+
+.wallpaper-preview-overlay,
+picture.wallpaper-preview-picture,
+.wallpaper-preview-picture picture,
+.wallpaper-preview-picture {
+    border-radius: 14px;
+}
+
+button.wallpaper-action-btn {
+    border-radius: 9999px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    max-width: 38px;
+    max-height: 38px;
+    padding: 0;
+    box-shadow: none;
+}
+
+dropdown.wallpaper-target-dropdown {
+    border-radius: 9999px;
+    box-shadow: none;
+}
+
+dropdown.wallpaper-target-dropdown button {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+}
+
+button.wallpaper-thumb-card {
+    background-color: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+
+button.wallpaper-thumb-card picture {
+    border-radius: 10px;
+}
+
+.wallpaper-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    margin: 6px;
+    letter-spacing: 0.5px;
+    box-shadow: none;
+}
+
+.wallpaper-preview-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    letter-spacing: 0.8px;
+    box-shadow: none;
+}
+
+.avatar-preview-picture {
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: none;
+}
+
+.avatar-action-btn {
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+}
+
+.avatar-action-btn:hover .avatar-preview-picture {
+    border-color: rgba(255, 255, 255, 1.0);
+    opacity: 0.9;
+}
+
+.wifi-category-header-row,
+.wifi-category-header-row:hover {
+    background: transparent;
+    border: none;
+}
+
+.wifi-category-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.wifi-connected-badge {
+    font-size: 9px;
+    font-weight: 600;
+    color: #4ade80;
+    background-color: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    padding: 1px 7px;
+    border-radius: 9999px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.wifi-lock-emblem {
+    background-color: rgba(24, 24, 27, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 9999px;
+    min-width: 14px;
+    min-height: 14px;
+    padding: 1px;
+    margin-end: -2px;
+    margin-bottom: -2px;
+    color: #e2e8f0;
+}
+
+.wifi-info-btn {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 4px;
+    margin: 0;
+    border-radius: 4px;
+}

@@ -31,29 +31,63 @@ fn build_network_row(
     let row = gtk4::ListBoxRow::new();
     row.set_selectable(false);
     row.set_activatable(false);
+    row.add_css_class("settings-card-row");
 
-    let box_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    box_row.add_css_class("settings-card-row");
+    let box_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
+    box_row.set_margin_top(4);
+    box_row.set_margin_bottom(4);
+    box_row.set_margin_start(8);
+    box_row.set_margin_end(8);
+
+    let badge_overlay = gtk4::Overlay::new();
+    badge_overlay.set_valign(gtk4::Align::Center);
+    badge_overlay.set_halign(gtk4::Align::Start);
 
     let icon_badge = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     icon_badge.add_css_class("blue-icon-badge-sm");
     icon_badge.set_valign(gtk4::Align::Center);
+    icon_badge.set_halign(gtk4::Align::Center);
     let wifi_icon = ui_kit::get_icon("wifi", 18);
     wifi_icon.set_valign(gtk4::Align::Center);
     wifi_icon.set_halign(gtk4::Align::Center);
     wifi_icon.set_vexpand(true);
     icon_badge.append(&wifi_icon);
-    box_row.append(&icon_badge);
+    badge_overlay.set_child(Some(&icon_badge));
+
+    if !net.security.is_empty() && net.security != "--" {
+        let lock_emblem = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+        lock_emblem.add_css_class("wifi-lock-emblem");
+        lock_emblem.set_valign(gtk4::Align::End);
+        lock_emblem.set_halign(gtk4::Align::End);
+        let lock_icon = ui_kit::get_icon("shield", 10);
+        lock_icon.set_pixel_size(10);
+        lock_icon.set_valign(gtk4::Align::Center);
+        lock_icon.set_halign(gtk4::Align::Center);
+        lock_emblem.append(&lock_icon);
+        badge_overlay.add_overlay(&lock_emblem);
+        badge_overlay.set_clip_overlay(&lock_emblem, false);
+    }
 
     let text_col = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
     text_col.set_hexpand(true);
     text_col.set_valign(gtk4::Align::Center);
 
+    let title_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    title_row.set_valign(gtk4::Align::Center);
+
     let ssid_lbl = gtk4::Label::new(Some(&net.ssid));
     ssid_lbl.add_css_class("settings-row-title");
     ssid_lbl.set_xalign(0.0);
     ssid_lbl.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-    text_col.append(&ssid_lbl);
+    title_row.append(&ssid_lbl);
+
+    if net.active {
+        let badge = gtk4::Label::new(Some("Connected"));
+        badge.add_css_class("wifi-connected-badge");
+        badge.set_valign(gtk4::Align::Center);
+        title_row.append(&badge);
+    }
+    text_col.append(&title_row);
 
     let sec = if net.security.is_empty() || net.security == "--" {
         "Open".to_string()
@@ -71,15 +105,17 @@ fn build_network_row(
     sub_lbl.add_css_class("settings-row-desc");
     sub_lbl.set_xalign(0.0);
     text_col.append(&sub_lbl);
-    box_row.append(&text_col);
+
+    let click_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
+    click_box.set_hexpand(true);
+    click_box.append(&badge_overlay);
+    click_box.append(&text_col);
+    box_row.append(&click_box);
 
     if net.active {
-        let badge = gtk4::Label::new(Some("Connected"));
-        badge.add_css_class("wifi-connected-badge");
-        badge.set_valign(gtk4::Align::Center);
-        box_row.append(&badge);
-
         let disc_btn = gtk4::Button::with_label("Disconnect");
+        disc_btn.add_css_class("flat");
+        disc_btn.add_css_class("wifi-info-btn");
         disc_btn.set_valign(gtk4::Align::Center);
         disc_btn.set_cursor_from_name(Some("pointer"));
         let ssid = net.ssid.clone();
