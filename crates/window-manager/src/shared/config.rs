@@ -113,7 +113,7 @@ pub(crate) mod keymap {
             return;
         }
 
-        match threading::spawn_worker("babydra-keymap-watch", move |stop| {
+        if let Err(e) = threading::spawn_registered("babydra-keymap-watch", move |stop| {
             let path = services::config::get_keymap_path();
             let mut last_mtime = file_mtime(&path);
 
@@ -126,8 +126,7 @@ pub(crate) mod keymap {
                 }
             }
         }) {
-            Ok(handle) => threading::register(handle),
-            Err(e) => tracing::error!("failed to start keymap watcher: {}", e),
+            tracing::error!("failed to start keymap watcher: {}", e);
         }
     }
 

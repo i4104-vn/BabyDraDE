@@ -7,7 +7,7 @@ mod registry;
 mod stop;
 mod worker;
 
-pub use registry::{register, registry, shutdown_all, WorkerRegistry};
+pub use registry::{register, registry, shutdown_all, spawn_registered, WorkerRegistry};
 pub use stop::{stop_channel, StopReceiver, StopSender};
 pub use worker::{spawn_named, spawn_worker, WorkerHandle};
 
@@ -110,5 +110,33 @@ mod tests {
             done_rx.recv_timeout(Duration::from_secs(2)).is_ok(),
             "worker did not exit on repeated shutdown"
         );
+    }
+
+    #[test]
+    fn is_stopped_reflects_signal_without_blocking() {
+        let (sender, receiver) = stop_channel();
+        assert!(!receiver.is_stopped());
+        sender.stop();
+        assert!(receiver.is_stopped());
+    }
+
+    #[test]
+    fn registry_spawn_tracks_and_shuts_down_worker() {
+        let registry = WorkerRegistry::new();
+        assert!(registry.is_empty());
+
+        let exited = Arc::new(AtomicBool::new(false));
+        let worker_exited = Arc::clone(&exited);
+        registry
+            .spawn("test-reg-spawn", move |stop| {
+                while !stop.sleep_or_stop(Duration::from_secs(60)) {}
+                worker_exited.store(true, Ordering::Release);
+            })
+            .expect("worker should spawn");
+
+        assert_eq!(registry.len(), 1);
+        registry.shutdown_all();
+        assert!(registry.is_empty());
+        assert!(exited.load(Ordering::Acquire));
     }
 }

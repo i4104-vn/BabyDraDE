@@ -47,15 +47,13 @@ where
         }
     });
 
-    if let Ok(worker) = threading::spawn_worker(name, move |stop| {
+    let _ = threading::spawn_registered(name, move |stop| {
         while !stop.sleep_or_stop(interval) {
             if sender.try_send(read()).is_err() && sender.is_closed() {
                 break;
             }
         }
-    }) {
-        threading::register(worker);
-    }
+    });
 }
 
 pub fn spawn_cached_poller<T, R>(
@@ -71,16 +69,14 @@ where
     let cache = Rc::new(RefCell::new(initial));
     let (sender, mut receiver) = tokio::sync::mpsc::channel::<T>(1);
 
-    if let Ok(worker) = threading::spawn_worker(name, move |stop| loop {
+    let _ = threading::spawn_registered(name, move |stop| loop {
         if sender.try_send(read()).is_err() && sender.is_closed() {
             break;
         }
         if stop.sleep_or_stop(interval) {
             break;
         }
-    }) {
-        threading::register(worker);
-    }
+    });
 
     let main_cache = cache.clone();
     glib::MainContext::default().spawn_local(async move {

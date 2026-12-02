@@ -1,4 +1,4 @@
-use std::sync::mpsc::{self, RecvTimeoutError};
+use std::sync::mpsc::{self, RecvTimeoutError, TryRecvError};
 use std::time::Duration;
 
 /// Sending half of a worker stop signal.
@@ -23,6 +23,14 @@ impl StopSender {
 }
 
 impl StopReceiver {
+    /// Returns `true` if a stop has been requested without blocking.
+    pub fn is_stopped(&self) -> bool {
+        matches!(
+            self.0.try_recv(),
+            Ok(()) | Err(TryRecvError::Disconnected)
+        )
+    }
+
     /// Sleeps up to `interval`, returning `true` when a stop was requested.
     ///
     /// Unlike `thread::sleep`, a stop signal wakes the worker immediately.

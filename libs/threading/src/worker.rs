@@ -12,6 +12,7 @@ where
 }
 
 /// A cooperative worker that stops on signal and is joined on shutdown.
+#[must_use = "dropping a WorkerHandle immediately stops the worker"]
 #[derive(Debug)]
 pub struct WorkerHandle {
     name: String,
