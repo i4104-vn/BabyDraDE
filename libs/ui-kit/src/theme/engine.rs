@@ -69,14 +69,7 @@ pub fn set_dark_mode(dark: bool) {
 
 pub fn build_css(is_dark: bool) -> String {
     let color_layer = if is_dark { DARK_CSS } else { LIGHT_CSS };
-    let tokens = if is_dark {
-        UX_TOKENS_DARK
-    } else {
-        UX_TOKENS_LIGHT
-    };
-    // GTK resolves @define-color symbols while parsing, so the active theme's
-    // tokens must appear before every rule that references them.
-    format!("{tokens}\n{SHARED_CSS}\n{color_layer}")
+    format!("{SHARED_CSS}\n{color_layer}")
 }
 
 pub fn get_active_css() -> String {
