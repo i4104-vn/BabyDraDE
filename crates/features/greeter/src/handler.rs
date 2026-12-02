@@ -163,7 +163,7 @@ fn setup_login_flow(greeter: &GreeterWidgets) {
             refs.login_btn.set_child(Some(&refs.btn_spinner));
 
             let (tx, rx) = mpsc::channel();
-            std::thread::spawn(move || {
+            let _ = threading::spawn_named("babydra-greeter-login", move || {
                 let _ = tx.send(auth::do_login(user, password));
             });
 
