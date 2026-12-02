@@ -18,11 +18,22 @@ fn rounded_rect_path(cr: &cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64
 /// Wraps a card widget in an `Overlay` with a pointer-tracking radial spotlight
 /// that softly illuminates the surface and brightens the nearest border.
 pub fn wrap_with_spotlight(card: &impl IsA<gtk4::Widget>, corner_radius: f64) -> gtk4::Overlay {
+    let wref = card.as_ref();
     let overlay = gtk4::Overlay::new();
-    overlay.set_hexpand(card.as_ref().hexpands());
-    overlay.set_vexpand(card.as_ref().vexpands());
-    overlay.set_halign(card.as_ref().halign());
-    overlay.set_valign(card.as_ref().valign());
+    overlay.set_hexpand(wref.hexpands());
+    overlay.set_vexpand(wref.vexpands());
+    overlay.set_halign(wref.halign());
+    overlay.set_valign(wref.valign());
+    overlay.set_margin_start(wref.margin_start());
+    overlay.set_margin_end(wref.margin_end());
+    overlay.set_margin_top(wref.margin_top());
+    overlay.set_margin_bottom(wref.margin_bottom());
+    overlay.set_overflow(gtk4::Overflow::Hidden);
+
+    wref.set_margin_start(0);
+    wref.set_margin_end(0);
+    wref.set_margin_top(0);
+    wref.set_margin_bottom(0);
     overlay.set_child(Some(card));
 
     let glow = gtk4::DrawingArea::new();
@@ -76,7 +87,7 @@ pub fn wrap_with_spotlight(card: &impl IsA<gtk4::Widget>, corner_radius: f64) ->
     });
 
     overlay.add_overlay(&glow);
-    overlay.set_clip_overlay(&glow, false);
+    overlay.set_clip_overlay(&glow, true);
 
     let motion = gtk4::EventControllerMotion::new();
     let active_e = Rc::clone(&active);

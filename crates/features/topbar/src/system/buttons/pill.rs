@@ -22,13 +22,13 @@ impl LeftPill {
         let logo_button = LogoButton::new();
         container.append(&ui_kit::components::wrap_with_spotlight(
             logo_button.widget(),
-            16.0,
+            9999.0,
         ));
 
         let app_pill = PillBox::with_extra_class(0, "left-app-pill");
         let app_menu = AppMenu::new();
         app_pill.append(app_menu.widget());
-        let app_pill_spot = ui_kit::components::wrap_with_spotlight(app_pill.widget(), 16.0);
+        let app_pill_spot = ui_kit::components::wrap_with_spotlight(app_pill.widget(), 9999.0);
         container.append(&app_pill_spot);
 
         app_menu

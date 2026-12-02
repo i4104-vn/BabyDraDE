@@ -76,8 +76,7 @@ pub fn run() {
         center_box.set_start_widget(Some(&left_stack));
 
         let dynamic_island = DynamicIsland::new();
-        let island_spot = ui_kit::components::wrap_with_spotlight(dynamic_island.widget(), 18.0);
-        center_box.set_center_widget(Some(&island_spot));
+        center_box.set_center_widget(Some(dynamic_island.widget()));
 
         let right_stack = make_slot_stack(&build_right_skeleton());
         center_box.set_end_widget(Some(&right_stack));
