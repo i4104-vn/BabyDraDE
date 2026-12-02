@@ -47,16 +47,16 @@ pub fn wrap_with_spotlight(card: &impl IsA<gtk4::Widget>, corner_radius: f64) ->
         let y = y_d.get();
         let dark = crate::is_dark_mode();
 
-        let (r, g, b) = if dark {
-            (0.44, 0.66, 1.0)
+        let (r, g, b, fill_a0, fill_a1, border_a0, border_a1) = if dark {
+            (1.0, 1.0, 1.0, 0.09, 0.025, 0.42, 0.08)
         } else {
-            (0.0, 0.48, 1.0)
+            (0.08, 0.09, 0.12, 0.055, 0.015, 0.30, 0.06)
         };
 
         // 1. Soft radial interior glow
         let fill_grad = cairo::RadialGradient::new(x, y, 0.0, x, y, 180.0);
-        fill_grad.add_color_stop_rgba(0.0, r, g, b, if dark { 0.11 } else { 0.08 });
-        fill_grad.add_color_stop_rgba(0.6, r, g, b, if dark { 0.03 } else { 0.02 });
+        fill_grad.add_color_stop_rgba(0.0, r, g, b, fill_a0);
+        fill_grad.add_color_stop_rgba(0.6, r, g, b, fill_a1);
         fill_grad.add_color_stop_rgba(1.0, r, g, b, 0.0);
 
         rounded_rect_path(cr, 0.5, 0.5, w - 1.0, h - 1.0, corner_radius);
@@ -65,8 +65,8 @@ pub fn wrap_with_spotlight(card: &impl IsA<gtk4::Widget>, corner_radius: f64) ->
 
         // 2. Nearest-border radial highlight
         let border_grad = cairo::RadialGradient::new(x, y, 0.0, x, y, 140.0);
-        border_grad.add_color_stop_rgba(0.0, r, g, b, if dark { 0.55 } else { 0.45 });
-        border_grad.add_color_stop_rgba(0.7, r, g, b, if dark { 0.12 } else { 0.10 });
+        border_grad.add_color_stop_rgba(0.0, r, g, b, border_a0);
+        border_grad.add_color_stop_rgba(0.7, r, g, b, border_a1);
         border_grad.add_color_stop_rgba(1.0, r, g, b, 0.0);
 
         rounded_rect_path(cr, 0.5, 0.5, w - 1.0, h - 1.0, corner_radius);

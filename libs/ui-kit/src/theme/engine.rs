@@ -8,11 +8,6 @@ use super::dark_css::DARK_CSS;
 use super::light_css::LIGHT_CSS;
 use super::shared_css::SHARED_CSS;
 
-const UX_TOKENS_LIGHT: &str =
-    include_str!("../../assets/styles/core/shared/settings/ux-tokens.css");
-const UX_TOKENS_DARK: &str =
-    include_str!("../../assets/styles/core/themes/babydra-default/css/ux-tokens-dark.css");
-
 thread_local! {
     static CSS_PROVIDER: CssProvider = CssProvider::new();
     static REGISTERED: Cell<bool> = const { Cell::new(false) };

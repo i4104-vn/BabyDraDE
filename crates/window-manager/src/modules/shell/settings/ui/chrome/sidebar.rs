@@ -146,7 +146,7 @@ fn make_nav_button(
     initial_tab: &str,
     buttons: &Rc<RefCell<Vec<(&'static str, gtk4::Button)>>>,
     on_select: &Rc<dyn Fn(&str)>,
-) -> gtk4::Button {
+) -> gtk4::Overlay {
     let button = gtk4::Button::new();
     button.set_child(Some(&build_nav_icon(item.kind, item.color)));
     button.add_css_class("settings-dock-button");
@@ -175,5 +175,5 @@ fn make_nav_button(
         on_select_c(id);
     });
 
-    button
+    ui_kit::components::wrap_with_spotlight(&button, 14.0)
 }
