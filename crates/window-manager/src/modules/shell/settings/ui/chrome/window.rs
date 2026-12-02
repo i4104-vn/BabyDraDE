@@ -6,7 +6,10 @@ use crate::modules::shell::settings::models::SystemInfo;
 use crate::modules::shell::settings::ui::sections;
 
 pub(crate) fn open() {
-    let app = gtk4::Application::new(Some("org.babydra.settings"), Default::default());
+    let app = gtk4::Application::builder()
+        .application_id("org.babydra.settings")
+        .flags(gio::ApplicationFlags::NON_UNIQUE)
+        .build();
     app.connect_activate(|app| {
         ui_kit::init_theme();
         build_window(app);

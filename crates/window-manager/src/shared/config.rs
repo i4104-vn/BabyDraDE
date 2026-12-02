@@ -33,7 +33,7 @@ pub(crate) mod keymap {
 
     use std::{
         collections::HashMap,
-        sync::{Arc, RwLock},
+        sync::{Arc, OnceLock, RwLock},
     };
 
     use crate::core::shortcuts::{parse_combo, Shortcut};
@@ -44,6 +44,7 @@ pub(crate) mod keymap {
 
     const DEFAULT_KEYMAP: &str = include_str!("../../resources/keymap.toml");
     const WATCH_INTERVAL: Duration = Duration::from_secs(2);
+    static WATCHER_STARTED: OnceLock<()> = OnceLock::new();
 
     pub(crate) type SharedShortcuts = Arc<RwLock<Vec<Shortcut>>>;
 
@@ -108,24 +109,25 @@ pub(crate) mod keymap {
     }
 
     pub(crate) fn spawn_watcher(shared: SharedShortcuts) {
-        if let Err(e) = std::thread::Builder::new()
-            .name("babydra-keymap-watch".to_string())
-            .spawn(move || {
-                let path = services::config::get_keymap_path();
-                let mut last_mtime = file_mtime(&path);
+        if WATCHER_STARTED.set(()).is_err() {
+            return;
+        }
 
-                loop {
-                    std::thread::sleep(WATCH_INTERVAL);
-                    let current = file_mtime(&path);
-                    if current.is_some() && current != last_mtime {
-                        last_mtime = current;
-                        tracing::info!("keymap config changed, reloading shortcuts");
-                        *shared.write().unwrap_or_else(|e| e.into_inner()) = load();
-                    }
+        match threading::spawn_worker("babydra-keymap-watch", move |stop| {
+            let path = services::config::get_keymap_path();
+            let mut last_mtime = file_mtime(&path);
+
+            while !stop.sleep_or_stop(WATCH_INTERVAL) {
+                let current = file_mtime(&path);
+                if current.is_some() && current != last_mtime {
+                    last_mtime = current;
+                    tracing::info!("keymap config changed, reloading shortcuts");
+                    *shared.write().unwrap_or_else(|e| e.into_inner()) = load();
                 }
-            })
-        {
-            tracing::error!("failed to start keymap watcher: {}", e);
+            }
+        }) {
+            Ok(handle) => threading::register(handle),
+            Err(e) => tracing::error!("failed to start keymap watcher: {}", e),
         }
     }
 

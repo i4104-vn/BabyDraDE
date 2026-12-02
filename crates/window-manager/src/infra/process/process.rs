@@ -5,23 +5,22 @@ use tracing::{error, warn};
 use crate::shared::ports::{AutostartLauncher, CommandLauncher, LaunchError};
 
 fn try_spawn_detached(command: String) -> Result<(), LaunchError> {
-    std::thread::Builder::new()
-        .name("babydra-keymap-command".to_string())
-        .spawn(move || {
-            match std::process::Command::new("sh")
-                .arg("-c")
-                .arg(&command)
-                .status()
-            {
-                Ok(status) if status.success() => {}
-                Ok(status) => warn!("keymap command {:?} exited with {}", command, status),
-                Err(e) => error!("failed to run keymap command {:?}: {}", command, e),
-            }
-        })
-        .map(|_| ())
-        .map_err(|e| LaunchError {
-            message: e.to_string(),
-        })
+    threading::spawn_named(
+        "babydra-keymap-command",
+        move || match std::process::Command::new("sh")
+            .arg("-c")
+            .arg(&command)
+            .status()
+        {
+            Ok(status) if status.success() => {}
+            Ok(status) => warn!("keymap command {:?} exited with {}", command, status),
+            Err(e) => error!("failed to run keymap command {:?}: {}", command, e),
+        },
+    )
+    .map(|_| ())
+    .map_err(|e| LaunchError {
+        message: e.to_string(),
+    })
 }
 
 #[derive(Debug, Default)]
