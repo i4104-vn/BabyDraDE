@@ -1,4 +1,4 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gtk4::prelude::*;
@@ -10,37 +10,22 @@ use crate::modules::shell::settings::ui::sections;
 
 const PANEL_WIDTH: i32 = 760;
 const PANEL_MARGIN: i32 = 12;
-const SLIDE_DURATION_MS: u32 = 220;
+const OPEN_DURATION_US: i64 = 220_000;
+const CLOSE_DURATION_US: i64 = 180_000;
 
-const LUCIAN_SETTINGS_CSS: &str = r#"
-/* Lucian UX/UI Prompt #040 & #289 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
-.settings-panel-surface {
-    background-color: #13141C;
-    color: #F4F0E8;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+struct SlideAnim {
+    from: f64,
+    to: f64,
+    start_us: Option<i64>,
+    duration_us: i64,
+    closing: bool,
+    active: bool,
 }
 
-.settings-panel-surface .sidebar {
-    background-color: #1A1B25;
-    border-radius: 20px 0 0 20px;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 12px 10px;
+fn ease_out_cubic(t: f64) -> f64 {
+    let inv = 1.0 - t.clamp(0.0, 1.0);
+    1.0 - inv * inv * inv
 }
-
-.settings-panel-surface .settings-content {
-    background-color: #13141C;
-    border-radius: 0 24px 24px 0;
-}
-
-.settings-panel-surface .settings-card,
-.settings-panel-surface .settings-group,
-.settings-panel-surface .settings-section {
-    background-color: #1A1B25;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-}
-"#;
 
 pub(crate) fn open() {
     let app = gtk4::Application::builder()
@@ -49,23 +34,9 @@ pub(crate) fn open() {
         .build();
     app.connect_activate(|app| {
         ui_kit::init_theme();
-        install_lucian_css();
         build_window(app);
     });
     let _ = app.run_with_args::<&str>(&[]);
-}
-
-fn install_lucian_css() {
-    let Some(display) = gtk4::gdk::Display::default() else {
-        return;
-    };
-    let provider = gtk4::CssProvider::new();
-    provider.load_from_data(LUCIAN_SETTINGS_CSS);
-    gtk4::style_context_add_provider_for_display(
-        &display,
-        &provider,
-        gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
-    );
 }
 
 fn build_window(app: &gtk4::Application) {
@@ -80,17 +51,20 @@ fn build_window(app: &gtk4::Application) {
         window.set_anchor(edge, true);
         window.set_margin(edge, 0);
     }
-    window.set_exclusive_zone(-1);
+    window.set_exclusive_zone(0);
     window.set_keyboard_mode(KeyboardMode::OnDemand);
+
+    let offscreen_margin = -(PANEL_WIDTH + PANEL_MARGIN);
 
     let panel = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     panel.add_css_class("settings-window");
     panel.add_css_class("settings-panel-surface");
     panel.set_width_request(PANEL_WIDTH);
+    panel.set_halign(gtk4::Align::End);
     panel.set_vexpand(true);
-    panel.set_margin_top(PANEL_MARGIN);
+    panel.set_margin_top(6);
     panel.set_margin_bottom(PANEL_MARGIN);
-    panel.set_margin_end(PANEL_MARGIN);
+    panel.set_margin_end(offscreen_margin);
 
     let content = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     content.set_hexpand(true);
@@ -111,37 +85,69 @@ fn build_window(app: &gtk4::Application) {
     panel.append(&sidebar::build_sidebar());
     panel.append(&content);
 
-    let revealer = gtk4::Revealer::new();
-    revealer.set_transition_type(gtk4::RevealerTransitionType::SlideLeft);
-    revealer.set_transition_duration(SLIDE_DURATION_MS);
-    revealer.set_reveal_child(false);
-    revealer.set_halign(gtk4::Align::End);
-    revealer.set_vexpand(true);
-    revealer.set_child(Some(&panel));
+    let anim = Rc::new(RefCell::new(SlideAnim {
+        from: offscreen_margin as f64,
+        to: PANEL_MARGIN as f64,
+        start_us: None,
+        duration_us: OPEN_DURATION_US,
+        closing: false,
+        active: true,
+    }));
 
-    let closing = Rc::new(Cell::new(false));
-    let app_on_revealed = app.clone();
-    let closing_on_revealed = Rc::clone(&closing);
-    revealer.connect_child_revealed_notify(move |rev| {
-        if closing_on_revealed.get() && !rev.is_child_revealed() {
-            app_on_revealed.quit();
+    let start_tick = {
+        let panel = panel.clone();
+        let anim = Rc::clone(&anim);
+        let app = app.clone();
+        move || {
+            let anim = Rc::clone(&anim);
+            let app = app.clone();
+            panel.add_tick_callback(move |widget, frame_clock| {
+                let mut state = anim.borrow_mut();
+                if !state.active {
+                    return glib::ControlFlow::Break;
+                }
+                let now = frame_clock.frame_time();
+                let start = *state.start_us.get_or_insert(now);
+                let elapsed = (now - start).max(0);
+                let progress = (elapsed as f64 / state.duration_us as f64).min(1.0);
+                let eased = ease_out_cubic(progress);
+                let margin = (state.from + (state.to - state.from) * eased).round() as i32;
+                widget.set_margin_end(margin);
+
+                if progress >= 1.0 {
+                    state.active = false;
+                    let should_quit = state.closing;
+                    drop(state);
+                    if should_quit {
+                        app.quit();
+                    }
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            });
         }
-    });
+    };
 
     let trigger_close: Rc<dyn Fn()> = {
-        let revealer = revealer.clone();
-        let closing = Rc::clone(&closing);
-        let app = app.clone();
+        let panel = panel.clone();
+        let anim = Rc::clone(&anim);
+        let start_tick = start_tick.clone();
         Rc::new(move || {
-            if closing.replace(true) {
+            let mut state = anim.borrow_mut();
+            if state.closing {
                 return;
             }
-            revealer.set_reveal_child(false);
-            let app_fallback = app.clone();
-            glib::timeout_add_local_once(
-                std::time::Duration::from_millis(u64::from(SLIDE_DURATION_MS) + 50),
-                move || app_fallback.quit(),
-            );
+            let was_active = state.active;
+            state.from = panel.margin_end() as f64;
+            state.to = offscreen_margin as f64;
+            state.start_us = None;
+            state.duration_us = CLOSE_DURATION_US;
+            state.closing = true;
+            state.active = true;
+            drop(state);
+            if !was_active {
+                start_tick();
+            }
         })
     };
 
@@ -189,11 +195,7 @@ fn build_window(app: &gtk4::Application) {
         glib::Propagation::Stop
     });
 
-    window.set_child(Some(&revealer));
+    window.set_child(Some(&panel));
     window.present();
-
-    let revealer_on_show = revealer.clone();
-    glib::idle_add_local_once(move || {
-        revealer_on_show.set_reveal_child(true);
-    });
+    start_tick();
 }

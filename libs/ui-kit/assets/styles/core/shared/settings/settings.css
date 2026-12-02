@@ -1,0 +1,91 @@
+/* Lucian UX/UI Prompt (#040, #289, #214, #426) · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+
+.settings-panel-surface {
+    border-radius: 24px;
+}
+
+.settings-panel-surface .settings-dock {
+    min-width: 56px;
+    padding: 12px 10px;
+    border-radius: 24px 0 0 24px;
+}
+
+.settings-panel-surface .settings-dock-button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 14px;
+    border: none;
+    background-color: transparent;
+    transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 180ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.settings-panel-surface .settings-dock-button:hover {
+    transform: translateY(-1px);
+}
+
+.settings-panel-surface .settings-content {
+    padding: 24px 24px 28px 24px;
+    border-radius: 0 24px 24px 0;
+}
+
+.settings-panel-surface .settings-page-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.settings-panel-surface .settings-section-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.settings-panel-surface .settings-about-card {
+    padding: 20px;
+    border-radius: 20px;
+}
+
+.settings-panel-surface .settings-about-name {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.settings-panel-surface .settings-about-version,
+.settings-panel-surface .settings-about-meta {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.settings-panel-surface .settings-uptime-badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.settings-panel-surface .settings-hardware-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+    transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1),
+        border-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.settings-panel-surface .settings-hardware-card:hover {
+    transform: translateY(-2px);
+}
+
+.settings-panel-surface .settings-hardware-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.settings-panel-surface .settings-hardware-value {
+    font-size: 14px;
+    font-weight: 700;
+}

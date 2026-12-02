@@ -1761,11 +1761,60 @@ popover.video-speed-popover > contents {
     color: #ffffff;
 }
 
-window.settings-window {
-    background-color: #121214;
-    color: #F5F7FA;
+window.settings-window,
+.settings-panel-surface {
+    background-color: #13141C;
+    color: #F4F0E8;
     box-shadow: none;
     border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-panel-surface .settings-dock {
+    background-color: #1A1B25;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-panel-surface .settings-dock-button {
+    color: rgba(244, 240, 232, 0.68);
+}
+
+.settings-panel-surface .settings-dock-button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #F4F0E8;
+}
+
+.settings-panel-surface .settings-dock-button-active {
+    background-color: rgba(183, 164, 255, 0.16);
+    color: #B7A4FF;
+}
+
+.settings-panel-surface .settings-content {
+    background-color: #13141C;
+}
+
+.settings-panel-surface .settings-section-title {
+    color: #B7A4FF;
+}
+
+.settings-panel-surface .settings-about-version,
+.settings-panel-surface .settings-about-meta,
+.settings-panel-surface .settings-hardware-label {
+    color: rgba(244, 240, 232, 0.56);
+}
+
+.settings-panel-surface .settings-about-card,
+.settings-panel-surface .settings-hardware-card {
+    background-color: #1A1B25;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-panel-surface .settings-hardware-card:hover {
+    border-color: rgba(183, 164, 255, 0.45);
+}
+
+.settings-panel-surface .settings-uptime-badge {
+    background-color: rgba(126, 232, 192, 0.14);
+    color: #7EE8C0;
 }
 
 window.settings-window>overlay>box {
