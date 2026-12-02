@@ -222,22 +222,28 @@ fn build_stack() -> gtk4::Stack {
 
     const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[
         (
+            "wifi",
+            "wifi",
+            "Wi-Fi",
+            "Wi-Fi connections and saved networks will appear here.",
+        ),
+        (
+            "bluetooth",
+            "settings",
+            "Bluetooth",
+            "Bluetooth devices and pairing controls will appear here.",
+        ),
+        (
+            "vpn",
+            "shield",
+            "VPN & Privacy",
+            "VPN profiles and privacy controls will appear here.",
+        ),
+        (
             "general",
             "settings",
             "General",
             "System preferences, startup defaults, and regional settings will appear here.",
-        ),
-        (
-            "account",
-            "user",
-            "Account",
-            "User profile, avatar, and session preferences will appear here.",
-        ),
-        (
-            "network",
-            "wifi",
-            "Network",
-            "Wi-Fi connections, wired interfaces, and VPN settings will appear here.",
         ),
         (
             "display",
@@ -246,28 +252,28 @@ fn build_stack() -> gtk4::Stack {
             "Monitor resolution, refresh rate, and scaling controls will appear here.",
         ),
         (
-            "privacy",
-            "shield",
-            "Privacy",
-            "Permissions, screen lock, and security controls will appear here.",
-        ),
-        (
-            "night_light",
-            "night-light",
-            "Night Light",
-            "Color temperature schedules and warm display filters will appear here.",
-        ),
-        (
-            "apps",
-            "view-grid",
-            "Apps",
-            "Default applications and autostart entries will appear here.",
-        ),
-        (
             "appearance",
             "blur",
             "Appearance",
             "Theme, wallpaper, accent color, and surface effects will appear here.",
+        ),
+        (
+            "startup",
+            "settings",
+            "Startup Apps",
+            "Autostart applications and session services will appear here.",
+        ),
+        (
+            "apps",
+            "view-grid",
+            "Installed Apps",
+            "Default applications and installed packages will appear here.",
+        ),
+        (
+            "keybinds",
+            "settings",
+            "Keybinds",
+            "Keyboard shortcuts and compositor bindings will appear here.",
         ),
     ];
 
