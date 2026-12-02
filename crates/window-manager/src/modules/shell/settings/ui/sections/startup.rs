@@ -48,7 +48,7 @@ fn build_startup_card(
     cmd: &str,
     on_edit: impl Fn(usize, String) + 'static,
     on_delete: impl Fn(usize) + 'static,
-) -> gtk4::Box {
+) -> gtk4::Overlay {
     let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
     card.add_css_class("settings-card");
     card.add_css_class("device-card");
@@ -153,7 +153,7 @@ fn build_startup_card(
     edit_btn.connect_clicked(move |_| on_edit(index, cmd_owned.clone()));
     del_btn.connect_clicked(move |_| on_delete(index));
 
-    card
+    ui_kit::components::wrap_with_spotlight(&card, 16.0)
 }
 
 fn reload_startup(

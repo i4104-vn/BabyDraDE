@@ -371,9 +371,9 @@ fn build_performance_section(active_profile_val: gtk4::Label) -> gtk4::Box {
         });
     }
 
-    options_box.append(&saver_btn);
-    options_box.append(&balanced_btn);
-    options_box.append(&high_btn);
+    options_box.append(&ui_kit::components::wrap_with_spotlight(&saver_btn, 14.0));
+    options_box.append(&ui_kit::components::wrap_with_spotlight(&balanced_btn, 14.0));
+    options_box.append(&ui_kit::components::wrap_with_spotlight(&high_btn, 14.0));
 
     section.append(&header);
     section.append(&desc);

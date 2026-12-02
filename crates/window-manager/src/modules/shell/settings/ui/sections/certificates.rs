@@ -10,7 +10,7 @@ fn build_cert_card(
     name: &str,
     path: PathBuf,
     on_reload: impl Fn() + Clone + 'static,
-) -> gtk4::Box {
+) -> gtk4::Overlay {
     let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
     card.add_css_class("settings-card");
     card.add_css_class("device-card");
@@ -102,7 +102,7 @@ fn build_cert_card(
         });
     });
 
-    card
+    ui_kit::components::wrap_with_spotlight(&card, 16.0)
 }
 
 fn reload_certs(flow: &gtk4::FlowBox, stack: &gtk4::Stack) {

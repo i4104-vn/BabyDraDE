@@ -77,7 +77,7 @@ pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
 
     hero_card.append(&version_box);
     hero_card.append(&uptime_box);
-    section.append(&hero_card);
+    section.append(&ui_kit::components::wrap_with_spotlight(&hero_card, 16.0));
 
     let donate_label = gtk4::Label::new(Some(&trans("settings.about_donate_title")));
     donate_label.add_css_class("settings-row-desc");
@@ -120,7 +120,7 @@ pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
     donate_info.append(&donate_desc);
 
     donate_card.append(&donate_info);
-    section.append(&donate_card);
+    section.append(&ui_kit::components::wrap_with_spotlight(&donate_card, 16.0));
 
     section.upcast()
 }

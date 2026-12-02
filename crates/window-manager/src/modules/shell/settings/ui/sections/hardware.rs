@@ -2,7 +2,7 @@ use crate::modules::shell::settings::models::SystemInfo;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
-fn hardware_card(icon: &str, label: &str, value: &str) -> gtk4::Box {
+fn hardware_card(icon: &str, label: &str, value: &str) -> gtk4::Overlay {
     let card = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     card.add_css_class("device-card");
     card.add_css_class("settings-hardware-card");
@@ -31,7 +31,7 @@ fn hardware_card(icon: &str, label: &str, value: &str) -> gtk4::Box {
     value_widget.set_wrap(true);
     card.append(&value_widget);
 
-    card
+    ui_kit::components::wrap_with_spotlight(&card, 16.0)
 }
 
 pub(crate) fn build_hardware(info: &SystemInfo) -> gtk4::Widget {
