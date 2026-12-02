@@ -12,6 +12,36 @@ const PANEL_WIDTH: i32 = 760;
 const PANEL_MARGIN: i32 = 12;
 const SLIDE_DURATION_MS: u32 = 220;
 
+const LUCIAN_SETTINGS_CSS: &str = r#"
+/* Lucian UX/UI Prompt #040 & #289 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+.settings-panel-surface {
+    background-color: #13141C;
+    color: #F4F0E8;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-panel-surface .sidebar {
+    background-color: #1A1B25;
+    border-radius: 20px 0 0 20px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 10px;
+}
+
+.settings-panel-surface .settings-content {
+    background-color: #13141C;
+    border-radius: 0 24px 24px 0;
+}
+
+.settings-panel-surface .settings-card,
+.settings-panel-surface .settings-group,
+.settings-panel-surface .settings-section {
+    background-color: #1A1B25;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+}
+"#;
+
 pub(crate) fn open() {
     let app = gtk4::Application::builder()
         .application_id("org.babydra.settings")
@@ -19,15 +49,29 @@ pub(crate) fn open() {
         .build();
     app.connect_activate(|app| {
         ui_kit::init_theme();
+        install_lucian_css();
         build_window(app);
     });
     let _ = app.run_with_args::<&str>(&[]);
 }
 
+fn install_lucian_css() {
+    let Some(display) = gtk4::gdk::Display::default() else {
+        return;
+    };
+    let provider = gtk4::CssProvider::new();
+    provider.load_from_data(LUCIAN_SETTINGS_CSS);
+    gtk4::style_context_add_provider_for_display(
+        &display,
+        &provider,
+        gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
+    );
+}
+
 fn build_window(app: &gtk4::Application) {
     let window = gtk4::ApplicationWindow::new(app);
     window.set_decorated(false);
-    window.add_css_class("dismiss-layer");
+    window.add_css_class("panel-window");
 
     window.init_layer_shell();
     window.set_layer(Layer::Overlay);
@@ -41,6 +85,7 @@ fn build_window(app: &gtk4::Application) {
 
     let panel = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     panel.add_css_class("settings-window");
+    panel.add_css_class("settings-panel-surface");
     panel.set_width_request(PANEL_WIDTH);
     panel.set_vexpand(true);
     panel.set_margin_top(PANEL_MARGIN);
@@ -100,17 +145,21 @@ fn build_window(app: &gtk4::Application) {
         })
     };
 
-    let root = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    root.set_hexpand(true);
-    root.set_vexpand(true);
-
-    let backdrop = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    backdrop.set_hexpand(true);
-    backdrop.set_vexpand(true);
     let click_outside = gtk4::GestureClick::new();
+    let win_c = window.clone();
+    let panel_c = panel.clone();
     let close_on_click = Rc::clone(&trigger_close);
-    click_outside.connect_pressed(move |_, _, _, _| close_on_click());
-    backdrop.add_controller(click_outside);
+    click_outside.connect_pressed(move |_, _, x, y| {
+        let (bx, by) = panel_c
+            .translate_coordinates(&win_c, 0.0, 0.0)
+            .unwrap_or((0.0, 0.0));
+        let w = panel_c.width() as f64;
+        let h = panel_c.height() as f64;
+        if x < bx || x > bx + w || y < by || y > by + h {
+            close_on_click();
+        }
+    });
+    window.add_controller(click_outside);
 
     let key_controller = gtk4::EventControllerKey::new();
     let close_on_esc = Rc::clone(&trigger_close);
@@ -124,16 +173,23 @@ fn build_window(app: &gtk4::Application) {
     });
     window.add_controller(key_controller);
 
+    let was_active = Rc::new(Cell::new(false));
+    let close_on_unfocus = Rc::clone(&trigger_close);
+    window.connect_is_active_notify(move |win| {
+        if win.is_active() {
+            was_active.set(true);
+        } else if was_active.get() {
+            close_on_unfocus();
+        }
+    });
+
     let close_on_req = Rc::clone(&trigger_close);
     window.connect_close_request(move |_| {
         close_on_req();
         glib::Propagation::Stop
     });
 
-    root.append(&backdrop);
-    root.append(&revealer);
-
-    window.set_child(Some(&root));
+    window.set_child(Some(&revealer));
     window.present();
 
     let revealer_on_show = revealer.clone();
