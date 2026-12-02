@@ -1,5 +1,3 @@
-// Lucian UX/UI Prompt #023 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#023
-
 use std::rc::Rc;
 
 use gtk4::prelude::*;

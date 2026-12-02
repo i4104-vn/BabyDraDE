@@ -1,5 +1,3 @@
-// Lucian UX/UI Prompt #013 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#013
-
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -31,7 +29,6 @@ fn apply_state(
         card.remove_css_class("is-on");
     }
 
-    // GTK has no aria-live; the tooltip carries the current state caption.
     switch.set_tooltip_text(Some(if on { on_caption } else { off_caption }));
 }
 
@@ -54,8 +51,6 @@ pub(crate) fn build_clipboard() -> gtk4::Widget {
     }
     section.append(&card);
 
-    // The switch is a plain Button with widget children: GTK's built-in
-    // switch/button theme cannot override the 140x76 track or the 60x60 knob.
     let switch_slot = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     switch_slot.set_halign(gtk4::Align::Center);
 
@@ -71,7 +66,6 @@ pub(crate) fn build_clipboard() -> gtk4::Widget {
     layer.set_hexpand(true);
     layer.set_vexpand(true);
 
-    // Stands in for the element's ::before gradient layer.
     let fill = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     fill.add_css_class("u013-fill");
     fill.set_hexpand(true);
@@ -105,7 +99,6 @@ pub(crate) fn build_clipboard() -> gtk4::Widget {
     switch_slot.append(&switch);
     card.append(&switch_slot);
 
-    // Label + two-line rolling caption.
     let txt = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     txt.add_css_class("u013-txt");
     txt.set_width_request(LABEL_WIDTH);
@@ -117,8 +110,6 @@ pub(crate) fn build_clipboard() -> gtk4::Widget {
     txt.append(&lab);
 
     let off_caption = trans("settings.general_clipboard_enable_desc");
-    // No dedicated i18n key exists for the on-state caption; reuse the
-    // clipboard description rather than adding an untranslated literal.
     let on_caption = trans("settings.general_clipboard_desc");
 
     let sub = gtk4::Overlay::new();
