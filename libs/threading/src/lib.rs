@@ -15,7 +15,7 @@ pub use worker::{spawn_named, spawn_worker, WorkerHandle};
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicBool, Ordering};
-    use std::sync::Arc;
+    use std::sync::{mpsc, Arc};
     use std::time::{Duration, Instant};
 
     #[test]
@@ -72,6 +72,43 @@ mod tests {
         assert!(
             flags.iter().all(|flag| flag.load(Ordering::Acquire)),
             "some workers missed the shutdown signal"
+        );
+    }
+
+    #[test]
+    fn dropping_the_handle_stops_the_worker() {
+        let (done_tx, done_rx) = mpsc::channel();
+        let worker = spawn_worker("test-drop", move |stop| {
+            while !stop.sleep_or_stop(Duration::from_secs(60)) {}
+            let _ = done_tx.send(());
+        })
+        .expect("worker should spawn");
+
+        drop(worker);
+
+        assert!(
+            done_rx.recv_timeout(Duration::from_secs(2)).is_ok(),
+            "worker kept running after its handle was dropped"
+        );
+    }
+
+    #[test]
+    fn registry_shutdown_is_idempotent() {
+        let registry = WorkerRegistry::new();
+        let (done_tx, done_rx) = mpsc::channel();
+        let worker = spawn_worker("test-idempotent", move |stop| {
+            while !stop.sleep_or_stop(Duration::from_secs(60)) {}
+            let _ = done_tx.send(());
+        })
+        .expect("worker should spawn");
+        registry.register(worker);
+
+        registry.shutdown_all();
+        registry.shutdown_all();
+
+        assert!(
+            done_rx.recv_timeout(Duration::from_secs(2)).is_ok(),
+            "worker did not exit on repeated shutdown"
         );
     }
 }

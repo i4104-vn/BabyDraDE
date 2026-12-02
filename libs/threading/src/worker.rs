@@ -58,6 +58,13 @@ impl WorkerHandle {
     }
 }
 
+impl Drop for WorkerHandle {
+    fn drop(&mut self) {
+        // A dropped owner must not leave a worker polling forever.
+        self.stop.stop();
+    }
+}
+
 /// Spawns a named worker whose loop exits when `sleep_or_stop` returns true.
 pub fn spawn_worker<F>(name: impl Into<String>, f: F) -> io::Result<WorkerHandle>
 where
