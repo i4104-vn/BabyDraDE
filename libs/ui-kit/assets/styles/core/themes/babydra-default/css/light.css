@@ -1788,6 +1788,21 @@ window.settings-window>overlay>box {
     background-color: #F2F2F7;
 }
 
+.settings-panel-surface .settings-dock {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.settings-panel-surface .settings-dock-button:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.settings-panel-surface .settings-dock-button-active {
+    background-color: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: #1C1C1E;
+}
+
 .settings-surface-tint {
     background-color: transparent;
     border: none;
@@ -4368,6 +4383,7 @@ button.panel-clock-btn {
 }
 
 window.settings-window,
+.settings-panel-surface,
 window.explore-window,
 window.viewer-window,
 window.notepad-window,

@@ -711,7 +711,8 @@ popover.vpn-popover>contents
     font-size: 13px;
 }
 
-window.settings-window
+window.settings-window,
+.settings-panel-surface
 {
     border-radius: 22px;
     overflow: hidden;
@@ -793,8 +794,9 @@ window.settings-window
 
 .settings-dock-button-active
 {
-    background-color: rgba(88, 130, 245, 0.16);
-    color: #6FA8FF;
+    background-color: #242428;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
 }
 
 .settings-about-section,
