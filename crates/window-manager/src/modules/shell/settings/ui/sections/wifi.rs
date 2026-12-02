@@ -59,7 +59,7 @@ fn build_network_row(
         lock_emblem.add_css_class("wifi-lock-emblem");
         lock_emblem.set_valign(gtk4::Align::End);
         lock_emblem.set_halign(gtk4::Align::End);
-        let lock_icon = ui_kit::get_icon("shield", 10);
+        let lock_icon = ui_kit::get_icon("lock", 10);
         lock_icon.set_pixel_size(10);
         lock_icon.set_valign(gtk4::Align::Center);
         lock_icon.set_halign(gtk4::Align::Center);
@@ -108,16 +108,19 @@ fn build_network_row(
 
     let click_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
     click_box.set_hexpand(true);
+    click_box.set_cursor_from_name(Some("pointer"));
     click_box.append(&badge_overlay);
     click_box.append(&text_col);
     box_row.append(&click_box);
 
     if net.active {
-        let disc_btn = gtk4::Button::with_label("Disconnect");
+        let disc_btn = gtk4::Button::new();
         disc_btn.add_css_class("flat");
         disc_btn.add_css_class("wifi-info-btn");
         disc_btn.set_valign(gtk4::Align::Center);
         disc_btn.set_cursor_from_name(Some("pointer"));
+        disc_btn.set_tooltip_text(Some("Disconnect"));
+        disc_btn.set_child(Some(&ui_kit::get_icon("info", 16)));
         let ssid = net.ssid.clone();
         let reload = on_reload.clone();
         disc_btn.connect_clicked(move |btn| {
@@ -139,48 +142,14 @@ fn build_network_row(
         });
         box_row.append(&disc_btn);
     } else {
-        if net.saved {
-            let forget_btn = gtk4::Button::new();
-            forget_btn.add_css_class("icon-btn");
-            forget_btn.add_css_class("circular");
-            forget_btn.add_css_class("delete-btn");
-            forget_btn.set_valign(gtk4::Align::Center);
-            forget_btn.set_cursor_from_name(Some("pointer"));
-            forget_btn.set_child(Some(&ui_kit::get_icon("edit-delete", 15)));
-            let ssid = net.ssid.clone();
-            let reload = on_reload.clone();
-            forget_btn.connect_clicked(move |btn| {
-                btn.set_sensitive(false);
-                let ssid_c = ssid.clone();
-                let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-                let _ = threading::spawn_named("babydra-wifi-forget", move || {
-                    let _ = tx.send(forget_wifi(&ssid_c));
-                });
-                let reload_c = reload.clone();
-                glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-                    if rx.try_recv().is_ok() {
-                        reload_c();
-                        glib::ControlFlow::Break
-                    } else {
-                        glib::ControlFlow::Continue
-                    }
-                });
-            });
-            box_row.append(&forget_btn);
-        }
-
-        let conn_btn = gtk4::Button::with_label("Connect");
-        conn_btn.add_css_class("suggested-action");
-        conn_btn.set_valign(gtk4::Align::Center);
-        conn_btn.set_cursor_from_name(Some("pointer"));
-
+        let gesture = gtk4::GestureClick::new();
         let ssid = net.ssid.clone();
         let needs_pw = !net.saved && !net.security.is_empty() && net.security != "--";
         let pw_bar_c = pw_bar.clone();
         let pw_entry_c = pw_entry.clone();
         let pending_c = Rc::clone(pending_ssid);
         let reload = on_reload.clone();
-        conn_btn.connect_clicked(move |btn| {
+        gesture.connect_pressed(move |_, _, _, _| {
             if needs_pw {
                 *pending_c.borrow_mut() = Some(ssid.clone());
                 pw_entry_c.set_text("");
@@ -188,7 +157,6 @@ fn build_network_row(
                 pw_entry_c.grab_focus();
                 return;
             }
-            btn.set_sensitive(false);
             let ssid_c = ssid.clone();
             let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
             let _ = threading::spawn_named("babydra-wifi-connect", move || {
@@ -204,7 +172,37 @@ fn build_network_row(
                 }
             });
         });
-        box_row.append(&conn_btn);
+        click_box.add_controller(gesture);
+
+        let info_btn = gtk4::Button::new();
+        info_btn.add_css_class("flat");
+        info_btn.add_css_class("wifi-info-btn");
+        info_btn.set_valign(gtk4::Align::Center);
+        info_btn.set_cursor_from_name(Some("pointer"));
+        info_btn.set_tooltip_text(Some(&trans("settings.wifi_details")));
+        info_btn.set_child(Some(&ui_kit::get_icon("info", 16)));
+        if net.saved {
+            let ssid_f = net.ssid.clone();
+            let reload_f = on_reload;
+            info_btn.connect_clicked(move |btn| {
+                btn.set_sensitive(false);
+                let ssid_c = ssid_f.clone();
+                let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
+                let _ = threading::spawn_named("babydra-wifi-forget", move || {
+                    let _ = tx.send(forget_wifi(&ssid_c));
+                });
+                let reload_c = reload_f.clone();
+                glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
+                    if rx.try_recv().is_ok() {
+                        reload_c();
+                        glib::ControlFlow::Break
+                    } else {
+                        glib::ControlFlow::Continue
+                    }
+                });
+            });
+        }
+        box_row.append(&info_btn);
     }
 
     row.set_child(Some(&box_row));
@@ -335,6 +333,11 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     header_row.append(&refresh_btn);
 
     let initial_enabled = get_wifi_enabled();
+    let status_lbl = gtk4::Label::new(Some(if initial_enabled { "On" } else { "Off" }));
+    status_lbl.add_css_class("settings-row-desc");
+    status_lbl.set_valign(gtk4::Align::Center);
+    header_row.append(&status_lbl);
+
     let toggle = gtk4::Switch::new();
     toggle.set_active(initial_enabled);
     toggle.set_valign(gtk4::Align::Center);
@@ -439,7 +442,9 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     refresh_btn.connect_clicked(move |_| scan_refresh());
 
     let scan_toggle = Rc::clone(&trigger_scan);
+    let status_lbl_c = status_lbl.clone();
     toggle.connect_state_set(move |_, active| {
+        status_lbl_c.set_text(if active { "On" } else { "Off" });
         let scan_c = Rc::clone(&scan_toggle);
         let (tx, rx) = std::sync::mpsc::channel::<()>();
         let _ = threading::spawn_named("babydra-wifi-toggle", move || {

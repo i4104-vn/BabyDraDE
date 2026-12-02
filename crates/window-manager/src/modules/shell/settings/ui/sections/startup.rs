@@ -95,7 +95,7 @@ fn build_startup_card(
     edit_btn.set_valign(gtk4::Align::Center);
     edit_btn.set_cursor_from_name(Some("pointer"));
     edit_btn.set_tooltip_text(Some(&trans("settings.startup_edit")));
-    let edit_icon = ui_kit::get_icon("settings", 15);
+    let edit_icon = ui_kit::get_icon("edit", 15);
     edit_icon.set_pixel_size(15);
     edit_btn.set_child(Some(&edit_icon));
 
@@ -141,7 +141,7 @@ fn build_startup_card(
     };
     let badge = gtk4::Label::new(Some(&badge_text));
     if is_cmd {
-        badge.add_css_class("update-count-badge");
+        badge.add_css_class("startup-badge-cmd");
     } else {
         badge.add_css_class("battery-badge-charging");
     }

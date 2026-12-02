@@ -13,10 +13,14 @@ fn hardware_card(icon: &str, label: &str, value: &str) -> gtk4::Box {
     icon_box.add_css_class("settings-hardware-icon");
     icon_box.set_halign(gtk4::Align::Center);
     let icon_widget = ui_kit::get_icon(icon, 24);
+    icon_widget.set_hexpand(true);
+    icon_widget.set_vexpand(true);
+    icon_widget.set_halign(gtk4::Align::Center);
+    icon_widget.set_valign(gtk4::Align::Center);
     icon_box.append(&icon_widget);
     card.append(&icon_box);
 
-    let label_widget = gtk4::Label::new(Some(label));
+    let label_widget = gtk4::Label::new(Some(&label.to_uppercase()));
     label_widget.add_css_class("settings-hardware-label");
     label_widget.set_halign(gtk4::Align::Center);
     card.append(&label_widget);

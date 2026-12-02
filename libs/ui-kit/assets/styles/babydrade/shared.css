@@ -1017,3 +1017,14 @@ button.wallpaper-thumb-card picture {
     margin: 0;
     border-radius: 4px;
 }
+
+.startup-badge-cmd {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background-color: rgba(142, 142, 147, 0.16);
+    border: 1px solid rgba(142, 142, 147, 0.22);
+    color: #9CA3AF;
+    letter-spacing: 0.4px;
+}

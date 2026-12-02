@@ -81,6 +81,28 @@ fn build_dropdown_field(label_key: &str, items: &[String], selected: Option<&str
     (col, dropdown)
 }
 
+fn build_cover_thumbnail(path: &Path, target_w: i32, target_h: i32) -> gtk4::Picture {
+    if let Ok(src) = gtk4::gdk_pixbuf::Pixbuf::from_file(path) {
+        let sw = src.width() as f64;
+        let sh = src.height() as f64;
+        if sw > 0.0 && sh > 0.0 {
+            let scale = (target_w as f64 / sw).max(target_h as f64 / sh);
+            let scaled_w = (sw * scale).round().max(target_w as f64) as i32;
+            let scaled_h = (sh * scale).round().max(target_h as f64) as i32;
+            if let Some(scaled) =
+                src.scale_simple(scaled_w, scaled_h, gtk4::gdk_pixbuf::InterpType::Bilinear)
+            {
+                let x = ((scaled_w - target_w) / 2).max(0);
+                let y = ((scaled_h - target_h) / 2).max(0);
+                let cropped = scaled.new_subpixbuf(x, y, target_w, target_h);
+                let tex = gtk4::gdk::Texture::for_pixbuf(&cropped);
+                return gtk4::Picture::for_paintable(&tex);
+            }
+        }
+    }
+    gtk4::Picture::for_file(&gio::File::for_path(path))
+}
+
 fn populate_static_grid(
     flow: &gtk4::FlowBox,
     preview_pic: &gtk4::Picture,
@@ -94,10 +116,12 @@ fn populate_static_grid(
         let btn = gtk4::Button::new();
         btn.add_css_class("wallpaper-thumb-card");
         btn.set_cursor_from_name(Some("pointer"));
-        btn.set_size_request(140, 88);
+        btn.set_size_request(-1, 96);
+        btn.set_valign(gtk4::Align::Start);
+        btn.set_vexpand(false);
+        btn.set_overflow(gtk4::Overflow::Hidden);
 
-        let pic = gtk4::Picture::new();
-        pic.set_file(Some(&gio::File::for_path(&path)));
+        let pic = build_cover_thumbnail(&path, 176, 100);
         btn.set_child(Some(&pic));
 
         let preview_c = preview_pic.clone();
@@ -294,7 +318,7 @@ pub(crate) fn build_appearance() -> gtk4::Widget {
 
     let flow = gtk4::FlowBox::new();
     flow.set_valign(gtk4::Align::Start);
-    flow.set_min_children_per_line(2);
+    flow.set_min_children_per_line(4);
     flow.set_max_children_per_line(4);
     flow.set_column_spacing(12);
     flow.set_row_spacing(12);

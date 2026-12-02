@@ -239,11 +239,16 @@ fn create_profile_button(title_key: &str, subtitle_key: &str, icon_name: &str) -
     col_box.set_valign(gtk4::Align::Center);
     col_box.set_halign(gtk4::Align::Center);
 
-    let icon_badge = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    icon_badge.add_css_class("settings-icon-badge");
+    let icon_badge = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    icon_badge.add_css_class("blue-icon-badge-sm");
     icon_badge.set_halign(gtk4::Align::Center);
     icon_badge.set_margin_bottom(2);
-    icon_badge.append(&ui_kit::get_icon(icon_name, 20));
+    let icon = ui_kit::get_icon(icon_name, 18);
+    icon.set_hexpand(true);
+    icon.set_vexpand(true);
+    icon.set_halign(gtk4::Align::Center);
+    icon.set_valign(gtk4::Align::Center);
+    icon_badge.append(&icon);
 
     let t_lbl = gtk4::Label::new(Some(&trans(title_key)));
     t_lbl.add_css_class("settings-row-title");
