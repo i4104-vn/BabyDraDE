@@ -1775,79 +1775,15 @@ popover.video-speed-popover > contents {
     color: #000000;
 }
 
-.settings-panel-surface {
-    background-color: #FFFFFF;
-    color: #16151B;
-    border-radius: 24px;
-    border: 1px solid rgba(22, 21, 27, 0.09);
-    box-shadow: none;
-    opacity: 1.0;
+window.settings-window {
+    background-color: #F2F2F7;
+    color: #1C1C1E;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.settings-panel-surface .settings-dock {
-    background-color: #F5F3EF;
-    border-right: 1px solid rgba(22, 21, 27, 0.09);
-}
-
-.settings-panel-surface .settings-dock-button {
-    color: #57535F;
-}
-
-.settings-panel-surface .settings-dock-button:hover {
-    background-color: #EAE7E1;
-    color: #16151B;
-}
-
-.settings-panel-surface .settings-dock-button-active {
-    background-color: rgba(106, 87, 242, 0.12);
-    color: #6A57F2;
-}
-
-.settings-panel-surface .settings-content {
-    background-color: #FFFFFF;
-}
-
-.settings-panel-surface .settings-page-title {
-    color: #16151B;
-}
-
-.settings-panel-surface .settings-section-title {
-    color: #6A57F2;
-}
-
-.settings-panel-surface .settings-about-version,
-.settings-panel-surface .settings-about-meta,
-.settings-panel-surface .settings-hardware-label,
-.settings-panel-surface .settings-placeholder-subtitle {
-    color: #57535F;
-}
-
-.settings-panel-surface .settings-about-name,
-.settings-panel-surface .settings-hardware-value,
-.settings-panel-surface .settings-placeholder-title {
-    color: #16151B;
-}
-
-.settings-panel-surface .settings-about-card,
-.settings-panel-surface .settings-hardware-card,
-.settings-panel-surface .settings-placeholder-card,
-.settings-panel-surface .settings-row {
-    background-color: #F5F3EF;
-    border: 1px solid rgba(22, 21, 27, 0.09);
-}
-
-.settings-panel-surface .settings-hardware-card:hover {
-    border-color: rgba(106, 87, 242, 0.45);
-}
-
-.settings-panel-surface .settings-row:hover {
-    background-color: #EAE7E1;
-    border-color: rgba(22, 21, 27, 0.17);
-}
-
-.settings-panel-surface .settings-uptime-badge {
-    background-color: rgba(17, 156, 114, 0.12);
-    color: #119C72;
+window.settings-window>overlay>box {
+    background-color: #F2F2F7;
 }
 
 .settings-surface-tint {
@@ -1855,7 +1791,8 @@ popover.video-speed-popover > contents {
     border: none;
 }
 
-.sidebar {
+.sidebar,
+window.settings-window .sidebar {
     background-color: transparent;
     border: none;
     margin: 0;
@@ -4428,6 +4365,7 @@ button.panel-clock-btn {
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
 }
 
+window.settings-window,
 window.explore-window,
 window.viewer-window,
 window.notepad-window,
