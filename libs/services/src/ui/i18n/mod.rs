@@ -2,7 +2,6 @@ use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 
 use std::collections::HashMap;
 use std::sync::{mpsc, OnceLock, RwLock};
-use std::time::Duration;
 
 use self::locales::{load_en_map, load_vi_map};
 

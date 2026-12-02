@@ -8,7 +8,7 @@ use super::sidebar;
 use crate::modules::shell::settings::models::SystemInfo;
 use crate::modules::shell::settings::ui::sections;
 
-const PANEL_WIDTH: i32 = 560;
+const PANEL_WIDTH: i32 = 480;
 const PANEL_MARGIN: i32 = 12;
 const OPEN_DURATION_US: i64 = 220_000;
 const CLOSE_DURATION_US: i64 = 180_000;

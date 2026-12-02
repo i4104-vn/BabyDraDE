@@ -31,7 +31,7 @@ where
     R: Fn() -> T + Send + 'static,
     F: Fn(T) + 'static,
 {
-    let Some(name_guard) = PollerName::claim(name) else {
+    let Some(_name_guard) = PollerName::claim(name) else {
         return;
     };
 
