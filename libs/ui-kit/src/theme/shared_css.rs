@@ -37,8 +37,6 @@ pub const SHARED_CSS: &str = concat!(
     "\n",
     include_str!("../../assets/styles/core/shared/shared/scrollbar.css"),
     "\n",
-    include_str!("../../assets/styles/core/shared/settings/settings.css"),
-    "\n",
     include_str!("../../assets/styles/core/shared/settings/sound_effects.css"),
     "\n",
     include_str!("../../assets/styles/core/shared/settings/clipboard.css"),

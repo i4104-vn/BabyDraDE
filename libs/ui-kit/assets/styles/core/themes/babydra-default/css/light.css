@@ -1775,11 +1775,13 @@ popover.video-speed-popover > contents {
     color: #000000;
 }
 
-window.settings-window {
+window.settings-window,
+.settings-panel-surface {
     background-color: #F2F2F7;
     color: #1C1C1E;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 22px;
 }
 
 window.settings-window>overlay>box {

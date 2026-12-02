@@ -1761,11 +1761,13 @@ popover.video-speed-popover > contents {
     color: #ffffff;
 }
 
-window.settings-window {
+window.settings-window,
+.settings-panel-surface {
     background-color: #121214;
     color: #F5F7FA;
     box-shadow: none;
     border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
 }
 
 window.settings-window>overlay>box {
