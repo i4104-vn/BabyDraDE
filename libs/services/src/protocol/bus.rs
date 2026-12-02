@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::io::{self, ErrorKind, Write};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Condvar, Mutex, RwLock};
-use std::thread::{self, JoinHandle};
+use std::thread::JoinHandle;
 use std::time::Instant;
 
 use common::protocol::writer::{lock, to_value, Writer, WRITE_TIMEOUT};
@@ -66,9 +66,9 @@ impl Bus {
             stop: AtomicBool::new(false),
         });
         let reader_state = Arc::clone(&state);
-        let reader = thread::Builder::new()
-            .name(format!("bus-reader-{name}"))
-            .spawn(move || reader_loop(reader_stream, reader_state))?;
+        let reader = threading::spawn_named(format!("bus-reader-{name}"), move || {
+            reader_loop(reader_stream, reader_state)
+        })?;
         Ok(Self {
             name: name.to_string(),
             writer: Writer::new(stream),

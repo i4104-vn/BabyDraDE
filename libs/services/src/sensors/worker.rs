@@ -1,6 +1,7 @@
 use std::sync::mpsc::{self, Receiver};
-use std::thread::{self, JoinHandle};
 use std::time::Duration;
+
+use threading::WorkerHandle;
 
 use super::{DriverManager, Gravity, RotationDriver};
 
@@ -10,7 +11,7 @@ const DRAIN_INTERVAL: Duration = Duration::from_millis(100);
 pub struct RotationWorker {
     name: String,
     samples: Receiver<Gravity>,
-    _thread: Option<JoinHandle<()>>,
+    _thread: Option<WorkerHandle>,
 }
 
 impl RotationWorker {
@@ -18,16 +19,16 @@ impl RotationWorker {
         let name = driver.name().to_owned();
         let interval = driver.poll_interval();
         let (sender, samples) = mpsc::channel();
-        let thread = thread::Builder::new()
-            .name("babydra-rotation".into())
-            .spawn(move || loop {
-                if let Some(gravity) = driver.read() {
-                    if sender.send(gravity).is_err() {
-                        break;
-                    }
+        let thread = threading::spawn_worker("babydra-rotation", move |stop| loop {
+            if let Some(gravity) = driver.read() {
+                if sender.send(gravity).is_err() {
+                    break;
                 }
-                thread::sleep(interval);
-            })?;
+            }
+            if stop.sleep_or_stop(interval) {
+                break;
+            }
+        })?;
         Ok(Self {
             name,
             samples,
@@ -60,10 +61,12 @@ impl RotationDriver for RotationWorker {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc;
+    use std::time::{Duration, Instant};
 
     use super::RotationWorker;
-    use crate::sensors::Gravity;
+    use crate::sensors::{DriverFactory, DriverSelection, Gravity, RotationDriver};
 
     fn worker_with(samples: Vec<Gravity>) -> RotationWorker {
         let (sender, receiver) = mpsc::channel();
@@ -87,5 +90,56 @@ mod tests {
     fn try_read_returns_none_when_no_sample_is_pending() {
         let mut worker = worker_with(Vec::new());
         assert_eq!(worker.try_read(), None);
+    }
+
+    static READS: AtomicUsize = AtomicUsize::new(0);
+
+    #[derive(Debug)]
+    struct CountingDriver;
+
+    impl RotationDriver for CountingDriver {
+        fn name(&self) -> &str {
+            "counting"
+        }
+
+        fn read(&mut self) -> Option<Gravity> {
+            READS.fetch_add(1, Ordering::SeqCst);
+            None
+        }
+
+        fn poll_interval(&self) -> Duration {
+            Duration::from_millis(10)
+        }
+    }
+
+    fn counting_driver() -> Option<Box<dyn RotationDriver>> {
+        Some(Box::new(CountingDriver))
+    }
+
+    #[test]
+    fn dropping_worker_stops_its_polling_thread() {
+        READS.store(0, Ordering::SeqCst);
+        let factory = DriverFactory::default().register("counting", &[], counting_driver);
+        let worker = RotationWorker::spawn(factory.create(DriverSelection::Auto))
+            .expect("spawn rotation worker");
+
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while READS.load(Ordering::SeqCst) == 0 && Instant::now() < deadline {
+            std::thread::yield_now();
+        }
+        assert!(
+            READS.load(Ordering::SeqCst) > 0,
+            "worker never started polling"
+        );
+
+        drop(worker);
+        std::thread::sleep(Duration::from_millis(50));
+        let reads_after_drop = READS.load(Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(100));
+        assert_eq!(
+            READS.load(Ordering::SeqCst),
+            reads_after_drop,
+            "worker kept polling after it was dropped"
+        );
     }
 }
