@@ -20,20 +20,16 @@ impl LeftPill {
             .build();
 
         let logo_button = LogoButton::new();
-        container.append(&ui_kit::components::wrap_with_spotlight(
-            logo_button.widget(),
-            9999.0,
-        ));
+        container.append(logo_button.widget());
 
         let app_pill = PillBox::with_extra_class(0, "left-app-pill");
         let app_menu = AppMenu::new();
         app_pill.append(app_menu.widget());
-        let app_pill_spot = ui_kit::components::wrap_with_spotlight(app_pill.widget(), 9999.0);
-        container.append(&app_pill_spot);
+        container.append(app_pill.widget());
 
         app_menu
             .widget()
-            .bind_property("visible", &app_pill_spot, "visible")
+            .bind_property("visible", app_pill.widget(), "visible")
             .sync_create()
             .build();
 

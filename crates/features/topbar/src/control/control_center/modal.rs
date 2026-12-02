@@ -88,10 +88,13 @@ fn rebuild_cc_contents(
     main_box.append(&create_cc_grid(on_popover_toggled.clone()));
 
     let (volume_row, vol_sync) = volume::create_volume_row(on_popover_toggled, vol_icon);
-    main_box.append(&volume_row);
+    main_box.append(&ui_kit::components::wrap_with_spotlight(&volume_row, 16.0));
 
     let (brightness_row, bright_sync) = backlight::create_brightness();
-    main_box.append(&brightness_row);
+    main_box.append(&ui_kit::components::wrap_with_spotlight(
+        &brightness_row,
+        16.0,
+    ));
 
     register_cc_sync(vol_sync, bright_sync);
 

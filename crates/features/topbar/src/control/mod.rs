@@ -58,7 +58,7 @@ pub(crate) fn build_panel_window(
     main_box.add_css_class(context.box_css_class);
     main_box.set_vexpand(true);
     main_box.set_hexpand(true);
-    blur_host.append(&main_box);
+    blur_host.append(&ui_kit::components::wrap_with_spotlight(&main_box, 20.0));
     window.set_child(Some(&blur_host));
     (window, blur_host, main_box)
 }
@@ -81,14 +81,8 @@ pub fn create_right_section(
     let cal_slot = Rc::new(RefCell::new(None));
     let tray = tray::TrayController::new(window);
     let status = status::create_status_icons(&app, cc_slot, cal_slot);
-    container.append(&ui_kit::components::wrap_with_spotlight(
-        tray.widget(),
-        9999.0,
-    ));
-    container.append(&ui_kit::components::wrap_with_spotlight(
-        &status.widget,
-        9999.0,
-    ));
+    container.append(tray.widget());
+    container.append(&status.widget);
     let _coordinator = layout::LayoutCoordinator::new(
         tray,
         container.clone(),
