@@ -70,22 +70,17 @@ fn build_window(app: &gtk4::Application) {
     content.set_hexpand(true);
     content.set_vexpand(true);
 
-    let scroll = gtk4::ScrolledWindow::new();
-    scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
-    scroll.set_vexpand(true);
+    let stack = build_stack();
+    content.append(&stack);
 
-    let view = gtk4::Box::new(gtk4::Orientation::Vertical, 24);
-    view.add_css_class("settings-content");
-    let info = SystemInfo::read();
-    view.append(&sections::build_about(&info));
-    view.append(&sections::build_hardware(&info));
-    view.append(&sections::build_sound_effects());
-    view.append(&sections::build_clipboard());
-    view.append(&sections::build_power());
-    scroll.set_child(Some(&view));
-    content.append(&scroll);
+    let on_select: Rc<dyn Fn(&str)> = {
+        let stack = stack.clone();
+        Rc::new(move |tab_id| {
+            stack.set_visible_child_name(tab_id);
+        })
+    };
 
-    panel.append(&sidebar::build_sidebar());
+    panel.append(&sidebar::build_sidebar(sidebar::DEFAULT_TAB, on_select));
     panel.append(&content);
 
     let anim = Rc::new(RefCell::new(SlideAnim {
@@ -201,4 +196,137 @@ fn build_window(app: &gtk4::Application) {
     window.set_child(Some(&panel));
     window.present();
     start_tick();
+}
+
+fn build_stack() -> gtk4::Stack {
+    let stack = gtk4::Stack::new();
+    stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
+    stack.set_transition_duration(160);
+    stack.set_vhomogeneous(false);
+    stack.set_hexpand(true);
+    stack.set_vexpand(true);
+
+    let info = SystemInfo::read();
+
+    let about_page = wrap_scroll_page(&[sections::build_about(&info), sections::build_hardware(&info)]);
+    stack.add_named(&about_page, Some("about"));
+
+    let power_page = wrap_scroll_page(&[sections::build_power()]);
+    stack.add_named(&power_page, Some("power"));
+
+    let clipboard_page = wrap_scroll_page(&[sections::build_clipboard()]);
+    stack.add_named(&clipboard_page, Some("clipboard"));
+
+    let sound_page = wrap_scroll_page(&[sections::build_sound_effects()]);
+    stack.add_named(&sound_page, Some("sound"));
+
+    const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[
+        (
+            "general",
+            "settings",
+            "General",
+            "System preferences, startup defaults, and regional settings will appear here.",
+        ),
+        (
+            "account",
+            "user",
+            "Account",
+            "User profile, avatar, and session preferences will appear here.",
+        ),
+        (
+            "network",
+            "wifi",
+            "Network",
+            "Wi-Fi connections, wired interfaces, and VPN settings will appear here.",
+        ),
+        (
+            "display",
+            "display",
+            "Display",
+            "Monitor resolution, refresh rate, and scaling controls will appear here.",
+        ),
+        (
+            "privacy",
+            "shield",
+            "Privacy",
+            "Permissions, screen lock, and security controls will appear here.",
+        ),
+        (
+            "night_light",
+            "night-light",
+            "Night Light",
+            "Color temperature schedules and warm display filters will appear here.",
+        ),
+        (
+            "apps",
+            "view-grid",
+            "Apps",
+            "Default applications and autostart entries will appear here.",
+        ),
+        (
+            "appearance",
+            "blur",
+            "Appearance",
+            "Theme, wallpaper, accent color, and surface effects will appear here.",
+        ),
+    ];
+
+    for &(id, icon, title, subtitle) in PLACEHOLDERS {
+        let page = wrap_scroll_page(&[build_placeholder_page(icon, title, subtitle)]);
+        stack.add_named(&page, Some(id));
+    }
+
+    stack.set_visible_child_name(sidebar::DEFAULT_TAB);
+    stack
+}
+
+fn wrap_scroll_page(children: &[gtk4::Widget]) -> gtk4::ScrolledWindow {
+    let scroll = gtk4::ScrolledWindow::new();
+    scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
+    scroll.set_vexpand(true);
+    scroll.set_hexpand(true);
+
+    let view = gtk4::Box::new(gtk4::Orientation::Vertical, 24);
+    view.add_css_class("settings-content");
+    for child in children {
+        view.append(child);
+    }
+    scroll.set_child(Some(&view));
+    scroll
+}
+
+fn build_placeholder_page(icon: &str, title: &str, subtitle: &str) -> gtk4::Widget {
+    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
+
+    let heading = gtk4::Label::new(Some(title));
+    heading.add_css_class("settings-page-title");
+    heading.set_xalign(0.0);
+    section.append(&heading);
+
+    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
+    card.add_css_class("settings-card");
+    card.add_css_class("settings-placeholder-card");
+    card.set_valign(gtk4::Align::Start);
+
+    let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
+    row.set_valign(gtk4::Align::Center);
+    row.append(&ui_kit::get_icon(icon, 24));
+
+    let text_box = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
+    let title_label = gtk4::Label::new(Some(title));
+    title_label.add_css_class("settings-about-name");
+    title_label.set_xalign(0.0);
+    text_box.append(&title_label);
+
+    let subtitle_label = gtk4::Label::new(Some(subtitle));
+    subtitle_label.add_css_class("settings-about-meta");
+    subtitle_label.set_xalign(0.0);
+    subtitle_label.set_wrap(true);
+    text_box.append(&subtitle_label);
+
+    row.append(&text_box);
+    card.append(&row);
+    section.append(&card);
+
+    section.upcast()
 }

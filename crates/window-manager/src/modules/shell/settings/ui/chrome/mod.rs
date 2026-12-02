@@ -1,4 +1,3 @@
-mod header;
 mod sidebar;
 mod window;
 
