@@ -3,63 +3,124 @@ use gtk4::prelude::*;
 use services::i18n::trans;
 
 pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
-    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
+    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
     section.add_css_class("settings-about-section");
 
-    let title = gtk4::Label::new(Some(&trans("settings.about_title")));
-    title.add_css_class("settings-page-title");
-    title.set_xalign(0.0);
-    section.append(&title);
+    let page_title = gtk4::Label::new(Some(&trans("settings.about_title")));
+    page_title.add_css_class("settings-page-title");
+    page_title.set_xalign(0.0);
+    page_title.set_margin_bottom(4);
+    section.append(&page_title);
 
-    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
-    card.add_css_class("settings-card");
-    card.add_css_class("settings-about-card");
+    let hero_card = gtk4::Box::new(gtk4::Orientation::Horizontal, 24);
+    hero_card.add_css_class("glass-panel");
+    hero_card.set_valign(gtk4::Align::Start);
 
-    let brand = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    brand.add_css_class("settings-about-brand");
+    let logo_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    logo_box.set_valign(gtk4::Align::Center);
+    logo_box.set_size_request(100, 100);
+    let logo_img = ui_kit::get_logo_png(100);
+    logo_img.set_valign(gtk4::Align::Center);
+    logo_img.set_halign(gtk4::Align::Center);
+    logo_box.append(&logo_img);
+    hero_card.append(&logo_box);
 
-    let logo = ui_kit::get_logo_png(56);
-    brand.append(&logo);
+    let version_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+    version_box.set_valign(gtk4::Align::Center);
+    version_box.set_hexpand(true);
 
-    let name_block = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
+    let version_title = gtk4::Label::new(Some(&info.os_name));
+    version_title.add_css_class("hero-hostname");
+    version_title.set_xalign(0.0);
+    version_box.append(&version_title);
 
-    let name = gtk4::Label::new(Some(&info.os_name));
-    name.add_css_class("settings-about-name");
-    name.set_xalign(0.0);
-    name_block.append(&name);
+    let version_info = gtk4::Label::new(Some(&format!(
+        "BabyDra v{} • Arch Linux",
+        info.version
+    )));
+    version_info.add_css_class("hero-subtitle");
+    version_info.set_xalign(0.0);
+    version_box.append(&version_info);
 
-    let version_text = format!("BabyDra {} • {}", info.version, info.kernel);
-    let version = gtk4::Label::new(Some(&version_text));
-    version.add_css_class("settings-about-version");
-    version.set_xalign(0.0);
-    name_block.append(&version);
+    let host_label = gtk4::Label::new(Some(&info.hostname));
+    host_label.add_css_class("hero-subtitle");
+    host_label.set_xalign(0.0);
+    version_box.append(&host_label);
 
-    let hostname = gtk4::Label::new(Some(&info.hostname));
-    hostname.add_css_class("settings-about-meta");
-    hostname.set_xalign(0.0);
-    name_block.append(&hostname);
+    let sub_label = gtk4::Label::new(Some(&format!(
+        "{} ({}) • {}: {}",
+        info.os_name,
+        info.architecture,
+        trans("settings.spec_kernel"),
+        info.kernel
+    )));
+    sub_label.add_css_class("settings-row-desc");
+    sub_label.set_xalign(0.0);
+    version_box.append(&sub_label);
 
-    brand.append(&name_block);
-    card.append(&brand);
+    let uptime_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    uptime_box.add_css_class("hero-uptime-badge");
+    uptime_box.set_valign(gtk4::Align::Start);
+    uptime_box.set_halign(gtk4::Align::End);
+    uptime_box.set_margin_top(4);
 
-    let kernel_text = format!("{}: {}", trans("settings.spec_kernel"), info.kernel);
-    let kernel_label = gtk4::Label::new(Some(&kernel_text));
-    kernel_label.add_css_class("settings-about-meta");
-    kernel_label.set_xalign(0.0);
-    card.append(&kernel_label);
+    let clock_icon = ui_kit::get_icon("refresh", 16);
+    clock_icon.set_pixel_size(16);
+    clock_icon.set_valign(gtk4::Align::Center);
+    uptime_box.append(&clock_icon);
 
-    let uptime_pill = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-    uptime_pill.add_css_class("settings-uptime-badge");
-    uptime_pill.set_halign(gtk4::Align::End);
-    let uptime_icon = ui_kit::get_icon("refresh", 14);
-    uptime_pill.append(&uptime_icon);
     let uptime_text = trans("settings.up_time").replace("{}", &info.uptime);
-    let uptime_label = gtk4::Label::new(Some(&uptime_text));
-    uptime_label.add_css_class("settings-uptime-text");
-    uptime_pill.append(&uptime_label);
-    card.append(&uptime_pill);
+    let uptime_lbl = gtk4::Label::new(Some(&uptime_text));
+    uptime_lbl.add_css_class("hero-uptime-label");
+    uptime_lbl.set_valign(gtk4::Align::Center);
+    uptime_box.append(&uptime_lbl);
 
-    section.append(&card);
+    hero_card.append(&version_box);
+    hero_card.append(&uptime_box);
+    section.append(&hero_card);
+
+    let donate_label = gtk4::Label::new(Some(&trans("settings.about_donate_title")));
+    donate_label.add_css_class("settings-row-desc");
+    donate_label.set_xalign(0.0);
+    donate_label.set_margin_start(4);
+    donate_label.set_margin_top(4);
+    section.append(&donate_label);
+
+    let donate_card = gtk4::Box::new(gtk4::Orientation::Horizontal, 24);
+    donate_card.add_css_class("glass-panel");
+    donate_card.add_css_class("about-donate-card");
+    donate_card.set_valign(gtk4::Align::Start);
+
+    let qr_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    qr_box.set_valign(gtk4::Align::Center);
+    qr_box.set_halign(gtk4::Align::Center);
+    qr_box.add_css_class("qr-code-box");
+
+    let qr_size = 140;
+    let qr_img = ui_kit::icons::get_icon_from_svg(include_str!("qr.svg"), qr_size);
+    qr_img.set_pixel_size(qr_size);
+    qr_img.set_valign(gtk4::Align::Center);
+    qr_img.set_halign(gtk4::Align::Center);
+    qr_img.set_tooltip_text(Some(&trans("settings.about_qr_alt")));
+    qr_box.append(&qr_img);
+    donate_card.append(&qr_box);
+
+    let donate_info = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+    donate_info.set_valign(gtk4::Align::Center);
+    donate_info.set_hexpand(true);
+
+    let donate_title = gtk4::Label::new(Some(&trans("settings.about_donate_title")));
+    donate_title.add_css_class("hero-hostname");
+    donate_title.set_xalign(0.0);
+    donate_info.append(&donate_title);
+
+    let donate_desc = gtk4::Label::new(Some(&trans("settings.about_donate_desc")));
+    donate_desc.add_css_class("hero-subtitle");
+    donate_desc.set_xalign(0.0);
+    donate_info.append(&donate_desc);
+
+    donate_card.append(&donate_info);
+    section.append(&donate_card);
 
     section.upcast()
 }

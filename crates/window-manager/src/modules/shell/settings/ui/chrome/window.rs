@@ -211,16 +211,25 @@ fn build_stack() -> gtk4::Stack {
     let about_page = wrap_scroll_page(&[sections::build_about(&info), sections::build_hardware(&info)]);
     stack.add_named(&about_page, Some("about"));
 
+    let certificates_page = wrap_scroll_page(&[sections::build_certificates()]);
+    stack.add_named(&certificates_page, Some("certificates"));
+
     let hosts_page = wrap_scroll_page(&[sections::build_hosts()]);
     stack.add_named(&hosts_page, Some("hosts"));
 
     let power_page = wrap_scroll_page(&[sections::build_power()]);
     stack.add_named(&power_page, Some("power"));
 
-    let sound_page = wrap_scroll_page(&[sections::build_sound_effects()]);
-    stack.add_named(&sound_page, Some("sound"));
+    let startup_page = wrap_scroll_page(&[sections::build_startup()]);
+    stack.add_named(&startup_page, Some("startup"));
 
-    let general_page = wrap_scroll_page(&[sections::build_clipboard()]);
+    let env_page = wrap_scroll_page(&[sections::build_env()]);
+    stack.add_named(&env_page, Some("env"));
+
+    let general_page = wrap_scroll_page(&[
+        sections::build_clipboard(),
+        sections::build_sound_effects(),
+    ]);
     stack.add_named(&general_page, Some("general"));
 
     const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[
@@ -253,12 +262,6 @@ fn build_stack() -> gtk4::Stack {
             "blur",
             "Appearance",
             "Theme, wallpaper, accent color, and surface effects will appear here.",
-        ),
-        (
-            "startup",
-            "settings",
-            "Startup Apps",
-            "Autostart applications and session services will appear here.",
         ),
         (
             "apps",

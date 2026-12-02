@@ -1,5 +1,7 @@
+pub mod certificates;
 pub mod clipboard;
 pub mod dbus_menu;
+pub mod env;
 pub mod filedialog;
 pub mod hardware;
 pub mod host;

@@ -30,7 +30,7 @@ pub(crate) const GROUP_CONNECTIVITY: [NavItem; 5] = [
     NavItem { id: "wifi", label: "Wi-Fi", color: "#2563EB", kind: IconKind::Wifi },
     NavItem { id: "bluetooth", label: "Bluetooth", color: "#9CA3AF", kind: IconKind::Bluetooth },
     NavItem { id: "vpn", label: "VPN & Privacy", color: "#9CA3AF", kind: IconKind::Shield },
-    NavItem { id: "general", label: "General", color: "#EAB308", kind: IconKind::Gear },
+    NavItem { id: "certificates", label: "CA Certificates", color: "#EAB308", kind: IconKind::Gear },
     NavItem { id: "hosts", label: "Hosts File", color: "#10B981", kind: IconKind::Document },
 ];
 
@@ -41,9 +41,9 @@ pub(crate) const GROUP_DISPLAY_POWER: [NavItem; 3] = [
 ];
 
 pub(crate) const GROUP_SYSTEM: [NavItem; 4] = [
-    NavItem { id: "startup", label: "Startup Apps", color: "#6366F1", kind: IconKind::Gear },
+    NavItem { id: "startup", label: "Startup Applications", color: "#6366F1", kind: IconKind::Gear },
     NavItem { id: "apps", label: "Installed Apps", color: "#A855F7", kind: IconKind::Grid },
-    NavItem { id: "sound", label: "Sound Effects", color: "#06B6D4", kind: IconKind::Gear },
+    NavItem { id: "env", label: "Environment Variables", color: "#06B6D4", kind: IconKind::Gear },
     NavItem { id: "keybinds", label: "Keybinds", color: "#F97316", kind: IconKind::Gear },
 ];
 
