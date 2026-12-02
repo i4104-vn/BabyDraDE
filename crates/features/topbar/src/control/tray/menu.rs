@@ -24,7 +24,7 @@ pub(super) fn show_menu(item: &TrayItem, button: &gtk4::Button, click: ClickCont
     let (tx, rx) = mpsc::channel();
     let fetch_service = service.clone();
     let fetch_path = path.clone();
-    std::thread::spawn(move || {
+    let _ = threading::spawn_named("babydra-tray-menu-fetch", move || {
         let _ = tx.send(fetch_dbus_menu_with_prepared_submenus(
             &fetch_service,
             &fetch_path,

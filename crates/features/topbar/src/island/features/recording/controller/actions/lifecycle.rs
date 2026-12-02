@@ -6,7 +6,7 @@ pub fn start_recording_action(config: &RecordingConfig) {
 }
 
 pub fn stop_recording_action() {
-    std::thread::spawn(|| {
+    let _ = threading::spawn_named("babydra-recording-stop", || {
         let _ = service::stop_recording();
     });
 }

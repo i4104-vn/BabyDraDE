@@ -5,7 +5,7 @@ use ui_kit::icons::get_icon;
 use ui_kit::theme::{is_dark_mode, set_dark_mode};
 
 fn launch_settings_app() {
-    std::thread::spawn(|| {
+    let _ = threading::spawn_named("babydra-settings-launch", || {
         if std::process::Command::new("babydra-settings")
             .spawn()
             .is_ok()

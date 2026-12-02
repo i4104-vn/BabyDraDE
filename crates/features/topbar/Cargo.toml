@@ -24,6 +24,7 @@ services = { path = "../../../libs/services" }
 ui-kit = { path = "../../../libs/ui-kit" }
 animation = { path = "../../../libs/animation" }
 animation-gtk = { path = "../../../libs/animation-gtk" }
+threading.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 

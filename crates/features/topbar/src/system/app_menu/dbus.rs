@@ -37,7 +37,7 @@ pub fn trigger_dbus_menu_discovery(
     let app_id_str = app_id.to_string();
     let (tx, rx) = std::sync::mpsc::channel();
 
-    std::thread::spawn(move || {
+    let _ = threading::spawn_named("babydra-app-menu-discover", move || {
         let found = find_app_menu_service(&app_id_str, process_id);
         let _ = tx.send(found);
     });
