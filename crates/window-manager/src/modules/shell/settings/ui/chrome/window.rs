@@ -226,6 +226,9 @@ fn build_stack() -> gtk4::Stack {
     let env_page = wrap_scroll_page(&[sections::build_env()]);
     stack.add_named(&env_page, Some("env"));
 
+    let appearance_page = wrap_scroll_page(&[sections::build_appearance()]);
+    stack.add_named(&appearance_page, Some("appearance"));
+
     let general_page = wrap_scroll_page(&[
         sections::build_clipboard(),
         sections::build_sound_effects(),
@@ -256,12 +259,6 @@ fn build_stack() -> gtk4::Stack {
             "display",
             "Display",
             "Monitor resolution, refresh rate, and scaling controls will appear here.",
-        ),
-        (
-            "appearance",
-            "blur",
-            "Appearance",
-            "Theme, wallpaper, accent color, and surface effects will appear here.",
         ),
         (
             "apps",

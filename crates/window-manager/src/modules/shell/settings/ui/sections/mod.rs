@@ -1,4 +1,5 @@
 mod about;
+mod appearance;
 mod certificates;
 mod clipboard;
 mod env;
@@ -9,6 +10,7 @@ mod sound_effects;
 mod startup;
 
 pub(crate) use about::build_about;
+pub(crate) use appearance::build_appearance;
 pub(crate) use certificates::build_certificates;
 pub(crate) use clipboard::build_clipboard;
 pub(crate) use env::build_env;

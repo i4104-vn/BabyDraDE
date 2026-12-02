@@ -23,7 +23,7 @@ pub use misc::{
     badge, button, create_color_btn, create_icon_button, create_slider_header, create_square_tile,
     create_toggle_tile, create_wifi_net_icon, disc, icon, pill, separator, slider, tile,
     update_toggle_state, Badge, CircularDisc, ColorButtonContext, FluentButton, Icon,
-    IconButtonContext, PillBox, PillSlider, ToggleTileContext, VerticalSeparator,
+    IconButtonContext, PillBox, PillSlider, SettingsSlider, ToggleTileContext, VerticalSeparator,
 };
 pub use overlay::{
     any_open, clamp_to_bounds, context_menu, create_popover, fit_popover, fit_popover_at_point,

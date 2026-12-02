@@ -222,18 +222,11 @@ fn build_saver_section() -> gtk4::Box {
     desc.add_css_class("settings-row-desc");
     desc.set_halign(gtk4::Align::Start);
 
-    let slider = gtk4::Scale::with_range(gtk4::Orientation::Horizontal, 10.0, 90.0, 10.0);
-    slider.set_value(30.0);
-    slider.set_round_digits(0);
-    slider.set_draw_value(false);
-    slider.set_hexpand(true);
-    for pct in (10..=90).step_by(10) {
-        slider.add_mark(f64::from(pct), gtk4::PositionType::Bottom, Some(&format!("{pct}%")));
-    }
+    let slider = ui_kit::components::SettingsSlider::new_percent_range(10, 90, 10, 30, |_| {});
 
     section.append(&title);
     section.append(&desc);
-    section.append(&slider);
+    section.append(&slider.container);
     section
 }
 
