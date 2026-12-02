@@ -211,14 +211,17 @@ fn build_stack() -> gtk4::Stack {
     let about_page = wrap_scroll_page(&[sections::build_about(&info), sections::build_hardware(&info)]);
     stack.add_named(&about_page, Some("about"));
 
+    let hosts_page = wrap_scroll_page(&[sections::build_hosts()]);
+    stack.add_named(&hosts_page, Some("hosts"));
+
     let power_page = wrap_scroll_page(&[sections::build_power()]);
     stack.add_named(&power_page, Some("power"));
 
-    let clipboard_page = wrap_scroll_page(&[sections::build_clipboard()]);
-    stack.add_named(&clipboard_page, Some("clipboard"));
-
     let sound_page = wrap_scroll_page(&[sections::build_sound_effects()]);
     stack.add_named(&sound_page, Some("sound"));
+
+    let general_page = wrap_scroll_page(&[sections::build_clipboard()]);
+    stack.add_named(&general_page, Some("general"));
 
     const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[
         (
@@ -238,12 +241,6 @@ fn build_stack() -> gtk4::Stack {
             "shield",
             "VPN & Privacy",
             "VPN profiles and privacy controls will appear here.",
-        ),
-        (
-            "general",
-            "settings",
-            "General",
-            "System preferences, startup defaults, and regional settings will appear here.",
         ),
         (
             "display",

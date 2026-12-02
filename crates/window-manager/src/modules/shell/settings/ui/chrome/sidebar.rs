@@ -31,7 +31,7 @@ pub(crate) const GROUP_CONNECTIVITY: [NavItem; 5] = [
     NavItem { id: "bluetooth", label: "Bluetooth", color: "#9CA3AF", kind: IconKind::Bluetooth },
     NavItem { id: "vpn", label: "VPN & Privacy", color: "#9CA3AF", kind: IconKind::Shield },
     NavItem { id: "general", label: "General", color: "#EAB308", kind: IconKind::Gear },
-    NavItem { id: "clipboard", label: "Clipboard", color: "#10B981", kind: IconKind::Document },
+    NavItem { id: "hosts", label: "Hosts File", color: "#10B981", kind: IconKind::Document },
 ];
 
 pub(crate) const GROUP_DISPLAY_POWER: [NavItem; 3] = [
