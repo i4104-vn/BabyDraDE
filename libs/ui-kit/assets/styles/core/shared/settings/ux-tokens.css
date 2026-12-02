@@ -1,0 +1,24 @@
+/* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+/* GTK @define-color bridge for the --ux-* tokens. Light values; the dark set lives in
+   core/themes/babydra-default/css/ux-tokens-dark.css. theme::engine emits one of the
+   two files before all rules, so tokens are always defined before use. */
+@define-color ux-page #F4F2EE;
+@define-color ux-surface #FFFFFF;
+@define-color ux-surface-2 #F5F3EF;
+@define-color ux-surface-3 #EAE7E1;
+@define-color ux-ink #16151B;
+@define-color ux-ink-2 #57535F;
+@define-color ux-ink-3 #8E8A97;
+@define-color ux-line rgba(22, 21, 27, 0.09);
+@define-color ux-line-2 rgba(22, 21, 27, 0.17);
+@define-color ux-accent #6A57F2;
+@define-color ux-accent-2 #2F8FE0;
+@define-color ux-accent-soft rgba(106, 87, 242, 0.12);
+@define-color ux-accent-ink #FFFFFF;
+@define-color ux-mint #119C72;
+@define-color ux-warn #D6731E;
+@define-color ux-danger #D93A55;
+@define-color ux-glass rgba(255, 255, 255, 0.58);
+@define-color ux-glass-line rgba(255, 255, 255, 0.85);
+@define-color ux-shadow rgba(40, 30, 80, 0.14);
+@define-color ux-shadow-strong rgba(40, 30, 80, 0.3);

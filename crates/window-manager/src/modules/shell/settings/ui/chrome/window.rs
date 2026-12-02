@@ -79,6 +79,9 @@ fn build_window(app: &gtk4::Application) {
     let info = SystemInfo::read();
     view.append(&sections::build_about(&info));
     view.append(&sections::build_hardware(&info));
+    view.append(&sections::build_sound_effects());
+    view.append(&sections::build_clipboard());
+    view.append(&sections::build_power());
     scroll.set_child(Some(&view));
     content.append(&scroll);
 

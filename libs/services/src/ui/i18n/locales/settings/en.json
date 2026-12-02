@@ -14,6 +14,8 @@
   "settings.power_title": "Power & Battery",
   "settings.power_desc": "Manage battery status, power options, and CPU performance profiles",
   "settings.power_battery_status": "Battery Status",
+  "settings.power_low_battery": "Battery is low · charge soon",
+  "settings.power_percent_of_total": "{}% of 100%",
   "settings.power_battery_details": "DETAILS",
   "settings.power_battery_health": "HEALTH",
   "settings.power_battery_tech": "TECHNOLOGY",
