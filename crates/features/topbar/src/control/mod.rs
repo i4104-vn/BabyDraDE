@@ -81,8 +81,14 @@ pub fn create_right_section(
     let cal_slot = Rc::new(RefCell::new(None));
     let tray = tray::TrayController::new(window);
     let status = status::create_status_icons(&app, cc_slot, cal_slot);
-    container.append(tray.widget());
-    container.append(&status.widget);
+    container.append(&ui_kit::components::wrap_with_spotlight(
+        tray.widget(),
+        16.0,
+    ));
+    container.append(&ui_kit::components::wrap_with_spotlight(
+        &status.widget,
+        16.0,
+    ));
     let _coordinator = layout::LayoutCoordinator::new(
         tray,
         container.clone(),
