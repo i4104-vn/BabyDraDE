@@ -257,6 +257,12 @@ pub(crate) fn build_surfaces(gpu: &mut GpuContext, data: &mut CalloopData) -> Ve
                 );
                 output.set_preferred(smithay_mode);
                 data.state.windows.space.map_output(&output, (0, 0));
+                if let Some(geo) = data.state.windows.space.output_geometry(&output) {
+                    data.state.input.pointer_location = smithay::utils::Point::from((
+                        geo.loc.x as f64 + geo.size.w as f64 / 2.0,
+                        geo.loc.y as f64 + geo.size.h as f64 / 2.0,
+                    ));
+                }
 
                 let planes = gpu.drm_device.planes(&crtc).ok();
                 if let Ok(drm_surface) =

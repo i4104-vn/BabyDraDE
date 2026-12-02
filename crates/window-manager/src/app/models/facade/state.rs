@@ -57,7 +57,7 @@ impl InputState {
             touch_gesture: TouchGestureBuffer::default(),
             pointer_location: Point::from((100.0, 100.0)),
             cursor_visible: false,
-            pointer_input_locked: true,
+            pointer_input_locked: false,
             forced_cursor: None,
             touch_transform: None,
         }
