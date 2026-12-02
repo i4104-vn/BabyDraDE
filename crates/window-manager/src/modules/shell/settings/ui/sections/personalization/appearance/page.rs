@@ -1,145 +1,17 @@
 use std::cell::Cell;
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use gtk4::prelude::*;
-use services::config::{load_lockscreen_config, save_lockscreen_config};
+use services::config::load_lockscreen_config;
 use services::i18n::trans;
 use services::ui::theme::{
     list_available_cursor_themes, list_available_icon_themes, read_active_cursor_theme,
 };
-use services::wallpaper::{get_default_wallpaper_bytes, get_wallpaper, get_wallpaper_dir, set_wallpaper};
+use services::wallpaper::get_wallpaper;
 
-const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "bmp"];
-
-fn is_image_file(path: &Path) -> bool {
-    path.is_file()
-        && path
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|ext| IMAGE_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str()))
-}
-
-fn list_static_wallpapers() -> Vec<PathBuf> {
-    let dir = get_wallpaper_dir();
-    let mut files = Vec::new();
-    if let Ok(entries) = fs::read_dir(&dir) {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if is_image_file(&path) {
-                files.push(path);
-            }
-        }
-    }
-    files.sort();
-    files
-}
-
-fn set_picture_from_path(pic: &gtk4::Picture, path: Option<&Path>) {
-    if let Some(p) = path.filter(|p| p.exists()) {
-        pic.set_file(Some(&gio::File::for_path(p)));
-        return;
-    }
-    let cursor = std::io::Cursor::new(get_default_wallpaper_bytes());
-    if let Ok(pixbuf) = gtk4::gdk_pixbuf::Pixbuf::from_read(cursor) {
-        let tex = gtk4::gdk::Texture::for_pixbuf(&pixbuf);
-        pic.set_paintable(Some(&tex));
-    }
-}
-
-fn set_avatar_from_path(pic: &gtk4::Picture, path: &str) {
-    let p = Path::new(path);
-    if !path.is_empty() && p.exists() {
-        pic.set_file(Some(&gio::File::for_path(p)));
-    } else {
-        let logo = ui_kit::get_logo_png(42);
-        if let Some(paintable) = logo.paintable() {
-            pic.set_paintable(Some(&paintable));
-        }
-    }
-}
-
-fn build_dropdown_field(label_key: &str, items: &[String], selected: Option<&str>) -> (gtk4::Box, gtk4::DropDown) {
-    let col = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
-    let lbl = gtk4::Label::new(Some(&trans(label_key)));
-    lbl.add_css_class("settings-field-title");
-    lbl.set_halign(gtk4::Align::Start);
-    col.append(&lbl);
-
-    let strs: Vec<&str> = items.iter().map(String::as_str).collect();
-    let model = gtk4::StringList::new(&strs);
-    let dropdown = gtk4::DropDown::new(Some(model), Option::<gtk4::Expression>::None);
-    dropdown.add_css_class("settings-dropdown");
-    dropdown.set_cursor_from_name(Some("pointer"));
-    if let Some(sel) = selected {
-        if let Some(pos) = items.iter().position(|item| item == sel) {
-            dropdown.set_selected(pos as u32);
-        }
-    }
-    col.append(&dropdown);
-    (col, dropdown)
-}
-
-fn build_cover_thumbnail(path: &Path, target_w: i32, target_h: i32) -> gtk4::Picture {
-    if let Ok(src) = gtk4::gdk_pixbuf::Pixbuf::from_file(path) {
-        let sw = src.width() as f64;
-        let sh = src.height() as f64;
-        if sw > 0.0 && sh > 0.0 {
-            let scale = (target_w as f64 / sw).max(target_h as f64 / sh);
-            let scaled_w = (sw * scale).round().max(target_w as f64) as i32;
-            let scaled_h = (sh * scale).round().max(target_h as f64) as i32;
-            if let Some(scaled) =
-                src.scale_simple(scaled_w, scaled_h, gtk4::gdk_pixbuf::InterpType::Bilinear)
-            {
-                let x = ((scaled_w - target_w) / 2).max(0);
-                let y = ((scaled_h - target_h) / 2).max(0);
-                let cropped = scaled.new_subpixbuf(x, y, target_w, target_h);
-                let tex = gtk4::gdk::Texture::for_pixbuf(&cropped);
-                return gtk4::Picture::for_paintable(&tex);
-            }
-        }
-    }
-    gtk4::Picture::for_file(&gio::File::for_path(path))
-}
-
-fn populate_static_grid(
-    flow: &gtk4::FlowBox,
-    preview_pic: &gtk4::Picture,
-    target_is_lock: &Rc<Cell<bool>>,
-) {
-    while let Some(child) = flow.first_child() {
-        flow.remove(&child);
-    }
-
-    for path in list_static_wallpapers() {
-        let btn = gtk4::Button::new();
-        btn.add_css_class("wallpaper-thumb-card");
-        btn.set_cursor_from_name(Some("pointer"));
-        btn.set_size_request(-1, 96);
-        btn.set_valign(gtk4::Align::Start);
-        btn.set_vexpand(false);
-        btn.set_overflow(gtk4::Overflow::Hidden);
-
-        let pic = build_cover_thumbnail(&path, 176, 100);
-        btn.set_child(Some(&pic));
-
-        let preview_c = preview_pic.clone();
-        let lock_flag = Rc::clone(target_is_lock);
-        btn.connect_clicked(move |_| {
-            if lock_flag.get() {
-                let mut cfg = load_lockscreen_config();
-                cfg.background = path.to_string_lossy().to_string();
-                let _ = save_lockscreen_config(&cfg);
-                set_picture_from_path(&preview_c, Some(&path));
-            } else if let Ok(applied) = set_wallpaper(&path) {
-                set_picture_from_path(&preview_c, Some(&applied));
-            }
-        });
-
-        flow.insert(&btn, -1);
-    }
-}
+use super::grid::{build_dropdown_field, populate_static_grid};
+use super::pictures::{set_avatar_from_path, set_picture_from_path};
 
 pub(crate) fn build_appearance() -> gtk4::Widget {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
@@ -371,86 +243,9 @@ pub(crate) fn build_appearance() -> gtk4::Widget {
         )));
     });
 
-    let preview_p = preview_pic.clone();
-    let flow_p = flow.clone();
-    let lock_p = Rc::clone(&target_is_lock);
-    pick_btn.connect_clicked(move |btn| {
-        let filter = gtk4::FileFilter::new();
-        filter.set_name(Some("Images (*.jpg, *.jpeg, *.png, *.webp)"));
-        for ext in IMAGE_EXTENSIONS {
-            filter.add_pattern(&format!("*.{ext}"));
-        }
-        let parent_win = btn.root().and_then(|r| r.downcast::<gtk4::Window>().ok());
-        #[allow(deprecated)]
-        let dialog = gtk4::FileChooserNative::new(
-            Some(&trans("settings.pick_wallpaper")),
-            parent_win.as_ref(),
-            gtk4::FileChooserAction::Open,
-            Some("Select"),
-            Some("Cancel"),
-        );
-        #[allow(deprecated)]
-        dialog.add_filter(&filter);
+    super::pickers::connect_pick_button(&pick_btn, &preview_pic, &flow, &target_is_lock);
 
-        let preview_in = preview_p.clone();
-        let flow_in = flow_p.clone();
-        let lock_in = Rc::clone(&lock_p);
-        #[allow(deprecated)]
-        dialog.connect_response(move |dlg, resp| {
-            if resp == gtk4::ResponseType::Accept {
-                if let Some(path) = dlg.file().and_then(|f| f.path()) {
-                    if lock_in.get() {
-                        let mut cfg = load_lockscreen_config();
-                        cfg.background = path.to_string_lossy().to_string();
-                        let _ = save_lockscreen_config(&cfg);
-                        set_picture_from_path(&preview_in, Some(&path));
-                    } else if let Ok(applied) = set_wallpaper(&path) {
-                        set_picture_from_path(&preview_in, Some(&applied));
-                        populate_static_grid(&flow_in, &preview_in, &lock_in);
-                    }
-                }
-            }
-            dlg.destroy();
-        });
-        #[allow(deprecated)]
-        dialog.show();
-    });
-
-    let avatar_pic_c = avatar_pic.clone();
-    avatar_btn.connect_clicked(move |btn| {
-        let filter = gtk4::FileFilter::new();
-        filter.set_name(Some("Images (*.jpg, *.jpeg, *.png, *.webp)"));
-        for ext in IMAGE_EXTENSIONS {
-            filter.add_pattern(&format!("*.{ext}"));
-        }
-        let parent_win = btn.root().and_then(|r| r.downcast::<gtk4::Window>().ok());
-        #[allow(deprecated)]
-        let dialog = gtk4::FileChooserNative::new(
-            Some("Select Avatar"),
-            parent_win.as_ref(),
-            gtk4::FileChooserAction::Open,
-            Some("Select"),
-            Some("Cancel"),
-        );
-        #[allow(deprecated)]
-        dialog.add_filter(&filter);
-
-        let avatar_in = avatar_pic_c.clone();
-        #[allow(deprecated)]
-        dialog.connect_response(move |dlg, resp| {
-            if resp == gtk4::ResponseType::Accept {
-                if let Some(path) = dlg.file().and_then(|f| f.path()) {
-                    let mut cfg = load_lockscreen_config();
-                    cfg.avatar = path.to_string_lossy().to_string();
-                    let _ = save_lockscreen_config(&cfg);
-                    set_avatar_from_path(&avatar_in, &cfg.avatar);
-                }
-            }
-            dlg.destroy();
-        });
-        #[allow(deprecated)]
-        dialog.show();
-    });
+    super::pickers::connect_avatar_button(&avatar_btn, &avatar_pic);
 
     main_box.upcast()
 }
