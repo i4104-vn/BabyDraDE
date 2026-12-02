@@ -1,242 +1,405 @@
-// Lucian UX/UI Prompt #299 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#299
+use std::cell::RefCell;
+use std::fs;
+use std::rc::Rc;
+
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::{BatteryInfo, BatteryReader, BatteryStatus};
 
-/// Inverted from the original "usage >= 80%" warning: low remaining capacity warns.
-const WARN_CAPACITY: u8 = 20;
-/// Critical remaining capacity (the element's "at the limit" state).
-const MAX_CAPACITY: u8 = 10;
-
-fn text_label(text: &str, css_class: &str) -> gtk4::Label {
-    let label = gtk4::Label::new(Some(text));
-    label.add_css_class(css_class);
-    label.set_xalign(0.0);
-    label
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Profile {
+    PowerSaver,
+    Balanced,
+    HighPerformance,
 }
 
-fn spec_row(key: &str, value: &str) -> gtk4::Box {
-    let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    row.add_css_class("u299-rw");
-    row.add_css_class("u299-spec");
-
-    row.append(&text_label(&trans(key), "u299-sp-k"));
-
-    let value_label = text_label(value, "u299-sp-v");
-    value_label.set_hexpand(true);
-    value_label.set_xalign(1.0);
-    row.append(&value_label);
-
-    row
+impl Profile {
+    fn label(self) -> String {
+        match self {
+            Self::PowerSaver => trans("settings.power_saver"),
+            Self::Balanced => trans("settings.power_balanced"),
+            Self::HighPerformance => trans("settings.power_high"),
+        }
+    }
 }
 
-fn header(info: Option<&BatteryInfo>) -> gtk4::Box {
-    let header = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    header.add_css_class("u299-hd");
+fn get_cpu_frequency() -> Option<(f64, String)> {
+    let mut max_freq = 0.0;
+    if let Ok(entries) = fs::read_dir("/sys/devices/system/cpu") {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                if name.starts_with("cpu") && name[3..].chars().all(|c| c.is_ascii_digit()) {
+                    let freq_path = path.join("cpufreq/scaling_cur_freq");
+                    if let Ok(content) = fs::read_to_string(&freq_path) {
+                        if let Ok(khz) = content.trim().parse::<f64>() {
+                            let ghz = khz / 1_000_000.0;
+                            if ghz > max_freq {
+                                max_freq = ghz;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if max_freq > 0.0 {
+        Some((max_freq, format!("{max_freq:.2} GHz")))
+    } else {
+        None
+    }
+}
 
-    let titles = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
-    titles.add_css_class("u299-hdt");
-    titles.set_hexpand(true);
-    titles.append(&text_label(
-        &trans("settings.power_battery_status"),
-        "u299-title",
-    ));
-
-    let subline = match info {
-        Some(battery) => format!("{} · {}", battery.name, battery.status),
-        None => trans("settings.power_direct_ac"),
+fn build_battery_graphic(percentage: u8, charging_or_ac: bool) -> gtk4::Image {
+    let pct = percentage.min(100);
+    let fill_width = ((74.0 * f64::from(pct)) / 100.0).max(4.0);
+    let fill_color = if charging_or_ac || pct > 20 {
+        "#22C55E"
+    } else {
+        "#EF4444"
     };
-    titles.append(&text_label(&subline, "u299-sub"));
-    header.append(&titles);
+    let bolt = if charging_or_ac {
+        r##"<path d="M46 15L39 27h6l-2 10 8-12h-6l1-10z" fill="#FFFFFF"/>"##
+    } else {
+        ""
+    };
+    let svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="96" height="52" viewBox="0 0 96 52">
+  <rect x="4" y="6" width="82" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-width="2.5"/>
+  <rect x="8" y="10" width="{fill_width:.1}" height="32" rx="5" fill="{fill_color}"/>
+  <rect x="88" y="18" width="4" height="16" rx="2" fill="#E5E7EB"/>
+  {bolt}
+</svg>"##
+    );
+    ui_kit::icons::get_icon_from_svg(&svg, 96)
+}
 
-    if let Some(battery) = info {
-        let pill = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-        pill.add_css_class("u299-pill");
-        let state_class = match battery.status {
-            BatteryStatus::Charging => "is-charging",
-            BatteryStatus::Discharging => "is-discharging",
-            BatteryStatus::Full => "is-full",
-            BatteryStatus::NotCharging | BatteryStatus::Unknown => "is-idle",
+fn spec_row(grid: &gtk4::Grid, row: i32, key: &str, value: &str) -> gtk4::Label {
+    let key_lbl = gtk4::Label::new(Some(key));
+    key_lbl.add_css_class("spec-label");
+    key_lbl.set_halign(gtk4::Align::Start);
+
+    let val_lbl = gtk4::Label::new(Some(value));
+    val_lbl.add_css_class("settings-row-title");
+    val_lbl.set_halign(gtk4::Align::End);
+    val_lbl.set_hexpand(true);
+
+    grid.attach(&key_lbl, 0, row, 1, 1);
+    grid.attach(&val_lbl, 1, row, 1, 1);
+    val_lbl
+}
+
+fn build_battery_card(info: Option<&BatteryInfo>, active_profile: Profile) -> (gtk4::Box, gtk4::Label) {
+    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+    card.add_css_class("glass-panel");
+    card.set_hexpand(true);
+
+    let split_grid = gtk4::Grid::new();
+    split_grid.set_column_spacing(24);
+    split_grid.set_column_homogeneous(true);
+
+    let left_box = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
+    left_box.set_valign(gtk4::Align::Start);
+
+    let title_lbl = gtk4::Label::new(Some(&trans("settings.power_battery_status")));
+    title_lbl.add_css_class("settings-section-title");
+    title_lbl.set_halign(gtk4::Align::Start);
+    left_box.append(&title_lbl);
+
+    let left_h_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
+    left_h_box.set_valign(gtk4::Align::Center);
+
+    let (pct, charging_or_ac) = match info {
+        Some(bat) => (bat.capacity, bat.is_charging),
+        None => (100, true),
+    };
+    let graphic = build_battery_graphic(pct, charging_or_ac);
+    graphic.set_size_request(96, 52);
+
+    let left_text_box = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+    left_text_box.set_valign(gtk4::Align::Center);
+
+    if let Some(bat) = info {
+        let pct_lbl = gtk4::Label::new(Some(&format!("{}%", bat.capacity)));
+        pct_lbl.add_css_class("hero-hostname");
+        pct_lbl.set_halign(gtk4::Align::Start);
+
+        let status_lbl = gtk4::Label::new(Some(&bat.status.to_string()));
+        status_lbl.add_css_class("settings-row-title");
+        status_lbl.set_halign(gtk4::Align::Start);
+
+        left_text_box.append(&pct_lbl);
+        left_text_box.append(&status_lbl);
+    } else {
+        let hero_lbl = gtk4::Label::new(Some(&trans("settings.power_direct_ac")));
+        hero_lbl.add_css_class("settings-row-title");
+        hero_lbl.set_halign(gtk4::Align::Start);
+
+        let sub_lbl = gtk4::Label::new(Some(&trans("settings.power_ac_connected_sub")));
+        sub_lbl.add_css_class("settings-row-desc");
+        sub_lbl.set_halign(gtk4::Align::Start);
+
+        left_text_box.append(&hero_lbl);
+        left_text_box.append(&sub_lbl);
+    }
+
+    left_h_box.append(&graphic);
+    left_h_box.append(&left_text_box);
+    left_box.append(&left_h_box);
+
+    let right_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+    right_box.set_valign(gtk4::Align::Start);
+
+    let badge_text = match info {
+        Some(bat) => bat.status.to_string(),
+        None => trans("settings.power_ac_badge"),
+    };
+    let status_badge = gtk4::Label::new(Some(&badge_text));
+    status_badge.set_halign(gtk4::Align::End);
+    let is_green = info.is_none_or(|bat| {
+        matches!(bat.status, BatteryStatus::Charging | BatteryStatus::Full)
+    });
+    if is_green {
+        status_badge.add_css_class("battery-badge-charging");
+    } else {
+        status_badge.add_css_class("battery-badge-discharging");
+    }
+    right_box.append(&status_badge);
+
+    let specs = gtk4::Grid::new();
+    specs.set_column_spacing(16);
+    specs.set_row_spacing(6);
+
+    let active_profile_val = spec_row(
+        &specs,
+        0,
+        &trans("settings.power_active_profile"),
+        &active_profile.label(),
+    );
+    if let Some(bat) = info {
+        spec_row(&specs, 1, &trans("settings.power_power_source"), &bat.name);
+        let energy_str = match (bat.energy_now_wh, bat.energy_full_wh) {
+            (Some(now), Some(full)) => format!("{now:.1} / {full:.1} Wh"),
+            _ => format!("{}%", bat.capacity),
         };
-        pill.add_css_class(state_class);
-
-        let dot = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-        dot.add_css_class("u299-dot");
-        dot.set_width_request(8);
-        dot.set_height_request(8);
-        pill.append(&dot);
-
-        pill.append(&text_label(&battery.status.to_string(), "u299-pill-tx"));
-        header.append(&pill);
+        spec_row(&specs, 2, &trans("settings.power_capacity"), &energy_str);
+        let draw_str = bat
+            .power_watts
+            .map(|w| format!("{w:.1} W"))
+            .unwrap_or_else(|| "—".to_string());
+        spec_row(&specs, 3, &trans("settings.power_energy_rate"), &draw_str);
+    } else {
+        spec_row(&specs, 1, &trans("settings.power_power_source"), "AC Power Adapter");
+        spec_row(
+            &specs,
+            2,
+            &trans("settings.power_system_type"),
+            &trans("settings.power_desktop_mains"),
+        );
+        spec_row(&specs, 3, &trans("settings.power_battery_health"), "N/A (Direct AC)");
+        spec_row(&specs, 4, &trans("settings.power_battery_tech"), "Direct Mains");
     }
 
-    header
+    right_box.append(&specs);
+
+    split_grid.attach(&left_box, 0, 0, 1, 1);
+    split_grid.attach(&right_box, 1, 0, 1, 1);
+    card.append(&split_grid);
+
+    (card, active_profile_val)
 }
 
-fn meter_row(info: &BatteryInfo) -> gtk4::Box {
-    let row = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    row.add_css_class("u299-rw");
-    row.add_css_class("u299-meter");
+fn build_saver_section() -> gtk4::Box {
+    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
+    section.add_css_class("glass-panel");
+    section.set_hexpand(true);
 
-    let top = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    top.add_css_class("u299-tp");
-    top.append(&text_label(&trans("settings.power_capacity"), "u299-nm"));
-    let percent = text_label(&format!("{}%", info.capacity), "u299-val");
-    percent.set_xalign(1.0);
-    top.append(&percent);
-    row.append(&top);
+    let title = gtk4::Label::new(Some(&trans("settings.power_auto_saver_title")));
+    title.add_css_class("settings-section-title");
+    title.set_halign(gtk4::Align::Start);
 
-    let track = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    track.add_css_class("u299-tr");
-    track.set_height_request(10);
-    track.set_valign(gtk4::Align::Center);
+    let desc = gtk4::Label::new(Some(&trans("settings.power_auto_saver_desc")));
+    desc.add_css_class("settings-row-desc");
+    desc.set_halign(gtk4::Align::Start);
 
-    let fill = gtk4::ProgressBar::new();
-    fill.add_css_class("u299-fl");
-    if info.capacity <= MAX_CAPACITY {
-        fill.add_css_class("is-max");
-    } else if info.capacity <= WARN_CAPACITY {
-        fill.add_css_class("is-hi");
+    let slider = gtk4::Scale::with_range(gtk4::Orientation::Horizontal, 10.0, 90.0, 10.0);
+    slider.set_value(30.0);
+    slider.set_round_digits(0);
+    slider.set_draw_value(false);
+    slider.set_hexpand(true);
+    for pct in (10..=90).step_by(10) {
+        slider.add_mark(f64::from(pct), gtk4::PositionType::Bottom, Some(&format!("{pct}%")));
     }
-    fill.set_hexpand(true);
-    fill.set_fraction(f64::from(info.capacity) / 100.0);
-    track.append(&fill);
 
-    // GTK has no absolute positioning: overlays approximate the element's stacked bar pieces.
-    let host = gtk4::Overlay::new();
-    host.add_css_class("u299-tr-host");
-    host.set_child(Some(&track));
-
-    let marker = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    marker.add_css_class("u299-lm");
-    marker.set_width_request(2);
-    marker.set_height_request(16);
-    marker.set_halign(gtk4::Align::End);
-    marker.set_valign(gtk4::Align::Center);
-    host.add_overlay(&marker);
-
-    // Fixed right alignment replaces the element's dynamic `left: X%` tooltip.
-    let percent_text =
-        trans("settings.power_percent_of_total").replace("{}", &info.capacity.to_string());
-    let tooltip = text_label(&percent_text, "u299-tt");
-    tooltip.set_halign(gtk4::Align::End);
-    tooltip.set_valign(gtk4::Align::Center);
-    tooltip.set_can_target(false);
-    host.add_overlay(&tooltip);
-
-    row.append(&host);
-    row
+    section.append(&title);
+    section.append(&desc);
+    section.append(&slider);
+    section
 }
 
-fn warning_strip() -> gtk4::Box {
-    let strip = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    strip.add_css_class("u299-wn");
+fn create_profile_button(title_key: &str, subtitle_key: &str, icon_name: &str) -> gtk4::Button {
+    let btn = gtk4::Button::new();
+    btn.add_css_class("perf-profile-row-btn");
+    btn.set_cursor_from_name(Some("pointer"));
 
-    let badge = gtk4::Label::new(Some("!"));
-    badge.add_css_class("u299-badge");
-    badge.set_xalign(0.5);
-    badge.set_yalign(0.5);
-    badge.set_width_request(16);
-    badge.set_height_request(16);
-    strip.append(&badge);
+    let col_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+    col_box.set_valign(gtk4::Align::Center);
+    col_box.set_halign(gtk4::Align::Center);
 
-    let message = text_label(&trans("settings.power_low_battery"), "u299-wt");
-    message.set_wrap(true);
-    strip.append(&message);
+    let icon_badge = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    icon_badge.add_css_class("settings-icon-badge");
+    icon_badge.set_halign(gtk4::Align::Center);
+    icon_badge.set_margin_bottom(2);
+    icon_badge.append(&ui_kit::get_icon(icon_name, 20));
 
-    strip
+    let t_lbl = gtk4::Label::new(Some(&trans(title_key)));
+    t_lbl.add_css_class("settings-row-title");
+    t_lbl.set_halign(gtk4::Align::Center);
+    t_lbl.set_justify(gtk4::Justification::Center);
+
+    let s_lbl = gtk4::Label::new(Some(&trans(subtitle_key)));
+    s_lbl.add_css_class("settings-row-desc");
+    s_lbl.set_halign(gtk4::Align::Center);
+    s_lbl.set_justify(gtk4::Justification::Center);
+    s_lbl.set_wrap(true);
+    s_lbl.set_lines(2);
+    s_lbl.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+
+    col_box.append(&icon_badge);
+    col_box.append(&t_lbl);
+    col_box.append(&s_lbl);
+
+    btn.set_child(Some(&col_box));
+    btn
+}
+
+fn build_cpu_badge() -> Option<gtk4::Label> {
+    let (ghz, freq) = get_cpu_frequency()?;
+    let cpu_freq_lbl = gtk4::Label::new(Some(&freq));
+    cpu_freq_lbl.set_valign(gtk4::Align::Center);
+
+    let provider = gtk4::CssProvider::new();
+    if let Some(display) = gtk4::gdk::Display::default() {
+        gtk4::style_context_add_provider_for_display(
+            &display,
+            &provider,
+            gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+
+    let update_color = |ghz: f64, prov: &gtk4::CssProvider| {
+        let (r, g, b) = if ghz < 2.0 {
+            (46, 194, 126)
+        } else if ghz < 3.5 {
+            (255, 152, 0)
+        } else {
+            (244, 67, 54)
+        };
+        let css = format!(
+            ".cpu-badge {{ background-color: rgba({r}, {g}, {b}, 0.18); border: 1px solid rgba({r}, {g}, {b}, 0.35); color: rgb({r}, {g}, {b}); border-radius: 9999px; padding: 3px 10px; font-size: 9px; font-weight: 600; }}"
+        );
+        prov.load_from_data(&css);
+    };
+    cpu_freq_lbl.add_css_class("cpu-badge");
+    update_color(ghz, &provider);
+
+    let lbl_c = cpu_freq_lbl.clone();
+    glib::timeout_add_local(std::time::Duration::from_secs(5), move || {
+        if lbl_c.parent().is_none() {
+            return glib::ControlFlow::Break;
+        }
+        if !lbl_c.is_mapped() {
+            return glib::ControlFlow::Continue;
+        }
+        if let Some((new_ghz, new_freq)) = get_cpu_frequency() {
+            lbl_c.set_text(&new_freq);
+            update_color(new_ghz, &provider);
+        }
+        glib::ControlFlow::Continue
+    });
+
+    Some(cpu_freq_lbl)
+}
+
+fn build_performance_section(active_profile_val: gtk4::Label) -> gtk4::Box {
+    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+    section.add_css_class("glass-panel");
+    section.set_hexpand(true);
+
+    let header = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    let title = gtk4::Label::new(Some(&trans("settings.power_perf_profile")));
+    title.add_css_class("settings-section-title");
+    title.set_halign(gtk4::Align::Start);
+    title.set_hexpand(true);
+    header.append(&title);
+
+    if let Some(badge) = build_cpu_badge() {
+        header.append(&badge);
+    }
+
+    let desc = gtk4::Label::new(Some(&trans("settings.power_perf_desc")));
+    desc.add_css_class("settings-row-desc");
+    desc.set_halign(gtk4::Align::Start);
+
+    let options_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+    options_box.set_homogeneous(true);
+    options_box.set_margin_top(4);
+
+    let saver_btn = create_profile_button("settings.power_saver", "settings.power_saver_desc", "refresh");
+    let balanced_btn = create_profile_button("settings.power_balanced", "settings.power_balanced_desc", "settings");
+    let high_btn = create_profile_button("settings.power_high", "settings.power_high_desc", "settings");
+
+    high_btn.add_css_class("active");
+
+    let buttons: Rc<RefCell<Vec<(Profile, gtk4::Button)>>> = Rc::new(RefCell::new(vec![
+        (Profile::PowerSaver, saver_btn.clone()),
+        (Profile::Balanced, balanced_btn.clone()),
+        (Profile::HighPerformance, high_btn.clone()),
+    ]));
+
+    for (prof, btn) in buttons.borrow().iter() {
+        let prof = *prof;
+        let buttons_c = Rc::clone(&buttons);
+        let active_val_c = active_profile_val.clone();
+        btn.connect_clicked(move |_| {
+            for (p, b) in buttons_c.borrow().iter() {
+                if *p == prof {
+                    b.add_css_class("active");
+                } else {
+                    b.remove_css_class("active");
+                }
+            }
+            active_val_c.set_text(&prof.label());
+        });
+    }
+
+    options_box.append(&saver_btn);
+    options_box.append(&balanced_btn);
+    options_box.append(&high_btn);
+
+    section.append(&header);
+    section.append(&desc);
+    section.append(&options_box);
+    section
 }
 
 pub(crate) fn build_power() -> gtk4::Widget {
-    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    card.add_css_class("u299");
-    card.set_width_request(340);
-    card.set_height_request(340);
-    card.set_halign(gtk4::Align::Center);
-    card.set_valign(gtk4::Align::Start);
+    let container = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    container.set_hexpand(true);
 
-    let animations_enabled =
-        gtk4::Settings::default().is_none_or(|settings| settings.is_gtk_enable_animations());
-    if !animations_enabled {
-        card.add_css_class("no-motion");
-    }
+    let title_lbl = gtk4::Label::new(Some(&trans("settings.power_title")));
+    title_lbl.add_css_class("settings-page-title");
+    title_lbl.set_halign(gtk4::Align::Start);
+    title_lbl.set_margin_bottom(4);
+    container.append(&title_lbl);
 
-    let mut reader = BatteryReader::new();
-    let battery = reader.read();
+    let battery_info = BatteryReader::new().read();
+    let (battery_card, active_profile_val) =
+        build_battery_card(battery_info.as_ref(), Profile::HighPerformance);
 
-    let is_warn = battery
-        .as_ref()
-        .is_some_and(|info| info.capacity <= WARN_CAPACITY);
-    if is_warn {
-        card.add_css_class("is-warn");
-    }
-    if battery
-        .as_ref()
-        .is_some_and(|info| info.capacity <= MAX_CAPACITY)
-    {
-        card.add_css_class("is-max");
-    }
+    container.append(&battery_card);
+    container.append(&build_saver_section());
+    container.append(&build_performance_section(active_profile_val));
 
-    let stack = gtk4::Overlay::new();
-    stack.add_css_class("u299-stack");
-
-    let base = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    base.add_css_class("u299-base");
-    base.set_margin_start(20);
-    base.set_margin_end(20);
-    base.set_margin_top(22);
-    base.set_margin_bottom(20);
-    base.append(&header(battery.as_ref()));
-
-    let list = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    list.add_css_class("u299-ls");
-    list.set_margin_top(22);
-
-    match battery.as_ref() {
-        Some(info) => {
-            list.append(&meter_row(info));
-            list.append(&spec_row("settings.power_power_source", &info.name));
-
-            let draw = info
-                .power_watts
-                .map_or_else(|| "—".to_string(), |watts| format!("{watts:.1} W"));
-            list.append(&spec_row("settings.power_energy_rate", &draw));
-
-            let energy = match (info.energy_now_wh, info.energy_full_wh) {
-                (Some(now), Some(full)) => format!("{now:.1} / {full:.1} Wh"),
-                _ => "—".to_string(),
-            };
-            list.append(&spec_row("settings.power_battery_health", &energy));
-        }
-        None => {
-            let ac_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-            ac_row.add_css_class("u299-ac-row");
-            let icon = ui_kit::get_icon("power", 14);
-            icon.set_valign(gtk4::Align::Center);
-            ac_row.append(&icon);
-            let message = text_label(&trans("settings.power_direct_ac"), "u299-ac");
-            message.set_wrap(true);
-            ac_row.append(&message);
-            list.append(&ac_row);
-            list.append(&text_label(
-                &trans("settings.power_ac_connected"),
-                "u299-ac-sub",
-            ));
-        }
-    }
-
-    base.append(&list);
-    stack.set_child(Some(&base));
-
-    let strip = warning_strip();
-    strip.set_halign(gtk4::Align::Fill);
-    strip.set_valign(gtk4::Align::Start);
-    strip.set_margin_start(10);
-    strip.set_margin_end(10);
-    strip.set_margin_top(10);
-    strip.set_sensitive(is_warn);
-    stack.add_overlay(&strip);
-
-    card.append(&stack);
-    card.upcast()
+    container.upcast()
 }
