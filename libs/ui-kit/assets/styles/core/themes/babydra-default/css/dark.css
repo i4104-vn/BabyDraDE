@@ -1,3 +1,4 @@
+
 popover>contents {
     background-color: rgb(14, 14, 18);
     opacity: 1.0;
@@ -1666,8 +1667,8 @@ scale.video-volume-scale {
     margin: 0;
 }
 
-scale.video-timeline-scale>trough,
-scale.video-volume-scale>trough,
+scale.video-timeline-scale > trough,
+scale.video-volume-scale > trough,
 scale.video-timeline-scale trough,
 scale.video-volume-scale trough {
     min-height: 4px;
@@ -1679,8 +1680,8 @@ scale.video-volume-scale trough {
     padding: 0;
 }
 
-scale.video-timeline-scale>trough>highlight,
-scale.video-volume-scale>trough>highlight,
+scale.video-timeline-scale > trough > highlight,
+scale.video-volume-scale > trough > highlight,
 scale.video-timeline-scale trough highlight,
 scale.video-volume-scale trough highlight,
 scale.video-timeline-scale highlight,
@@ -1695,7 +1696,7 @@ scale.video-volume-scale highlight {
     padding: 0;
 }
 
-scale.video-timeline-scale>trough>slider,
+scale.video-timeline-scale > trough > slider,
 scale.video-timeline-scale slider {
     min-width: 12px;
     min-height: 12px;
@@ -1708,7 +1709,7 @@ scale.video-timeline-scale slider {
     padding: 0;
 }
 
-scale.video-volume-scale>trough>slider,
+scale.video-volume-scale > trough > slider,
 scale.video-volume-scale slider {
     min-width: 10px;
     min-height: 10px;
@@ -1739,7 +1740,7 @@ button.video-speed-btn:hover {
     color: #ffffff;
 }
 
-popover.video-speed-popover>contents {
+popover.video-speed-popover > contents {
     background-color: rgba(18, 18, 24, 0.98);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-top: 1px solid rgba(255, 255, 255, 0.28);
@@ -2684,7 +2685,7 @@ switch:checked {
 }
 
 switch slider,
-switch>slider {
+switch > slider {
     background-color: #FFFFFF;
     background-image: none;
     border-radius: 9999px;
@@ -2695,7 +2696,7 @@ switch>slider {
 }
 
 switch:checked slider,
-switch:checked>slider {
+switch:checked > slider {
     background-color: #FFFFFF;
     background-image: none;
 }
