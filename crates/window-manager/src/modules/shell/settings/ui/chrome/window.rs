@@ -1,6 +1,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION};
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 
@@ -10,21 +11,20 @@ use crate::modules::shell::settings::ui::sections;
 
 const PANEL_WIDTH: i32 = 480;
 const PANEL_MARGIN: i32 = 12;
-const OPEN_DURATION_US: i64 = 220_000;
-const CLOSE_DURATION_US: i64 = 180_000;
+const OFFSCREEN_MARGIN: i32 = -(PANEL_WIDTH + PANEL_MARGIN);
 
-struct SlideAnim {
-    from: f64,
-    to: f64,
-    start_us: Option<i64>,
-    duration_us: i64,
-    closing: bool,
+/// Presence-driven state, mirroring the Alt-Tab switcher's `presence` tween:
+/// `EaseOutCubic` on entry and `EaseInOutCubic` on exit, sampled once per frame.
+struct PanelAnimation {
+    presence: Tween,
     active: bool,
+    closing: bool,
 }
 
-fn ease_out_cubic(t: f64) -> f64 {
-    let inv = 1.0 - t.clamp(0.0, 1.0);
-    1.0 - inv * inv * inv
+fn margin_for_presence(presence: f64) -> i32 {
+    let presence = presence.clamp(0.0, 1.0);
+    let distance = (PANEL_MARGIN - OFFSCREEN_MARGIN) as f64;
+    (OFFSCREEN_MARGIN as f64 + distance * presence).round() as i32
 }
 
 pub(crate) fn open() {
@@ -54,8 +54,6 @@ fn build_window(app: &gtk4::Application) {
     window.set_exclusive_zone(0);
     window.set_keyboard_mode(KeyboardMode::OnDemand);
 
-    let offscreen_margin = -(PANEL_WIDTH + PANEL_MARGIN);
-
     let panel = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     panel.add_css_class("settings-window");
     panel.add_css_class("settings-panel-surface");
@@ -64,7 +62,8 @@ fn build_window(app: &gtk4::Application) {
     panel.set_vexpand(true);
     panel.set_margin_top(6);
     panel.set_margin_bottom(PANEL_MARGIN);
-    panel.set_margin_end(offscreen_margin);
+    panel.set_margin_end(OFFSCREEN_MARGIN);
+    panel.set_opacity(0.0);
 
     let content = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     content.set_hexpand(true);
@@ -83,13 +82,10 @@ fn build_window(app: &gtk4::Application) {
     panel.append(&sidebar::build_sidebar(sidebar::DEFAULT_TAB, on_select));
     panel.append(&content);
 
-    let anim = Rc::new(RefCell::new(SlideAnim {
-        from: offscreen_margin as f64,
-        to: PANEL_MARGIN as f64,
-        start_us: None,
-        duration_us: OPEN_DURATION_US,
-        closing: false,
+    let anim = Rc::new(RefCell::new(PanelAnimation {
+        presence: Tween::settled(0.0),
         active: true,
+        closing: false,
     }));
 
     let start_tick = {
@@ -99,35 +95,30 @@ fn build_window(app: &gtk4::Application) {
         move || {
             let anim = Rc::clone(&anim);
             let app = app.clone();
-            panel.add_tick_callback(move |widget, frame_clock| {
+            panel.add_tick_callback(move |widget, _frame_clock| {
                 let mut state = anim.borrow_mut();
                 if !state.active {
                     return glib::ControlFlow::Break;
                 }
-                let now = frame_clock.frame_time();
-                let start = *state.start_us.get_or_insert(now);
-                let elapsed = (now - start).max(0);
-                let progress = (elapsed as f64 / state.duration_us as f64).min(1.0);
-                let eased = ease_out_cubic(progress);
-                let margin = (state.from + (state.to - state.from) * eased).round() as i32;
-                widget.set_margin_end(margin);
+                let presence = state.presence.value().clamp(0.0, 1.0);
+                widget.set_opacity(presence);
+                widget.set_margin_end(margin_for_presence(presence));
 
-                if progress >= 1.0 {
-                    state.active = false;
-                    let should_quit = state.closing;
-                    drop(state);
-                    if should_quit {
-                        app.quit();
-                    }
-                    return glib::ControlFlow::Break;
+                if state.presence.is_animating() {
+                    return glib::ControlFlow::Continue;
                 }
-                glib::ControlFlow::Continue
+                state.active = false;
+                let should_quit = state.closing;
+                drop(state);
+                if should_quit {
+                    app.quit();
+                }
+                glib::ControlFlow::Break
             });
         }
     };
 
     let trigger_close: Rc<dyn Fn()> = {
-        let panel = panel.clone();
         let anim = Rc::clone(&anim);
         let start_tick = start_tick.clone();
         Rc::new(move || {
@@ -136,10 +127,9 @@ fn build_window(app: &gtk4::Application) {
                 return;
             }
             let was_active = state.active;
-            state.from = panel.margin_end() as f64;
-            state.to = offscreen_margin as f64;
-            state.start_us = None;
-            state.duration_us = CLOSE_DURATION_US;
+            state
+                .presence
+                .retarget(0.0, SWITCHER_PREVIEW_DURATION, Easing::EaseInOutCubic);
             state.closing = true;
             state.active = true;
             drop(state);
@@ -193,6 +183,9 @@ fn build_window(app: &gtk4::Application) {
         glib::Propagation::Stop
     });
 
+    anim.borrow_mut()
+        .presence
+        .retarget(1.0, SWITCHER_PREVIEW_DURATION, Easing::EaseOutCubic);
     window.set_child(Some(&panel));
     window.present();
     start_tick();
@@ -217,6 +210,9 @@ fn build_stack() -> gtk4::Stack {
     let vpn_page = wrap_scroll_page(&[sections::build_vpn()]);
     stack.add_named(&vpn_page, Some("vpn"));
 
+    let bluetooth_page = wrap_scroll_page(&[sections::build_bluetooth()]);
+    stack.add_named(&bluetooth_page, Some("bluetooth"));
+
     let certificates_page = wrap_scroll_page(&[sections::build_certificates()]);
     stack.add_named(&certificates_page, Some("certificates"));
 
@@ -235,38 +231,24 @@ fn build_stack() -> gtk4::Stack {
     let appearance_page = wrap_scroll_page(&[sections::build_appearance()]);
     stack.add_named(&appearance_page, Some("appearance"));
 
+    let display_page = wrap_scroll_page(&[sections::build_display()]);
+    stack.add_named(&display_page, Some("display"));
+
     let general_page = wrap_scroll_page(&[
         sections::build_clipboard(),
         sections::build_sound_effects(),
     ]);
     stack.add_named(&general_page, Some("general"));
 
-    const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[
-        (
-            "bluetooth",
-            "settings",
-            "Bluetooth",
-            "Bluetooth devices and pairing controls will appear here.",
-        ),
-        (
-            "display",
-            "display",
-            "Display",
-            "Monitor resolution, refresh rate, and scaling controls will appear here.",
-        ),
-        (
-            "apps",
-            "view-grid",
-            "Installed Apps",
-            "Default applications and installed packages will appear here.",
-        ),
-        (
-            "keybinds",
-            "settings",
-            "Keybinds",
-            "Keyboard shortcuts and compositor bindings will appear here.",
-        ),
-    ];
+    let apps_page = wrap_scroll_page(&[sections::build_apps()]);
+    stack.add_named(&apps_page, Some("apps"));
+
+    const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[(
+        "keybinds",
+        "settings",
+        "Keybinds",
+        "Keyboard shortcuts and compositor bindings will appear here.",
+    )];
 
     for &(id, icon, title, subtitle) in PLACEHOLDERS {
         let page = wrap_scroll_page(&[build_placeholder_page(icon, title, subtitle)]);
@@ -326,4 +308,25 @@ fn build_placeholder_page(icon: &str, title: &str, subtitle: &str) -> gtk4::Widg
     section.append(&card);
 
     section.upcast()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn presence_maps_to_full_slide_range() {
+        assert_eq!(margin_for_presence(0.0), OFFSCREEN_MARGIN);
+        assert_eq!(margin_for_presence(1.0), PANEL_MARGIN);
+    }
+
+    #[test]
+    fn presence_slide_is_monotonic() {
+        let mut previous = i32::MIN;
+        for step in 0..=10 {
+            let margin = margin_for_presence(step as f64 / 10.0);
+            assert!(margin >= previous, "margin went backwards at step {step}");
+            previous = margin;
+        }
+    }
 }
