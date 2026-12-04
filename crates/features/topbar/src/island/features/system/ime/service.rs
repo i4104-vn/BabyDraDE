@@ -1,7 +1,5 @@
 use services::protocol::Event;
 
-pub const SWITCH_METHOD: &str = "Switch Method";
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImeSnapshot {
     language: String,
@@ -29,7 +27,7 @@ impl ImeSnapshot {
         } else {
             language_name(&self.language)
         };
-        format!("{SWITCH_METHOD}: {name}")
+        format!("{name}")
     }
 }
 
