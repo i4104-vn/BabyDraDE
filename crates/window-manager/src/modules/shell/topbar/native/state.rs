@@ -132,13 +132,15 @@ impl TopbarOverlay {
                 self.muted,
                 self.battery,
                 self.vpn_active,
-                self.bluetooth_enabled,
-                self.brightness,
-                &self.vpn_connections,
-                &self.tray_items,
-                self.calendar_month,
-                self.selected_date,
-                self.popover as u8,
+                (
+                    self.bluetooth_enabled,
+                    self.brightness,
+                    &self.vpn_connections,
+                    &self.tray_items,
+                    self.calendar_month,
+                    self.selected_date,
+                    self.popover as u8,
+                ),
             ),
         );
 
@@ -192,7 +194,7 @@ impl TopbarOverlay {
         .collect()
     }
 
-    fn refresh(&mut self) {
+    pub(super) fn refresh(&mut self) {
         self.last_refresh = Some(Instant::now());
         self.clock = chrono::Local::now().format("%a, %b %e").to_string();
 

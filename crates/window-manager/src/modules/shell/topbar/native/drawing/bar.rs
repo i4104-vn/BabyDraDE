@@ -3,7 +3,7 @@ use ui_kit::drawing::{draw_text, paint_rounded, set_bold_font};
 
 use super::super::state::{BAR_HEIGHT, BAR_MARGIN_X, BAR_MARGIN_Y, PILL_RADIUS, TRAY_BUTTON_WIDTH};
 
-pub(super) fn draw_topbar(
+pub(in crate::modules::shell::topbar::native) fn draw_topbar(
     context: &Context,
     width: f64,
     clock: &str,
@@ -152,6 +152,6 @@ pub(super) fn draw_topbar(
     Ok(())
 }
 
-pub(super) fn right_pill_x(width: f64) -> f64 {
+pub(in crate::modules::shell::topbar::native) fn right_pill_x(width: f64) -> f64 {
     (width - 278.0 - BAR_MARGIN_X).max(BAR_MARGIN_X + 132.0 + 12.0)
 }

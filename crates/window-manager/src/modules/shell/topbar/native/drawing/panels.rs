@@ -3,7 +3,7 @@ use ui_kit::drawing::{draw_text, paint_rounded, set_bold_font};
 
 use super::super::state::{POPOVER_TOP, POPOVER_WIDTH, ROW_HEIGHT};
 
-pub(super) fn draw_quick_settings(
+pub(in crate::modules::shell::topbar::native) fn draw_quick_settings(
     context: &Context,
     width: f64,
     wifi_enabled: bool,
@@ -55,7 +55,7 @@ pub(super) fn draw_quick_settings(
     )
 }
 
-pub(super) fn draw_settings(
+pub(in crate::modules::shell::topbar::native) fn draw_settings(
     context: &Context,
     width: f64,
     wifi_enabled: bool,
@@ -96,7 +96,7 @@ pub(super) fn draw_settings(
     )
 }
 
-pub(super) fn draw_tray(
+pub(in crate::modules::shell::topbar::native) fn draw_tray(
     context: &Context,
     width: f64,
     items: &[services::tray::TrayItem],
@@ -121,7 +121,7 @@ pub(super) fn draw_tray(
     draw_panel(context, x, "Status tray", &rows)
 }
 
-pub(super) fn draw_island(
+pub(in crate::modules::shell::topbar::native) fn draw_island(
     context: &Context,
     width: f64,
     clock: &str,
@@ -141,7 +141,9 @@ pub(super) fn draw_island(
     )
 }
 
-pub(super) fn draw_power(context: &Context) -> Result<(), cairo::Error> {
+pub(in crate::modules::shell::topbar::native) fn draw_power(
+    context: &Context,
+) -> Result<(), cairo::Error> {
     draw_panel(
         context,
         8.0,
@@ -200,6 +202,6 @@ pub(super) fn draw_panel(
     Ok(())
 }
 
-pub(super) fn right_panel_x(width: f64) -> f64 {
+pub(in crate::modules::shell::topbar::native) fn right_panel_x(width: f64) -> f64 {
     (width - POPOVER_WIDTH - 12.0).max(8.0)
 }

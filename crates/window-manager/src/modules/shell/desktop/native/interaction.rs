@@ -1,4 +1,4 @@
-use std::{path::Path, process::Command, time::Instant};
+use std::{process::Command, time::Instant};
 
 use gtk4::{gio, prelude::*};
 use smithay::utils::{Logical, Point};
