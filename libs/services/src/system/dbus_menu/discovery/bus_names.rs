@@ -1,11 +1,9 @@
 use super::paths::parse_registered_menu_entry;
 
-/// Timeout for the `ListNames` call, in milliseconds.
-const LIST_NAMES_TIMEOUT_MS: i32 = 400;
-/// Timeout for the registrar `GetMenus` call, in milliseconds.
+pub(super) const LIST_NAMES_TIMEOUT_MS: i32 = 400;
 const REGISTRAR_TIMEOUT_MS: i32 = 250;
 
-pub(super) fn list_bus_names(conn: &gio::DBusConnection) -> Vec<String> {
+pub(crate) fn list_bus_names(conn: &gio::DBusConnection, timeout_ms: i32) -> Vec<String> {
     let reply = match conn.call_sync(
         Some("org.freedesktop.DBus"),
         "/org/freedesktop/DBus",
@@ -14,7 +12,7 @@ pub(super) fn list_bus_names(conn: &gio::DBusConnection) -> Vec<String> {
         None,
         None,
         gio::DBusCallFlags::NONE,
-        LIST_NAMES_TIMEOUT_MS,
+        timeout_ms,
         gio::Cancellable::NONE,
     ) {
         Ok(reply) => reply,

@@ -29,6 +29,7 @@
     "edit-clear-all-symbolic": "broom",
     "volume-high": "volume",
     "volume_mute": "volume-mute",
+    "speaker": "volume",
     "network-wireless-symbolic": "wifi",
     "network-wireless-connected-symbolic": "wifi",
     "network-wireless-signal-excellent-symbolic": "wifi",

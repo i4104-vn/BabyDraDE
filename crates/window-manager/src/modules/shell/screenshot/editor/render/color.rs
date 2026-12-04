@@ -1,5 +1,3 @@
-//! Color button and its live indicator for the editor toolbar.
-
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -7,16 +5,6 @@ use std::rc::Rc;
 use crate::modules::shell::screenshot::editor::models::EditorState;
 use crate::modules::shell::screenshot::editor::popovers::color::create_color_popover;
 
-/// Creates the color button, its live indicator, and the color popover.
-///
-/// # Arguments
-///
-/// * `state` - Shared editor state read by the indicator.
-/// * `canvas` - Drawing area whose color is sampled by the popover.
-///
-/// # Returns
-///
-/// The color button and its attached popover.
 pub(super) fn build(
     state: &Rc<RefCell<EditorState>>,
     canvas: &gtk4::DrawingArea,

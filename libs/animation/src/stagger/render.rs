@@ -1,28 +1,22 @@
-//! Exposes stagger progress to renderers.
-
 use super::handler::Stagger;
 use crate::Tween;
 
 impl Stagger {
-    /// Current master clock value.
     #[inline]
     pub fn value(&self) -> f64 {
         self.clock.value()
     }
 
-    /// Target of the master clock.
     #[inline]
     pub fn target(&self) -> f64 {
         self.clock.target()
     }
 
-    /// Whether the master clock is still animating.
     #[inline]
     pub fn is_animating(&self) -> bool {
         self.clock.is_animating()
     }
 
-    /// Access to the underlying clock, e.g. for cache-key aggregation.
     #[inline]
     pub fn tween(&self) -> &Tween {
         &self.clock

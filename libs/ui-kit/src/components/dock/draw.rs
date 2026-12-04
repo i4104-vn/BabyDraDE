@@ -1,5 +1,3 @@
-//! Cairo rendering of the shared dock capsule, icons and indicator.
-
 use cairo::Context;
 use common::constants::launcher::{
     HAIRLINE, INDICATOR_HEIGHT, INDICATOR_WIDTH, PANEL_CORNER_RADIUS, PANEL_FILLET_RADIUS,
@@ -12,10 +10,10 @@ use crate::drawing::{
 
 use super::{visual_center, DockLayout, DockSide};
 
-/// Draws the shared capsule, selection highlight, items and inner pill.
-/// `draw_item(index, centre_x, centre_y, size, alpha)` supplies side-specific
-/// icon rendering; the title/preview content is drawn by the caller.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "argument count mirrors the existing public API"
+)]
 pub fn draw_dock<F>(
     context: &Context,
     layout: &DockLayout,
@@ -55,7 +53,10 @@ where
     drawn
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "argument count mirrors the existing public API"
+)]
 fn draw_capsule_content<F>(
     context: &Context,
     layout: &DockLayout,

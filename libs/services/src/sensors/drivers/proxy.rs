@@ -1,10 +1,3 @@
-//! Shared D-Bus client for `iio-sensor-proxy`.
-//!
-//! `net.hadess.SensorProxy` runs on the system D-Bus and publishes
-//! `HasAccelerometer`, `AccelerometerOrientation` and `ClaimAccelerometer`.
-//! Patched proxies may also expose a raw `Accelerate` tuple. Both are consumed
-//! here so every D-Bus based driver shares one implementation.
-
 use gio::glib::Variant;
 
 use crate::sensors::Gravity;
@@ -14,16 +7,9 @@ const PROXY_PATH: &str = "/net/hadess/SensorProxy";
 const PROXY_IFACE: &str = "net.hadess.SensorProxy";
 const EARTH_GRAVITY: f64 = 9.80665;
 const FLAT_GRAVITY: Gravity = Gravity { x: 0.0, y: 0.0 };
-/// Milliseconds to wait for a property reply. A healthy local proxy answers in
-/// a few milliseconds; a longer wait only slows down failure recovery.
 const PROPERTY_TIMEOUT_MS: i32 = 250;
-/// Milliseconds to wait for `ClaimAccelerometer`.
 const CLAIM_TIMEOUT_MS: i32 = 500;
 
-/// Maps iio-sensor-proxy's orientation enum to a gravity vector.
-///
-/// The signs follow upstream `orientation_calc()`: positive X is `left-up`,
-/// positive Y is `bottom-up`.
 fn gravity_from_orientation(value: &str) -> Option<Gravity> {
     match value {
         "normal" => Some(Gravity { x: 0.0, y: -1.0 }),
@@ -34,7 +20,6 @@ fn gravity_from_orientation(value: &str) -> Option<Gravity> {
     }
 }
 
-/// Checks whether `net.hadess.SensorProxy` responds on the given bus.
 fn proxy_responds(connection: &gio::DBusConnection) -> bool {
     connection
         .call_sync(
@@ -58,7 +43,6 @@ pub(crate) struct ProxyClient {
 
 impl std::fmt::Debug for ProxyClient {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        // Avoid depending on GIO's Debug formatting for the connection.
         f.debug_struct("ProxyClient")
             .field("claimed", &self.claimed)
             .finish_non_exhaustive()
@@ -66,10 +50,6 @@ impl std::fmt::Debug for ProxyClient {
 }
 
 impl ProxyClient {
-    /// Connects to the bus hosting `iio-sensor-proxy`, preferring the system bus.
-    ///
-    /// # Returns
-    /// A connected client, or `None` if neither system nor session bus is available.
     pub(crate) fn connect() -> Option<Self> {
         let system = gio::bus_get_sync(gio::BusType::System, gio::Cancellable::NONE).ok();
         if let Some(conn) = system {
@@ -87,7 +67,6 @@ impl ProxyClient {
                     });
                 }
             }
-            // Keep system bus so drivers like gaokun3 can wait for late activation.
             return Some(Self {
                 connection: conn,
                 claimed: false,
@@ -100,7 +79,6 @@ impl ProxyClient {
         })
     }
 
-    /// Calls a method on the proxy interface.
     fn call(&self, method: &str, timeout: i32) -> Option<Variant> {
         self.connection
             .call_sync(
@@ -117,7 +95,6 @@ impl ProxyClient {
             .ok()
     }
 
-    /// Reads a property from the proxy interface.
     fn property(&self, name: &str, timeout: i32) -> Option<Variant> {
         let reply = self
             .connection
@@ -136,17 +113,12 @@ impl ProxyClient {
         reply.child_value(0).get::<Variant>()
     }
 
-    /// Returns whether the proxy currently reports an accelerometer.
     pub(crate) fn has_accelerometer(&self) -> bool {
         self.property("HasAccelerometer", PROPERTY_TIMEOUT_MS)
             .and_then(|v| v.get::<bool>())
             .unwrap_or(false)
     }
 
-    /// Claims the accelerometer, starting proxy polling.
-    ///
-    /// Claiming an absent sensor is allowed by upstream; it lets a sensor that
-    /// appears later start updating without a second claim.
     fn claim(&mut self) -> bool {
         if self.claimed {
             return true;
@@ -157,11 +129,6 @@ impl ProxyClient {
         self.claimed
     }
 
-    /// Reads the current gravity, preferring raw values when available.
-    ///
-    /// Returns `Some(FLAT_GRAVITY)` when the proxy is healthy but the device is
-    /// flat (`"undefined"`) or still initializing, so the driver manager does not
-    /// misclassify normal idle states as hardware failures.
     pub(crate) fn read(&mut self) -> Option<Gravity> {
         if !self.claim() {
             return None;

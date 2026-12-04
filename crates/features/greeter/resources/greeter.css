@@ -83,7 +83,6 @@ window {
     color: #a5b4fc;
 }
 
-/* Splash Screen Styling */
 .splash-box {
     background: rgba(13, 15, 23, 0.92);
     padding: 50px 60px;
@@ -120,7 +119,6 @@ window {
     color: #6366f1;
 }
 
-/* Floating Login Center Layout */
 .login-box {
     transition: opacity 600ms ease-in;
 }

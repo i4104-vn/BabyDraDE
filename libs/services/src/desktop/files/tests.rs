@@ -1,5 +1,3 @@
-//! Behavior tests for the bounded filesystem snapshot.
-
 use std::fs;
 
 use super::handler::scan_root;

@@ -1,21 +1,19 @@
-//! Dynamic Island capsule layout for recording indicator.
-
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, CenterBox, DrawingArea, Label, Orientation};
+use gtk4::{Align, CenterBox, DrawingArea, Label, Orientation};
 use ui_kit::icons::get_icon;
 
 use crate::island::features::recording::service;
 
 #[derive(Clone)]
 pub struct RecordingCapsuleWidget {
-    pub container: GtkBox,
+    pub container: gtk4::Box,
     pub timer_label: Label,
     pub indicator: DrawingArea,
 }
 
 impl RecordingCapsuleWidget {
     pub fn new() -> Self {
-        let container = GtkBox::new(Orientation::Horizontal, 0);
+        let container = gtk4::Box::new(Orientation::Horizontal, 0);
         container.add_css_class("notch-content");
         container.set_valign(Align::Center);
         container.set_halign(Align::Fill);
@@ -28,7 +26,7 @@ impl RecordingCapsuleWidget {
         center_box.set_hexpand(true);
         center_box.set_valign(Align::Center);
 
-        let icon_container = GtkBox::new(Orientation::Horizontal, 0);
+        let icon_container = gtk4::Box::new(Orientation::Horizontal, 0);
         icon_container.set_valign(Align::Center);
         icon_container.set_halign(Align::Start);
         icon_container.set_margin_start(6);

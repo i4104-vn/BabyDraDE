@@ -1,6 +1,3 @@
-//! Gesture interaction enumerations.
-
-/// Gesture swipe directions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum SwipeDirection {
@@ -11,9 +8,6 @@ pub enum SwipeDirection {
 }
 
 impl SwipeDirection {
-    /// Resolves the dominant direction from a 2-D accumulated delta.
-    ///
-    /// Returns `None` when neither axis exceeds `threshold`.
     pub fn from_delta(dx: f64, dy: f64, threshold: f64) -> Option<Self> {
         let abs_x = dx.abs();
         let abs_y = dy.abs();

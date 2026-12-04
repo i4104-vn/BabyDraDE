@@ -1,10 +1,3 @@
-//! Lightweight, debounced persistence for desktop icon positions.
-//!
-//! Positions are kept in a `LazyLock<RwLock<HashMap>>` in-memory cache.
-//! All mutations go into the cache instantly (zero disk I/O on the GTK thread).
-//! A background debounce timer or direct flush saves to
-//! `~/.babydra/configs/desktop.json`.
-
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -26,7 +19,6 @@ fn load_from_disk() -> HashMap<String, (i32, i32)> {
         .unwrap_or_default()
 }
 
-/// Acquires the positions lock for reading, recovering from poisoning.
 fn read_map() -> std::sync::RwLockReadGuard<'static, HashMap<String, (i32, i32)>> {
     match POSITIONS.read() {
         Ok(guard) => guard,
@@ -37,7 +29,6 @@ fn read_map() -> std::sync::RwLockReadGuard<'static, HashMap<String, (i32, i32)>
     }
 }
 
-/// Acquires the positions lock for writing, recovering from poisoning.
 fn write_map() -> std::sync::RwLockWriteGuard<'static, HashMap<String, (i32, i32)>> {
     match POSITIONS.write() {
         Ok(guard) => guard,
@@ -48,31 +39,15 @@ fn write_map() -> std::sync::RwLockWriteGuard<'static, HashMap<String, (i32, i32
     }
 }
 
-/// Returns a snapshot of all cached icon positions.
-///
-/// # Returns
-/// A clone of the in-memory position map (no disk I/O).
 pub fn get_all_positions() -> HashMap<String, (i32, i32)> {
     read_map().clone()
 }
 
-/// Reads one icon's cached position.
-///
-/// # Arguments
-/// * `name` - Icon name to look up.
-///
-/// # Returns
-/// The stored `(x, y)` position, or `None` if the icon has no saved position.
 pub fn get_position(name: &str) -> Option<(i32, i32)> {
     read_map().get(name).copied()
 }
 
-/// Sets one icon's position in memory and marks the cache dirty for flush.
-///
-/// # Arguments
-/// * `name` - Icon name.
-/// * `x` - Horizontal position.
-/// * `y` - Vertical position.
+/// Updates one icon position and marks the layout dirty on change.
 pub fn set_position(name: String, x: i32, y: i32) {
     let mut map = write_map();
     if map.get(&name) != Some(&(x, y)) {
@@ -81,19 +56,12 @@ pub fn set_position(name: String, x: i32, y: i32) {
     }
 }
 
-/// Sets several icon positions with a single lock acquisition.
-///
-/// # Arguments
-/// * `batch` - `(name, x, y)` triples to apply.
+/// Applies a batch of icon positions from an owned vector.
 pub fn set_positions(batch: Vec<(String, i32, i32)>) {
     set_positions_slice(&batch);
 }
 
-/// Borrowing variant of [`set_positions`] that does not take ownership of the
-/// caller's buffer.
-///
-/// # Arguments
-/// * `batch` - `(name, x, y)` triples to apply.
+/// Applies a batch of icon positions from a borrowed slice.
 pub fn set_positions_slice(batch: &[(String, i32, i32)]) {
     let mut map = write_map();
     let mut changed = false;
@@ -108,10 +76,7 @@ pub fn set_positions_slice(batch: &[(String, i32, i32)]) {
     }
 }
 
-/// Removes cached position entries that no longer exist on disk.
-///
-/// # Arguments
-/// * `existing_names` - Names of icons that still exist on disk.
+/// Removes positions for icons that no longer exist.
 pub fn cleanup_stale(existing_names: &[impl AsRef<str>]) {
     let mut map = write_map();
     let set: std::collections::HashSet<&str> =
@@ -123,17 +88,14 @@ pub fn cleanup_stale(existing_names: &[impl AsRef<str>]) {
     }
 }
 
-/// Clears all cached icon positions and marks the cache dirty for flush.
+/// Removes all stored icon positions.
 pub fn clear() {
     let mut map = write_map();
     map.clear();
     DIRTY.store(true, Ordering::Relaxed);
 }
 
-/// Flushes the cached positions to disk asynchronously when the cache is dirty.
-///
-/// Serialization and file errors are ignored after logging a warning, so a
-/// failed flush never interrupts the caller.
+/// Writes the cached layout to disk asynchronously when changes are pending.
 pub fn flush_if_dirty() {
     if DIRTY
         .compare_exchange(true, false, Ordering::Relaxed, Ordering::Relaxed)
@@ -163,14 +125,12 @@ mod tests {
 
     #[test]
     fn poisoned_positions_lock_is_recovered_for_read_and_write() {
-        // Poison the shared map with a panicking writer.
         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let _guard = POSITIONS.write().expect("acquire positions lock");
             panic!("poison positions lock");
         }));
         assert!(POSITIONS.is_poisoned());
 
-        // Both helpers must recover without panicking.
         write_map().insert("poison_test".to_string(), (7, 9));
         assert_eq!(get_position("poison_test"), Some((7, 9)));
         let all = get_all_positions();

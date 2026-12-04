@@ -1,5 +1,3 @@
-//! Bus connection, request correlation and response decoding helpers.
-
 mod error;
 mod response;
 mod state;

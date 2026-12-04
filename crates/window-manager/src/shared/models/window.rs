@@ -1,11 +1,5 @@
-//! Window facts shared across layers.
-//!
-//! The adapter extracts protocol data into these types; the domain never
-//! touches a `Window` handle, config file, cache or system service.
-
 use crate::shared::types::geometry::Rectangle;
 
-/// Per-frame visual values the renderer applies to one window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct WindowVisualState {
     pub(crate) active: bool,
@@ -15,7 +9,6 @@ pub(crate) struct WindowVisualState {
 }
 
 impl WindowVisualState {
-    /// Returns the neutral visual state with no animation applied.
     pub(crate) fn idle() -> Self {
         Self {
             active: false,
@@ -26,7 +19,6 @@ impl WindowVisualState {
     }
 }
 
-/// Identity and display name extracted from one Wayland toplevel.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct WindowMetadata {
     pub(crate) app_id: String,

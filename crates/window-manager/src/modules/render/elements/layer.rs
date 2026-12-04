@@ -15,8 +15,6 @@ use crate::modules::blur::{BlurEngine, BlurRenderElement};
 
 use super::{CustomRenderElements, LayerBlurId};
 
-/// Renders surfaces belonging to the specified WlrLayer layers (e.g. Top, Overlay, Background)
-/// and optionally attaches a blur backdrop for matching layers.
 pub(crate) fn render_layer_surfaces(
     renderer: &mut GlowRenderer,
     output: &Output,
@@ -31,7 +29,6 @@ pub(crate) fn render_layer_surfaces(
             if let Some(geo) = layer_map.layer_geometry(layer) {
                 let render_loc = geo.loc.to_physical_precise_round(scale);
 
-                // The desktop background and topbar are never blur targets.
                 let should_blur = match (
                     layer.layer() == Layer::Background || layer.namespace().contains("topbar"),
                     blur_engine,

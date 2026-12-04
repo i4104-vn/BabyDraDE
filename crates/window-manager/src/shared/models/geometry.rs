@@ -1,24 +1,15 @@
-//! Framework-free geometry value types.
-//!
-//! These are plain data containers: they know nothing about a window system,
-//! rendering backend or protocol. Adapters convert their framework-specific
-//! geometry to and from these types at the boundary.
-
-/// A point in two-dimensional space.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Point<T> {
     pub(crate) x: T,
     pub(crate) y: T,
 }
 
-/// A two-dimensional extent.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Size<T> {
     pub(crate) w: T,
     pub(crate) h: T,
 }
 
-/// An axis-aligned rectangle: an origin plus an extent.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Rectangle<T> {
     pub(crate) loc: Point<T>,
@@ -38,7 +29,6 @@ impl<T> From<(T, T)> for Size<T> {
 }
 
 impl<T> Rectangle<T> {
-    /// Builds a rectangle from an origin and an extent.
     pub(crate) fn new(loc: Point<T>, size: Size<T>) -> Self {
         Self { loc, size }
     }

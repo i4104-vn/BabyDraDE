@@ -1,5 +1,3 @@
-//! Composes the switcher overlay out of its foreground, preview and backdrop layers.
-
 use smithay::{backend::renderer::glow::GlowRenderer, utils::Scale};
 
 use crate::modules::render::CustomRenderElements;
@@ -40,7 +38,6 @@ impl SwitcherOverlay {
         let highlight_tick = switcher.highlight.cache_tick();
         let presence = switcher.presence();
         let presence_tick = switcher.presence.cache_tick();
-        // Slide out to the right when closed, dock at the screen edge when open.
         let slide_x = (1.0 - presence) * common::constants::launcher::PANEL_WIDTH;
         let render_key = (
             switcher.scroll.started_at(),
@@ -67,13 +64,10 @@ impl SwitcherOverlay {
         );
 
         let mut elements = Vec::new();
-        // 1. Static dock decorations, drawn above the window previews.
         elements.extend(foreground::elements(self, renderer));
-        // 2. One small live preview beside the active icon.
         elements.extend(preview::elements(
             renderer, switcher, &layout, slide_x, scale,
         ));
-        // 3. Backdrop behind everything else (index 0 is topmost).
         elements.extend(backdrop::elements(self, backdrop_w, width, renderer));
 
         elements
@@ -135,8 +129,6 @@ mod tests {
         })
         .expect("cairo surface");
 
-        // ARGB32 little-endian: byte 3 of each pixel is alpha. Device pixel
-        // (0,0) maps to logical (4,6), outside the red rect; (1,1) is inside.
         assert_eq!(pixels[3], 0);
         assert_eq!(pixels[(8 + 1) * 4 + 3], 255);
     }

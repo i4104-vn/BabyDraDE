@@ -1,5 +1,3 @@
-//! Tests for the feature bus client.
-
 use std::collections::{HashMap, VecDeque};
 use std::io::{ErrorKind, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -17,11 +15,6 @@ use common::protocol::{
 use super::bus::Bus;
 use super::state::{handle_frame, BusState, Inbox, ReaderPending, CHUNK};
 
-/// Accepts one client, performs the handshake and answers one request.
-///
-/// # Arguments
-/// * `listener` - Nonblocking abstract listener owned by the fake router.
-/// * `done` - Channel notified when the exchange finishes.
 fn serve_one_request(listener: UnixListener, done: mpsc::Sender<()>) {
     let (mut peer, mut buffer, mut chunk, mut answered) =
         (None, LineBuffer::new(), [0u8; CHUNK], false);
@@ -83,7 +76,6 @@ fn serve_one_request(listener: UnixListener, done: mpsc::Sender<()>) {
     let _ = done.send(());
 }
 
-/// Builds empty state for frame-handling tests.
 fn test_state() -> BusState {
     BusState {
         name: "tester".to_string(),
@@ -97,7 +89,6 @@ fn test_state() -> BusState {
     }
 }
 
-/// Encodes an envelope into a raw frame line.
 fn frame_line(envelope: &Envelope) -> Vec<u8> {
     encode(envelope).expect("encoded frame")
 }

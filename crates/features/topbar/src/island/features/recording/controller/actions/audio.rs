@@ -1,11 +1,9 @@
-//! Audio and microphone mute action handlers.
-
 use crate::island::features::recording::service;
 use crate::island::features::recording::ui::RecordingButtonWidget;
 
-/// Toggles audio mute and updates the button visual.
+/// Toggles audio capture muting and refreshes the mute button's icon, label and alert state.
 pub fn toggle_audio_mute_action(button: &RecordingButtonWidget) {
-    let muted = service::toggle_audio_mute();
+    let muted = service::toggle_recording_audio_mute();
     button.set_icon_and_title(
         if muted {
             "audio-volume-muted"
@@ -21,9 +19,9 @@ pub fn toggle_audio_mute_action(button: &RecordingButtonWidget) {
     button.set_alert(muted);
 }
 
-/// Toggles microphone mute and updates the button visual.
+/// Toggles microphone muting and refreshes the mute button's icon, label and alert state.
 pub fn toggle_mic_mute_action(button: &RecordingButtonWidget) {
-    let muted = service::toggle_mic_mute();
+    let muted = service::toggle_recording_mic_mute();
     button.set_icon_and_title(
         if muted {
             "microphone-disabled"

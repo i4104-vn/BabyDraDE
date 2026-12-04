@@ -1,5 +1,3 @@
-//! Directional slide-in / slide-out widget animations.
-
 mod enter;
 mod exit;
 mod handler;

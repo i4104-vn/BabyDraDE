@@ -1,5 +1,3 @@
-//! Backend device models: libseat session, surfaces and GPU context.
-
 use std::{error::Error, path::PathBuf};
 
 use smithay::{
@@ -22,7 +20,6 @@ use services::theme::DesktopTheme;
 
 use crate::{app::state::CalloopData, modules::window::cursor_impl::Cursor};
 
-/// Claimed LibSeat session with its notifier and libinput setup applied.
 pub(crate) struct UdevSession {
     pub(crate) session: LibSeatSession,
     pub(crate) notifier: LibSeatSessionNotifier,
@@ -40,17 +37,14 @@ impl UdevSession {
     }
 }
 
-/// Compositor type used by a Udev/DRM output.
 pub(crate) type UdevDrmCompositor =
     DrmCompositor<GbmAllocator<DrmDeviceFd>, GbmFramebufferExporter<DrmDeviceFd>, (), DrmDeviceFd>;
 
-/// One scanned output and its DRM compositor.
 pub(crate) struct SurfaceData {
     pub(crate) compositor: UdevDrmCompositor,
     pub(crate) output: smithay::output::Output,
 }
 
-/// Shared Udev/DRM backend state borrowable by frame renderers.
 pub(crate) struct UdevState {
     pub(crate) surfaces: Vec<SurfaceData>,
     pub(crate) renderer: GlowRenderer,
@@ -64,13 +58,10 @@ pub(crate) struct UdevState {
 
 impl Drop for UdevState {
     fn drop(&mut self) {
-        // Explicitly pause DRM device before dropping to avoid AtomicDrmDevice trying to
-        // commit/restore previous state on an invalid or unprivileged FD on teardown.
         self._drm_device.pause();
     }
 }
 
-/// State shared across the GPU initialization stages.
 pub(crate) struct GpuContext {
     pub(crate) path: PathBuf,
     pub(crate) drm_device: DrmDevice,

@@ -9,8 +9,6 @@ use super::ids::{
     MAX_TREE_NODES, MENU_TREE_DEPTH, STATE_ACTIVE, STATE_FOCUSED,
 };
 
-/// Finds the menu bar of the focused (or app-id/PID matching) accessibility
-/// application. Returns `(accessibility bus name, menu bar object path)`.
 pub(in crate::system::dbus_menu) fn find_atspi_menubar(
     app_id: &str,
     process_id: Option<u32>,

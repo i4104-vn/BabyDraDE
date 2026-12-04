@@ -1,8 +1,3 @@
-//! XKB keysym identifiers used by configurable shortcuts.
-//!
-//! Names mirror the XKB constants (`KEY_a`, `KEY_Tab`, ...) so config mapping
-//! reads like the protocol definition. Owning these integer constants keeps
-//! shortcut matching independent of a window-system crate.
 #![allow(non_upper_case_globals)]
 
 pub(crate) const KEY_space: u32 = 0x0020;

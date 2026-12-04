@@ -1,4 +1,3 @@
-/// GTK theme preferences gathered from settings.ini and gsettings.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GtkThemeConfig {
     pub theme_name: String,
@@ -28,10 +27,8 @@ impl Default for GtkThemeConfig {
     }
 }
 
-/// Canvas clear color theme for compositor backends.
 #[derive(Debug, Clone, Copy)]
 pub struct DesktopTheme {
-    /// Canvas clear color [R, G, B, A]
     pub background_color: [f32; 4],
 }
 

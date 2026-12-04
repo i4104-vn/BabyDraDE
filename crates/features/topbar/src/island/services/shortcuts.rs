@@ -1,16 +1,3 @@
-//! Island shortcuts registered with the compositor.
-//!
-//! | Keys | Trigger |
-//! | :--- | :--- |
-//! | Super+V | clipboard history |
-//! | Super+R | recording controls |
-//! | Super+F4 | power menu |
-//!
-//! GTK accelerators on the panel never fired because the compositor consumes
-//! these key presses before a layer shell can see them. Publishing the same
-//! combos through `services::system::shortcuts` lets the compositor own the
-//! bindings and dispatch them to the island's existing D-Bus methods.
-
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use services::system::shortcuts::{ShortcutClient, ShortcutTarget};
@@ -20,7 +7,6 @@ const BUS_NAME: &str = "org.babydra.Island";
 const OBJECT_PATH: &str = "/org/babydra/Island";
 const INTERFACE: &str = "org.babydra.Island";
 
-/// (shortcut id, combo, island D-Bus method).
 const SHORTCUTS: [(&str, &str, &str); 3] = [
     ("clipboard", "W-v", "ToggleClipboard"),
     ("recording", "W-r", "ShowRecording"),
@@ -29,7 +15,6 @@ const SHORTCUTS: [(&str, &str, &str); 3] = [
 
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
 
-/// Publishes island shortcuts once; later calls are no-ops.
 pub fn init() {
     if INITIALIZED.swap(true, Ordering::SeqCst) {
         return;
@@ -47,7 +32,6 @@ pub fn init() {
     );
 }
 
-/// Builds the command the compositor runs to trigger one island method.
 fn island_command(method: &str) -> ShortcutTarget {
     ShortcutTarget::Command(format!(
         "gdbus call --session --dest {BUS_NAME} --object-path {OBJECT_PATH} --method {INTERFACE}.{method}"

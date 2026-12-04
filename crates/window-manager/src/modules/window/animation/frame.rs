@@ -1,5 +1,3 @@
-//! Animation frame evaluation and interpolation helpers.
-
 use super::*;
 
 fn lerp_rect(
@@ -19,8 +17,6 @@ fn lerp_rect(
     )
 }
 
-/// Converts a Smithay render rectangle to the pure domain representation at
-/// the adapter boundary.
 fn to_pure_rect(rect: Rectangle<f64, Logical>) -> PureRectangle<f64> {
     PureRectangle::new(
         PurePoint::from((rect.loc.x, rect.loc.y)),
@@ -28,13 +24,11 @@ fn to_pure_rect(rect: Rectangle<f64, Logical>) -> PureRectangle<f64> {
     )
 }
 
-/// Computes the current render parameters for a window transition.
 pub(crate) fn window_animation_frame(window: &Window) -> WindowVisualState {
     let guard = lock_window_state(window);
     match &guard.animation {
         Some(WindowAnimation::Opening(tween)) => {
             let p = tween.value().clamp(0.0, 1.0);
-            // Expands smoothly from 85% to 100% size while fading in from 0% to 100%
             WindowVisualState {
                 active: true,
                 scale_factor: 0.85 + 0.15 * p,
@@ -44,7 +38,6 @@ pub(crate) fn window_animation_frame(window: &Window) -> WindowVisualState {
         }
         Some(WindowAnimation::Closing(tween)) => {
             let p = tween.value().clamp(0.0, 1.0);
-            // Shrinks towards center (100% down to 72%) and dims gently before fading out completely
             WindowVisualState {
                 active: true,
                 scale_factor: 1.0 - 0.28 * p,
@@ -54,7 +47,6 @@ pub(crate) fn window_animation_frame(window: &Window) -> WindowVisualState {
         }
         Some(WindowAnimation::Minimizing(tween)) => {
             let p = tween.value().clamp(0.0, 1.0);
-            // Collapses into a point at the window center while fading out.
             WindowVisualState {
                 active: true,
                 scale_factor: (1.0 - 0.94 * p).max(0.02),
@@ -64,7 +56,6 @@ pub(crate) fn window_animation_frame(window: &Window) -> WindowVisualState {
         }
         Some(WindowAnimation::Restoring(tween)) => {
             let p = tween.value().clamp(0.0, 1.0);
-            // Grows out of the center while fading in.
             WindowVisualState {
                 active: true,
                 scale_factor: 0.25 + 0.75 * p,

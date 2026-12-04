@@ -1,5 +1,3 @@
-//! Wayland protocol runtime state models and construction.
-
 use smithay::{
     input::{Seat, SeatState},
     reexports::wayland_server::DisplayHandle,
@@ -18,38 +16,33 @@ use smithay::{
 };
 
 use crate::app::state::BabydraState;
+use crate::modules::wayland::protocols::delegates::text_input::CompositorTextInputState;
 
-/// All long-lived Wayland protocol state for one compositor instance.
 pub(crate) struct WaylandRuntime {
     pub(crate) display_handle: DisplayHandle,
     pub(crate) compositor_state: CompositorState,
     pub(crate) xdg_shell_state: XdgShellState,
     pub(crate) wlr_layer_shell_state: WlrLayerShellState,
     pub(crate) shm_state: ShmState,
-    /// Protocol globals advertised without dedicated handlers.
     pub(crate) _extensions: ProtocolExtensions,
-    /// The compositor's single seat and its input/selection state.
     pub(crate) seat: SeatRuntime,
 }
 
-/// Protocol globals that must stay alive for the compositor's lifetime.
 pub(crate) struct ProtocolExtensions {
     pub(crate) _xdg_decoration_state: XdgDecorationState,
     pub(crate) _pointer_gestures_state: PointerGesturesState,
-    /// Lets clients request named cursor shapes (text, wait, resize, ...).
     pub(crate) _cursor_shape_state: CursorShapeManagerState,
     pub(crate) _output_manager_state: OutputManagerState,
 }
 
-/// The seat plus the state required by Smithay's input and selection delegates.
 pub(crate) struct SeatRuntime {
     pub(crate) seat: Seat<BabydraState>,
     pub(crate) seat_state: SeatState<BabydraState>,
     pub(crate) data_device_state: DataDeviceState,
+    pub(crate) text_input: CompositorTextInputState,
 }
 
 impl WaylandRuntime {
-    /// Creates the Smithay globals and the single seat used by BabyDraDE.
     pub(crate) fn new(display_handle: &DisplayHandle) -> Self {
         let compositor_state = CompositorState::new::<BabydraState>(display_handle);
         let xdg_shell_state = XdgShellState::new::<BabydraState>(display_handle);
@@ -61,12 +54,10 @@ impl WaylandRuntime {
         let output_manager_state =
             OutputManagerState::new_with_xdg_output::<BabydraState>(display_handle);
         let data_device_state = DataDeviceState::new::<BabydraState>(display_handle);
+        let text_input_state = CompositorTextInputState::new(display_handle);
         let mut seat_state = SeatState::new();
         let mut seat = seat_state.new_wl_seat(display_handle, "babydrade");
 
-        // The nested Winit window provides a keyboard and pointer for this first version.
-        // Startup fail-fast: without a keyboard capability the seat cannot
-        // deliver key events, so surface the cause instead of running degraded.
         seat.add_keyboard(Default::default(), 200, 25)
             .expect("failed to initialize the babydrade seat keyboard capability");
         seat.add_pointer();
@@ -88,21 +79,19 @@ impl WaylandRuntime {
                 seat,
                 seat_state,
                 data_device_state,
+                text_input: text_input_state,
             },
         }
     }
 
-    /// Returns the compositor's single Wayland seat.
     pub(crate) fn seat(&self) -> &Seat<BabydraState> {
         &self.seat.seat
     }
 
-    /// Returns the seat state used by the Smithay input delegates.
     pub(crate) fn seat_state_mut(&mut self) -> &mut SeatState<BabydraState> {
         &mut self.seat.seat_state
     }
 
-    /// Returns the data device state used by the Smithay selection delegates.
     pub(crate) fn data_device_state(&self) -> &DataDeviceState {
         &self.seat.data_device_state
     }

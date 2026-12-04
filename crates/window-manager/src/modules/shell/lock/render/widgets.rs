@@ -1,5 +1,3 @@
-//! Lock screen widget layout and clock construction.
-
 use gtk4::prelude::*;
 use std::time::Duration;
 

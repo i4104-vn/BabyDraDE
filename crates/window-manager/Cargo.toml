@@ -33,6 +33,7 @@ services = { path = "../../libs/services" }
 animation = { path = "../../libs/animation" }
 animation-gtk = { path = "../../libs/animation-gtk" }
 common = { path = "../../libs/common", features = ["serde"] }
+ime = { path = "../../libs/ime" }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 libc = "0.2"

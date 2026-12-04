@@ -1,5 +1,3 @@
-//! Blur render element state.
-
 use std::sync::{Arc, Mutex};
 
 use smithay::backend::renderer::element::Id;
@@ -7,8 +5,6 @@ use smithay::utils::{Logical, Rectangle};
 
 use super::super::engine::BlurEngine;
 
-/// A render element that applies background Dual Kawase frosted glass blur
-/// behind transparent/translucent windows and layer shell surfaces
 #[derive(Debug, Clone)]
 pub(crate) struct BlurRenderElement {
     pub(in crate::modules::blur) id: Id,

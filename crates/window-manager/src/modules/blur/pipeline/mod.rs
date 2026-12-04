@@ -1,5 +1,3 @@
-//! Dual Kawase blur pipeline: capture, blur and composite a backdrop region.
-
 mod projection;
 mod state;
 

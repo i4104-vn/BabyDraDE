@@ -1,12 +1,8 @@
-//! Screenshot background cache construction and blitting.
-
 use gtk4::gdk::prelude::GdkCairoContextExt;
 
 use super::super::{LayerCache, SharedCache};
 use crate::modules::shell::screenshot::editor::models::EditorState;
 
-/// Renders only the background screenshot into the cache surface. Rebuilt on
-/// canvas resize, scale-factor change or editor state invalidation.
 pub(super) fn render_cache_surface(
     s: &EditorState,
     width: i32,
@@ -29,7 +25,7 @@ pub(super) fn render_cache_surface(
         cr.scale(width as f64 / bg_w, height as f64 / bg_h);
     }
     cr.set_source_pixbuf(&s.bg_pixbuf, 0.0, 0.0);
-    cr.source().set_filter(cairo::Filter::Best);
+    cr.source().set_filter(cairo::Filter::Good);
     let painted = cr.paint();
     if let Err(err) = cr.restore() {
         tracing::warn!("cannot restore cache context: {err}");
@@ -42,8 +38,6 @@ pub(super) fn render_cache_surface(
     Some(surface)
 }
 
-/// Refreshes the cached screenshot when the canvas size, scale or editor
-/// generation changes.
 pub(super) fn refresh_cache(
     s: &EditorState,
     width: i32,
@@ -53,12 +47,7 @@ pub(super) fn refresh_cache(
 ) {
     let mut cache_ref = cache.borrow_mut();
     let stale = match cache_ref.as_ref() {
-        Some(c) => {
-            c.width != width
-                || c.height != height
-                || c.scale != scale
-                || c.version != s.render_version
-        }
+        Some(c) => c.width != width || c.height != height || c.scale != scale,
         None => true,
     };
     if stale {
@@ -67,14 +56,12 @@ pub(super) fn refresh_cache(
                 width,
                 height,
                 scale,
-                version: s.render_version,
                 surface,
             });
         }
     }
 }
 
-/// Blits the cached background 1:1 in device pixels for maximum sharpness.
 pub(super) fn blit_cache(cr: &cairo::Context, cache: &SharedCache) {
     let cache_ref = cache.borrow();
     if let Some(c) = cache_ref.as_ref() {

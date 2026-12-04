@@ -56,6 +56,30 @@ replacement. Apps can point `~/.local/bin/xdg-open` at the binary: with a path
 or URL it opens the target via GIO/BabyDra apps, and with no target it shows the
 chooser. See [docs/FILEDIALOG.md](docs/FILEDIALOG.md) for ownership and setup.
 
+## Input methods (built-in)
+
+BabyDraDE runs its own input engine in-process; no external IME daemon is
+required. See [docs/INPUT_METHOD.md](docs/INPUT_METHOD.md) for the architecture.
+
+- The compositor advertises `zwp_text_input_v3` only. It commits text directly
+  into the focused client — there is no preedit, candidate popup, keyboard
+  grab, or virtual keyboard.
+- Built-in languages: `en` (pass-through) and `vi` with Telex and VNI typing
+  methods, following Unikey's key map.
+- The window manager's keyboard filter runs the IME only after shortcuts, and
+  skips modifier combinations and clients without an active text input.
+- `Super + Space` switches between `en` and `vi`.
+- `Super + Shift + Space` switches between `telex` and `vni` (and enables `vi`).
+- Text is committed on every key press: the engine sends `delete_before` for
+  the previous fragment, then `commit_string`. Inherited IM module variables
+  (`GTK_IM_MODULE`, `QT_IM_MODULE`, ...) are cleared at startup so toolkits do
+  not route keys through an external IME.
+- An IME icon in the compositor's topbar tray, next to the temperature item,
+  shows the current language (`EN` / `VI`). Its menu offers `English` /
+  `Tiếng Việt` → `Telex` / `VNI`. The icon uses the existing protocol bus —
+  the retained `ime/state` topic and `Request::ImeSetLanguage` /
+  `Request::ImeSetMethod` — not a separate service or process.
+
 ## Development
 
 CI runs on every push and pull request (`.github/workflows/ci.yml`) and checks

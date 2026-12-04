@@ -1,14 +1,12 @@
-//! Standalone builders for context menu elements (items, separators, headers, footers).
-
 use crate::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
+
 use gtk4::prelude::*;
 use gtk4::{Align, Box, Button, Image, Label, Orientation, Popover, PositionType, Separator};
+
 use std::path::Path;
 
-/// Spacing between the icon/checkmark and the label inside a menu row.
 pub const MENU_ROW_SPACING: i32 = 8;
 
-/// Resolves an icon name or file path into a styled GTK4 Image.
 pub fn resolve_icon(name_or_path: &str, size: i32) -> Image {
     let img = if Path::new(name_or_path).exists() {
         Image::from_file(name_or_path)
@@ -20,7 +18,6 @@ pub fn resolve_icon(name_or_path: &str, size: i32) -> Image {
     img
 }
 
-/// Hosts a menu container in a scrolled window capped to the anchor's monitor.
 fn capped_menu_scrolled(parent: &gtk4::Widget, vbox: &Box) -> gtk4::ScrolledWindow {
     let scrolled = gtk4::ScrolledWindow::new();
     scrolled.set_hscrollbar_policy(gtk4::PolicyType::Never);
@@ -37,7 +34,6 @@ fn capped_menu_scrolled(parent: &gtk4::Widget, vbox: &Box) -> gtk4::ScrolledWind
     scrolled
 }
 
-/// Creates a new context menu popover positioned at specific `(x, y)` coordinates.
 pub fn create_menu_popover(parent: &gtk4::Widget, x: f64, y: f64) -> (Popover, Box) {
     let popover = Popover::builder().has_arrow(false).autohide(true).build();
     popover.set_parent(parent);
@@ -54,7 +50,6 @@ pub fn create_menu_popover(parent: &gtk4::Widget, x: f64, y: f64) -> (Popover, B
     (popover, vbox)
 }
 
-/// Creates a context menu popover anchored relative to a target widget (e.g. Tray or Header button).
 pub fn create_menu_for(parent: &gtk4::Widget, position: PositionType) -> (Popover, Box) {
     let popover = Popover::builder()
         .has_arrow(false)
@@ -71,7 +66,6 @@ pub fn create_menu_for(parent: &gtk4::Widget, position: PositionType) -> (Popove
     (popover, vbox)
 }
 
-/// Builds a standard vertical menu container with the given minimum width.
 pub fn create_menu_box(width: i32) -> Box {
     let vbox = Box::new(Orientation::Vertical, 2);
     vbox.set_css_classes(&["context-menu-box"]);
@@ -79,7 +73,6 @@ pub fn create_menu_box(width: i32) -> Box {
     vbox
 }
 
-/// Creates the popover that hosts a submenu, attached to its parent item button.
 pub fn create_submenu_popover(parent: &impl IsA<gtk4::Widget>, extra_class: &str) -> Popover {
     let sub_popover = Popover::builder()
         .has_arrow(false)
@@ -94,12 +87,10 @@ pub fn create_submenu_popover(parent: &impl IsA<gtk4::Widget>, extra_class: &str
     sub_popover
 }
 
-/// Creates a standard menu item button with an icon and label.
 pub fn create_menu_item(label: &str, icon: &str) -> Button {
     create_menu_full(label, icon, None, false, true)
 }
 
-/// Creates a menu item button with a gio::Icon and label.
 pub fn create_menu_item_gicon(label: &str, icon: &impl IsA<gtk4::gio::Icon>) -> Button {
     let img = gtk4::Image::from_gicon(icon);
     img.set_pixel_size(16);
@@ -112,7 +103,6 @@ pub fn create_menu_item_gicon(label: &str, icon: &impl IsA<gtk4::gio::Icon>) -> 
     build_menu_button(hbox, false, true)
 }
 
-/// Creates a menu item button resolving full icon name or file path.
 pub fn create_menu_item_resolved(label: &str, icon_name_or_path: &str) -> Button {
     let img = resolve_icon(icon_name_or_path, 16);
 
@@ -123,27 +113,22 @@ pub fn create_menu_item_resolved(label: &str, icon_name_or_path: &str) -> Button
     build_menu_button(hbox, false, true)
 }
 
-/// Creates a menu item button with sensitivity control.
 pub fn create_menu_sens(label: &str, icon: &str, sensitive: bool) -> Button {
     create_menu_full(label, icon, None, false, sensitive)
 }
 
-/// Creates a menu item button with an icon, label, and shortcut hint (e.g. "Ctrl+C").
 pub fn create_menu_shortcut(label: &str, icon: &str, shortcut: &str) -> Button {
     create_menu_full(label, icon, Some(shortcut), false, true)
 }
 
-/// Creates a destructive/danger menu item button (e.g. Delete).
 pub fn create_danger_item(label: &str, icon: &str) -> Button {
     create_menu_full(label, icon, None, true, true)
 }
 
-/// Creates a destructive/danger menu item button with sensitivity control.
 pub fn create_danger_btn(label: &str, icon: &str, sensitive: bool) -> Button {
     create_menu_full(label, icon, None, true, sensitive)
 }
 
-/// Creates a full-featured menu item button with optional shortcut, destructive styling, and sensitivity.
 pub fn create_menu_full(
     label: &str,
     icon: &str,
@@ -164,7 +149,6 @@ pub fn create_menu_full(
     build_menu_button(hbox, is_destructive, is_sensitive)
 }
 
-/// Creates a text-only menu item button (no leading icon), with optional checkmark, destructive style, and sensitivity.
 pub fn create_menu_text(
     label: &str,
     is_checked: bool,
@@ -180,7 +164,6 @@ pub fn create_menu_text(
     build_menu_button(hbox, is_destructive, is_sensitive)
 }
 
-/// Creates a submenu menu item button with optional leading icon and forward arrow icon on the right.
 pub fn create_submenu_item(label: &str, icon: Option<&str>, is_sensitive: bool) -> Button {
     let hbox = menu_row();
     if let Some(icon_name) = icon {
@@ -195,7 +178,6 @@ pub fn create_submenu_item(label: &str, icon: Option<&str>, is_sensitive: bool) 
     build_menu_button(hbox, false, is_sensitive)
 }
 
-/// Creates a horizontal separator for dividing context menu sections.
 pub fn create_menu_sep() -> Separator {
     let sep = Separator::new(Orientation::Horizontal);
     sep.add_css_class("context-menu-separator");
@@ -203,7 +185,6 @@ pub fn create_menu_sep() -> Separator {
     sep
 }
 
-/// Creates an uppercase group header label for dividing sections in the menu.
 pub fn create_group_header(label: &str) -> Label {
     Label::builder()
         .label(label)
@@ -215,7 +196,6 @@ pub fn create_group_header(label: &str) -> Label {
         .build()
 }
 
-/// Creates a horizontal footer container with a button box for compact quick actions.
 pub fn create_footer_box() -> (Box, Box) {
     let footer_container = Box::new(Orientation::Horizontal, 0);
     footer_container.add_css_class("context-menu-footer");
@@ -229,7 +209,6 @@ pub fn create_footer_box() -> (Box, Box) {
     (footer_container, footer_box)
 }
 
-/// Creates a compact icon button for context menu footers.
 pub fn create_footer_btn(icon: &str, tooltip: &str) -> Button {
     let img = resolve_icon(icon, 14);
 
@@ -249,14 +228,12 @@ pub fn create_footer_btn(icon: &str, tooltip: &str) -> Button {
     btn
 }
 
-/// Creates a horizontally-fillable menu row container.
 pub fn menu_row() -> Box {
     let hbox = Box::new(Orientation::Horizontal, MENU_ROW_SPACING);
     hbox.set_halign(Align::Fill);
     hbox
 }
 
-/// Creates a left-aligned, expanding menu label.
 pub fn menu_label(label: &str) -> Label {
     Label::builder()
         .label(label)
@@ -266,7 +243,6 @@ pub fn menu_label(label: &str) -> Label {
         .build()
 }
 
-/// Creates the right-aligned keyboard shortcut hint label.
 pub fn shortcut_label(sc: &str) -> Label {
     Label::builder()
         .label(sc)
@@ -276,7 +252,6 @@ pub fn shortcut_label(sc: &str) -> Label {
         .build()
 }
 
-/// Wraps a prebuilt menu row into a fully styled context menu button.
 pub fn build_menu_button(hbox: Box, is_destructive: bool, is_sensitive: bool) -> Button {
     let mut css_classes = vec!["flat".to_string(), "context-menu-item".to_string()];
     if is_destructive {

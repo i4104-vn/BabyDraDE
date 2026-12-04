@@ -179,7 +179,7 @@
   "settings.startup_select_app_label": "Chọn ứng dụng trong máy",
   "settings.startup_select_app_placeholder": "-- Chọn một ứng dụng --",
   "settings.startup_command_label": "Lệnh thực thi",
-  "settings.startup_cmd_entry_placeholder": "VD: fcitx5 -d &, export PATH=...",
+  "settings.startup_cmd_entry_placeholder": "VD: my-daemon -d &, export PATH=...",
   "settings.startup_badge_app": "APP",
   "settings.startup_badge_cmd": "CMD",
   "settings.startup_added_title": "Ứng dụng tự khởi chạy",

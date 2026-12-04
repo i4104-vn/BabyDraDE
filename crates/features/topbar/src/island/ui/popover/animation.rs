@@ -1,5 +1,3 @@
-//! Toggle and cancelable slide-out animation helpers.
-
 use std::cell::Cell;
 use std::rc::Rc;
 

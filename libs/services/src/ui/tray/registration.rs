@@ -1,17 +1,12 @@
-//! Tray host registration.
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use gio::glib::Variant;
 
-use super::watcher::{state, WATCHER_XML};
+use super::watcher::{state, subscribe_property_changes, WATCHER_XML};
 use super::{ItemKey, DBUS_IFACE, DBUS_NAME, DBUS_PATH, WATCHER_IFACE, WATCHER_NAME, WATCHER_PATH};
 
-/// `DBUS_REQUEST_NAME_FLAG_DO_NOT_QUEUE`: never steal the watcher name from an
-/// already running panel (e.g. after a restart of the topbar).
 const DO_NOT_QUEUE: u32 = 4;
-/// Status Notifier protocol version reported to clients.
 const PROTOCOL_VERSION: i32 = 0;
 
 pub(super) fn request_watcher_name(connection: &gio::DBusConnection) -> bool {
@@ -44,7 +39,6 @@ pub(super) fn request_watcher_name(connection: &gio::DBusConnection) -> bool {
     }
 }
 
-/// Extracts the first D-Bus interface from parsed node info.
 pub(super) fn first_interface(
     node: &gio::DBusNodeInfo,
 ) -> Result<gio::DBusInterfaceInfo, glib::Error> {
@@ -86,6 +80,7 @@ pub(super) fn register_watcher(connection: &gio::DBusConnection) -> Result<(), g
                         state.probed.insert(key.0.clone(), Some(key.1.clone()));
                     }
                     tracing::debug!("tray item registered: {}:{}", key.0, key.1);
+                    subscribe_property_changes(&watcher_connection, &key.0);
 
                     let _ = watcher_connection.emit_signal(
                         None,
@@ -135,21 +130,16 @@ pub(super) fn register_watcher(connection: &gio::DBusConnection) -> Result<(), g
                 _ => Variant::from(PROTOCOL_VERSION),
             },
         )
-        // `RegistrationId` has no Drop implementation; dropping it does not
-        // unregister the object, which stays exported for the host's lifetime.
         .build()?;
 
     Ok(())
 }
 
-/// The SNI protocol allows clients to pass either an object path (relative to
-/// their own bus name) or a well-known bus name (item lives at the default path).
 pub(super) fn normalize_identifier(sender: Option<&str>, identifier: &str) -> ItemKey {
     if let Some(path) = identifier.strip_prefix('/') {
         return (sender.unwrap_or_default().to_string(), format!("/{path}"));
     }
 
-    // A few exporters send "bus.name/object/path" as a single identifier.
     if let Some((service, path)) = identifier.split_once('/') {
         return (service.to_string(), format!("/{path}"));
     }

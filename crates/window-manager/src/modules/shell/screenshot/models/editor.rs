@@ -1,8 +1,5 @@
-//! Screenshot editor runtime state.
-
 use super::drawing::{Drawing, Tool, STROKE_WIDTHS};
 
-/// Current active state of the editor.
 pub(crate) struct EditorState {
     pub(crate) bg_pixbuf: gdk_pixbuf::Pixbuf,
     pub(crate) crop_x: f64,
@@ -16,8 +13,6 @@ pub(crate) struct EditorState {
     pub(crate) drag_start_y: f64,
     pub(crate) is_selecting: bool,
     pub(crate) current_tool: Tool,
-    /// Last shape picked in the shapes popover; applied on first click of the
-    /// shared shapes button so drawing starts immediately.
     pub(crate) current_shape: Tool,
     pub(crate) current_color: (f64, f64, f64),
     pub(crate) current_width: f64,
@@ -26,13 +21,9 @@ pub(crate) struct EditorState {
     pub(crate) active_stroke: Option<Vec<(f64, f64)>>,
     pub(crate) active_rect: Option<(f64, f64, f64, f64)>,
     pub(crate) active_line: Option<(f64, f64, f64, f64)>,
-    /// Incremented whenever static content (background/crop/drawings) changes so the
-    /// canvas render cache can detect invalidation cheaply.
-    pub(crate) render_version: u64,
 }
 
 impl EditorState {
-    /// Creates a new editor state with the provided raw background pixbuf.
     pub(crate) fn new(pixbuf: gdk_pixbuf::Pixbuf) -> Self {
         Self {
             bg_pixbuf: pixbuf,
@@ -55,12 +46,6 @@ impl EditorState {
             active_stroke: None,
             active_rect: None,
             active_line: None,
-            render_version: 0,
         }
-    }
-
-    /// Marks static content as changed so cached renders are invalidated.
-    pub(crate) fn invalidate(&mut self) {
-        self.render_version += 1;
     }
 }

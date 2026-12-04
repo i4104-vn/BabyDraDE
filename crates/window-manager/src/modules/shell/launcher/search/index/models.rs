@@ -1,10 +1,7 @@
-//! Bounded filesystem snapshot used for launcher result construction.
-
 use services::files::index::{scan_home, FileEntry, MAX_DEPTH, MAX_ENTRIES, SKIP_DIRS};
 
 use super::super::SearchItem;
 
-/// Bounded, immutable snapshot of the user's common folders.
 pub(crate) struct FileIndex {
     entries: Vec<FileEntry>,
 }
@@ -16,24 +13,12 @@ impl Default for FileIndex {
 }
 
 impl FileIndex {
-    /// Requests a one-shot snapshot through the filesystem service.
-    ///
-    /// # Returns
-    /// Entries sorted by lower-cased name, capped at [`MAX_ENTRIES`].
     pub(crate) fn new() -> Self {
         Self {
             entries: scan_home(MAX_ENTRIES, MAX_DEPTH, SKIP_DIRS),
         }
     }
 
-    /// Returns the best-matching paths for `query`, ordered by relevance.
-    ///
-    /// # Arguments
-    /// * `query` - Lower-cased search needle.
-    /// * `limit` - Maximum number of rows to return.
-    ///
-    /// # Returns
-    /// File and folder rows ordered by score, then by lower-cased name.
     pub(crate) fn matches(&self, query: &str, limit: usize) -> Vec<SearchItem> {
         let mut scored: Vec<(usize, &FileEntry)> = self
             .entries
@@ -52,7 +37,6 @@ impl FileIndex {
             .collect()
     }
 
-    /// Builds an index from prepared entries for tests.
     #[cfg(test)]
     fn from_entries(entries: Vec<FileEntry>) -> Self {
         Self { entries }

@@ -13,7 +13,6 @@ use super::ids::{
     MENU_TREE_DEPTH, STATE_DEFUNCT, STATE_HAS_POPUP, STATE_SENSITIVE,
 };
 
-/// Reads the full menu tree for an AT-SPI menu bar.
 pub(in crate::system::dbus_menu) fn fetch_atspi_menu(
     bus_name: &str,
     menu_path: &str,
@@ -71,8 +70,6 @@ fn build_menu_items(
             continue;
         }
 
-        // `target` is owned by this loop iteration and is not used afterwards,
-        // so move its fields into the action instead of cloning them.
         let action = if has_action(conn, &target) {
             Some(MenuActionRef {
                 bus_name: target.bus_name,
@@ -102,7 +99,6 @@ fn build_menu_items(
     items
 }
 
-/// Activates an AT-SPI menu item through `org.a11y.atspi.Action.DoAction`.
 pub(in crate::system::dbus_menu) fn activate_atspi_action(action: MenuActionRef) {
     std::thread::spawn(move || {
         let Some(conn) = connect_atspi() else {

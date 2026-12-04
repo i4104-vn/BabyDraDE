@@ -1,10 +1,3 @@
-//! Single IPC entry point for the island (`org.babydra.Island`).
-//!
-//! Features register a callback once in `build()` via `ctx.on_trigger(...)`,
-//! instead of each owning its own trigger thread-local and D-Bus server. GIO
-//! (already a dependency) hosts the interface; calls are forwarded to the GTK
-//! main context before the feature callbacks run.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -16,7 +9,6 @@ thread_local! {
     static TRIGGERS: RefCell<HashMap<&'static str, Vec<Callback>>> = RefCell::new(HashMap::new());
 }
 
-/// Topics exposed over D-Bus.
 const CLIPBOARD: &str = "clipboard";
 const POWER: &str = "power";
 const RECORDING: &str = "recording";
@@ -32,7 +24,6 @@ const INTROSPECTION_XML: &str = r#"
   </interface>
 </node>"#;
 
-/// Registration is considered initialized only after the D-Bus object is live.
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
 static ATTEMPTS: AtomicU32 = AtomicU32::new(0);
 const MAX_INIT_ATTEMPTS: u32 = 3;
@@ -43,7 +34,7 @@ enum Command {
     Retry,
 }
 
-/// Registers a feature callback for its trigger topic.
+/// Registers a callback to run when the given island trigger topic fires.
 pub fn register_trigger(topic: &'static str, callback: impl Fn() + 'static) {
     TRIGGERS.with(|triggers| {
         triggers
@@ -54,7 +45,7 @@ pub fn register_trigger(topic: &'static str, callback: impl Fn() + 'static) {
     });
 }
 
-/// Fires a feature trigger from local code (hardcoded shortcuts).
+/// Fires all callbacks registered for the topic.
 pub fn trigger(topic: &'static str) {
     fire(topic);
 }
@@ -71,8 +62,7 @@ fn fire(topic: &str) {
     });
 }
 
-/// Starts the D-Bus service and the trigger dispatcher at most once while it
-/// stays registered. A failed registration is retried a bounded number of times.
+/// Registers the island D-Bus interface, retrying up to three times before giving up.
 pub fn init() {
     if INITIALIZED
         .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
@@ -94,8 +84,6 @@ pub fn init() {
             match command {
                 Command::Trigger(topic) => fire(topic),
                 Command::Retry => {
-                    // Once the failed worker has released INITIALIZED, try again
-                    // on the GTK main context after a short backoff.
                     let _ = glib::timeout_add_local_once(RETRY_DELAY, || {
                         init();
                     });
@@ -139,7 +127,6 @@ pub fn init() {
                             if let Some(topic) = topic {
                                 let _ = tx.send(topic);
                             }
-                            // GIO requires every method call to be answered.
                             invocation.return_value(None);
                         })
                         .build()
@@ -160,8 +147,6 @@ pub fn init() {
                 .ok()
                 .flatten();
 
-            // Keep the connection, registration and name owner alive for the
-            // lifetime of the process by running the context's main loop.
             if services.is_none() {
                 INITIALIZED.store(false, Ordering::SeqCst);
                 if attempt < MAX_INIT_ATTEMPTS {

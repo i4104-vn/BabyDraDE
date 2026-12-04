@@ -1,18 +1,15 @@
-//! Wayland output-manager client: discovers heads and applies transforms.
-
-use std::{collections::HashMap, error::Error, time::Instant};
-
 use services::config::models::{DisplayConfig, MonitorOrientation};
+use std::{collections::HashMap, error::Error, time::Instant};
 use wayland_client::{
     globals::{registry_queue_init, GlobalListContents},
     protocol::{wl_output::Transform, wl_registry},
     Connection, Dispatch, EventQueue, QueueHandle,
 };
 use wayland_protocols_wlr::output_management::v1::client::{
-    zwlr_output_configuration_head_v1::{Event as ConfigHeadEvent, ZwlrOutputConfigurationHeadV1},
-    zwlr_output_configuration_v1::{Event as ConfigEvent, ZwlrOutputConfigurationV1},
-    zwlr_output_head_v1::{self, Event as HeadEvent, ZwlrOutputHeadV1},
-    zwlr_output_manager_v1::{self, Event as ManagerEvent, ZwlrOutputManagerV1},
+    zwlr_output_configuration_head_v1::{self, ZwlrOutputConfigurationHeadV1},
+    zwlr_output_configuration_v1::{self, ZwlrOutputConfigurationV1},
+    zwlr_output_head_v1::{self, ZwlrOutputHeadV1},
+    zwlr_output_manager_v1::{self, ZwlrOutputManagerV1},
     zwlr_output_mode_v1::ZwlrOutputModeV1,
 };
 
@@ -20,19 +17,12 @@ use super::PROTOCOL_TIMEOUT;
 
 #[derive(Default)]
 pub(super) struct OutputState {
-    /// Outputs announced by the compositor, paired with their reported names.
     pub(super) heads: Vec<(String, ZwlrOutputHeadV1)>,
-    /// Head currently being described by the compositor.
     pending_head: Option<ZwlrOutputHeadV1>,
-    /// Name announced for that head (the compositor sends it before `transform`).
     pending_name: Option<String>,
-    /// Transform each named head reported at session start (rotation baseline).
     pub(super) transforms: HashMap<String, Transform>,
-    /// Serial of the current output configuration, used by `create_configuration`.
     pub(super) serial: Option<u32>,
-    /// The compositor finished describing the current outputs.
     done: bool,
-    /// Result of the applied configuration.
     pub(super) result: Option<bool>,
 }
 
@@ -49,21 +39,22 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputManagerV1, ()> for OutputState {
+    /// Collects announced output heads and the current configuration serial.
     fn event(
         state: &mut OutputState,
         _manager: &ZwlrOutputManagerV1,
-        event: ManagerEvent,
+        event: zwlr_output_manager_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
         match event {
-            ManagerEvent::Head { head } => state.pending_head = Some(head),
-            ManagerEvent::Done { serial } => {
+            zwlr_output_manager_v1::Event::Head { head } => state.pending_head = Some(head),
+            zwlr_output_manager_v1::Event::Done { serial } => {
                 state.serial = Some(serial);
                 state.done = true;
             }
-            ManagerEvent::Finished => state.done = true,
+            zwlr_output_manager_v1::Event::Finished => state.done = true,
             _ => {}
         }
     }
@@ -74,24 +65,23 @@ impl Dispatch<ZwlrOutputManagerV1, ()> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputHeadV1, ()> for OutputState {
+    /// Pairs each head's name with the transform reported by the compositor.
     fn event(
         state: &mut OutputState,
         _head: &ZwlrOutputHeadV1,
-        event: HeadEvent,
+        event: zwlr_output_head_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
         match event {
-            HeadEvent::Name { name } => {
+            zwlr_output_head_v1::Event::Name { name } => {
                 if let Some(head) = state.pending_head.take() {
                     state.pending_name = Some(name.clone());
                     state.heads.push((name, head));
                 }
             }
-            HeadEvent::Transform { transform } => {
-                // The transform arrives after the name in wlr's event order,
-                // so record the baseline here instead of at `Name`.
+            zwlr_output_head_v1::Event::Transform { transform } => {
                 let transform = transform.into_result().unwrap_or(Transform::Normal);
                 if let Some(name) = state.pending_name.take() {
                     state.transforms.insert(name, transform);
@@ -122,7 +112,7 @@ impl Dispatch<ZwlrOutputConfigurationHeadV1, ()> for OutputState {
     fn event(
         _state: &mut OutputState,
         _head: &ZwlrOutputConfigurationHeadV1,
-        _event: ConfigHeadEvent,
+        _event: zwlr_output_configuration_head_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
@@ -131,23 +121,24 @@ impl Dispatch<ZwlrOutputConfigurationHeadV1, ()> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputConfigurationV1, ()> for OutputState {
+    /// Records whether the compositor accepted or rejected the applied configuration.
     fn event(
         state: &mut OutputState,
         _config: &ZwlrOutputConfigurationV1,
-        event: ConfigEvent,
+        event: zwlr_output_configuration_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
         state.result = Some(match event {
-            ConfigEvent::Succeeded => true,
-            ConfigEvent::Failed | ConfigEvent::Cancelled => false,
+            zwlr_output_configuration_v1::Event::Succeeded => true,
+            zwlr_output_configuration_v1::Event::Failed
+            | zwlr_output_configuration_v1::Event::Cancelled => false,
             _ => return,
         });
     }
 }
 
-/// A connected output manager with its initial head descriptions.
 pub(super) struct OutputConnection {
     pub(super) connection: Connection,
     pub(super) queue: EventQueue<OutputState>,
@@ -157,13 +148,10 @@ pub(super) struct OutputConnection {
     pub(super) serial: u32,
 }
 
-/// Connects to the compositor and waits for its output descriptions.
-///
-/// # Returns
-/// The connected protocol objects and the serial describing current outputs.
+/// Connects to the output manager and waits for the compositor's initial head list.
 ///
 /// # Errors
-/// Returns an error when the connection, manager or output announcement fails.
+/// Returns a transport error or a timeout when the compositor never finishes its announcement.
 pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     let connection = Connection::connect_to_env()?;
     let (globals, mut queue) = registry_queue_init::<OutputState>(&connection)?;
@@ -192,14 +180,13 @@ pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     })
 }
 
-/// Connects to the compositor and applies the configured rotations.
+/// Applies configured transforms to all outputs and waits for compositor acceptance.
 ///
 /// # Returns
-/// The number of outputs whose rotation was changed.
+/// The number of outputs given a configured transform.
 ///
 /// # Errors
-/// Returns an error when the Wayland connection or output manager is
-/// unavailable, or when the compositor rejects the configuration.
+/// Returns a transport error or rejection when the compositor refuses the configuration.
 pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Error>> {
     let mut outputs = connect_outputs()?;
     let serial = outputs.serial;
@@ -208,7 +195,6 @@ pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Er
         .create_configuration(serial, &outputs.qh, ());
     let mut applied = 0;
     for (name, head) in &outputs.state.heads {
-        // A configuration must mention every head, even ones left untouched.
         let head_config = configuration.enable_head(head, &outputs.qh, ());
         if let Some(orientation) = config.orientation_for(name) {
             head_config.set_transform(to_wl_transform(orientation));
@@ -228,10 +214,7 @@ pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Er
     }
 }
 
-/// Dispatches at most one non-blocking batch of Wayland events.
-///
-/// The caller owns the deadline loop, so a stalled compositor can never keep
-/// the greeter's login UI from appearing.
+/// Flushes and drains one round of Wayland events for the output state machine.
 fn dispatch(
     connection: &Connection,
     queue: &mut EventQueue<OutputState>,
@@ -241,7 +224,6 @@ fn dispatch(
     if let Some(guard) = queue.prepare_read() {
         match guard.read() {
             Ok(_) => {}
-            // A non-blocking socket has nothing available right now.
             Err(wayland_client::backend::WaylandError::Io(err))
                 if err.kind() == std::io::ErrorKind::WouldBlock => {}
             Err(err) => return Err(Box::new(err)),
@@ -252,7 +234,6 @@ fn dispatch(
     Ok(())
 }
 
-/// Converts a configured orientation to the protocol's transform value.
 fn to_wl_transform(orientation: MonitorOrientation) -> Transform {
     match orientation {
         MonitorOrientation::Normal => Transform::Normal,

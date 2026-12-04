@@ -1,5 +1,3 @@
-//! Pure string resolver for BabyDra icon names.
-
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -16,13 +14,11 @@ fn aliases() -> &'static HashMap<String, String> {
     })
 }
 
-/// Resolves an icon name to its dark/light SVG asset pair.
 pub fn resolve_icon_pair(name: &str) -> Option<(&'static str, &'static str)> {
     let canonical = aliases().get(name).map(String::as_str).unwrap_or(name);
     pairs::resolve(canonical)
 }
 
-/// Resolves an icon name to a single SVG asset for the requested theme.
 pub fn resolve_icon(name: &str, dark_mode: bool) -> Option<&'static str> {
     let (dark, light) = resolve_icon_pair(name)?;
     Some(if dark_mode { dark } else { light })

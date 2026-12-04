@@ -1,5 +1,3 @@
-//! System-action and text-editing port implementations for `BabydraState`.
-
 use common::ShortcutTarget;
 
 use crate::app::models::runtime::BabydraState;

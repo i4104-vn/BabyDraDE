@@ -1,39 +1,40 @@
-//! Panel tray: a compact three-icon row that expands on hover.
-//!
-//! The compact row always ends with the temperature widget. Hovering the row
-//! reveals a popup that grows down and to the left from the panel's right
-//! corner, laying out every icon in rows of three with the temperature pinned
-//! to the top-right. The popup is not click-dismissed: it stays open while the
-//! pointer is on either surface or a context menu is open, and closes after a
-//! short grace period once focus has fully left.
+use std::cell::{Cell, RefCell};
 
-mod menu;
-mod render;
-mod temperature;
+use std::collections::HashMap;
+
+use std::rc::Rc;
+
+use std::time::Duration;
 
 use gtk4::glib;
+
 use gtk4::prelude::*;
-use render::TrayVisibility;
-use services::tray::{activate_item, get_tray_items, TrayItem};
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::{Duration, Instant};
+
+use services::tray::{get_tray_items, TrayItem};
+
+use render::{
+    build_tray_button, build_tray_container, compact_row_width, full_row_width, update_tray_button,
+    COMPACT_ICON_COUNT,
+};
+
+mod ime;
+
+mod menu;
+
+mod render;
+
+mod temperature;
+
+const EXPAND_DURATION_MS: u64 = 180;
+
+const COLLAPSE_DURATION_MS: u64 = 150;
+
+const EXPAND_STAGGER_MS: u64 = 35;
 
 thread_local! {
     static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
 }
 
-/// Duration of the corner reveal; shared by the popover slide and `Revealer`.
-const REVEAL_DURATION_MS: u32 = 220;
-
-/// A popover can only be presented when it still has an anchor inside a
-/// realized toplevel. `gtk_popover_realize()` dereferences the parent's native
-/// surface unconditionally, so presenting a detached popover segfaults GTK.
-fn popover_anchored(popover: &gtk4::Popover) -> bool {
-    popover.parent().is_some() && popover.root().and_then(|root| root.surface()).is_some()
-}
-
-/// Clicking another application window cannot leave a context menu open.
 fn active_window_changed() -> bool {
     let current = services::system::get_active_window().map(|info| (info.app_id, info.title));
     LAST_ACTIVE_WINDOW.with(|last| {
@@ -44,296 +45,321 @@ fn active_window_changed() -> bool {
     })
 }
 
-pub fn create_tray_widget(window: &gtk4::ApplicationWindow) -> gtk4::Box {
-    let tray_container = render::build_tray_container();
-    // The temperature item is always present, so the tray itself is always visible.
-    tray_container.set_visible(true);
-
-    // Two independent instances keep the compact row and the expanded grid
-    // from fighting over a single parent; temperature.rs polling is untouched.
-    let collapsed_temperature = temperature::create_temperature_widget();
-    let expanded_temperature = temperature::create_temperature_widget();
-
-    let expanded_grid = render::build_expanded_grid();
-    expanded_grid.attach(
-        &expanded_temperature,
-        render::TRAY_ICONS_PER_ROW as i32,
-        0,
-        1,
-        1,
-    );
-
-    let expanded_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    expanded_box.add_css_class("panel-tray-box");
-    expanded_box.add_css_class("panel-tray-expanded");
-    expanded_box.set_halign(gtk4::Align::End);
-    expanded_box.set_valign(gtk4::Align::Start);
-    expanded_box.append(&expanded_grid);
-
-    // `SlideDown` grows the list from the panel edge; the popover slide below
-    // adds the leftward component, so the reveal originates at the top-right.
-    let revealer = gtk4::Revealer::new();
-    revealer.set_transition_type(gtk4::RevealerTransitionType::SlideDown);
-    revealer.set_transition_duration(REVEAL_DURATION_MS);
-    revealer.set_halign(gtk4::Align::End);
-    revealer.set_valign(gtk4::Align::Start);
-    revealer.set_child(Some(&expanded_box));
-
-    let popover = gtk4::Popover::new();
-    popover.set_parent(&tray_container);
-    popover.set_autohide(false);
-    popover.set_has_arrow(false);
-    popover.set_position(gtk4::PositionType::Bottom);
-    popover.set_child(Some(&revealer));
-
-    let state = Rc::new(RefCell::new(TrayVisibility::default()));
-    // `None` forces the first refresh to build both views even when no SNI
-    // items are registered yet (the temperature widget is still present).
-    let last_snapshot: Rc<RefCell<Option<Vec<TrayItem>>>> = Rc::new(RefCell::new(None));
-    let animation: Rc<RefCell<Option<gtk4::TickCallbackId>>> = Rc::new(RefCell::new(None));
-    // Only these widgets are rebuilt. The popover is also a child of
-    // `tray_container` (via `set_parent`) and must never be swept away by the
-    // refresh below, or `popup()` would later crash GTK.
-    let collapsed_children: Rc<RefCell<Vec<gtk4::Widget>>> = Rc::new(RefCell::new(Vec::new()));
-
-    // Hover tracking for the compact row in the panel.
-    let tray_motion = gtk4::EventControllerMotion::new();
-    let tray_state = state.clone();
-    tray_motion.connect_enter(move |_, _, _| {
-        let mut state = tray_state.borrow_mut();
-        state.pointer_in_tray = true;
-        state.left_at = None;
-    });
-    let tray_state = state.clone();
-    tray_motion.connect_leave(move |_| {
-        let mut state = tray_state.borrow_mut();
-        state.pointer_in_tray = false;
-        state.left_at = Some(Instant::now());
-    });
-    tray_container.add_controller(tray_motion);
-
-    // Hover tracking for the expanded surface, including its buttons. Motion
-    // events from children propagate to the popover controller.
-    let expanded_motion = gtk4::EventControllerMotion::new();
-    let expanded_state = state.clone();
-    expanded_motion.connect_enter(move |_, _, _| {
-        let mut state = expanded_state.borrow_mut();
-        state.pointer_in_expanded = true;
-        state.left_at = None;
-    });
-    let expanded_state = state.clone();
-    expanded_motion.connect_leave(move |_| {
-        let mut state = expanded_state.borrow_mut();
-        state.pointer_in_expanded = false;
-        state.left_at = Some(Instant::now());
-    });
-    popover.add_controller(expanded_motion);
-
-    let tray_for_refresh = tray_container.clone();
-    let window_for_refresh = window.clone();
-    let snapshot_for_refresh = last_snapshot.clone();
-    let collapsed_temp_for_refresh = collapsed_temperature.clone();
-    let grid_for_refresh = expanded_grid.clone();
-    let expanded_temp_for_refresh = expanded_temperature.clone();
-    let collapsed_children_for_refresh = collapsed_children.clone();
-
-    glib::timeout_add_local(Duration::from_millis(500), move || {
-        // Clicking another application window changes the compositor's active
-        // window; a menu cannot stay open over a different app.
-        if active_window_changed() {
-            ui_kit::overlay::context_menu::dismiss_all();
-        }
-
-        let current_items = get_tray_items();
-        let needs_rebuild = snapshot_for_refresh.borrow().as_ref() != Some(&current_items);
-
-        if needs_rebuild {
-            // Compact row: icons first, temperature always last on the right.
-            // Remove only the widgets this refresh owns; the popover is an
-            // anchor child of the same box and must stay parented.
-            let mut children = collapsed_children_for_refresh.borrow_mut();
-            for child in children.drain(..) {
-                tray_for_refresh.remove(&child);
-            }
-            for item in render::collapsed_tray_items(&current_items) {
-                let btn = render::build_tray_button(item);
-                attach_tray_click_gesture(&btn, item, &window_for_refresh);
-                tray_for_refresh.append(&btn);
-                children.push(btn.upcast());
-            }
-            tray_for_refresh.append(&collapsed_temp_for_refresh);
-            children.push(collapsed_temp_for_refresh.clone().upcast());
-            drop(children);
-
-            // Expanded grid: all icons in rows of three, temperature on top-right.
-            while let Some(child) = grid_for_refresh.first_child() {
-                grid_for_refresh.remove(&child);
-            }
-            for (row, items) in render::chunk_tray_items(&current_items)
-                .into_iter()
-                .enumerate()
-            {
-                for (col, item) in items.iter().enumerate() {
-                    let btn = render::build_tray_button(item);
-                    attach_tray_click_gesture(&btn, item, &window_for_refresh);
-                    grid_for_refresh.attach(&btn, col as i32, row as i32, 1, 1);
-                }
-            }
-            grid_for_refresh.attach(
-                &expanded_temp_for_refresh,
-                render::TRAY_ICONS_PER_ROW as i32,
-                0,
-                1,
-                1,
-            );
-
-            *snapshot_for_refresh.borrow_mut() = Some(current_items);
-        }
-
-        glib::ControlFlow::Continue
-    });
-
-    // Visibility is polled more often than the 500 ms item refresh so that
-    // menu dismissal and the close grace period are both observed promptly.
-    let state_for_close = state.clone();
-    let popover_for_close = popover.clone();
-    let revealer_for_close = revealer.clone();
-    let animation_for_close = animation.clone();
-    let was_menu_open = Rc::new(RefCell::new(false));
-
-    glib::timeout_add_local(Duration::from_millis(100), move || {
-        let menu_open = ui_kit::overlay::context_menu::any_open();
-        let mut state = state_for_close.borrow_mut();
-
-        if menu_open != *was_menu_open.borrow() {
-            // A menu that was keeping us open just closed: restart the grace
-            // period so focus returning to the tray does not see a flicker.
-            if *was_menu_open.borrow()
-                && !menu_open
-                && !state.pointer_in_tray
-                && !state.pointer_in_expanded
-            {
-                state.left_at = Some(Instant::now());
-            }
-            *was_menu_open.borrow_mut() = menu_open;
-        }
-        state.menu_open = menu_open;
-
-        let show = render::should_show_expanded(&state, Instant::now())
-            && popover_anchored(&popover_for_close);
-        let was_visible = popover_for_close.is_visible();
-        drop(state);
-
-        if show && !was_visible {
-            // Re-fit each time: the popover is a separate surface below the
-            // short panel, and End alignment keeps its right edge on the tray.
-            ui_kit::overlay::popover::fit_popover_with_policy(
-                &popover_for_close,
-                gtk4::PositionType::Bottom,
-                ui_kit::overlay::popover::CrossAlign::End,
-                8,
-                4,
-                ui_kit::overlay::popover::FitPolicy::KeepSide,
-            );
-            popover_for_close.popup();
-            animate_open(
-                &popover_for_close,
-                &revealer_for_close,
-                &animation_for_close,
-            );
-        } else if !show && was_visible {
-            stop_animation(&animation_for_close, &popover_for_close);
-            revealer_for_close.set_reveal_child(false);
-            popover_for_close.popdown();
-            let mut state = state_for_close.borrow_mut();
-            state.pointer_in_expanded = false;
-        }
-
-        glib::ControlFlow::Continue
-    });
-
-    tray_container
+fn natural_width<W: IsA<gtk4::Widget>>(widget: &W) -> i32 {
+    widget.measure(gtk4::Orientation::Horizontal, -1).1
 }
 
-/// Slides the popover in from the top-right and simultaneously reveals its
-/// contents downward, so the visible area grows down and to the left.
-fn animate_open(
-    popover: &gtk4::Popover,
-    revealer: &gtk4::Revealer,
-    animation: &Rc<RefCell<Option<gtk4::TickCallbackId>>>,
-) {
-    stop_animation(animation, popover);
-    revealer.set_reveal_child(false);
+#[derive(Clone)]
+pub(super) struct TrayController {
+    widget: gtk4::Box,
+    window: gtk4::ApplicationWindow,
+    snapshot: Rc<RefCell<Vec<TrayItem>>>,
+    buttons: Rc<RefCell<Vec<gtk4::Button>>>,
+    icon_widths: Rc<RefCell<Vec<i32>>>,
+    temperature: gtk4::Button,
+    ime: gtk4::Button,
+    item_count: Rc<Cell<usize>>,
+    icon_width: Rc<Cell<i32>>,
+    temperature_width: Rc<Cell<i32>>,
+    ime_width: Rc<Cell<i32>>,
+    compact_width: Rc<Cell<i32>>,
+    full_width: Rc<Cell<i32>>,
+    target_width: Rc<Cell<i32>>,
+    visible_count: Rc<Cell<usize>>,
+    generation: Rc<Cell<u64>>,
+}
 
-    let started = Instant::now();
-    let popover_for_tick = popover.clone();
-    let animation_for_tick = animation.clone();
-    let id = popover.add_tick_callback(move |_, _| {
-        let seconds = started.elapsed().as_secs_f64();
-        let progress = (seconds / (REVEAL_DURATION_MS as f64 / 1000.0)).min(1.0);
-        let eased = 1.0 - (1.0 - progress).powi(3);
-        let remaining = 1.0 - eased;
-
-        // Positive x / negative y: start up and to the right of the final
-        // position, then settle down-left into place.
-        popover_for_tick.set_offset(
-            (remaining * 56.0).round() as i32,
-            (remaining * -28.0).round() as i32,
-        );
-
-        if progress >= 1.0 {
-            popover_for_tick.set_offset(0, 0);
-            if let Some(id) = animation_for_tick.borrow_mut().take() {
-                id.remove();
+impl TrayController {
+    pub(super) fn new(window: &gtk4::ApplicationWindow) -> Self {
+        let widget = build_tray_container();
+        let temperature = temperature::create_temperature_widget();
+        let ime = ime::create_ime_widget();
+        widget.append(&ime);
+        widget.append(&temperature);
+        let controller = Self {
+            widget,
+            window: window.clone(),
+            snapshot: Rc::new(RefCell::new(Vec::new())),
+            buttons: Rc::new(RefCell::new(Vec::new())),
+            icon_widths: Rc::new(RefCell::new(Vec::new())),
+            temperature,
+            ime,
+            item_count: Rc::new(Cell::new(0)),
+            icon_width: Rc::new(Cell::new(0)),
+            temperature_width: Rc::new(Cell::new(0)),
+            ime_width: Rc::new(Cell::new(0)),
+            compact_width: Rc::new(Cell::new(0)),
+            full_width: Rc::new(Cell::new(0)),
+            target_width: Rc::new(Cell::new(0)),
+            visible_count: Rc::new(Cell::new(0)),
+            generation: Rc::new(Cell::new(0)),
+        };
+        let initial_items = get_tray_items();
+        controller.sync_items(&initial_items);
+        let compact = controller.compact_width();
+        controller.target_width.set(compact);
+        let refresh = controller.clone();
+        glib::timeout_add_local(Duration::from_millis(200), move || {
+            if active_window_changed() {
+                ui_kit::overlay::context_menu::dismiss_all();
             }
-            glib::ControlFlow::Break
-        } else {
+            let items = get_tray_items();
+            if *refresh.snapshot.borrow() != items {
+                refresh.sync_items(&items);
+            }
             glib::ControlFlow::Continue
-        }
-    });
-
-    *animation.borrow_mut() = Some(id);
-    revealer.set_reveal_child(true);
-}
-
-/// Cancels an in-flight reveal and restores the fitted popover position.
-fn stop_animation(animation: &Rc<RefCell<Option<gtk4::TickCallbackId>>>, popover: &gtk4::Popover) {
-    if let Some(id) = animation.borrow_mut().take() {
-        id.remove();
+        });
+        controller
     }
-    popover.set_offset(0, 0);
-}
-
-fn attach_tray_click_gesture(
-    btn: &gtk4::Button,
-    item: &TrayItem,
-    window: &gtk4::ApplicationWindow,
-) {
-    let item = item.clone();
-    let btn_c = btn.clone();
-    let win_c = window.clone();
-
-    let gesture = gtk4::GestureClick::new();
-    gesture.set_button(0);
-
-    gesture.connect_pressed(move |g, _, click_x, click_y| {
-        let button_num = g.current_button();
-        if button_num == 0 {
+    pub(super) fn widget(&self) -> &gtk4::Box {
+        &self.widget
+    }
+    pub(super) fn icon_count(&self) -> usize {
+        self.item_count.get()
+    }
+    pub(super) fn compact_width(&self) -> i32 {
+        self.compact_width.get()
+    }
+    pub(super) fn full_width(&self) -> i32 {
+        self.full_width.get()
+    }
+    pub(super) fn set_target_width(&self, width: i32) {
+        let width = width.max(0);
+        let desired = self.visible_icon_count(width);
+        let current = self.visible_count.get();
+        if desired == current {
             return;
         }
-
-        let (window_x, window_y) = btn_c
-            .translate_coordinates(&win_c, click_x, click_y)
-            .unwrap_or((click_x, click_y));
-        let x = window_x as i32 + crate::PANEL_MARGIN_X;
-        let y = window_y as i32 + crate::PANEL_MARGIN_Y;
-
-        if !item.menu_path.is_empty() && button_num != 2 {
-            menu::show_menu(&item, &btn_c, x, y, button_num);
+        let generation = self.generation.get().wrapping_add(1);
+        self.generation.set(generation);
+        self.target_width.set(width);
+        self.visible_count.set(desired);
+        let count = self.item_count.get();
+        let buttons = self.buttons.borrow();
+        let widths = self.icon_widths.borrow();
+        let generation_state = self.generation.clone();
+        if desired > current {
+            for step in 0..desired - current {
+                let index = count.saturating_sub(desired) + step;
+                let Some(button) = buttons.get(index) else {
+                    break;
+                };
+                let button = button.clone();
+                let natural = widths
+                    .get(index)
+                    .copied()
+                    .unwrap_or(render::FALLBACK_CELL_WIDTH)
+                    .max(0);
+                let gen = generation_state.clone();
+                glib::timeout_add_local(
+                    Duration::from_millis(EXPAND_STAGGER_MS * step as u64),
+                    move || {
+                        if gen.get() != generation {
+                            return glib::ControlFlow::Break;
+                        }
+                        button.set_visible(true);
+                        button.set_width_request(0);
+                        animation_gtk::animate_width(
+                            button.upcast_ref::<gtk4::Widget>(),
+                            0,
+                            natural,
+                            EXPAND_DURATION_MS,
+                            || {},
+                        );
+                        glib::ControlFlow::Break
+                    },
+                );
+            }
         } else {
-            activate_item(&item, x, y, button_num);
+            for step in 0..current - desired {
+                let index = count.saturating_sub(current) + step;
+                let Some(button) = buttons.get(index) else {
+                    break;
+                };
+                let button = button.clone();
+                if !button.is_visible() {
+                    continue;
+                }
+                let natural = widths
+                    .get(index)
+                    .copied()
+                    .unwrap_or(render::FALLBACK_CELL_WIDTH)
+                    .max(0);
+                let requested = button.width_request();
+                let from = if requested > 0 { requested } else { natural };
+                let gen = generation_state.clone();
+                let finishing = button.clone();
+                animation_gtk::animate_width(
+                    button.upcast_ref::<gtk4::Widget>(),
+                    from,
+                    0,
+                    COLLAPSE_DURATION_MS,
+                    move || {
+                        if gen.get() != generation {
+                            return;
+                        }
+                        finishing.set_visible(false);
+                    },
+                );
+            }
         }
-    });
+    }
+    fn visible_icon_count(&self, width: i32) -> usize {
+        let count = self.item_count.get();
+        let compact_count = count.min(COMPACT_ICON_COUNT);
+        if width >= self.full_width.get() {
+            return count;
+        }
+        if width <= self.compact_width.get() {
+            return compact_count;
+        }
+        let fixed_width =
+            self.temperature_width.get() + render::TRAY_CELL_SPACING + self.ime_width.get();
+        let budget = width - render::TRAY_BOX_H_PADDING - fixed_width;
+        let per_icon = self.icon_width.get() + render::TRAY_CELL_SPACING;
+        if budget <= 0 || per_icon <= 0 {
+            return compact_count;
+        }
+        ((budget / per_icon) as usize).clamp(compact_count, count)
+    }
+    fn apply_visible_count(&self, visible: usize) {
+        let start = self.item_count.get().saturating_sub(visible);
+        for (index, btn) in self.buttons.borrow().iter().enumerate() {
+            btn.set_visible(index >= start);
+        }
+    }
+    fn sync_items(&self, items: &[TrayItem]) {
+        let old_items = self.snapshot.borrow();
+        let mut buttons = self.buttons.borrow_mut();
+        let mut widths = self.icon_widths.borrow_mut();
 
-    btn.add_controller(gesture);
+        let mut old_positions: HashMap<(String, String), usize> =
+            HashMap::with_capacity(old_items.len());
+        for (index, item) in old_items.iter().enumerate() {
+            old_positions.insert((item.service.clone(), item.path.clone()), index);
+        }
+        let mut new_keys: HashMap<(String, String), usize> = HashMap::with_capacity(items.len());
+        for (index, item) in items.iter().enumerate() {
+            new_keys.insert((item.service.clone(), item.path.clone()), index);
+        }
+
+        let mut next_buttons = Vec::with_capacity(items.len());
+        let mut next_widths = Vec::with_capacity(items.len());
+
+        for item in items {
+            let key = (item.service.clone(), item.path.clone());
+            if let Some(&index) = old_positions.get(&key) {
+                let old = &old_items[index];
+                let btn = buttons[index].clone();
+                let icon_changed = old.icon_name != item.icon_name;
+                if icon_changed || old.title != item.title {
+                    update_tray_button(&btn, item, icon_changed);
+                }
+                let width = if icon_changed {
+                    let measured = natural_width(&btn);
+                    if measured > 0 {
+                        measured
+                    } else {
+                        self.icon_width.get().max(1)
+                    }
+                } else {
+                    widths[index]
+                };
+                next_buttons.push(btn);
+                next_widths.push(width);
+            } else {
+                let btn = build_tray_button(item);
+                menu::attach_tray_click_gesture(&btn, item, &self.window);
+                self.widget.prepend(&btn);
+                let measured = natural_width(&btn);
+                let width = if measured > 0 {
+                    measured
+                } else {
+                    render::FALLBACK_CELL_WIDTH
+                };
+                next_buttons.push(btn);
+                next_widths.push(width);
+            }
+        }
+
+        for (index, item) in old_items.iter().enumerate() {
+            let key = (item.service.clone(), item.path.clone());
+            if !new_keys.contains_key(&key) {
+                self.widget.remove(&buttons[index]);
+            }
+        }
+
+        let old_survivors: Vec<(String, String)> = old_items
+            .iter()
+            .map(|item| (item.service.clone(), item.path.clone()))
+            .filter(|key| new_keys.contains_key(key))
+            .collect();
+        let new_order: Vec<(String, String)> = items
+            .iter()
+            .map(|item| (item.service.clone(), item.path.clone()))
+            .collect();
+        if old_survivors != new_order {
+            self.generation.set(self.generation.get().wrapping_add(1));
+            for (index, btn) in next_buttons.iter().enumerate() {
+                let after: Option<&gtk4::Button> = if index == 0 {
+                    None
+                } else {
+                    Some(&next_buttons[index - 1])
+                };
+                self.widget.reorder_child_after(btn, after);
+            }
+        }
+
+        let icon_width = next_widths
+            .iter()
+            .copied()
+            .find(|width| *width > 0)
+            .unwrap_or(render::FALLBACK_CELL_WIDTH);
+        for width in next_widths.iter_mut() {
+            if *width <= 0 {
+                *width = icon_width;
+            }
+        }
+
+        let temperature_width = {
+            let width = natural_width(&self.temperature);
+            if width > 0 {
+                width
+            } else {
+                render::FALLBACK_CELL_WIDTH
+            }
+        };
+        let ime_width = {
+            let width = natural_width(&self.ime);
+            if width > 0 {
+                width
+            } else {
+                render::FALLBACK_CELL_WIDTH
+            }
+        };
+        let fixed_width = temperature_width + render::TRAY_CELL_SPACING + ime_width;
+        self.icon_width.set(icon_width);
+        self.temperature_width.set(temperature_width);
+        self.ime_width.set(ime_width);
+        self.compact_width
+            .set(compact_row_width(items.len(), icon_width, fixed_width));
+        self.full_width
+            .set(full_row_width(items.len(), icon_width, fixed_width));
+        self.item_count.set(items.len());
+
+        drop(old_items);
+        *self.snapshot.borrow_mut() = items.to_vec();
+        *buttons = next_buttons;
+        *widths = next_widths;
+        drop(buttons);
+        drop(widths);
+
+        let visible = if self.target_width.get() == 0 {
+            items.len().min(COMPACT_ICON_COUNT)
+        } else {
+            self.visible_count.get().min(items.len())
+        };
+        self.visible_count.set(visible);
+        self.apply_visible_count(visible);
+    }
 }

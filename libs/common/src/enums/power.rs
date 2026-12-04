@@ -1,26 +1,12 @@
-//! Power actions shared by the shell, greeter and compositor.
-
-/// System power operations exposed by the shell and greeter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PowerAction {
-    /// Power the machine off.
     Shutdown = 0,
-    /// Restart the machine.
     Reboot = 1,
-    /// Suspend the machine.
     Sleep = 2,
-    /// End the current user session.
     Logout = 3,
 }
 
 impl PowerAction {
-    /// Resolves a power action from a zero-based menu index (0..4).
-    ///
-    /// # Arguments
-    /// * `index` - Index of the action in the power menu.
-    ///
-    /// # Returns
-    /// The matching action, or `None` when the index is out of range.
     pub fn from_index(index: usize) -> Option<Self> {
         match index {
             0 => Some(Self::Shutdown),
@@ -31,10 +17,6 @@ impl PowerAction {
         }
     }
 
-    /// Returns the `systemctl` verb for actions driven by systemd.
-    ///
-    /// # Returns
-    /// `"poweroff"`, `"reboot"` or `"suspend"`; `None` for [`Self::Logout`].
     pub fn systemctl_arg(self) -> Option<&'static str> {
         match self {
             Self::Shutdown => Some("poweroff"),
@@ -44,15 +26,6 @@ impl PowerAction {
         }
     }
 
-    /// Executes the corresponding system power command.
-    ///
-    /// Uses `systemctl` for shutdown, reboot and suspend. Logout terminates the
-    /// current `XDG_SESSION_ID`, falling back to `pkill -f babydrade` when no
-    /// session id is available.
-    ///
-    /// # Errors
-    /// Returns the spawn error when the corresponding system command cannot be
-    /// started, so callers can log or report the failure.
     pub fn execute(self) -> std::io::Result<()> {
         if let Some(arg) = self.systemctl_arg() {
             std::process::Command::new("systemctl").arg(arg).spawn()?;

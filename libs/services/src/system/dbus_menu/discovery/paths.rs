@@ -1,20 +1,9 @@
-//! D-Bus name/path discovery helpers.
-
 use gio::glib::Variant;
 
-/// Timeout for an `Introspect` call, in milliseconds.
+use super::super::parse::extract_string;
+
 const INTROSPECT_TIMEOUT_MS: i32 = 200;
 
-/// Reads a string-like variant. Object paths have type `o`, so `get::<String>()`
-/// cannot be used for them; `str()` accepts `s`, `o` and `g`.
-pub(in crate::system::dbus_menu) fn variant_string(var: &Variant) -> Option<String> {
-    var.str()
-        .map(str::to_string)
-        .or_else(|| var.get::<String>())
-}
-
-/// `GetMenus` returns `a(so)`. Older Qt/KDE registrars returned `a(sso)` or
-/// `a(uso)` (window id first), so tolerate both layouts.
 pub(super) fn parse_registered_menu_entry(entry: &Variant) -> Option<(String, String)> {
     if !entry.is_container() {
         return None;
@@ -24,15 +13,14 @@ pub(super) fn parse_registered_menu_entry(entry: &Variant) -> Option<(String, St
         return None;
     }
     let (service_index, path_index) = if children >= 3 { (1, 2) } else { (0, 1) };
-    let service = variant_string(&entry.child_value(service_index))?;
-    let path = variant_string(&entry.child_value(path_index))?;
+    let service = extract_string(&entry.child_value(service_index))?;
+    let path = extract_string(&entry.child_value(path_index))?;
     if service.is_empty() || !path.starts_with('/') {
         return None;
     }
     Some((service, path))
 }
 
-/// Returns every object path exporting `com.canonical.dbusmenu`, shallowest first.
 pub(super) fn find_dbusmenu_paths(
     conn: &gio::DBusConnection,
     service: &str,

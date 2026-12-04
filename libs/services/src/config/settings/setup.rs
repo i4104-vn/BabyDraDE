@@ -1,21 +1,19 @@
-//! Directory setup and one-time migration of legacy configuration.
-
-use std::path::{Path, PathBuf};
-
-use serde::Serialize;
-
-use super::paths::{
-    get_babydra_dir, get_conf_path, get_config_dir, get_cursor_dir, get_keymap_path,
-    get_legacy_keymap_path, get_logs_dir, get_wallpaper_dir,
-};
 use crate::config::store;
 use crate::models::{
     BabyDraConfig, BlurConfig, ClipboardConfig, CursorConfig, DesktopConfig, DisplayConfig,
     GestureConfig, LockscreenConfig, MouseConfig, TouchpadConfig,
 };
 
-/// Creates the standard `~/.babydra` directories and initializes default
-/// config files. Legacy sections in `babydra.conf` are migrated once.
+use serde::Serialize;
+
+use std::path::{Path, PathBuf};
+
+use super::paths::{
+    get_babydra_dir, get_conf_path, get_config_dir, get_cursor_dir, get_keymap_path,
+    get_legacy_keymap_path, get_logs_dir, get_wallpaper_dir,
+};
+
+/// Creates the config directories and default files, migrating legacy settings.
 pub fn ensure_babydra_dirs() {
     let babydra_dir = get_babydra_dir();
     let configs_dir = get_config_dir();
@@ -163,20 +161,19 @@ fn ensure_section<T: Serialize>(path: &Path, section: &str, default: &T) {
     }
 }
 
+/// Saves a root document, logging failures with a caller-supplied label.
 pub(super) fn save_root_or_log<T: Serialize>(path: &Path, value: &T, label: &str) {
     if let Err(err) = save_root(path, value) {
         eprintln!("failed to save {label} config {}: {err}", path.display());
     }
 }
 
-/// Persists a typed root document without discarding unknown keys.
-///
-/// Unlike [`save_root_or_log`], this returns the I/O result so callers that
-/// promise persistence can propagate failures.
+/// Saves a root document while preserving unknown keys.
 pub(super) fn save_root<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
     store::save_root_preserving_unknown(path, value)
 }
 
+/// Saves one document section, logging failures with the path and section.
 pub(super) fn save_section_or_log<T: Serialize>(path: &Path, section: &str, value: &T) {
     if let Err(err) = store::save_section(path, section, value) {
         eprintln!("failed to save {} [{}]: {err}", path.display(), section);

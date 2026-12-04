@@ -4,7 +4,6 @@ use super::*;
 fn read_locale_recovers_from_poisoned_lock() {
     let lock = RwLock::new("vi".to_string());
 
-    // Poison the lock by panicking while holding a write guard.
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let _guard = lock.write().expect("acquire locale lock");
         panic!("poison locale lock");

@@ -6,8 +6,6 @@ use crate::modules::shell::switcher::AltTabEntry;
 
 pub(crate) use crate::modules::shell::switcher::models::Rect;
 
-/// Draws a rounded app badge snugly in the bottom-left corner of the preview,
-/// without extra padding.
 pub(crate) fn draw_app_badge(
     context: &Context,
     entry: &AltTabEntry,
@@ -39,7 +37,6 @@ pub(crate) fn draw_app_badge(
         }
     }
 
-    // Fallback: a rounded, single-colour initial letter.
     let corner = size * 0.25;
     let color = app_color(&entry.app_name);
 
@@ -74,18 +71,12 @@ pub(crate) fn draw_app_badge(
 mod tests {
     use super::*;
 
-    /// Verifies that ui_kit icon resolution works and that a resolved pixbuf
-    /// can be painted onto a Cairo surface without panicking.
     #[test]
     fn test_icon_pixbuf_paints_to_cairo() {
-        // Headless sessions cannot initialize GTK; icon lookup degrades to a
-        // soft pass instead of aborting the whole test binary.
         let _ = gtk4::init();
         let pb = ui_kit::icons::get_app_icon_pixbuf("chromium", 24)
             .or_else(|| ui_kit::icons::get_app_icon_pixbuf("kitty", 24));
 
-        // At least one common app icon must resolve — if neither is installed the
-        // test is a soft pass (we just skip the paint step).
         if let Some(pb) = pb {
             let surface = cairo::ImageSurface::create(cairo::Format::ARgb32, 64, 64).unwrap();
             let ctx = cairo::Context::new(&surface).unwrap();

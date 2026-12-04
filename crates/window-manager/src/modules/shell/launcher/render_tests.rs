@@ -1,15 +1,8 @@
-//! Cairo drawing regression tests for the launcher.
-
-#[allow(unused_imports)]
 use cairo::Context;
-#[allow(unused_imports)]
 use ui_kit::components::dock::{draw_dock, DockLayout, DockSide};
-#[allow(unused_imports)]
 use ui_kit::drawing::{fit_text, set_bold_font};
 
-#[allow(unused_imports)]
-use super::backdrop::render_backdrop_pixels;
-#[allow(unused_imports)]
+use super::backdrop::{render_backdrop, BackdropContext};
 use super::LABEL_FONT_SIZE;
 
 #[test]
@@ -46,7 +39,14 @@ fn draws_shared_dock_surface() {
 #[test]
 fn renders_backdrop_gradient() {
     let scale = smithay::utils::Scale::from((1.0, 1.0));
-    let pixels = render_backdrop_pixels(400, 800, scale, 400.0, 1.0);
+    let pixels = render_backdrop(&BackdropContext {
+        width: 400,
+        height: 800,
+        scale,
+        gradient_w: 400.0,
+        presence: 1.0,
+        gradient_from_right: false,
+    });
     assert!(pixels.is_some());
     assert_eq!(pixels.unwrap().len(), 400 * 800 * 4);
 }

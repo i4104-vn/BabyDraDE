@@ -1,11 +1,11 @@
-//! greetd IPC authentication for the integrated BabyDraDE greeter.
-//!
-//! The protocol is length-prefixed JSON over the `GREETD_SOCK` unix socket.
-
 use greetd_ipc::{AuthMessageType, Request, Response};
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
 
+/// Sends a length-prefixed greetd request over the socket.
+///
+/// # Errors
+/// Returns the serialization or write failure as a string.
 fn write_req(stream: &mut UnixStream, req: &Request) -> Result<(), String> {
     let body = serde_json::to_vec(req).map_err(|err| err.to_string())?;
     let len = (body.len() as u32).to_ne_bytes();
@@ -15,10 +15,12 @@ fn write_req(stream: &mut UnixStream, req: &Request) -> Result<(), String> {
         .map_err(|err| err.to_string())
 }
 
-/// Upper bound on a single greetd reply, so a corrupt length prefix cannot
-/// make the greeter allocate gigabytes before the login screen appears.
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 
+/// Reads one length-prefixed greetd response, rejecting oversized payloads.
+///
+/// # Errors
+/// Returns a string on truncated input, oversized length, or invalid JSON.
 fn read_res(stream: &mut UnixStream) -> Result<Response, String> {
     let mut len_bytes = [0u8; 4];
     stream
@@ -35,19 +37,25 @@ fn read_res(stream: &mut UnixStream) -> Result<Response, String> {
     serde_json::from_slice(&body).map_err(|err| err.to_string())
 }
 
+fn error_message(stage: &str, error_type: impl std::fmt::Debug, description: &str) -> String {
+    format!("{stage} failed: {error_type:?}: {description}")
+}
+
+/// Logs and formats a greetd response that does not fit the expected protocol step.
 fn unexpected(stage: &str, response: Response) -> String {
     let message = format!("Unexpected response from greetd after {stage}: {response:?}");
     tracing::error!("{message}");
     message
 }
 
+/// Logs and formats a greetd error, falling back to `unexpected` for other responses.
 fn status_error(stage: &str, response: Response) -> String {
     match response {
         Response::Error {
             error_type,
             description,
         } => {
-            let message = format!("{stage} failed: {error_type:?}: {description}");
+            let message = error_message(stage, error_type, &description);
             tracing::error!("{message}");
             message
         }
@@ -55,23 +63,14 @@ fn status_error(stage: &str, response: Response) -> String {
     }
 }
 
-/// The next step of the greetd authentication state machine.
-///
-/// This is deliberately independent of the socket so retry behaviour can be
-/// unit-tested without a running greetd daemon.
 #[derive(Debug, PartialEq, Eq)]
 enum AuthStep {
-    /// greetd asked a question; answer it with the password.
     Answer(String),
-    /// greetd sent an info/error message; acknowledge it with `None`.
     Acknowledge(String),
-    /// Authentication completed successfully.
     Ready,
-    /// greetd rejected the attempt; the session has to be cancelled.
     Failed(String),
 }
 
-/// Maps a greetd response to the next authentication step.
 fn auth_step(stage: &str, response: Response) -> AuthStep {
     match response {
         Response::Success => AuthStep::Ready,
@@ -85,27 +84,19 @@ fn auth_step(stage: &str, response: Response) -> AuthStep {
         Response::Error {
             error_type,
             description,
-        } => AuthStep::Failed(format!("{stage} failed: {error_type:?}: {description}")),
+        } => AuthStep::Failed(error_message(stage, error_type, &description)),
     }
 }
 
-/// Guard against a misbehaving PAM stack that keeps asking questions forever.
 const MAX_AUTH_STEPS: usize = 8;
+const TOO_MANY_PROMPTS: &str = "Too many authentication prompts from greetd";
 
-/// Discard the session greetd keeps "under configuration" after a failed login.
-///
-/// greetd does not drop that session when authentication fails: a following
-/// `CreateSession` is rejected with "a session is already being configured"
-/// (reported to the user as an "another session" error). `CancelSession` is a
-/// no-op when no session is pending, so it is safe to send before each attempt
-/// and after a failed one.
+/// Cancels a stale greetd session and logs any unexpected reply.
 fn cancel_session(stream: &mut UnixStream) {
     if let Err(err) = write_req(stream, &Request::CancelSession) {
         tracing::warn!("could not cancel stale greetd session: {err}");
         return;
     }
-    // Always consume the reply so it cannot be mistaken for the response to
-    // the request that follows on this stream.
     match read_res(stream) {
         Ok(Response::Success) => {}
         Ok(other) => {
@@ -115,7 +106,6 @@ fn cancel_session(stream: &mut UnixStream) {
     }
 }
 
-/// Default session started after a successful login.
 fn session_command() -> Vec<String> {
     std::env::var("BABYDRADE_GREETER_SESSION")
         .unwrap_or_else(|_| "BabyDra".to_string())
@@ -125,7 +115,13 @@ fn session_command() -> Vec<String> {
         .collect()
 }
 
-/// Runs one full login attempt on an already connected socket.
+/// Drives the greetd create/auth/start exchange and starts the configured session.
+///
+/// # Returns
+/// `Ok(())` once greetd confirms the session started.
+///
+/// # Errors
+/// Returns a protocol failure, an excessive prompt count, or a missing session command.
 fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(), String> {
     write_req(
         stream,
@@ -144,7 +140,7 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
                 tracing::debug!("greetd asks for a secret: {message}");
                 steps += 1;
                 if steps > MAX_AUTH_STEPS {
-                    return Err("Too many authentication prompts from greetd".to_string());
+                    return Err(TOO_MANY_PROMPTS.to_string());
                 }
                 write_req(
                     stream,
@@ -157,7 +153,7 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
                 tracing::debug!("greetd message: {message}");
                 steps += 1;
                 if steps > MAX_AUTH_STEPS {
-                    return Err("Too many authentication prompts from greetd".to_string());
+                    return Err(TOO_MANY_PROMPTS.to_string());
                 }
                 write_req(stream, &Request::PostAuthMessageResponse { response: None })?;
             }
@@ -188,15 +184,16 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
     }
 }
 
-/// Authenticates `user` with `password` and starts the desktop session.
+/// Opens the greetd socket and performs a full login for the given user.
+///
+/// # Errors
+/// Returns a string when the socket is unavailable or authentication fails.
 pub(crate) fn do_login(user: String, password: String) -> Result<(), String> {
     let socket_path = std::env::var("GREETD_SOCK")
         .map_err(|_| "GREETD_SOCK is not set; the greeter must run under greetd".to_string())?;
     let mut stream = UnixStream::connect(&socket_path)
         .map_err(|err| format!("Cannot connect to greetd socket {socket_path}: {err}"))?;
 
-    // A previous attempt (including one made by an older greeter) may have
-    // left a session pending. Clear it before creating a new one.
     cancel_session(&mut stream);
 
     let result = authenticate(&mut stream, &user, &password);

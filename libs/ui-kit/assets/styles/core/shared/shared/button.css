@@ -6,7 +6,6 @@ button,
     transition: all 200ms ease;
 }
 
-/* Standard interactive button (.baby-button) */
 button.baby-button {
     border-radius: 10px;
     padding: 8px 16px;
@@ -126,7 +125,6 @@ button.btn-upgrade-secondary:hover {
     color: #1c1c1e;
 }
 
-/* Floating Action Button (FAB) Component */
 button.baby-fab,
 button.baby-fab.circular {
     background-image: none;

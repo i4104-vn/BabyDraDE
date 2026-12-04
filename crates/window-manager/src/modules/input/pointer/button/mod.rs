@@ -1,5 +1,3 @@
-//! Pointer button press/release handling.
-
 mod flow;
 mod focus;
 mod press;

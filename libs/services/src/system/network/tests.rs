@@ -1,8 +1,3 @@
-//! Pure parsing tests for network discovery helpers.
-//!
-//! These tests use only literal strings and temporary directories: no real
-//! hardware or network commands are involved.
-
 use std::fs;
 
 use super::ssid::{

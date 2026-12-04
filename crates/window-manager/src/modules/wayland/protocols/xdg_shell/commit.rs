@@ -4,7 +4,6 @@ use smithay::{
     wayland::{compositor::with_states, shell::xdg::XdgToplevelSurfaceData},
 };
 
-/// Processes a commit on a toplevel or popup surface.
 pub(crate) fn handle_commit(popups: &mut PopupManager, space: &Space<Window>, surface: &WlSurface) {
     if let Some(window) = space
         .elements()
@@ -16,8 +15,6 @@ pub(crate) fn handle_commit(popups: &mut PopupManager, space: &Space<Window>, su
         })
         .cloned()
     {
-        // `CompositorHandler::commit` is the single owner of `Window::on_commit`.
-        // Calling it here as well would process the same toplevel commit twice.
         crate::app::state::start_window_opening(&window);
         if let Some(toplevel) = window.toplevel() {
             let initial_configure_sent = with_states(surface, |states| {

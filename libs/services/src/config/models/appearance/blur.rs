@@ -1,5 +1,3 @@
-//! Compositor background blur effect configuration models.
-
 use serde::{Deserialize, Serialize};
 
 fn default_blur_radius() -> f32 {
@@ -49,51 +47,33 @@ fn default_blur_app_rules() -> Vec<String> {
     ]
 }
 
-/// Shared compositor dual-Kawase blur configuration persisted in
-/// `~/.babydra/configs/blur.toml` under `[blur]`.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct BlurConfig {
-    /// Whether background blur is globally enabled.
     #[serde(default = "common::default_true")]
     pub enabled: bool,
-    /// When true, blurs every window regardless of matching `app_rules`.
     #[serde(default)]
     pub blur_all: bool,
-    /// Kernel blur radius (strength).
     #[serde(default = "default_blur_radius")]
     pub radius: f32,
-    /// Number of downsample/upsample blur passes.
     #[serde(default = "default_blur_passes")]
     pub passes: usize,
-    /// Window rounded corner radius in pixels.
     #[serde(default = "default_blur_corner_radius")]
     pub corner_radius: f32,
-    /// Window background base opacity factor (0.0 to 1.0).
     #[serde(default = "default_blur_window_opacity")]
     pub window_opacity: f32,
-    /// RGBA tint overlay vector applied over the blurred region.
     #[serde(default = "default_blur_tint")]
     pub tint: [f32; 4],
-    /// Film grain noise intensity factor.
     #[serde(default = "default_blur_noise")]
     pub noise: f32,
-    /// Post-blur brightness multiplier.
     #[serde(default = "default_blur_brightness")]
     pub brightness: f32,
-    /// Post-blur contrast multiplier.
     #[serde(default = "default_blur_contrast")]
     pub contrast: f32,
-    /// List of application names/classes that receive background blur.
     #[serde(default = "default_blur_app_rules")]
     pub app_rules: Vec<String>,
 }
 
 impl Default for BlurConfig {
-    /// Returns standard balanced blur settings suitable for modern GPUs.
-    ///
-    /// # Returns
-    ///
-    /// A new [`BlurConfig`] instance with 18.0 radius, 3 passes, and default terminal/file manager rules.
     fn default() -> Self {
         Self {
             enabled: true,

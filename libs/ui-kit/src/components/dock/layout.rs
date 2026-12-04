@@ -1,12 +1,9 @@
-//! Dock geometry and pointer hit-testing.
-
 use common::constants::launcher::{
     ICON, ICON_SELECTED, PANEL_PAD, PANEL_WIDTH, PANEL_X, SLOT, VISIBLE_SLOTS,
 };
 
 use super::DockSide;
 
-/// Logical rectangle of the docked capsule.
 #[derive(Clone, Copy, Debug)]
 pub struct DockLayout {
     pub x: f64,
@@ -41,14 +38,12 @@ impl DockLayout {
             && point.1 <= self.y + self.height
     }
 
-    /// Centre and size of an icon at layout slot `rel`.
     pub fn icon_geometry(&self, rel: f64, selection_rel: f64) -> (f64, f64, f64) {
         let proximity = (1.0 - selection_rel.abs()).clamp(0.0, 1.0);
         let size = ICON + (ICON_SELECTED - ICON) * proximity * proximity;
         (self.x + self.width / 2.0, self.center_y + rel * SLOT, size)
     }
 
-    /// Slot under a pointer position, or `None` outside the capsule.
     pub fn index_at(
         &self,
         point: (f64, f64),
@@ -71,9 +66,6 @@ impl DockLayout {
     }
 }
 
-/// Slot at the capsule centre. Short lists stay still; long lists scroll but
-/// clamp at the ends so the first icon starts at the top and the last at the
-/// bottom. Selection itself still wraps (`DockState::step_target`).
 pub fn visual_center(count: usize, position: f64) -> f64 {
     if count <= VISIBLE_SLOTS {
         (count as f64 - 1.0) / 2.0

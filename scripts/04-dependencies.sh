@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# 4. OS detection and dependency check / installation.
 set -eu
 . "$(dirname "$0")/common.sh"
 

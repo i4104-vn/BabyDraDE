@@ -1,5 +1,3 @@
-//! Builds the island widget tree (wrapper, brackets, notch capsule).
-
 use std::cell::Cell;
 
 use gtk4::prelude::*;
@@ -18,6 +16,8 @@ pub(crate) fn build() -> Shell {
         .orientation(gtk4::Orientation::Horizontal)
         .valign(gtk4::Align::Center)
         .halign(gtk4::Align::Center)
+        .margin_start(12)
+        .margin_end(12)
         .css_classes(["island-wrapper"])
         .build();
     let left_bracket = gtk4::Label::builder()

@@ -1,6 +1,3 @@
-//! Dynamic Island transition animations and view state switching.
-//! Adapted verbatim from the old island `ui/transition.rs`.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -13,13 +10,11 @@ use animation_gtk::{current_anim_gen, island_animate_size, island_zoom_in, islan
 const EXPAND_MS: u64 = 350;
 const COLLAPSE_MS: u64 = 500;
 
-/// Applies a transition to the new display state, animating the capsule.
 pub(crate) fn apply_transition(
     engine: &mut IslandEngine,
     desired: Option<usize>,
     engine_rc: &Rc<RefCell<IslandEngine>>,
 ) {
-    // Dismiss popovers when the island is collapsing to hidden.
     if desired.is_none() {
         let mut next = engine.capsule.first_child();
         while let Some(child) = next {
@@ -32,8 +27,6 @@ pub(crate) fn apply_transition(
         }
     }
 
-    // Hide the previously displayed view. On a direct feature switch remove its
-    // class now; when collapsing, the completion callback removes it.
     if let Some(prev) = engine.displayed {
         if desired.is_some() {
             if let Some(cls) = engine.displayed_class.take() {
@@ -73,7 +66,6 @@ pub(crate) fn apply_transition(
     }
 }
 
-/// Expands the capsule to `target` with a zoom/size animation.
 fn animate_expand(
     engine: &mut IslandEngine,
     target: (i32, i32),
@@ -130,7 +122,6 @@ fn animate_expand(
     }
 }
 
-/// Collapses the capsule back to hidden.
 fn animate_collapse(engine: &mut IslandEngine, engine_rc: &Rc<RefCell<IslandEngine>>) {
     engine.animating.set(true);
     let capsule = engine.capsule.clone();
@@ -145,13 +136,11 @@ fn animate_collapse(engine: &mut IslandEngine, engine_rc: &Rc<RefCell<IslandEngi
             return;
         }
         if let Ok(mut core) = rc2.try_borrow_mut() {
-            // Only hide if the island state is STILL hidden.
             if core.displayed.is_none() {
                 core.animating.set(false);
                 if let Some(cls) = core.displayed_class.take() {
                     core.capsule.remove_css_class(cls);
                 }
-                // Legacy classes may have been set before class tracking existed.
                 core.capsule.remove_css_class("active-music");
                 core.capsule.remove_css_class("notification-mode");
                 core.capsule.set_visible(false);

@@ -1,8 +1,5 @@
-//! Analytic harmonic-oscillator solver.
-
 use common::SpringConfig;
 
-/// Solves harmonic oscillator displacement and velocity analytically.
 #[inline]
 pub(crate) fn solve_spring(config: &SpringConfig, y0: f64, v0: f64, elapsed: f64) -> (f64, f64) {
     let k = config.stiffness;
@@ -14,7 +11,6 @@ pub(crate) fn solve_spring(config: &SpringConfig, y0: f64, v0: f64, elapsed: f64
 
     match true {
         _ if zeta < 0.9999 => {
-            // Underdamped (oscillatory)
             let omega_d = omega0 * (1.0 - zeta * zeta).sqrt();
             let c1 = y0;
             let c2 = (v0 + zeta * omega0 * y0) / omega_d;
@@ -30,7 +26,6 @@ pub(crate) fn solve_spring(config: &SpringConfig, y0: f64, v0: f64, elapsed: f64
             (y, v)
         }
         _ if zeta <= 1.0001 => {
-            // Critically damped
             let c1 = y0;
             let c2 = v0 + omega0 * y0;
             let decay = (-omega0 * elapsed).exp();
@@ -40,7 +35,6 @@ pub(crate) fn solve_spring(config: &SpringConfig, y0: f64, v0: f64, elapsed: f64
             (y, v)
         }
         _ => {
-            // Overdamped
             let omega_d = omega0 * (zeta * zeta - 1.0).sqrt();
             let r1 = -zeta * omega0 - omega_d;
             let r2 = -zeta * omega0 + omega_d;

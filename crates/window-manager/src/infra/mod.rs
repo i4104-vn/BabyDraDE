@@ -1,5 +1,3 @@
-//! Infrastructure adapters: backends, config loaders and process drivers.
-
 pub(crate) mod frame_pacing;
 pub(crate) mod models;
 pub(crate) mod orientation;
@@ -13,18 +11,6 @@ use tracing::info;
 
 use crate::app::state::CalloopData;
 
-/// Starts the backend that matches the host's display setup.
-///
-/// # Arguments
-/// * `event_loop` - Compositor event loop that receives backend sources.
-/// * `data` - Shared loop data handed to the backend.
-/// * `host_has_display` - Selects the nested Winit backend over Udev/DRM.
-///
-/// # Returns
-/// `Ok(())` once the backend sources are registered.
-///
-/// # Errors
-/// Returns the chosen backend's initialisation error.
 pub(crate) fn init(
     event_loop: &mut EventLoop<'_, CalloopData>,
     data: &mut CalloopData,

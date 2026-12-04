@@ -1,5 +1,3 @@
-//! Blur pipeline state, setup and frame rendering.
-
 use glow::HasContext;
 use smithay::utils::{Physical, Rectangle};
 
@@ -15,12 +13,6 @@ use super::projection::project_rect_to_gl;
 use super::{run_blur, run_composite, BlurCache, BlurPassTarget};
 
 impl BlurPipeline {
-    /// Creates a new Dual Kawase BlurPipeline
-    ///
-    /// # Safety
-    ///
-    /// Must be invoked while the OpenGL/EGL context is current.
-    // SAFETY: GL context is current and object names come from this pipeline.
     pub(crate) unsafe fn new(gl: &glow::Context) -> Result<Self, String> {
         let downsample_prog = compile_downsample(gl)?;
         let upsample_prog = compile_upsample(gl)?;
@@ -54,7 +46,6 @@ impl BlurPipeline {
         })
     }
 
-    // SAFETY: GL context is current and object names come from this pipeline.
     pub(super) unsafe fn ensure_texture_sizes(
         &mut self,
         gl: &glow::Context,
@@ -128,17 +119,6 @@ pub(crate) struct BlurPipeline {
 }
 
 impl BlurPipeline {
-    /// Renders the Dual Kawase blur backdrop over `dst`.
-    ///
-    /// Every call captures the current framebuffer content, blurs it, and
-    /// composites the result. This keeps the blur correct even when only a
-    /// small part of the region changes on a given frame.
-    ///
-    /// # Safety
-    ///
-    /// Must be invoked while the OpenGL/EGL context is current.
-    #[allow(clippy::too_many_arguments)]
-    // SAFETY: GL context is current and object names come from this pipeline.
     pub(crate) unsafe fn render_blur(
         &mut self,
         gl: &glow::Context,
@@ -172,10 +152,8 @@ impl BlurPipeline {
             return;
         }
 
-        // Offscreen passes must not inherit the compositor's output damage scissor.
         gl.disable(glow::SCISSOR_TEST);
 
-        // The region in physical framebuffer coordinates.
         let (raw_x, raw_y, raw_w, raw_h) = project_rect_to_gl(dst, &projection, screen_w, screen_h);
 
         let x0 = raw_x.max(0);
@@ -190,7 +168,6 @@ impl BlurPipeline {
             return;
         }
 
-        // Resize per-element textures when the region changes size.
         if cache.region != dst || cache.size != (region_w, region_h) {
             if !cache.resize(gl, region_w, region_h) {
                 cache.region = dst;
@@ -199,23 +176,17 @@ impl BlurPipeline {
             cache.region = dst;
         }
 
-        // Shared pass textures must be large enough for this region.
         if !self.ensure_texture_sizes(gl, region_w, region_h) {
             return;
         }
 
-        // 1. Capture the full background behind the element.
-        //    Always read a fresh copy so there is no feedback loop where the
-        //    blurred result gets blurred again on subsequent frames.
         gl.bind_framebuffer(glow::FRAMEBUFFER, saved_fbo);
         gl.bind_texture(glow::TEXTURE_2D, Some(cache.backdrop));
         gl.copy_tex_sub_image_2d(glow::TEXTURE_2D, 0, 0, 0, x0, y0, region_w, region_h);
         gl.bind_texture(glow::TEXTURE_2D, None);
 
-        // 2. Blur the captured backdrop into cache.blurred.
         run_blur(gl, self, region_w, region_h, params, cache);
 
-        // 3. Composite the blurred result over the full region.
         run_composite(
             gl,
             self,

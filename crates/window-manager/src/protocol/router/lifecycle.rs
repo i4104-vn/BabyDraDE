@@ -1,5 +1,3 @@
-//! Connection lifecycle: allocation, handshake, teardown and peer listing.
-
 use std::collections::{HashMap, HashSet};
 
 use common::protocol::{
@@ -15,7 +13,6 @@ impl Default for Router {
 }
 
 impl Router {
-    /// Creates an empty router.
     pub fn new() -> Self {
         Self {
             next_peer_id: 1,
@@ -28,28 +25,16 @@ impl Router {
         }
     }
 
-    /// Allocates a connection that must start with a `Hello` frame.
     pub fn add_connection(&mut self) -> PeerId {
         self.insert_peer(None)
     }
 
-    /// Pre-registers a peer that skips the handshake, such as the WM socket.
-    ///
-    /// # Arguments
-    /// * `name` - Name to reserve for the local peer.
     pub fn register_local(&mut self, name: PeerName) -> PeerId {
         let id = self.insert_peer(Some(name.clone()));
         self.names.insert(name, id);
         id
     }
 
-    /// Allocates a connection, starting it ready when a name is supplied.
-    ///
-    /// # Arguments
-    /// * `name` - Name to pre-register, or `None` to await a handshake.
-    ///
-    /// # Returns
-    /// The id assigned to the new connection.
     fn insert_peer(&mut self, name: Option<PeerName>) -> PeerId {
         let id = self.next_peer_id;
         self.next_peer_id = self.next_peer_id.wrapping_add(1);
@@ -70,20 +55,6 @@ impl Router {
         id
     }
 
-    /// Completes the handshake of an awaiting connection.
-    ///
-    /// On success a `Welcome` frame is queued and `PeerJoined` is published on
-    /// `bus/peers`. On a duplicate name an `Error` frame is queued and the
-    /// connection is marked for removal.
-    ///
-    /// # Arguments
-    /// * `id` - Connection allocated by [`Self::add_connection`].
-    /// * `name` - Requested peer name.
-    ///
-    /// # Errors
-    /// Returns [`BusErrorCode::NameTaken`], [`BusErrorCode::PeerUnavailable`]
-    /// for an unknown connection, or [`BusErrorCode::InvalidPayload`] when the
-    /// connection already completed its handshake.
     pub fn hello(&mut self, id: PeerId, name: PeerName) -> Result<(), BusError> {
         self.validate_handshake(id)?;
         self.check_name(id, &name)?;
@@ -103,14 +74,6 @@ impl Router {
         Ok(())
     }
 
-    /// Checks that a connection is still awaiting its handshake.
-    ///
-    /// # Arguments
-    /// * `id` - Connection to validate.
-    ///
-    /// # Errors
-    /// Returns [`BusErrorCode::InvalidPayload`] after a completed handshake, or
-    /// [`BusErrorCode::PeerUnavailable`] for an unknown or closing connection.
     fn validate_handshake(&self, id: PeerId) -> Result<(), BusError> {
         match self.peers.get(&id).map(|peer| peer.state) {
             Some(State::AwaitingHello) => Ok(()),
@@ -125,15 +88,6 @@ impl Router {
         }
     }
 
-    /// Rejects a name already owned by another connection.
-    ///
-    /// # Arguments
-    /// * `id` - Connection requesting the name.
-    /// * `name` - Requested peer name.
-    ///
-    /// # Errors
-    /// Returns [`BusErrorCode::NameTaken`] and marks the connection as closing
-    /// when another connection already owns the name.
     fn check_name(&mut self, id: PeerId, name: &PeerName) -> Result<(), BusError> {
         let Some(owner) = self.names.get(name).copied() else {
             return Ok(());
@@ -149,16 +103,6 @@ impl Router {
         Err(error)
     }
 
-    /// Builds the `Welcome` reply listing all registered peers.
-    ///
-    /// # Arguments
-    /// * `name` - Name accepted for the new peer.
-    ///
-    /// # Returns
-    /// A router-generated response envelope.
-    ///
-    /// # Errors
-    /// Returns [`BusErrorCode::InvalidPayload`] when serialization fails.
     fn welcome_frame(&mut self, name: &PeerName) -> Result<Envelope, BusError> {
         let payload = serde_json::to_value(Control::Welcome {
             name: name.clone(),
@@ -168,10 +112,6 @@ impl Router {
         Ok(self.generated(Target::Router, Kind::Response, payload))
     }
 
-    /// Removes a connection and notifies peers waiting on it.
-    ///
-    /// # Arguments
-    /// * `id` - Connection to remove.
     pub fn remove(&mut self, id: PeerId) {
         let Some(peer) = self.peers.remove(&id) else {
             return;
@@ -187,11 +127,6 @@ impl Router {
         }
     }
 
-    /// Unregisters a name when the departing connection still owns it.
-    ///
-    /// # Arguments
-    /// * `id` - Departing connection.
-    /// * `name` - Name it registered, if any.
     fn release_name(&mut self, id: PeerId, name: Option<&PeerName>) {
         let Some(name) = name else {
             return;
@@ -201,10 +136,6 @@ impl Router {
         }
     }
 
-    /// Rejects pending requests involving a departing connection.
-    ///
-    /// # Arguments
-    /// * `id` - Departing connection.
     fn fail_pending(&mut self, id: PeerId) {
         let keys: Vec<(PeerId, MessageId)> = self
             .pending
@@ -225,15 +156,10 @@ impl Router {
         }
     }
 
-    /// Returns the names of all registered peers in stable order.
     pub fn peers(&self) -> Vec<PeerName> {
         self.peers_list()
     }
 
-    /// Returns the names of all registered peers in stable order.
-    ///
-    /// # Returns
-    /// Sorted names of every peer currently owning a name.
     fn peers_list(&self) -> Vec<PeerName> {
         let mut names: Vec<PeerName> = self.names.keys().cloned().collect();
         names.sort();

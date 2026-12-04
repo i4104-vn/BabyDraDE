@@ -1,9 +1,4 @@
-/* babydra-default — light-mode color layer.
- * Generated from per-component styles (planning.md Phase 3 T3.3).
- * Theme authors: copy this package and edit this file to restyle light mode.
- */
 
-/* === panel/panel.css === */
 popover>contents {
     background-color: rgba(255, 255, 255, 0.95);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -47,7 +42,6 @@ popover.tooltip-popover>contents {
 }
 
 
-/* === panel/workspaces.css === */
 .workspace-box {
     background-color: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -62,7 +56,6 @@ button.workspace-dot:hover {
     background-color: rgba(0, 0, 0, 0.45);
 }
 
-/* === panel/clock.css === */
 .panel-clock {
     color: #1c1c1e;
 }
@@ -75,7 +68,6 @@ button.panel-clock-btn:hover {
     background-color: rgba(0, 0, 0, 0.08);
 }
 
-/* === panel/status.css === */
 .status-indicators-box {
     background-color: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -98,7 +90,6 @@ button.panel-status-btn:hover {
     background-color: rgba(0, 0, 0, 0.08);
 }
 
-/* === panel/sys_monitor.css === */
 .sys-monitor-box {
     background-color: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -119,7 +110,6 @@ popover.sys-monitor-popover .sys-chart {
     border: none;
 }
 
-/* === panel/tray.css === */
 .panel-tray-box {
     background-color: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -140,7 +130,6 @@ popover.tray-context-menu>contents {
     margin: 0;
 }
 
-/* === panel/taskbar.css === */
 .taskbar-parent-box {
     background-color: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -369,7 +358,6 @@ button.taskbar-popover-action-btn.destructive:hover .taskbar-popover-action-labe
     color: #dc2626;
 }
 
-/* === control_center/control_center.css === */
 .control-center-box {
     background-color: #ffffff;
     opacity: 1.0;
@@ -700,10 +688,7 @@ popover>arrow {
     border: none;
 }
 
-/* === control_center/power.css === */
-/* Moved to shared/control_center/power.css */
 
-/* === island/system_island.css === */
 .panel-notch.active-music {
     background-color: rgba(255, 255, 255, 0.98);
     border-top: 1px solid rgba(255, 255, 255, 1.0);
@@ -796,7 +781,6 @@ popover.power-popover>contents {
     color: rgba(0, 0, 0, 0.65);
 }
 
-/* Shutdown active/selected */
 .power-shutdown.selected {
     background-color: rgba(239, 68, 68, 0.12);
     border: none;
@@ -817,7 +801,6 @@ popover.power-popover>contents {
     box-shadow: none;
 }
 
-/* Reboot active/selected */
 .power-reboot.selected {
     background-color: rgba(249, 115, 22, 0.12);
     border: none;
@@ -838,7 +821,6 @@ popover.power-popover>contents {
     box-shadow: none;
 }
 
-/* Suspend active/selected */
 .power-suspend.selected {
     background-color: rgba(59, 130, 246, 0.12);
     border: none;
@@ -859,7 +841,6 @@ popover.power-popover>contents {
     box-shadow: none;
 }
 
-/* Logout active/selected */
 .power-logout.selected {
     background-color: rgba(168, 85, 247, 0.12);
     border: none;
@@ -975,11 +956,9 @@ scale.media-timeline-scale slider {
     color: rgba(28, 28, 30, 0.40);
 }
 
-/* === launcher/launcher.css === */
 .launcher-box {
     background-color: rgba(242, 244, 248, 0.95);
     color: #4c4f69;
-    /* Neutral sleek light glass */
     border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
@@ -1117,7 +1096,6 @@ entry.launcher-search>text>placeholder {
     border-color: rgba(136, 57, 239, 0.5);
 }
 
-/* === calendar/calendar.css === */
 .calendar-box {
     background-color: rgba(255, 255, 255, 0.95);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1265,8 +1243,6 @@ button.clear-all-btn {
     color: rgba(28, 28, 30, 0.40);
 }
 
-/* === shared/button.css === */
-/* Standard button colors (light) */
 button.baby-button {
     background-color: rgba(0, 0, 0, 0.05);
     border-color: rgba(0, 0, 0, 0.10);
@@ -1349,7 +1325,6 @@ button.btn-upgrade-secondary:hover {
     box-shadow: none;
 }
 
-/* Floating Action Button (FAB) Component */
 button.baby-fab,
 button.baby-fab.circular {
     background-color: #3b82f6;
@@ -1370,7 +1345,6 @@ button.baby-fab.circular:active {
     box-shadow: none;
 }
 
-/* === shared/sidebar.css === */
 .sidebar {
     background-color: rgba(255, 255, 255, 0.6);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1401,13 +1375,6 @@ button.baby-fab.circular:active {
     color: #2563eb;
 }
 
-/* === apps/screenshot.css === */
-box.screenshot-action-bar {
-    background-color: transparent;
-    padding: 0;
-    margin: 0;
-}
-
 box.screenshot-toolbar {
     background-color: rgba(255, 255, 255, 0.96);
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1421,11 +1388,20 @@ button.screenshot-toolbar-btn {
     background-color: transparent;
     border: 1px solid transparent;
     border-radius: 9999px;
+    -gtk-outline-radius: 9999px;
     color: rgba(28, 28, 30, 0.75);
-    padding: 6px 12px;
+    padding: 0;
     margin: 0 1px;
+    min-width: 36px;
+    max-width: 36px;
     min-height: 36px;
+    max-height: 36px;
     transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+}
+
+button.screenshot-toolbar-btn image {
+    margin: 0;
+    padding: 0;
 }
 
 button.screenshot-toolbar-btn:hover {
@@ -1445,42 +1421,13 @@ button.screenshot-toolbar-btn.selected image {
     color: #1c1c1e;
 }
 
-/* Standalone Circular Action Buttons (Save / Close) */
-button.screenshot-circle-btn {
-    background-color: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 9999px;
-    -gtk-outline-radius: 9999px;
-    min-width: 44px;
-    max-width: 44px;
-    min-height: 44px;
-    max-height: 44px;
-    padding: 0;
-    margin: 0;
-    color: rgba(28, 28, 30, 0.85);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
-    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
-}
-
-button.screenshot-circle-btn image {
-    margin: 0;
-    padding: 0;
-}
-
-button.screenshot-circle-btn:hover {
-    background-color: rgba(245, 245, 247, 0.98);
-    border-color: rgba(0, 0, 0, 0.14);
-    color: #1c1c1e;
-}
-
-button.screenshot-circle-btn.save:hover {
+button.screenshot-toolbar-btn.save:hover {
     background-color: rgba(37, 99, 235, 0.9);
     border-color: rgba(96, 165, 250, 0.5);
     color: #ffffff;
 }
 
-button.screenshot-circle-btn.close:hover {
+button.screenshot-toolbar-btn.close:hover {
     background-color: rgba(220, 38, 38, 0.9);
     border-color: rgba(248, 113, 113, 0.5);
     color: #ffffff;
@@ -1509,7 +1456,6 @@ button.color-dot-btn.color-dot-white {
 
 
 
-/* === apps/lock.css === */
 .lock-window {
     background-color: #ffffff;
     color: #1c1c1e;
@@ -1543,7 +1489,6 @@ button.color-dot-btn.color-dot-white {
     color: rgba(28, 28, 30, 0.5);
 }
 
-/* === apps/preview.css === */
 window.viewer-window,
 .viewer-window,
 window.notepad-window,
@@ -1828,7 +1773,6 @@ popover.video-speed-popover > contents {
     color: #000000;
 }
 
-/* === apps/settings.css === */
 window.settings-window {
     background-color: #F2F2F7;
     color: #1C1C1E;
@@ -1845,7 +1789,6 @@ window.settings-window>overlay>box {
     border: none;
 }
 
-/* Sidebar navigation */
 .sidebar,
 window.settings-window .sidebar {
     background-color: transparent;
@@ -1927,7 +1870,6 @@ button.sidebar-item:hover label {
     color: #1C1C1E;
 }
 
-/* Active navigation item - Clean white elevated capsule for light theme */
 button.sidebar-icon-btn.active-nav,
 button.sidebar-item.active-nav,
 .sidebar-item.active-nav,
@@ -1966,7 +1908,6 @@ button.sidebar-item.active-nav:hover label,
     font-weight: 600;
 }
 
-/* Sidebar drag & drop insertion indicator bar (light) */
 .sidebar-drop-indicator-bar {
     min-width: 36px;
     width: 36px;
@@ -1980,7 +1921,6 @@ button.sidebar-item.active-nav:hover label,
     margin-right: auto;
 }
 
-/* Sidebar Popover in Light Theme */
 popover.sidebar-item-popover {
     background: transparent;
     background-color: transparent;
@@ -2054,7 +1994,6 @@ button.shortcut-combo-btn:active {
     box-shadow: none;
 }
 
-/* Content Area - Floating Inset Rounded Card matching reference layout */
 .app-content-card,
 .settings-content-card,
 .explore-content-card {
@@ -2123,7 +2062,6 @@ button.shortcut-combo-btn:active {
     color: #8E8E93;
 }
 
-/* Cards & Panels - Subtle off-white #F8F9FA with 1px border */
 .settings-card,
 .glass-panel,
 .collapsible-card,
@@ -2244,7 +2182,6 @@ button.card-collapse-header:hover .card-collapse-arrow {
     min-height: 34px;
 }
 
-/* Spec Card Grid (About System) */
 .spec-card {
     background-color: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -2272,7 +2209,6 @@ button.card-collapse-header:hover .card-collapse-arrow {
     color: #1C1C1E;
 }
 
-/* Hero Section (About System) */
 .hero-avatar-box {
     background-color: transparent;
     border-radius: 0;
@@ -2319,7 +2255,6 @@ button.card-collapse-header:hover .card-collapse-arrow {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
 }
 
-/* Segmented Control */
 .segmented-control,
 .lang-segmented-control {
     background-color: #E5E5EA;
@@ -2359,7 +2294,6 @@ button.lang-seg-active {
     box-shadow: 0 2px 8px rgba(0, 122, 255, 0.30);
 }
 
-/* Category Tab Bar & Capsule Bar */
 .settings-tab-bar {
     background-color: #E5E5EA;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -2404,7 +2338,6 @@ button.app-tab-btn.active label {
     font-weight: 600;
 }
 
-/* Theme Option Cards */
 button.theme-card-option {
     background-color: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -2468,7 +2401,6 @@ button.wallpaper-action-btn:hover {
     box-shadow: none;
 }
 
-/* Primary Action Buttons */
 button.connect-pill-btn,
 .connect-pill-btn,
 button.suggested-action,
@@ -2512,7 +2444,6 @@ button.connect-pill-btn.disabled,
     box-shadow: none;
 }
 
-/* Outline Buttons */
 button.btn-outline,
 .btn-outline {
     background-color: transparent;
@@ -2540,7 +2471,6 @@ button.btn-outline:disabled,
     color: #C7C7CC;
 }
 
-/* Danger / Delete button */
 button.connect-pill-btn.delete-btn,
 .connect-pill-btn.delete-btn {
     background-color: rgba(239, 68, 68, 0.12);
@@ -2555,7 +2485,6 @@ button.connect-pill-btn.delete-btn:hover,
     color: #FFFFFF;
 }
 
-/* Circular icon action buttons */
 button.icon-btn,
 button.circular {
     background-color: #F8F9FA;
@@ -2572,7 +2501,6 @@ button.circular:hover {
     color: #000000;
 }
 
-/* Performance Profiles */
 button.perf-profile-row-btn {
     background-color: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -2590,7 +2518,6 @@ button.perf-profile-row-btn.active {
     border: 1px solid #007AFF;
 }
 
-/* Wallpaper Thumbnail Card */
 button.wallpaper-thumb-card picture {
     border: 1px solid rgba(0, 0, 0, 0.10);
 }
@@ -2600,7 +2527,6 @@ button.wallpaper-thumb-card:hover picture {
     box-shadow: none;
 }
 
-/* Missing GStreamer Plugin Warning Banner */
 .missing-plugin-banner {
     background-color: rgba(239, 68, 68, 0.08);
     border: 1px solid rgba(239, 68, 68, 0.35);
@@ -2629,7 +2555,6 @@ button.wallpaper-thumb-card:hover picture {
     margin-top: 4px;
 }
 
-/* Form Fields & Inputs */
 entry,
 passwordentry {
     background-color: #FFFFFF;
@@ -2662,7 +2587,6 @@ passwordentry placeholder {
     color: #8E8E93;
 }
 
-/* Dropdown Select Controls */
 dropdown>button {
     background-color: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.12);
@@ -2730,7 +2654,6 @@ dropdown>popover>contents listview>row:selected {
     font-weight: 600;
 }
 
-/* GTK Switch-toggle */
 switch {
     background-color: #E5E5EA;
     border-radius: 9999px;
@@ -2759,7 +2682,6 @@ switch:checked slider {
     background-color: #FFFFFF;
 }
 
-/* Checkbox & Radio */
 checkbutton check {
     border-radius: 4px;
     border: 1.5px solid rgba(0, 0, 0, 0.25);
@@ -2800,7 +2722,6 @@ checkbutton radio:checked {
     color: #007AFF;
 }
 
-/* Light Theme Console Log Panel */
 .console-log-panel {
     background-color: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -2824,7 +2745,6 @@ textview.hosts-editor-text text {
     color: #1C1C1E;
 }
 
-/* Light Theme Auth Dialog Overlay */
 .auth-dialog-card,
 .modern-modal-card {
     background-color: #FFFFFF;
@@ -2851,7 +2771,6 @@ textview.hosts-editor-text text {
     background-color: #007AFF;
 }
 
-/* Status Badges */
 .green-icon-badge-sm {
     background-color: rgba(52, 199, 89, 0.15);
     color: #34C759;
@@ -2948,7 +2867,6 @@ progressbar.battery-level-bar trough {
     font-weight: 600;
 }
 
-/* Sliders */
 scale.settings-scale trough,
 scale.settings-scale>trough,
 scale.settings-scale contents>trough,
@@ -3008,7 +2926,6 @@ scale.settings-scale:disabled mark label {
     color: rgba(0, 0, 0, 0.25);
 }
 
-/* === apps/switcher.css === */
 .switcher-window {
     background: transparent;
     background-color: transparent;
@@ -3054,7 +2971,6 @@ button.switcher-card:hover {
 }
 
 
-/* === Workspace Switcher Popover & Flyout === */
 popover.workspace-switcher-popover>contents,
 popover.workspace-apps-flyout>contents {
     background-color: rgba(255, 255, 255, 0.95);
@@ -3111,7 +3027,6 @@ button.workspace-app-flyout-item:hover .workspace-app-flyout-name {
     color: rgba(15, 23, 42, 0.40);
 }
 
-/* === explore/window.css === */
 
 .explore-window {
     background-color: #F2F2F7;
@@ -3135,7 +3050,6 @@ window.notepad-window,
     color: #1C1C1E;
 }
 
-/* === explore/header_bar.css === */
 .explore-window .tab-bar {
     background-color: #F2F2F7;
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
@@ -3299,7 +3213,6 @@ window.notepad-window,
     background-color: rgba(0, 102, 204, 0.16);
 }
 
-/* === explore/content_view.css === */
 .explore-window .content-view {
     background-color: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -3400,7 +3313,6 @@ window.notepad-window,
 }
 
 
-/* === explore/info_panel.css === */
 .explore-window .info-panel {
     background-color: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -3419,7 +3331,6 @@ window.notepad-window,
     color: #333;
 }
 
-/* === explore/status_bar.css === */
 .explore-window .status-bar {
     background-color: #F2F2F7;
     border-top: 1px solid rgba(0, 0, 0, 0.08);
@@ -3458,7 +3369,6 @@ window.notepad-window,
     background-color: #d0d0d0;
 }
 
-/* === explore/context_menu.css === */
 popover.context-menu-popover,
 popover.explore-popover,
 popover.tray-context-menu,
@@ -3556,7 +3466,6 @@ button.context-menu-footer-btn:focus {
     color: #1a1a1a;
 }
 
-/* === explore/dialogs.css === */
 button.suggested-action {
     background-color: #3b82f6;
 }
@@ -3770,8 +3679,6 @@ button.settings-pill.active-pill:hover {
     color: #0052a3;
 }
 
-/* Dialog-specific card & sidebar colors (light); base `.settings-card` lives in
-   `apps/settings.css` — only override what the compact dialog needs. */
 .explore-dialog .sidebar {
     background-color: transparent;
     border: none;
@@ -3989,7 +3896,6 @@ button.properties-btn-cancel:hover {
 }
 
 
-/* === shared/scrollbar.css === */
 scrollbar slider {
     background-color: rgba(0, 0, 0, 0.15);
 }
@@ -3999,7 +3905,6 @@ scrollbar slider:hover:active {
     background-color: rgba(0, 0, 0, 0.35);
 }
 
-/* === shared/dialog.css (Light Mode Overrides) === */
 .modern-modal-card,
 .auth-dialog-card,
 window.explore-dialog,
@@ -4219,14 +4124,7 @@ button.modern-dialog-danger-btn:disabled,
     background: linear-gradient(135deg, #34d399, #10b981);
 }
 
-/* ==========================================================================
- * Flat Container Styling (Light Mode - Containers & Boxes Only)
- * Flat background matching sys-monitor-box.
- * Subtle 1px corner borders: brighter top-left, dimmer bottom-right.
- * NO gradients, NO inset shadows, NO borders on items/icons/buttons.
- * ========================================================================== */
 
-/* 1. Dynamic Island notch capsule & floating badge */
 .panel-notch.active-music,
 .island-badge {
     border-radius: 9999px;
@@ -4241,7 +4139,6 @@ button.modern-dialog-danger-btn:disabled,
     background-color: #f3f4f6;
 }
 
-/* 3. Popovers & floating control surface containers */
 popover>contents,
 popover.media-popover>contents,
 popover.clipboard-popover>contents,
@@ -4263,7 +4160,6 @@ popover.context-menu>contents,
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.14);
 }
 
-/* 3.1. Popover inner containers - NO BORDERS, transparent background, no shadow */
 .media-popover-box,
 .power-popover-box,
 .clipboard-popover-box,
@@ -4294,7 +4190,6 @@ popover>contents .tooltip-popover-card {
     box-shadow: none;
 }
 
-/* 4. Panel capsule containers */
 .workspace-box,
 .status-indicators-box,
 .taskbar-box,
@@ -4310,7 +4205,6 @@ popover>contents .tooltip-popover-card {
     box-shadow: none;
 }
 
-/* Clock button must stay flat and transparent - no container border */
 button.panel-clock-btn {
     background-color: transparent;
     background-image: none;
@@ -4318,7 +4212,6 @@ button.panel-clock-btn {
     box-shadow: none;
 }
 
-/* 5. Cards & containers in apps (light): solid, smooth and refined */
 .standard-card,
 .card,
 .info-panel-card,
@@ -4341,7 +4234,6 @@ button.panel-clock-btn {
     border-right: 1px solid rgba(0, 0, 0, 0.10);
 }
 
-/* Settings window cards (light) - Unified off-white #F8F9FA across all pages */
 .settings-window .settings-card,
 .settings-window .glass-panel,
 .settings-window .collapsible-card,
@@ -4362,7 +4254,6 @@ button.panel-clock-btn {
     border: 1px solid rgba(0, 0, 0, 0.12);
 }
 
-/* Device Smart Cards (VPN, CA Cert, Displays) - Pure White #FFFFFF matching reference */
 .settings-window .device-card {
     background-color: #FFFFFF;
     background-image: none;
@@ -4381,7 +4272,6 @@ button.panel-clock-btn {
     background-color: rgba(0, 0, 0, 0.05);
 }
 
-/* Settings Window - Dropdown Select Controls */
 .settings-window dropdown>button,
 .settings-window .settings-dropdown>button {
     background-color: #FFFFFF;
@@ -4411,7 +4301,6 @@ button.panel-clock-btn {
     background-color: #FFFFFF;
 }
 
-/* Settings Window - Input & Form Controls */
 .settings-window entry,
 .settings-window passwordentry,
 .settings-window .settings-entry {
@@ -4449,7 +4338,6 @@ button.panel-clock-btn {
     color: rgba(0, 0, 0, 0.40);
 }
 
-/* 6. Dialogs & modal window containers: solid, smooth, no translucency */
 .dialog-box,
 .dialog-content,
 .modal-dialog,
@@ -4473,7 +4361,6 @@ button.panel-clock-btn {
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
 }
 
-/* 7. Opaque, smooth app surfaces: solid, smooth, no blur, no opacity */
 window.settings-window,
 window.explore-window,
 window.viewer-window,
@@ -4515,7 +4402,6 @@ window.recorder-window>box {
     opacity: 1.0;
 }
 
-/* 8. Shell components & popovers: Solid, smooth, and opaque */
 .launcher-box,
 .control-center-box,
 .calendar-box,

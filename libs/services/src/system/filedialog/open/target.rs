@@ -15,7 +15,6 @@ pub(super) const MEDIA_EXTENSIONS: &[&str] = &[
     "flv",
 ];
 
-/// Opens a path or URI with the desktop's default application; returns `true` on success.
 pub fn open_target(target: &str) -> bool {
     if ["http://", "https://", "mailto:", "ftp://"]
         .into_iter()
@@ -46,12 +45,10 @@ pub fn open_target(target: &str) -> bool {
     launch_uri(&uri) || fallback_open_file(&path, &uri)
 }
 
-/// Opens a directory in BabyDra Explore, falling back to GIO.
 fn show_in_file_manager(path: &Path) -> bool {
     launch("babydra-explore", &[path.as_os_str()]) || launch_uri(&file_uri(path))
 }
 
-/// Resolves a possibly relative path or `file://` URI into an absolute path.
 fn resolve_path(target: &str) -> PathBuf {
     let raw = Url::parse(target)
         .ok()
@@ -68,7 +65,6 @@ fn resolve_path(target: &str) -> PathBuf {
     std::fs::canonicalize(&absolute).unwrap_or(absolute)
 }
 
-/// Builds a `file://` URI for a local path.
 fn file_uri(path: &Path) -> String {
     Url::from_file_path(path)
         .map(|u| u.to_string())

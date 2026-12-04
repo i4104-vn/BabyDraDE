@@ -1,14 +1,12 @@
-//! Item row widget for the clipboard popover.
-
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, GestureClick, Label, Orientation};
+use gtk4::{Align, GestureClick, Label, Orientation};
 
 #[derive(Clone)]
 pub struct ClipboardItemRow {
-    pub container: GtkBox,
+    pub container: gtk4::Box,
     pub num_label: Label,
-    pub icon_holder: GtkBox,
-    pub content_box: GtkBox,
+    pub icon_holder: gtk4::Box,
+    pub content_box: gtk4::Box,
     pub text_label: Label,
     pub more_label: Label,
     pub click_gesture: GestureClick,
@@ -22,7 +20,7 @@ impl Default for ClipboardItemRow {
 
 impl ClipboardItemRow {
     pub fn new() -> Self {
-        let container = GtkBox::new(Orientation::Horizontal, 8);
+        let container = gtk4::Box::new(Orientation::Horizontal, 8);
         container.add_css_class("clipboard-popover-item");
         container.set_halign(Align::Fill);
         container.set_hexpand(true);
@@ -35,13 +33,13 @@ impl ClipboardItemRow {
         num_label.set_margin_top(2);
         container.append(&num_label);
 
-        let icon_holder = GtkBox::new(Orientation::Horizontal, 0);
+        let icon_holder = gtk4::Box::new(Orientation::Horizontal, 0);
         icon_holder.add_css_class("clipboard-popover-icon");
         icon_holder.set_valign(Align::Start);
         icon_holder.set_margin_top(2);
         container.append(&icon_holder);
 
-        let content_box = GtkBox::new(Orientation::Vertical, 2);
+        let content_box = gtk4::Box::new(Orientation::Vertical, 2);
         content_box.set_hexpand(true);
         content_box.set_halign(Align::Fill);
         content_box.set_valign(Align::Center);

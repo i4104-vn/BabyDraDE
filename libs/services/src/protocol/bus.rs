@@ -1,5 +1,3 @@
-//! Connection lifecycle for the feature-side bus.
-
 use std::collections::HashMap;
 use std::io::{self, ErrorKind, Write};
 use std::sync::atomic::AtomicBool;
@@ -14,7 +12,6 @@ use common::protocol::{
 
 use super::state::{await_welcome, reader_loop, with_self, BusState, Inbox, HANDSHAKE_TIMEOUT};
 
-/// Full feature-side bus: one writer and a background reader thread.
 pub struct Bus {
     pub(crate) name: PeerName,
     pub(crate) writer: Writer,
@@ -41,17 +38,6 @@ impl Drop for Bus {
 }
 
 impl Bus {
-    /// Connects to the router, completes the handshake and starts the reader.
-    ///
-    /// # Arguments
-    /// * `name` - Unique peer name to register with the router.
-    ///
-    /// # Returns
-    /// A ready bus client.
-    ///
-    /// # Errors
-    /// Returns a socket error when no router is listening, the handshake
-    /// times out, or the router rejects the name.
     pub fn connect(name: &str) -> io::Result<Self> {
         let mut stream = connect()?;
         stream.set_read_timeout(Some(HANDSHAKE_TIMEOUT))?;
@@ -91,24 +77,10 @@ impl Bus {
         })
     }
 
-    /// Returns the registered peer name.
     pub fn name(&self) -> &str {
         &self.name
     }
 
-    /// Writes one envelope and returns its correlation id.
-    ///
-    /// # Arguments
-    /// * `id` - Correlation id assigned by the caller.
-    /// * `target` - Destination selector.
-    /// * `kind` - Semantic class of the frame.
-    /// * `body` - Serialized payload.
-    ///
-    /// # Returns
-    /// The id used for the frame.
-    ///
-    /// # Errors
-    /// Returns a codec or socket error.
     pub(crate) fn emit(
         &self,
         id: MessageId,
@@ -121,10 +93,6 @@ impl Bus {
         Ok(id)
     }
 
-    /// Moves expired requests into the inbox as timeout notifications.
-    ///
-    /// # Arguments
-    /// * `messages` - Inbox queue to append timeout notifications to.
     pub(crate) fn prune(&self, messages: &mut std::collections::VecDeque<Incoming>) {
         let now = Instant::now();
         let mut pending = lock(&self.state.pending);
@@ -139,7 +107,6 @@ impl Bus {
         }
     }
 
-    /// Closes both ends of the socket and stops the reader thread.
     pub fn shutdown(&self) {
         self.state
             .stop

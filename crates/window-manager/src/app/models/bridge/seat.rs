@@ -1,5 +1,3 @@
-//! Seat port implementation for `BabydraState`.
-
 use smithay::{
     backend::input::KeyState,
     input::{
@@ -17,6 +15,8 @@ use smithay::{
     reexports::wayland_server::protocol::wl_surface::WlSurface,
     utils::{Logical, Point, Serial},
 };
+
+use ime::{EngineId, EngineRegistry, EngineUpdate};
 
 use crate::app::models::runtime::BabydraState;
 use crate::shared::ports::SeatSink;
@@ -195,5 +195,38 @@ impl SeatSink for BabydraState {
         if let Some(pointer) = self.wayland.seat().get_pointer() {
             pointer.gesture_hold_end(self, event);
         }
+    }
+
+    fn ime_mut(&mut self) -> &mut EngineRegistry {
+        &mut self.ime
+    }
+
+    fn has_active_text_input(&self) -> bool {
+        self.wayland.seat.text_input.has_active()
+    }
+
+    fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
+        let applied =
+            (update.preedit.is_some() || update.commit.is_some() || update.delete_before > 0)
+                && self.wayland.seat.text_input.apply(
+                    update.preedit.as_deref(),
+                    update.delete_before,
+                    update.commit.as_deref(),
+                );
+        !update.forward && applied
+    }
+
+    fn toggle_ime_language(&mut self) {
+        let next = if self.ime.active_id() == Some(EngineId::VI) {
+            EngineId::EN
+        } else {
+            EngineId::VI
+        };
+        if self.ime.activate(next).is_ok() {
+            self.ime.reset_active();
+            self.wayland.seat.text_input.clear_preedit();
+        }
+        tracing::info!("input language switched to {next}");
+        crate::app::bridge::publish_ime_state(self);
     }
 }

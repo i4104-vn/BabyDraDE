@@ -1,15 +1,9 @@
-//! Error type for shortcut registration.
-
 use std::fmt;
 
-/// Failure returned while registering or resolving a shortcut.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RegistrationError {
-    /// The combo is malformed or has no modifier.
     InvalidCombo(String),
-    /// The command is empty.
     InvalidTarget(String),
-    /// The public API was called before the registry was published.
     NotReady,
 }
 

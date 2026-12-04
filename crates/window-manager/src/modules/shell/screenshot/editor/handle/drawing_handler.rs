@@ -1,12 +1,13 @@
-//! Screenshot save and geometry helpers.
-
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState};
 use gtk4::gdk::prelude::GdkCairoContextExt;
 use services::screenshot::{get_screenshot_path, notify, save_png};
 
 use super::drawing_render::{draw_pixelated_rect, render_shape};
 
-/// Saves the edited crop and notifies the user after a successful write.
+/// Saves the cropped annotations to disk and shows a notification.
+///
+/// # Returns
+/// `true` when the PNG was written and the user was notified.
 pub(crate) fn trigger_save(state: &EditorState) -> bool {
     let Some(surface) = save_cropped_surface(state) else {
         return false;
@@ -22,7 +23,10 @@ pub(crate) fn trigger_save(state: &EditorState) -> bool {
     true
 }
 
-/// Applies stroke styling shared by every outlined shape.
+/// Renders the selected crop of the screenshot with its annotations into a Cairo surface.
+///
+/// # Returns
+/// `None` when no usable selection exists or Cairo cannot create the surface.
 pub(crate) fn save_cropped_surface(state: &EditorState) -> Option<cairo::ImageSurface> {
     if !state.has_selection || state.crop_w <= 5.0 || state.crop_h <= 5.0 {
         return None;
@@ -74,8 +78,6 @@ pub(crate) fn save_cropped_surface(state: &EditorState) -> Option<cairo::ImageSu
                 let by = ((y - state.crop_y) * scale_y).floor();
                 let bw = (w * scale_x).ceil();
                 let bh = (h * scale_y).ceil();
-                // `clamp` panics when min > max; a tiny crop makes these bounds
-                // smaller than the minimum mosaic size.
                 let sx = (bx as i32).clamp(0, (raw_w - 2).max(0));
                 let sy = (by as i32).clamp(0, (raw_h - 2).max(0));
                 let sw = (bw as i32).clamp(2, (raw_w - sx).max(2));
@@ -100,7 +102,6 @@ pub(crate) fn save_cropped_surface(state: &EditorState) -> Option<cairo::ImageSu
     Some(surface)
 }
 
-/// Produces a copy of the drawing with stroke widths multiplied by `line_scale`.
 pub(crate) fn scale_drawing(drawing: &Drawing, line_scale: f64) -> Drawing {
     match drawing {
         Drawing::Stroke {

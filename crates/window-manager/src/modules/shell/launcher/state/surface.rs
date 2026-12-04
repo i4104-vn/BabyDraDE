@@ -1,16 +1,15 @@
-//! Search-surface buffers and render-element assembly.
-
-use smithay::backend::{
-    allocator::Fourcc,
-    renderer::element::{
-        memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
-        Kind,
+use common::constants::launcher::SEARCH_BACKDROP_ALPHA;
+use smithay::{
+    backend::{
+        allocator::Fourcc,
+        renderer::element::{
+            memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
+            Kind,
+        },
     },
+    utils::{Physical, Point, Transform},
 };
-use smithay::utils::{Physical, Point, Transform};
 
-use super::context::SurfaceContext;
-use super::LauncherState;
 use crate::modules::render::buffer::render_pixels;
 use crate::modules::render::CustomRenderElements;
 use crate::modules::shell::launcher::search::buffer::{
@@ -19,11 +18,11 @@ use crate::modules::shell::launcher::search::buffer::{
 };
 use crate::modules::shell::launcher::search::draw::draw_panel;
 use crate::modules::shell::launcher::search::layout::SearchLayout;
-use common::constants::launcher::SEARCH_BACKDROP_ALPHA;
 
-/// Builds (or refreshes) the search panel and dimmer buffers.
+use super::context::SurfaceContext;
+use super::LauncherState;
+
 pub(super) fn render_search(state: &mut LauncherState, ctx: &SurfaceContext<'_>) {
-    // -- search surface -------------------------------------------------
     let layout = SearchLayout::compute(ctx.logical.0, ctx.logical.1, state.search.content_height());
     state.search.set_layout(layout);
     let search_region = panel_region(&layout, ctx.scale, ctx.screen.0, ctx.screen.1);
@@ -110,12 +109,10 @@ pub(super) fn render_search(state: &mut LauncherState, ctx: &SurfaceContext<'_>)
     }
 }
 
-/// Collects the cached buffers as front-to-back render elements.
 pub(super) fn collect_elements(
     state: &LauncherState,
     ctx: &mut SurfaceContext<'_>,
 ) -> Vec<CustomRenderElements> {
-    // Front-to-back: search panel, its dimmer, then the fading dock.
     let mut elements = Vec::with_capacity(4);
     if ctx.search_presence > 0.001 {
         if let Some(buffer) = state.search_panel_buffer.as_ref() {

@@ -1,5 +1,3 @@
-//! Dark-mode styles with the canonical `babydra-core` theme layer applied last.
-
 pub const DARK_CSS: &str = concat!(
     include_str!("../../assets/styles/babydrade/dark.css"),
     "\n",

@@ -1,5 +1,3 @@
-//! File chooser contracts, filters, places and `xdg-open` launcher.
-
 mod browse;
 pub mod open;
 

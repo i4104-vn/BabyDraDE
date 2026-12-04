@@ -1,14 +1,8 @@
-//! Maps Wayland resize edges to Smithay cursor icons.
-//!
-//! This is protocol/toolkit knowledge and therefore belongs in an adapter,
-//! not in `domain`.
-
 use smithay::{
     input::pointer::CursorIcon,
     reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge,
 };
 
-/// Returns the cursor shape that matches the resize edge being dragged.
 pub(crate) fn resize_cursor_icon(edges: ResizeEdge) -> CursorIcon {
     use ResizeEdge::*;
     match edges {

@@ -1,29 +1,16 @@
-//! Pure orientation maths and the gravity debounce state machine.
-
-/// Number of consecutive identical readings required before rotating.
 pub(crate) const REQUIRED_STABLE_READINGS: u8 = 3;
-/// Gravity magnitude below which the device is considered laid flat.
 const FLAT_THRESHOLD: f64 = 0.35;
 
-/// A two-axis acceleration sample in units of Earth gravity.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Gravity {
     pub x: f64,
     pub y: f64,
 }
 
-/// One of four physical quarters around the panel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Orientation(u8);
 
 impl Orientation {
-    /// Maps a gravity sample to its dominant axis.
-    ///
-    /// # Arguments
-    /// * `gravity` - Acceleration in g units.
-    ///
-    /// # Returns
-    /// The quarter the panel is held in, or `None` when it is laid flat.
     pub fn from_gravity(gravity: Gravity) -> Option<Self> {
         let Gravity { x, y } = gravity;
         if x.hypot(y) < FLAT_THRESHOLD {
@@ -36,13 +23,11 @@ impl Orientation {
         }
     }
 
-    /// Number of clockwise quarter turns from `baseline` to this orientation.
     pub fn steps_from(self, baseline: Self) -> u8 {
         (self.0 + 4 - baseline.0) % 4
     }
 }
 
-/// Debounces gravity samples relative to the orientation seen at startup.
 #[derive(Debug, Default)]
 pub struct RotationTracker {
     baseline: Option<Orientation>,
@@ -52,26 +37,14 @@ pub struct RotationTracker {
 }
 
 impl RotationTracker {
-    /// Creates a tracker anchored on the first valid sample.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Feeds one sample and reports a new rotation once it is stable.
-    ///
-    /// # Arguments
-    /// * `gravity` - Latest acceleration in g units.
-    ///
-    /// # Returns
-    /// The number of clockwise quarter turns to apply, or `None` while the
-    /// reading is flat, unchanged or not yet stable.
     pub fn update(&mut self, gravity: Gravity) -> Option<u8> {
         let current = Orientation::from_gravity(gravity)?;
         let baseline = *self.baseline.get_or_insert(current);
         if self.candidate == Some(current) {
-            // `stable` is not reset while `applied == steps` (the common case of
-            // holding the device in its baseline orientation), so it must not
-            // overflow after hundreds of identical samples.
             self.stable = self.stable.saturating_add(1);
         } else {
             self.candidate = Some(current);
@@ -144,7 +117,6 @@ mod tests {
         for _ in 0..512 {
             assert_eq!(tracker.update(down()), None);
         }
-        // A real change still requires the normal three stable readings.
         assert_eq!(tracker.update(right()), None);
         assert_eq!(tracker.update(right()), None);
         assert_eq!(tracker.update(right()), Some(3));

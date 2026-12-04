@@ -1,5 +1,3 @@
-//! Reusable GTK4 layer-shell window setup.
-
 pub mod context;
 pub mod handler;
 

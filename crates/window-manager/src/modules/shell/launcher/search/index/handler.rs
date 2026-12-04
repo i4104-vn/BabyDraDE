@@ -1,12 +1,10 @@
-//! Result construction and match-scoring logic over a service-provided index.
-
 use common::constants::launcher::SEARCH_ROWS_PER_CATEGORY;
 
 use super::super::SearchItem;
 use super::models::FileIndex;
 use crate::modules::shell::launcher::LauncherApp;
 
-/// Lower score means a better match. `None` means "does not match at all".
+/// Ranks a substring match above a subsequence match, returning `None` when neither fits.
 pub(super) fn score(haystack: &str, needle: &str) -> Option<usize> {
     if needle.is_empty() {
         return Some(0);
@@ -14,12 +12,9 @@ pub(super) fn score(haystack: &str, needle: &str) -> Option<usize> {
     if let Some(position) = haystack.find(needle) {
         return Some(if position == 0 { 0 } else { 10 + position });
     }
-    // Subsequence fallback: "fdr" still finds "folder", but ranks below every
-    // contiguous match. The score counts skipped characters so tighter runs win.
     subsequence_score(haystack, needle)
 }
 
-/// Scores a non-contiguous subsequence match by the number of skipped chars.
 fn subsequence_score(haystack: &str, needle: &str) -> Option<usize> {
     let mut previous: Option<usize> = None;
     let mut gaps = 0usize;
@@ -38,7 +33,7 @@ fn subsequence_score(haystack: &str, needle: &str) -> Option<usize> {
     Some(500 + gaps)
 }
 
-/// Builds the three ordered sections from the current query.
+/// Builds ranked app, file, and web results for a launcher query.
 pub(crate) fn build_results(
     query: &str,
     apps: &[LauncherApp],
@@ -73,8 +68,6 @@ pub(crate) fn build_results(
     results
 }
 
-/// Minimal RFC-3986 escaping for a search URL. Keeps this crate dependency-free
-/// and handles the characters users actually type into a launcher query.
 pub(crate) fn url_encode(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     for byte in input.bytes() {

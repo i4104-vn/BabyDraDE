@@ -1,25 +1,20 @@
-//! Greeter login panel: user selection, password entry and submit button.
-
 use gtk4::prelude::*;
-use gtk4::{
-    Align, Box as GtkBox, Button, DropDown, Image, Label, Orientation, PasswordEntry, Spinner,
-};
+use gtk4::{Align, Button, DropDown, Image, Label, Orientation, PasswordEntry, Spinner};
 
 use super::{create_avatar_img, get_last_user};
 
 pub(crate) struct LoginWidget {
-    pub(crate) container: GtkBox,
-    pub(crate) login_panel: GtkBox,
+    pub(crate) container: gtk4::Box,
+    pub(crate) login_panel: gtk4::Box,
     pub(crate) user_dropdown: DropDown,
     pub(crate) users: Vec<String>,
     pub(crate) pass_entry: PasswordEntry,
     pub(crate) login_btn: Button,
     pub(crate) btn_spinner: Spinner,
-    pub(crate) error_box: GtkBox,
+    pub(crate) error_box: gtk4::Box,
     pub(crate) error_label: Label,
 }
 
-/// Lists regular login users from `/etc/passwd`, excluding root and system accounts.
 pub(crate) fn get_system_users() -> Vec<String> {
     let mut normal_users = Vec::new();
     let mut fallback_users = Vec::new();
@@ -60,22 +55,22 @@ pub(crate) fn get_system_users() -> Vec<String> {
 }
 
 pub(crate) fn build() -> LoginWidget {
-    let container = GtkBox::new(Orientation::Vertical, 0);
+    let container = gtk4::Box::new(Orientation::Vertical, 0);
     container.set_valign(Align::End);
     container.set_halign(Align::Center);
     container.set_margin_bottom(80);
     container.add_css_class("login-box");
 
-    let login_panel = GtkBox::new(Orientation::Vertical, 12);
+    let login_panel = gtk4::Box::new(Orientation::Vertical, 12);
     login_panel.add_css_class("login-panel");
     login_panel.set_halign(Align::Center);
     login_panel.set_valign(Align::Center);
 
-    let avatar_ring = GtkBox::new(Orientation::Vertical, 0);
+    let avatar_ring = gtk4::Box::new(Orientation::Vertical, 0);
     avatar_ring.add_css_class("avatar-ring");
     avatar_ring.set_halign(Align::Center);
     avatar_ring.set_valign(Align::Center);
-    let avatar_inner = GtkBox::new(Orientation::Vertical, 0);
+    let avatar_inner = gtk4::Box::new(Orientation::Vertical, 0);
     avatar_inner.add_css_class("avatar-inner");
     avatar_inner.set_halign(Align::Center);
     avatar_inner.set_valign(Align::Center);
@@ -89,7 +84,7 @@ pub(crate) fn build() -> LoginWidget {
     let users = get_system_users();
     let str_refs: Vec<&str> = users.iter().map(String::as_str).collect();
 
-    let user_capsule = GtkBox::new(Orientation::Horizontal, 8);
+    let user_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
     user_capsule.add_css_class("input-capsule");
     let user_icon = Image::from_icon_name("avatar-default-symbolic");
     user_icon.set_pixel_size(18);
@@ -103,7 +98,7 @@ pub(crate) fn build() -> LoginWidget {
     user_capsule.append(&user_icon);
     user_capsule.append(&user_dropdown);
 
-    let pass_capsule = GtkBox::new(Orientation::Horizontal, 8);
+    let pass_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
     pass_capsule.add_css_class("input-capsule");
     let pass_icon = Image::from_icon_name("dialog-password-symbolic");
     pass_icon.set_pixel_size(18);
@@ -129,7 +124,7 @@ pub(crate) fn build() -> LoginWidget {
     pass_capsule.append(&pass_entry);
     pass_capsule.append(&login_btn);
 
-    let error_box = GtkBox::new(Orientation::Horizontal, 8);
+    let error_box = gtk4::Box::new(Orientation::Horizontal, 8);
     error_box.add_css_class("error-badge");
     error_box.set_halign(Align::Center);
     error_box.set_visible(false);

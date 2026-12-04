@@ -6,54 +6,37 @@ use animation::{
 use gtk4::gdk_pixbuf::Pixbuf;
 use smithay::desktop::Window;
 
-/// One entry in the Alt+Tab switcher list.
-/// `icon_pixbuf` is resolved eagerly when the switcher opens so that
-/// the render path never has to call into GTK/GIO.
 pub(crate) struct AltTabEntry {
     pub(crate) window: Window,
     pub(crate) app_name: String,
-    /// Pre-loaded icon, or `None` if the app has no resolvable icon.
     pub(crate) icon_pixbuf: Option<Pixbuf>,
 }
 
 pub(crate) struct AltTabSwitcher {
     pub(crate) entries: Vec<AltTabEntry>,
     pub(crate) selected_index: usize,
-    /// Icon under the pointer; overrides `selected_index` while hovering.
     pub(crate) hovered: Option<usize>,
-    /// Continuous carousel position (fractional slots) of the right-side dock.
-    /// Driven by `Tween` so repeated Tab presses accumulate smoothly.
     pub(crate) scroll: Tween,
-    /// Animated highlight position, independent of the scrolling content.
     pub(crate) highlight: Tween,
-    /// 0..1 fade of the small preview beside the active icon.
     pub(crate) stage: Tween,
-    /// 0..1 presence driving the backdrop fade and slide in/out.
     pub(crate) presence: Tween,
-    /// Rendered while the close animation plays before the state is removed.
     pub(crate) closing: bool,
-    /// Last Tab step, used to keep held-key repeats continuous.
     pub(crate) last_step: Option<Instant>,
-    /// Held Tab direction and timers for backend-independent auto-repeat.
     pub(crate) held_direction: Option<i32>,
     pub(crate) repeat_started: Option<Instant>,
     pub(crate) last_repeat: Option<Instant>,
-    /// +1.0 when moving forward, -1.0 when going backwards with Shift+Tab.
     pub(crate) scroll_direction: f64,
 }
 
 impl AltTabSwitcher {
-    /// Continuous (fractional) selection position for the right-side dock.
     pub(crate) fn visual_selection(&self) -> f64 {
         self.scroll.value()
     }
 
-    /// 0..1 progress of the small preview fade.
     pub(crate) fn stage_progress(&self) -> f64 {
         self.stage.value()
     }
 
-    /// Restarts the preview fade from 0 -> 1 after a selection change.
     pub(crate) fn restart_stage(&mut self) {
         self.stage
             .restart(0.0, 1.0, SWITCHER_PREVIEW_DURATION, Easing::EaseOutCubic);
@@ -77,8 +60,6 @@ impl AltTabSwitcher {
         self.highlight.value()
     }
 
-    /// First Tab press starts repeat tracking; backend repeats are ignored
-    /// because `tick_key_repeat` drives held navigation.
     pub(crate) fn tab_pressed(&mut self, direction: i32) -> bool {
         if self.closing || self.held_direction == Some(direction) {
             return false;
@@ -103,6 +84,9 @@ impl AltTabSwitcher {
     }
 
     pub(crate) fn tick_key_repeat(&mut self) {
+        if self.closing {
+            return;
+        }
         let Some(direction) = self.held_direction else {
             return;
         };
@@ -177,8 +161,6 @@ impl AltTabSwitcher {
     }
 }
 
-/// Next dock position plus whether it wrapped past an end. Wrapping snaps
-/// straight to the first/last icon so there is no empty scroll or drift.
 pub(crate) fn step_target(current: f64, direction: f64, count: usize) -> (f64, bool) {
     let raw = current + direction;
     let n = count as f64;

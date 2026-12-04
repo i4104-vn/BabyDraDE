@@ -1,5 +1,3 @@
-//! sizing_maximize helpers.
-
 use super::*;
 
 impl BabydraState {

@@ -1,13 +1,10 @@
-//! Context menu for active window lifecycle actions
-
 use gtk4::Button;
 use services::protocol::WindowAction;
 use services::system::{close_window_by_app, get_app_display_name, ActiveWindowInfo};
-
-use crate::bridge;
 use ui_kit::overlay::context_menu::ContextMenu;
 
-/// Builds and displays the context menu for the currently focused application
+use crate::bridge;
+
 pub fn show_window_action_menu(anchor: &Button, info: &ActiveWindowInfo) {
     if info.is_empty() {
         return;

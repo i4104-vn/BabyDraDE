@@ -1,17 +1,8 @@
-//! Query text editing operations.
-
 use super::words::{byte_at, word_end, word_start};
 use super::SearchText;
 use crate::shared::ports::{CaretSelection, CaretUnit};
 
 impl SearchText {
-    /// Inserts text at the caret, replacing the selection if there is one.
-    ///
-    /// # Arguments
-    /// * `text` - Text to insert.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn insert(&mut self, text: &str) {
         if text.is_empty() {
             return;
@@ -25,10 +16,6 @@ impl SearchText {
         self.anchor = None;
     }
 
-    /// Deletes the selection, or the character before the caret.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn backspace(&mut self) {
         if let Some((start, end)) = self.selection() {
             self.remove_range(start, end);
@@ -37,10 +24,6 @@ impl SearchText {
         }
     }
 
-    /// Deletes the selection, or the character after the caret.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn delete(&mut self) {
         if let Some((start, end)) = self.selection() {
             self.remove_range(start, end);
@@ -49,10 +32,6 @@ impl SearchText {
         }
     }
 
-    /// Deletes from the start of the word before the caret up to the caret.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn delete_word(&mut self) {
         if let Some((start, end)) = self.selection() {
             self.remove_range(start, end);
@@ -64,15 +43,6 @@ impl SearchText {
         }
     }
 
-    /// Moves the caret by a character or word step.
-    ///
-    /// # Arguments
-    /// * `direction` - Negative moves left, positive moves right.
-    /// * `unit` - Whether to step by characters or words.
-    /// * `selection` - Whether to move or extend the selection.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn move_caret(
         &mut self,
         direction: i32,
@@ -96,58 +66,25 @@ impl SearchText {
         self.set_caret(target, extend);
     }
 
-    /// Moves the caret to the start of the query.
-    ///
-    /// # Arguments
-    /// * `extend` - Whether to extend the current selection.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn home(&mut self, extend: bool) {
         self.set_caret(0, extend);
     }
 
-    /// Moves the caret to the end of the query.
-    ///
-    /// # Arguments
-    /// * `extend` - Whether to extend the current selection.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn end(&mut self, extend: bool) {
         let end = self.text.chars().count();
         self.set_caret(end, extend);
     }
 
-    /// Selects the entire query.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn select_all(&mut self) {
         self.anchor = Some(0);
         self.cursor = self.text.chars().count();
     }
 
-    /// Places the caret at a character index (used by pointer hit-testing).
-    ///
-    /// # Arguments
-    /// * `index` - Character index for the caret.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     pub(crate) fn set_caret_index(&mut self, index: usize) {
         self.anchor = None;
         self.cursor = index.min(self.text.chars().count());
     }
 
-    /// Moves the caret, optionally keeping the selection anchor.
-    ///
-    /// # Arguments
-    /// * `target` - Character index for the caret.
-    /// * `extend` - Whether to extend the selection.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     fn set_caret(&mut self, target: usize, extend: bool) {
         if extend {
             if self.anchor.is_none() {
@@ -162,14 +99,6 @@ impl SearchText {
         }
     }
 
-    /// Deletes a character range and places the caret at its start.
-    ///
-    /// # Arguments
-    /// * `start` - Start character index.
-    /// * `end` - End character index.
-    ///
-    /// # Returns
-    /// Nothing; the state is updated in place.
     fn remove_range(&mut self, start: usize, end: usize) {
         let from = byte_at(&self.text, start);
         let to = byte_at(&self.text, end);

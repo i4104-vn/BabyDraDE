@@ -1,5 +1,3 @@
-//! Launcher overlay state model and construction helpers.
-
 use gtk4::gio::{prelude::*, AppInfo};
 use smithay::backend::renderer::element::memory::MemoryRenderBuffer;
 
@@ -13,7 +11,6 @@ pub(crate) struct LauncherState {
     pub(crate) apps: Vec<LauncherApp>,
     pub(crate) visible: bool,
     pub(crate) dock: DockState,
-    /// Vertical centre of the capsule in logical coordinates.
     pub(crate) center_y: f64,
     pub(crate) buffer: Option<MemoryRenderBuffer>,
     pub(crate) region: Option<BufferRegion>,
@@ -21,9 +18,7 @@ pub(crate) struct LauncherState {
     pub(crate) backdrop_buffer: Option<MemoryRenderBuffer>,
     pub(crate) backdrop_size: Option<(i32, i32)>,
     pub(crate) backdrop_cache_key: Option<BackdropKey>,
-    /// Expanded search overlay (query, results, fly-in/fade animations).
     pub(crate) search: SearchState,
-    /// Off-screen surfaces: the centered panel and its full-screen dimmer.
     pub(crate) search_panel_buffer: Option<MemoryRenderBuffer>,
     pub(crate) search_panel_region: Option<SearchRegion>,
     pub(crate) search_panel_key: Option<SearchPanelKey>,

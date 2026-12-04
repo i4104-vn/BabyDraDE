@@ -1,12 +1,8 @@
-//! Small, dependency-free Cairo primitives shared by shell surfaces.
-
 use cairo::{Context, FontSlant, FontWeight};
 use common::DockSide;
 
-/// RGBA tuple used by the drawing helpers.
 type Color = (f64, f64, f64, f64);
 
-/// Path for a rounded rectangle; callers decide how to fill or stroke it.
 pub fn rounded_rect(context: &Context, x: f64, y: f64, width: f64, height: f64, radius: f64) {
     let radius = radius.min(width / 2.0).min(height / 2.0);
     context.new_path();
@@ -46,8 +42,6 @@ pub fn rounded_rect(context: &Context, x: f64, y: f64, width: f64, height: f64, 
     context.close_path();
 }
 
-/// Fills a rounded shape and optionally adds the standard 1px hairline.
-#[allow(clippy::too_many_arguments)]
 pub fn paint_rounded(
     context: &Context,
     x: f64,
@@ -78,7 +72,6 @@ pub fn paint_rounded(
     Ok(())
 }
 
-/// Draws a text run at the given baseline.
 pub fn draw_text(
     context: &Context,
     text: &str,
@@ -91,13 +84,11 @@ pub fn draw_text(
     context.show_text(text)
 }
 
-/// Selects the shared bold UI font at `size`.
 pub fn set_bold_font(context: &Context, size: f64) {
     context.select_font_face("Sans", FontSlant::Normal, FontWeight::Bold);
     context.set_font_size(size);
 }
 
-/// Truncates `text` with an ellipsis so it fits within `max_width`.
 pub fn fit_text(context: &Context, text: &str, max_width: f64) -> Result<String, cairo::Error> {
     if context.text_extents(text)?.x_advance() <= max_width {
         return Ok(text.to_string());
@@ -118,7 +109,6 @@ pub fn fit_text(context: &Context, text: &str, max_width: f64) -> Result<String,
     Ok(fitted)
 }
 
-/// Stable accent colour derived from an app name (FNV-1a hash → HSV).
 pub fn app_color(name: &str) -> (f64, f64, f64) {
     let hash = name.bytes().fold(0x811c9dc5_u32, |hash, byte| {
         (hash ^ u32::from(byte)).wrapping_mul(0x01000193)
@@ -138,7 +128,6 @@ pub fn app_color(name: &str) -> (f64, f64, f64) {
     (red + offset, green + offset, blue + offset)
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn docked_panel_path(
     context: &Context,
     x: f64,
@@ -151,7 +140,6 @@ pub fn docked_panel_path(
 ) -> Result<(), cairo::Error> {
     context.new_path();
     if side == DockSide::Right {
-        // Draw the left-handed contour mirrored around the capsule centre.
         context.save()?;
         context.translate(x + width, 0.0);
         context.scale(-1.0, 1.0);
@@ -202,9 +190,10 @@ pub fn docked_panel_path(
     Ok(())
 }
 
-/// Draws a screen-edge capsule with concave fillets, soft shadow, surface fill
-/// and a hairline border. Shared by the launcher (left) and switcher (right).
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "argument count mirrors the existing public API"
+)]
 pub fn draw_docked_panel(
     context: &Context,
     x: f64,

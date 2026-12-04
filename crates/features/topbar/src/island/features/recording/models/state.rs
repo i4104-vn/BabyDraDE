@@ -1,6 +1,3 @@
-//! State model for the recording dynamic island feature.
-
-/// Snapshot of the recording state polled by the background thread.
 #[derive(Clone, Debug, Default)]
 pub struct IslandRecordingState {
     pub is_recording: bool,

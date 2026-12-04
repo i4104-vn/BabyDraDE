@@ -1,15 +1,11 @@
-//! Always-on accelerometer rotation, independent of the display config.
-
-use std::{cell::RefCell, collections::HashMap, error::Error, rc::Rc};
-
 use services::sensors::rotation::{
     DriverFactory, DriverSelection, RotationDriver, RotationTracker, RotationWorker,
 };
+use std::{cell::RefCell, collections::HashMap, error::Error, rc::Rc};
 use wayland_client::protocol::wl_output::Transform;
 
 use super::outputs::{connect_outputs, OutputConnection};
 
-/// Continuously rotates every output from the accelerometer.
 struct RotationSession {
     driver: RotationWorker,
     tracker: RotationTracker,
@@ -18,7 +14,6 @@ struct RotationSession {
 }
 
 impl RotationSession {
-    /// Opens a dedicated Wayland connection and captures output baselines.
     fn new(driver: RotationWorker) -> Result<Self, Box<dyn Error>> {
         let outputs = connect_outputs()?;
         let baselines = outputs.state.transforms.clone();
@@ -30,7 +25,7 @@ impl RotationSession {
         })
     }
 
-    /// Reads one sample and applies a rotation once it becomes stable.
+    /// Applies the latest gravity delta to every output when the driver has new data.
     fn poll(&mut self) {
         let _ = self.outputs.queue.dispatch_pending(&mut self.outputs.state);
         let Some(gravity) = self.driver.read() else {
@@ -64,15 +59,13 @@ impl RotationSession {
     }
 }
 
-/// Starts accelerometer rotation regardless of the display configuration.
+/// Starts a periodic auto-rotation loop when an accelerometer driver is available.
 pub(super) fn start_auto_rotate() {
     let manager = DriverFactory::with_builtins().create(DriverSelection::Auto);
     if manager.name() == "none" {
         tracing::info!("greeter: no accelerometer driver available; auto-rotate skipped");
         return;
     }
-    // Sampling happens on a worker thread: a stalled proxy must never block
-    // the login UI's main loop.
     let driver = match RotationWorker::spawn(manager) {
         Ok(driver) => driver,
         Err(err) => {
@@ -97,7 +90,6 @@ pub(super) fn start_auto_rotate() {
     });
 }
 
-/// Rotates a protocol transform clockwise by `steps` quarter turns.
 pub(super) fn rotate_wl(transform: Transform, steps: u8) -> Transform {
     let mut result = transform;
     for _ in 0..steps % 4 {

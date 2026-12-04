@@ -1,7 +1,3 @@
-//! BabyDraDE Greeter — greetd login screen.
-//!
-//! Launched directly by greetd; the compositor never calls it.
-
 pub(crate) mod auth;
 pub(crate) mod handler;
 pub(crate) mod orientation;

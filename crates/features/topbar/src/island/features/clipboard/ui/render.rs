@@ -1,5 +1,3 @@
-//! Rendering logic for the Dynamic Island clipboard popover.
-
 use super::popover::{ClipboardPopover, MAX_VISIBLE_ITEMS};
 use gtk4::prelude::*;
 use services::system::clipboard::ClipboardEntry;
@@ -12,8 +10,6 @@ fn load_thumbnail(bytes: &[u8], size: i32) -> Option<gdk_pixbuf::Pixbuf> {
     pixbuf.scale_simple(size, size, gdk_pixbuf::InterpType::Bilinear)
 }
 
-/// BabyDraDE stores a plain UTF-8 preview; split it the same way upstream's
-/// `ClipboardEntry::preview_lines()` did (up to three lines + overflow count).
 fn preview_lines(entry: &ClipboardEntry) -> (String, usize) {
     let lines: Vec<&str> = entry
         .preview
@@ -33,7 +29,7 @@ fn format_more_lines(count: usize) -> String {
     }
 }
 
-/// Renders the current clipboard entries into the popover and updates highlight.
+/// Fills the visible clipboard rows with entries around the selected index.
 pub fn render_popover(
     popover: &ClipboardPopover,
     entries: &[ClipboardEntry],

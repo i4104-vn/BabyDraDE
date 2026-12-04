@@ -1,4 +1,3 @@
-//! UI event binding and signal wiring for recording popover.
 use gtk4::prelude::*;
 
 use crate::island::features::recording::controller::actions::{
@@ -7,7 +6,7 @@ use crate::island::features::recording::controller::actions::{
 };
 use crate::island::features::recording::models::{PopoverActionsContext, RecordingMode};
 
-/// Connects all UI events, dropdowns, and buttons to the recording controller.
+/// Connects recording settings controls to the shared configuration and action callbacks.
 pub fn connect_popover_actions(context: PopoverActionsContext) {
     {
         let config = context.config.clone();

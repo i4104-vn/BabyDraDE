@@ -1,75 +1,54 @@
-//! Evaluates tween state into the values consumed by renderers.
-
 use std::time::{Duration, Instant};
 
 use super::handler::Tween;
 use crate::curves::Easing;
 
 impl Tween {
-    /// Current interpolated value.
-    ///
-    /// # Returns
-    /// The value at the current instant.
     #[inline]
     pub fn value(&self) -> f64 {
         self.value_at(Instant::now())
     }
 
-    /// Value the tween is heading towards.
     #[inline]
     pub fn target(&self) -> f64 {
         self.to
     }
 
-    /// Value the tween started from.
     #[inline]
     pub fn from(&self) -> f64 {
         self.from
     }
 
-    /// Linear progress in `0.0..=1.0`, before easing.
-    ///
-    /// # Returns
-    /// Linear progress at the current instant.
     #[inline]
     pub fn raw_progress(&self) -> f64 {
         self.raw_progress_at(Instant::now())
     }
 
-    /// Eased progress in `0.0..=1.0`.
-    ///
-    /// # Returns
-    /// Eased progress at the current instant.
     #[inline]
     pub fn eased_progress(&self) -> f64 {
         self.eased_progress_at(Instant::now())
     }
 
-    /// Whether the tween still changes value on subsequent frames.
     #[inline]
     pub fn is_animating(&self) -> bool {
         self.is_animating_at(Instant::now())
     }
 
-    /// Instant the current animation started.
     #[inline]
     pub fn started_at(&self) -> Instant {
         self.started_at
     }
 
-    /// Duration of the current animation.
     #[inline]
     pub fn duration(&self) -> Duration {
         self.duration
     }
 
-    /// Easing curve used for the animation.
     #[inline]
     pub fn easing(&self) -> Easing {
         self.easing
     }
 
-    /// Monotonic microsecond tick since the animation started.
     #[inline]
     pub fn frame_tick(&self) -> u64 {
         self.frame_tick_at(Instant::now())

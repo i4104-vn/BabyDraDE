@@ -1,5 +1,3 @@
-//! Shortcut table snapshots and manifest synthesis.
-
 use std::collections::BTreeMap;
 use std::collections::VecDeque;
 
@@ -11,17 +9,8 @@ use crate::protocol::Bus;
 use super::super::transport::{await_response, connect_bus, into_entries, io_error, WM_PEER};
 use super::error::ShortcutError;
 
-/// Synthesized revision for bus snapshots: the compositor sends only a flat
-/// binding list, so there is no real revision to carry over.
 const SYNTHESIZED_REVISION: u64 = 1;
 
-/// Reads all registered bindings and synthesizes one manifest per owner.
-///
-/// # Returns
-///
-/// Manifests ordered by owner; empty when the compositor cannot be reached.
-/// Their `revision` is a synthesized constant because the bus carries only a
-/// flat binding snapshot.
 pub fn read_all() -> Vec<ShortcutManifest> {
     let bus = match connect_bus() {
         Ok(bus) => bus,
@@ -42,17 +31,6 @@ pub fn read_all() -> Vec<ShortcutManifest> {
     }
 }
 
-/// Requests the full binding table over one bus connection.
-///
-/// # Arguments
-/// * `bus` - Connected feature bus.
-/// * `deferred` - Queue for responses belonging to other requests.
-///
-/// # Returns
-/// Every binding together with its owner id.
-///
-/// # Errors
-/// Returns a bus, timeout or malformed-response failure.
 fn list_all_entries(
     bus: &Bus,
     deferred: &mut VecDeque<Incoming>,
@@ -63,14 +41,6 @@ fn list_all_entries(
     into_entries(await_response(bus, deferred, id)?)
 }
 
-/// Keeps only the bindings belonging to `owner`.
-///
-/// # Arguments
-/// * `entries` - Bindings paired with their owners.
-/// * `owner` - Owner id to select.
-///
-/// # Returns
-/// The selected bindings, in the compositor's order.
 pub(crate) fn entries_for_owner(
     entries: Vec<(String, common::ShortcutBinding)>,
     owner: &str,
@@ -82,13 +52,6 @@ pub(crate) fn entries_for_owner(
         .collect()
 }
 
-/// Groups a flat binding table into manifests, ordered by owner.
-///
-/// # Arguments
-/// * `entries` - Bindings paired with their owners.
-///
-/// # Returns
-/// One synthesized manifest per owner.
 pub(crate) fn group_manifests(
     entries: Vec<(String, common::ShortcutBinding)>,
 ) -> Vec<ShortcutManifest> {

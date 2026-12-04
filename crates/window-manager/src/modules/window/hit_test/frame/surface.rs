@@ -1,5 +1,3 @@
-//! Surface and layer-shell hit testing.
-
 use smithay::{
     desktop::{layer_map_for_output, WindowSurfaceType},
     reexports::wayland_server::protocol::wl_surface::WlSurface,
@@ -20,12 +18,10 @@ impl BabydraState {
             }
         }
 
-        // 1. Check Overlay and Top layer surfaces (bars, overlays, dynamic islands)
         if let Some(surface) = self.surface_under_layers(position, &[Layer::Overlay, Layer::Top]) {
             return Some(surface);
         }
 
-        // 2. Check normal desktop windows
         if let Some((window, location)) = self.windows.space.element_under(position) {
             if !crate::modules::window::ops::is_window_exiting(window) {
                 if let Some((surface, point)) =
@@ -36,7 +32,6 @@ impl BabydraState {
             }
         }
 
-        // 3. Check Bottom and Background layer surfaces (wallpapers, desktop widgets)
         self.surface_under_layers(position, &[Layer::Bottom, Layer::Background])
     }
 

@@ -1,5 +1,3 @@
-//! sizing_fullscreen helpers.
-
 use super::*;
 
 impl BabydraState {

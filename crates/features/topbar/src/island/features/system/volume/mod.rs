@@ -1,5 +1,3 @@
-//! System Volume indicator feature for the Dynamic Island.
-
 pub mod service;
 
 use std::cell::{Cell, RefCell};

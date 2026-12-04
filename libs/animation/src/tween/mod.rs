@@ -1,5 +1,3 @@
-//! Clock-driven value interpolation.
-
 mod handler;
 mod render;
 

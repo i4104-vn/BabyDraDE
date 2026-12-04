@@ -1,166 +1,182 @@
-use gtk4::cairo;
-use gtk4::gdk::prelude::GdkCairoContextExt;
+use gtk4::gdk;
 use gtk4::gdk_pixbuf::Pixbuf;
-use gtk4::gio::MemoryInputStream;
+use gtk4::gio::{self, MemoryInputStream};
 use gtk4::glib;
+use gtk4::graphene;
+use gtk4::gsk;
+use gtk4::prelude::*;
+use gtk4::subclass::prelude::*;
 use services::wallpaper::get_default_wallpaper_bytes;
-use std::cell::RefCell;
-use std::path::{Path, PathBuf};
+use std::cell::{Cell, RefCell};
+use std::path::Path;
 
-type CachedWallpaperEntry = (Option<PathBuf>, (i32, i32), Pixbuf);
+mod imp {
+    use super::*;
 
-thread_local! {
-    static CACHED_WALLPAPER: RefCell<Option<CachedWallpaperEntry>> = const { RefCell::new(None) };
-}
-
-pub fn render_wallpaper_background(
-    cr: &cairo::Context,
-    width: f64,
-    height: f64,
-    wallpaper_path: Option<&Path>,
-) {
-    let target_w = width.round() as i32;
-    let target_h = height.round() as i32;
-    if target_w <= 0 || target_h <= 0 {
-        return;
+    #[derive(Default)]
+    pub struct WallpaperWidget {
+        pub(super) texture: RefCell<Option<gdk::Texture>>,
+        pub(super) progress: Cell<f64>,
+        pub(super) center: Cell<Option<(f64, f64)>>,
+        pub(super) frozen: Cell<bool>,
     }
 
-    let Some(pixbuf) = wallpaper_pixbuf(wallpaper_path, target_w, target_h) else {
-        // Default Fluent deep dark background fallback
-        let gradient = cairo::LinearGradient::new(0.0, 0.0, width, height);
-        gradient.add_color_stop_rgb(0.0, 0.08, 0.09, 0.12);
-        gradient.add_color_stop_rgb(1.0, 0.04, 0.05, 0.07);
-        cr.set_source(&gradient).ok();
-        let _ = cr.paint();
-        return;
-    };
-
-    let img_w = pixbuf.width() as f64;
-    let img_h = pixbuf.height() as f64;
-    let offset_x = (width - img_w) / 2.0;
-    let offset_y = (height - img_h) / 2.0;
-
-    let _ = cr.save();
-    cr.set_source_pixbuf(&pixbuf, offset_x, offset_y);
-    let _ = cr.paint();
-    let _ = cr.restore();
-}
-
-/// Decodes/scales the image once before the reveal begins. Subsequent frames
-/// only paint the cached pixbuf through a changing clip.
-pub fn prepare_wallpaper_background(width: f64, height: f64, wallpaper_path: Option<&Path>) {
-    let target_w = width.round() as i32;
-    let target_h = height.round() as i32;
-    if target_w > 0 && target_h > 0 {
-        let _ = wallpaper_pixbuf(wallpaper_path, target_w, target_h);
+    #[glib::object_subclass]
+    impl ObjectSubclass for WallpaperWidget {
+        const NAME: &'static str = "BabyDraWallpaperWidget";
+        type Type = super::WallpaperWidget;
+        type ParentType = gtk4::Widget;
     }
-}
 
-pub fn cache_wallpaper(wallpaper_path: Option<PathBuf>, target_w: i32, target_h: i32, pb: Pixbuf) {
-    CACHED_WALLPAPER.with(|c| {
-        *c.borrow_mut() = Some((wallpaper_path, (target_w, target_h), pb));
-    });
-}
-
-fn wallpaper_pixbuf(wallpaper_path: Option<&Path>, target_w: i32, target_h: i32) -> Option<Pixbuf> {
-    let current_path = wallpaper_path.map(Path::to_path_buf);
-    let cached = CACHED_WALLPAPER.with(|c| {
-        if let Some((ref p, (w, h), ref pixbuf)) = *c.borrow() {
-            if *p == current_path && w == target_w && h == target_h {
-                return Some(pixbuf.clone());
+    impl ObjectImpl for WallpaperWidget {}
+    impl WidgetImpl for WallpaperWidget {
+        fn snapshot(&self, snapshot: &gtk4::Snapshot) {
+            if self.frozen.get() {
+                return;
             }
-        }
-        None
-    });
 
-    if let Some(pb) = cached {
-        Some(pb)
-    } else {
-        let loaded = load_wallpaper_pixbuf(current_path.as_deref(), target_w, target_h);
-        if let Some(ref pb) = loaded {
-            CACHED_WALLPAPER.with(|c| {
-                *c.borrow_mut() = Some((current_path, (target_w, target_h), pb.clone()));
-            });
+            let widget = self.obj();
+            let width = widget.width() as f32;
+            let height = widget.height() as f32;
+            if width <= 0.0 || height <= 0.0 {
+                return;
+            }
+
+            let full_rect = graphene::Rect::new(0.0, 0.0, width, height);
+            let bg_color = gdk::RGBA::new(0.02, 0.025, 0.04, 1.0);
+
+            let texture_guard = self.texture.borrow();
+            let Some(texture) = texture_guard.as_ref() else {
+                snapshot.append_color(&bg_color, &full_rect);
+                return;
+            };
+
+            let progress = self.progress.get();
+
+            // Calculate cover / aspect-fill geometry
+            let tex_w = texture.width() as f32;
+            let tex_h = texture.height() as f32;
+            let (target_w, target_h, offset_x, offset_y) = if tex_w > 0.0 && tex_h > 0.0 {
+                let scale = (width / tex_w).max(height / tex_h);
+                let tw = tex_w * scale;
+                let th = tex_h * scale;
+                let ox = (width - tw) * 0.5;
+                let oy = (height - th) * 0.5;
+                (tw, th, ox, oy)
+            } else {
+                (width, height, 0.0, 0.0)
+            };
+            let image_rect = graphene::Rect::new(offset_x, offset_y, target_w, target_h);
+
+            if progress >= 1.0 {
+                // Completed: zero clipping overhead, direct GPU texture blit
+                snapshot.append_texture(texture, &image_rect);
+                return;
+            }
+
+            // Always render dark background behind reveal
+            snapshot.append_color(&bg_color, &full_rect);
+
+            if progress <= 0.0 {
+                return;
+            }
+
+            let (cx, cy) = self.center.get().unwrap_or((width as f64 * 0.5, height as f64 * 0.5));
+            let cx = cx as f32;
+            let cy = cy as f32;
+
+            let max_dx = cx.max(width - cx);
+            let max_dy = cy.max(height - cy);
+            let max_dist = max_dx.hypot(max_dy) * 1.05;
+            let current_radius = (max_dist * progress as f32).max(1.0);
+
+            let circle_rect = graphene::Rect::new(
+                cx - current_radius,
+                cy - current_radius,
+                current_radius * 2.0,
+                current_radius * 2.0,
+            );
+            let corner = graphene::Size::new(current_radius, current_radius);
+            let rounded_clip = gsk::RoundedRect::new(
+                circle_rect,
+                corner,
+                corner,
+                corner,
+                corner,
+            );
+
+            // GPU clip node: handled directly by Vulkan/GL/GSK shader in compositor
+            snapshot.push_rounded_clip(&rounded_clip);
+            snapshot.append_texture(texture, &image_rect);
+            snapshot.pop();
         }
-        loaded
     }
 }
 
-/// Paints the wallpaper through a growing circular reveal. The image itself
-/// remains cached by `render_wallpaper_background`, so animation frames only
-/// change the Cairo clip and never reload the bitmap.
-pub fn render_wallpaper_reveal(
-    cr: &cairo::Context,
-    width: f64,
-    height: f64,
-    wallpaper_path: Option<&Path>,
-    center: (f64, f64),
-    progress: f64,
-) {
-    cr.set_source_rgb(0.02, 0.025, 0.04);
-    let _ = cr.paint();
-    let max_radius = [center.0, width - center.0, center.1, height - center.1]
-        .into_iter()
-        .map(|v| v.abs())
-        .fold(0.0_f64, f64::max)
-        * 1.45;
-    let _ = cr.save();
-    cr.arc(
-        center.0,
-        center.1,
-        (max_radius * progress).max(1.0),
-        0.0,
-        std::f64::consts::TAU,
-    );
-    cr.clip();
-    render_wallpaper_background(cr, width, height, wallpaper_path);
-    let _ = cr.restore();
+glib::wrapper! {
+    pub struct WallpaperWidget(ObjectSubclass<imp::WallpaperWidget>)
+        @extends gtk4::Widget,
+        @implements gtk4::Buildable, gtk4::ConstraintTarget;
 }
 
-pub fn load_wallpaper_pixbuf(path: Option<&Path>, target_w: i32, target_h: i32) -> Option<Pixbuf> {
-    // 1. Try loading specified wallpaper from file
+impl WallpaperWidget {
+    pub fn new() -> Self {
+        glib::Object::builder()
+            .property("hexpand", true)
+            .property("vexpand", true)
+            .build()
+    }
+
+    pub fn set_wallpaper_texture(&self, texture: Option<gdk::Texture>) {
+        self.imp().texture.replace(texture);
+        self.queue_draw();
+    }
+
+    pub fn set_progress(&self, progress: f64) {
+        self.imp().progress.set(progress);
+        self.queue_draw();
+    }
+
+    pub fn set_center(&self, center: Option<(f64, f64)>) {
+        self.imp().center.set(center);
+    }
+
+    pub fn set_frozen(&self, frozen: bool) {
+        self.imp().frozen.set(frozen);
+        if !frozen {
+            self.queue_draw();
+        }
+    }
+}
+
+impl Default for WallpaperWidget {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Loads the configured wallpaper as a GPU-ready gdk::Texture.
+pub fn load_wallpaper_texture(path: Option<&Path>) -> Option<gdk::Texture> {
     if let Some(p) = path {
         if p.exists() {
-            let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");
-            match true {
-                _ if ext.eq_ignore_ascii_case("svg") => {
-                    if let Ok(pb) = Pixbuf::from_file_at_scale(p, target_w, target_h, false) {
-                        return Some(pb);
-                    }
-                }
-                _ => {
-                    if let Ok(pb) = Pixbuf::from_file(p) {
-                        return scale_aspect_fill(&pb, target_w, target_h);
-                    }
-                }
+            let file = gio::File::for_path(p);
+            if let Ok(texture) = gdk::Texture::from_file(&file) {
+                return Some(texture);
+            }
+
+            // Fallback for svg/pixbuf
+            if let Ok(pb) = Pixbuf::from_file(p) {
+                return Some(gdk::Texture::for_pixbuf(&pb));
             }
         }
     }
 
-    // 2. Fallback to embedded default wallpaper (wallpaper.jpeg)
     let wallpaper_bytes = get_default_wallpaper_bytes();
     let bytes = glib::Bytes::from(wallpaper_bytes);
     let stream = MemoryInputStream::from_bytes(&bytes);
-    if let Ok(pb) = Pixbuf::from_stream(&stream, gtk4::gio::Cancellable::NONE) {
-        return scale_aspect_fill(&pb, target_w, target_h);
+    if let Ok(pb) = Pixbuf::from_stream(&stream, gio::Cancellable::NONE) {
+        return Some(gdk::Texture::for_pixbuf(&pb));
     }
 
     None
-}
-
-fn scale_aspect_fill(src: &Pixbuf, target_w: i32, target_h: i32) -> Option<Pixbuf> {
-    let src_w = src.width() as f64;
-    let src_h = src.height() as f64;
-    if src_w <= 0.0 || src_h <= 0.0 {
-        return None;
-    }
-
-    let scale_x = target_w as f64 / src_w;
-    let scale_y = target_h as f64 / src_h;
-    let scale = scale_x.max(scale_y);
-
-    let new_w = (src_w * scale).round() as i32;
-    let new_h = (src_h * scale).round() as i32;
-
-    src.scale_simple(new_w, new_h, gtk4::gdk_pixbuf::InterpType::Bilinear)
 }

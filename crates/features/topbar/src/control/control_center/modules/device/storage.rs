@@ -1,11 +1,8 @@
-//! Disk Storage UI item for Control Center
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::resources::disk::DiskReader;
 use ui_kit::icons::get_icon_colored;
 
-/// Formats bytes into human-readable string (e.g. "120.5 GB")
 fn format_size(bytes: u64) -> String {
     let gb = bytes as f64 / (1024.0 * 1024.0 * 1024.0);
     if gb >= 1.0 {
@@ -16,7 +13,6 @@ fn format_size(bytes: u64) -> String {
     }
 }
 
-/// Creates a new storage usage box card.
 pub fn create_disk_list_box() -> gtk4::Box {
     let card = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     card.add_css_class("control-disk-card");
@@ -32,7 +28,6 @@ pub fn create_disk_list_box() -> gtk4::Box {
 
     let list_container = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
 
-    // Read root partition
     let root_info = DiskReader::new("/").read();
 
     if let Some(disk) = root_info {

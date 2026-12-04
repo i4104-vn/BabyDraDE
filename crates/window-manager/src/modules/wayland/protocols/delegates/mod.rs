@@ -1,4 +1,3 @@
-//! Smithay delegate implementations for the compositor state.
-
 mod seat;
 mod selection;
+pub(crate) mod text_input;

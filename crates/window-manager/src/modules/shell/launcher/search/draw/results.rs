@@ -1,10 +1,6 @@
-//! Search result rows and headings rendering.
-
 use super::badge::draw_badge;
 use super::*;
 
-/// Headings and result rows share one queue: each takes its own delayed slice
-/// of the master timeline and flies up independently.
 pub(super) fn draw_results(
     context: &Context,
     state: &SearchState,
@@ -43,7 +39,6 @@ pub(super) fn draw_results(
             context.save()?;
             context.translate(0.0, element_dy(progress));
 
-            // Flat selection: just a short accent bar on the left edge.
             if index == state.selected() {
                 context.set_source_rgba(1.0, 1.0, 1.0, 0.9 * alpha);
                 context.rectangle(

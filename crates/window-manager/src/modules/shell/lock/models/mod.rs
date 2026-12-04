@@ -1,5 +1,3 @@
-//! Lock screen state models.
-
 pub(crate) use card::PrimaryCard;
 pub(crate) use transition::LockTransition;
 

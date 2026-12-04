@@ -19,7 +19,6 @@ impl Cursor {
     ) -> Option<CustomRenderElements> {
         let cursor = self.cache.get(&self.current).unwrap_or(&self.fallback);
 
-        // Align the image's hotspot (not its top-left corner) with the pointer.
         let phys_pos = pos.to_physical_precise_round(scale) - cursor.hotspot;
         MemoryRenderBufferRenderElement::from_buffer(
             renderer,

@@ -1,6 +1,4 @@
-//! Launcher search-overlay state methods.
-
-use gtk4::gio::{prelude::*, AppInfo, File as GioFile};
+use gtk4::gio::{prelude::*, AppInfo};
 use smithay::utils::{Logical, Point};
 
 use super::LauncherState;
@@ -9,13 +7,10 @@ use crate::modules::shell::launcher::search::index::url_encode;
 use crate::modules::shell::launcher::search::{SearchAction, SearchText};
 
 impl LauncherState {
-    // -- search overlay ----------------------------------------------------
-
     pub(crate) fn search_is_active(&self) -> bool {
         self.visible && self.search.is_active()
     }
 
-    /// Mutable query model backing the search input.
     pub(crate) fn search_text_mut(&mut self) -> &mut SearchText {
         self.search.text_mut()
     }
@@ -26,7 +21,6 @@ impl LauncherState {
         }
     }
 
-    /// Escape returns to the docked launcher; a second Escape closes it.
     pub(crate) fn search_escape(&mut self) -> bool {
         if !self.search_is_active() {
             return false;
@@ -42,7 +36,7 @@ impl LauncherState {
         match action {
             SearchAction::App(index) => self.launch(index),
             SearchAction::Path(path) => {
-                let uri = GioFile::for_path(&path).uri().to_string();
+                let uri = gtk4::gio::File::for_path(&path).uri().to_string();
                 let _ = AppInfo::launch_default_for_uri(&uri, None::<&gtk4::gio::AppLaunchContext>);
                 self.close();
             }
@@ -54,8 +48,6 @@ impl LauncherState {
         }
     }
 
-    /// Handles a click while the search surface owns the screen. Returns true
-    /// when the click was consumed (result launched, or dismissed back to dock).
     pub(crate) fn search_click(&mut self, point: Point<f64, Logical>) -> bool {
         if !self.search_is_active() {
             return false;

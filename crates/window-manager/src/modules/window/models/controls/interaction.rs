@@ -58,37 +58,27 @@ pub(crate) struct TrackpadSwipeBuffer {
     pub(crate) time: u32,
     pub(crate) total_delta: Point<f64, Logical>,
     pub(crate) updates: Vec<(Point<f64, Logical>, u32)>,
-    /// 3-finger horizontal drag is scrubbing the switcher selection.
     pub(crate) scrubbing: bool,
     pub(crate) scrub_start_x: f64,
     pub(crate) scrub_base_index: usize,
 }
 
-/// Per-slot data accumulated while tracking a multi-touch gesture on a touchscreen.
 #[derive(Debug, Clone)]
 pub(crate) struct TouchSlotData {
-    /// Starting position when the finger first touched down.
     pub(crate) start: Point<f64, Logical>,
-    /// Most recent position of this finger.
     pub(crate) current: Point<f64, Logical>,
-    /// Wall-clock millisecond timestamp at first contact.
     pub(crate) start_time_ms: u64,
 }
 
-/// In-progress multi-touch gesture being accumulated for touchscreen swipe/tap detection.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct TouchGestureBuffer {
-    /// Live per-slot tracking data keyed by slot index.
     pub(crate) slots: HashMap<smithay::backend::input::TouchSlot, TouchSlotData>,
-    /// Whether the gesture has already been consumed (action was fired).
     pub(crate) consumed: bool,
-    /// 3-finger horizontal drag is scrubbing the switcher selection.
     pub(crate) scrubbing: bool,
     pub(crate) scrub_start_x: f64,
     pub(crate) scrub_base_index: usize,
 }
 
-/// Active single-finger touch interaction with compositor overlays (launcher or switcher).
 #[derive(Debug, Clone)]
 pub(crate) struct OverlayTouchState {
     pub(crate) slot: smithay::backend::input::TouchSlot,

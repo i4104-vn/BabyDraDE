@@ -1,21 +1,3 @@
-//! Island engine: widget tree, lifecycle and arbitration loop.
-//!
-//! Split into focused modules:
-//! - `feature`: the single `IslandFeature` trait + capsule dimensions
-//! - `handle`: per-view state and `IslandViewHandle`
-//! - `context`: `IslandCtx`, the only context features receive
-//! - `arbitration`: winner selection rules
-
-mod arbitration;
-mod builder;
-mod context;
-mod feature;
-mod handle;
-
-pub use context::IslandCtx;
-pub use feature::{IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
-pub use handle::IslandViewHandle;
-
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Instant;
@@ -24,14 +6,22 @@ use gtk4::prelude::*;
 
 use handle::ViewState;
 
-/// Internal registration record for one island view.
+pub use context::IslandCtx;
+pub use feature::{IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
+pub use handle::IslandViewHandle;
+
+mod arbitration;
+mod builder;
+mod context;
+mod feature;
+mod handle;
+
 pub(crate) struct ViewRecord {
     pub(crate) feature: Rc<RefCell<dyn IslandFeature>>,
     pub(crate) container: gtk4::Box,
     pub(crate) state: Rc<ViewState>,
 }
 
-/// Owns the island widget tree and drives arbitration.
 pub struct IslandEngine {
     pub(crate) root: gtk4::Box,
     pub(crate) capsule: gtk4::Box,
@@ -41,7 +31,6 @@ pub struct IslandEngine {
     self_weak: Weak<RefCell<IslandEngine>>,
     pub(crate) views: Vec<ViewRecord>,
     pub(crate) displayed: Option<usize>,
-    /// Capsule CSS class added for the currently displayed feature, if any.
     pub(crate) displayed_class: Option<&'static str>,
     pub(crate) hovered: Cell<bool>,
     pub(crate) animating: Cell<bool>,
@@ -65,7 +54,6 @@ impl IslandEngine {
         }
     }
 
-    /// Called once by the capsule so contexts can request immediate ticks.
     pub(crate) fn set_self_weak(&mut self, weak: Weak<RefCell<IslandEngine>>) {
         self.self_weak = weak;
     }
@@ -78,8 +66,6 @@ impl IslandEngine {
         self.capsule.clone()
     }
 
-    /// Registers a feature, builds its view through the shared context and
-    /// returns its handle.
     pub fn register_feature<F: IslandFeature + 'static>(
         &mut self,
         mut feature: F,
@@ -112,7 +98,7 @@ impl IslandEngine {
         handle
     }
 
-    /// Dispatches a capsule click to the displayed feature.
+    /// Dispatches a capsule click to the currently displayed feature.
     pub fn handle_click(&mut self) {
         if let Some(index) = self.displayed {
             if let Some(view) = self.views.get_mut(index) {
@@ -121,7 +107,7 @@ impl IslandEngine {
         }
     }
 
-    /// One arbitration tick (the capsule calls this every 150 ms).
+    /// Advances feature state, arbitration and capsule geometry for one tick.
     pub fn tick(&mut self, engine_rc: &Rc<RefCell<IslandEngine>>) {
         let now = Instant::now();
         let hovered = self.hovered.get();

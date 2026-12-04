@@ -1,5 +1,3 @@
-//! widget icon helpers.
-
 use super::*;
 
 type IconWatchItem = (glib::WeakRef<gtk4::Image>, String, i32);
@@ -59,7 +57,6 @@ fn load_icon_image_data(img: &gtk4::Image, name: &str, size: i32) {
     }
 }
 
-/// Sets the image content from local SVG or system icon theme.
 pub fn set_image_from_icon(img: &gtk4::Image, name: &str, size: i32) {
     load_icon_image_data(img, name, size);
     let updated = ICON_WATCHERS.with(|watchers| {
@@ -78,8 +75,6 @@ pub fn set_image_from_icon(img: &gtk4::Image, name: &str, size: i32) {
     }
 }
 
-/// Helper function to retrieve an SVG icon widget by name. Defaults to white in dark mode and dark gray in light mode.
-/// Automatically updates icon paintable when theme switches between Dark and Light mode.
 pub fn get_icon(name: &str, size: i32) -> gtk4::Image {
     let img = gtk4::Image::new();
     load_icon_image_data(&img, name, size);
@@ -87,7 +82,6 @@ pub fn get_icon(name: &str, size: i32) -> gtk4::Image {
     img
 }
 
-/// Sets an icon on an existing image with fallback support.
 pub fn set_fallback_icon(img: &gtk4::Image, icon_path_or_name: &str, default_fallback: &str) {
     if icon_path_or_name.is_empty() {
         img.set_icon_name(Some(default_fallback));
@@ -125,14 +119,12 @@ pub fn set_fallback_icon(img: &gtk4::Image, icon_path_or_name: &str, default_fal
     img.set_icon_name(Some(default_fallback));
 }
 
-/// Returns a GTK Image with fallback support.
 pub fn get_fallback_icon(icon_path_or_name: &str, default_fallback: &str) -> gtk4::Image {
     let img = gtk4::Image::new();
     set_fallback_icon(&img, icon_path_or_name, default_fallback);
     img
 }
 
-/// Retrieves an icon by name, prioritizing the active system icon theme (GtkIconTheme).
 pub fn get_theme_or_svg_icon(name: &str, size: i32) -> gtk4::Image {
     let path = std::path::Path::new(name);
     if path.is_absolute() && path.exists() {

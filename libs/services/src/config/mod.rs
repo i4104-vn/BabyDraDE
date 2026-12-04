@@ -1,13 +1,5 @@
-//! Configuration paths, loaders and savers for the split BabyDraDE config.
-//!
-//! Main settings are kept in `~/.babydra/babydra.conf`. Subsystem settings are
-//! split into small files under `~/.babydra/configs/` (see the `settings` module).
-
-/// Cached icon positions with debounced writes to `configs/desktop.json`.
 pub mod desktop_layout;
-/// Serializable configuration models.
 pub mod models;
-/// Settings file paths and typed loaders.
 pub mod settings;
 mod store;
 
@@ -26,8 +18,6 @@ pub use settings::{
     save_touchpad_config, save_wallpaper_config,
 };
 
-/// Unprefixed aliases for the path helpers (Rust API Guidelines C-GETTER).
-/// The `get_*` spellings above are kept as compatibility re-exports.
 pub use settings::{
     babydra_dir, blur_config_path, clipboard_config_path, conf_path, config_dir,
     cursor_config_path, cursor_dir, desktop_config_path, display_config_path, home_dir,

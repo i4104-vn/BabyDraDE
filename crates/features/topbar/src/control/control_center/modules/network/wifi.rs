@@ -1,15 +1,13 @@
-//! Wi-Fi Tile and Popover UI for Control Center
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::network::{get_active_network_info, ActiveNetworkType};
 use std::rc::Rc;
 use ui_kit::components::{
-    create_color_btn, create_popover, create_toggle_tile, update_toggle_state,
+    create_color_btn, create_popover, create_toggle_tile, update_toggle_state, ColorButtonContext,
+    ToggleTileContext,
 };
 use ui_kit::icons::get_icon_colored;
 
-/// Sets up the Wi-Fi popover listing active networks
 fn setup_wifi_popover(popover: &gtk4::Popover) {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     main_box.add_css_class("wifi-popover-box");
@@ -73,7 +71,6 @@ fn setup_wifi_popover(popover: &gtk4::Popover) {
     popover.set_child(Some(&main_box));
 }
 
-/// Creates a new Wi-Fi toggle card with arrow button to open network popover.
 pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) -> gtk4::Box {
     let container = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     container.add_css_class("control-tile-container");
@@ -86,30 +83,31 @@ pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) 
         trans("control.off")
     };
 
-    let (left_btn, sub_label) = create_toggle_tile(
-        "wifi",
-        &trans("control.network"),
-        &initial_name,
-        "control-tile-left-btn",
-        active_info.is_connected,
-        |_| {},
-    );
+    let (left_btn, sub_label) = create_toggle_tile(ToggleTileContext {
+        icon_name: "wifi",
+        title: &trans("control.network"),
+        subtitle: &initial_name,
+        extra_css: "control-tile-left-btn",
+        active: active_info.is_connected,
+        on_toggle: |_| {},
+    });
     left_btn.set_hexpand(false);
 
-    let right_btn = create_color_btn(
-        "go-next-symbolic",
-        12,
-        "rgba(255, 255, 255, 0.7)",
-        &["control-tile-right-btn"],
-        None,
-        || {},
-    );
+    let right_btn = create_color_btn(ColorButtonContext {
+        icon_name: "go-next-symbolic",
+        size: 12,
+        color: "rgba(255, 255, 255, 0.7)",
+        classes: &["control-tile-right-btn"],
+        tooltip: None,
+        on_click: || {},
+    });
 
     let popover = create_popover(
         &container,
-        gtk4::PositionType::Right,
+        gtk4::PositionType::Bottom,
         "wifi-popover control-popover",
     );
+    popover.set_halign(gtk4::Align::Start);
     popover.set_offset(0, 8);
 
     setup_wifi_popover(&popover);
@@ -118,6 +116,9 @@ pub fn create_wifi_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) 
     let popover_c1 = popover.clone();
     let right_btn_c1 = right_btn.clone();
     right_btn.connect_clicked(move |_| {
+        popover_c1.set_position(gtk4::PositionType::Bottom);
+        popover_c1.set_halign(gtk4::Align::Start);
+        popover_c1.set_offset(0, 8);
         popover_c1.popup();
         if let Some(ref cb) = on_popover_toggled_c {
             cb(true);

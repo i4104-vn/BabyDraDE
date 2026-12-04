@@ -1,9 +1,7 @@
-//! Glassmorphic power menu popover anchored down below the Dynamic Island capsule.
-
 use std::ops::Deref;
 
 use gtk4::prelude::*;
-use gtk4::{Align, Box as GtkBox, Label, Orientation};
+use gtk4::{Align, Label, Orientation};
 
 use super::button::PowerButtonWidget;
 use crate::island::ui::IslandPopover;
@@ -23,8 +21,7 @@ impl Deref for PowerPopover {
 }
 
 impl PowerPopover {
-    /// Builds the power popover anchored down below the notch capsule.
-    pub fn new(capsule: &GtkBox) -> Self {
+    pub fn new(capsule: &gtk4::Box) -> Self {
         let base = IslandPopover::new_modal(
             capsule,
             "power-popover control-popover",
@@ -32,7 +29,7 @@ impl PowerPopover {
             400,
         );
 
-        let header = GtkBox::new(Orientation::Horizontal, 8);
+        let header = gtk4::Box::new(Orientation::Horizontal, 8);
         header.add_css_class("power-popover-header");
         header.set_valign(Align::Center);
 
@@ -50,7 +47,7 @@ impl PowerPopover {
 
         base.popover_box.append(&header);
 
-        let buttons_box = GtkBox::new(Orientation::Horizontal, 8);
+        let buttons_box = gtk4::Box::new(Orientation::Horizontal, 8);
         buttons_box.add_css_class("power-popover-buttons");
         buttons_box.set_halign(Align::Center);
         buttons_box.set_valign(Align::Center);

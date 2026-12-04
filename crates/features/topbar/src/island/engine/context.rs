@@ -1,5 +1,3 @@
-//! The one context object passed to every feature callback.
-
 use std::cell::RefCell;
 use std::rc::Weak;
 use std::time::Duration;
@@ -50,8 +48,6 @@ impl IslandCtx {
         self.hovered
     }
 
-    // ---- View requests (the only way a feature requests display) ----------
-
     pub fn show(&self) {
         self.handle.show();
     }
@@ -72,10 +68,6 @@ impl IslandCtx {
         self.handle.release_override();
     }
 
-    // ---- Shared services --------------------------------------------------
-
-    /// Requests an immediate arbitration tick after a listener / IPC event.
-    /// A no-op while the engine is already ticking, so re-entry is safe.
     pub fn tick(&self) {
         if let Some(engine) = self.engine.upgrade() {
             let rc = engine.clone();
@@ -85,13 +77,10 @@ impl IslandCtx {
         }
     }
 
-    /// Closes every island popover.
     pub fn dismiss_popovers(&self) {
         crate::island::ui::popover::dismiss_all_popovers();
     }
 
-    /// Attaches one keyboard-controller factory to the popover, its content
-    /// box, the capsule and the layer window.
     pub fn attach_keyboard<F>(&self, popover: &gtk4::Popover, popover_box: &gtk4::Box, factory: F)
     where
         F: Fn() -> gtk4::EventControllerKey,
@@ -106,7 +95,6 @@ impl IslandCtx {
         }
     }
 
-    /// Registers this feature's callback for its IPC trigger topic.
     pub fn on_trigger<F: Fn() + 'static>(&self, callback: F) {
         crate::island::ipc::register_trigger(self.feature_id, callback);
     }

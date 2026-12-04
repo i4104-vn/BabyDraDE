@@ -1,18 +1,8 @@
-//! Autostart use case.
-//!
-//! Decides which configured commands to run and delegates the actual process
-//! spawning to an injected [`AutostartLauncher`]. No process, framework or
-//! filesystem APIs are used here, so the rules can be tested with a fake port.
-
 use std::ffi::OsStr;
 use tracing::{info, warn};
 
 use crate::shared::ports::AutostartLauncher;
 
-/// Raw config lines that describe a command to start.
-///
-/// Blank lines and lines whose first non-whitespace character is `#` are
-/// comments and are skipped.
 pub(crate) fn enabled_commands(lines: &[String]) -> impl Iterator<Item = &str> + '_ {
     lines
         .iter()
@@ -20,8 +10,6 @@ pub(crate) fn enabled_commands(lines: &[String]) -> impl Iterator<Item = &str> +
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
 }
 
-/// Starts every enabled command and returns the handles of those that started
-/// successfully, so the composition root can terminate them on shutdown.
 pub(crate) fn start<L: AutostartLauncher>(
     commands: &[String],
     launcher: &L,
@@ -47,7 +35,6 @@ mod tests {
 
     use super::*;
 
-    /// Fake port: records every launch and can be told to reject a command.
     #[derive(Default)]
     struct FakeLauncher {
         calls: RefCell<Vec<(String, OsString)>>,

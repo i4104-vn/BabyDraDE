@@ -1,6 +1,4 @@
-/* ── Shared Input, Dropdown & Form Control Styles ── */
 
-/* 1. Unified Text Inputs */
 entry,
 passwordentry,
 .settings-entry,
@@ -27,7 +25,6 @@ passwordentry > text,
     padding: 2px 2px;
 }
 
-/* 2. Unified Dropdowns */
 dropdown {
     background: transparent;
     border: none;
@@ -47,7 +44,6 @@ dropdown > button,
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-/* 3. Unified SpinButtons */
 spinbutton,
 .settings-spin {
     border-radius: 8px;

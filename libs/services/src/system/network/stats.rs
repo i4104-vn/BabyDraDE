@@ -1,7 +1,6 @@
 use std::fs;
 use std::time::Instant;
 
-/// Per-interface network counters.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct InterfaceStats {
     pub name: String,
@@ -13,21 +12,19 @@ pub struct InterfaceStats {
     pub tx_errors: u64,
 }
 
-/// Aggregate network counters and computed speeds.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct NetworkInfo {
     pub total_rx_bytes: u64,
     pub total_tx_bytes: u64,
-    pub rx_speed_bps: f32, // bytes per second
-    pub tx_speed_bps: f32, // bytes per second
+    pub rx_speed_bps: f32,
+    pub tx_speed_bps: f32,
     pub interfaces: Vec<InterfaceStats>,
 }
 
-/// Samples network counters from `/proc/net/dev`.
 #[derive(Debug, Clone)]
 pub struct NetworkReader {
     last_read_time: Option<Instant>,
-    last_totals: Option<(u64, u64)>, // (total_rx, total_tx)
+    last_totals: Option<(u64, u64)>,
 }
 
 impl Default for NetworkReader {
@@ -37,10 +34,6 @@ impl Default for NetworkReader {
 }
 
 impl NetworkReader {
-    /// Creates a reader with an initialized counter baseline.
-    ///
-    /// # Returns
-    /// A network reader ready for sampling.
     pub fn new() -> Self {
         let mut reader = Self {
             last_read_time: None,
@@ -50,10 +43,6 @@ impl NetworkReader {
         reader
     }
 
-    /// Computes current traffic speeds from the previous sample.
-    ///
-    /// # Returns
-    /// Aggregate counters, per-interface stats and transfer speeds.
     pub fn read(&mut self) -> NetworkInfo {
         let interfaces = Self::parse_proc_net_dev().unwrap_or_default();
         let now = Instant::now();
@@ -62,7 +51,6 @@ impl NetworkReader {
         let mut total_tx = 0u64;
 
         for iface in &interfaces {
-            // Exclude loopback "lo" from total network traffic calculation
             if iface.name != "lo" {
                 total_rx = total_rx.saturating_add(iface.rx_bytes);
                 total_tx = total_tx.saturating_add(iface.tx_bytes);

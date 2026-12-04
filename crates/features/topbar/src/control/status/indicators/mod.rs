@@ -1,5 +1,3 @@
-//! Status bar indicator widgets
-
 pub mod battery;
 pub mod network;
 

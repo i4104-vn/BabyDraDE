@@ -1,10 +1,10 @@
+use crate::theme::list_themes;
+
 use std::fs;
 use std::path::PathBuf;
 
-/// Cursor size used when neither `XCURSOR_SIZE` nor the theme config supplies one.
 const DEFAULT_CURSOR_SIZE: u32 = 24;
 
-/// Resolved cursor theme name, size and directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CursorThemeInfo {
     pub name: String,
@@ -12,10 +12,6 @@ pub struct CursorThemeInfo {
     pub path: Option<PathBuf>,
 }
 
-/// Resolves the active cursor theme from environment and GTK settings.
-///
-/// # Returns
-/// Name, size and optional path of the active cursor theme.
 pub fn read_active_cursor_theme() -> CursorThemeInfo {
     let env_name = std::env::var("XCURSOR_THEME")
         .ok()
@@ -36,10 +32,6 @@ pub fn read_active_cursor_theme() -> CursorThemeInfo {
     CursorThemeInfo { name, size, path }
 }
 
-/// Reads the default cursor theme name from `index.theme`.
-///
-/// # Returns
-/// The theme name, or `None` when unavailable.
 pub fn read_default_index_theme() -> Option<String> {
     let home = std::env::var("HOME").ok()?;
     let path = PathBuf::from(home)
@@ -64,14 +56,6 @@ pub fn read_default_index_theme() -> Option<String> {
     None
 }
 
-/// Locates the directory containing a cursor theme.
-///
-/// # Arguments
-/// * `name` - Cursor theme name.
-///
-/// # Returns
-/// The theme directory, or `None` if not found.
-/// Rejects theme names that could escape a theme search directory.
 pub(crate) fn valid_theme_name(name: &str) -> bool {
     !name.is_empty()
         && name != "."
@@ -95,42 +79,12 @@ pub fn find_cursor_theme_path(name: &str) -> Option<PathBuf> {
     None
 }
 
-/// Lists cursor themes installed in standard search paths.
-///
-/// # Returns
-/// Sorted, deduplicated cursor theme names.
 pub fn list_available_cursor_themes() -> Vec<String> {
-    let mut themes = Vec::new();
-    let search_paths = cursor_theme_search_paths();
-
-    for base in search_paths {
-        let entries = match fs::read_dir(base) {
-            Ok(e) => e,
-            Err(_) => continue,
-        };
-
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.join("cursors").is_dir() {
-                if let Some(name) = path.file_name() {
-                    let name_str = name.to_string_lossy().to_string();
-                    if !themes.contains(&name_str) {
-                        themes.push(name_str);
-                    }
-                }
-            }
-        }
-    }
-
-    // `read_dir` order is filesystem-dependent; callers expect a stable list.
-    themes.sort();
-    themes
+    list_themes(cursor_theme_search_paths(), |path| {
+        path.join("cursors").is_dir()
+    })
 }
 
-/// Directories that contain cursor theme folders (`<theme>/cursors/`).
-///
-/// `~/.babydra/cursor` takes priority so locally installed themes can override
-/// system-wide ones with the same name.
 pub(crate) fn cursor_theme_search_paths() -> Vec<PathBuf> {
     let mut paths = vec![crate::config::get_cursor_dir()];
 
