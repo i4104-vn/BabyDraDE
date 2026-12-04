@@ -214,7 +214,7 @@ pub fn create_footer_box() -> (Box, Box) {
 }
 
 pub fn create_footer_btn(icon: &str, tooltip: &str) -> Button {
-    let img = resolve_icon(icon, 14);
+    let img = crate::icons::get_icon(icon, 14);
 
     let btn = Button::builder()
         .child(&img)
