@@ -204,10 +204,12 @@ pub fn create_footer_box() -> (Box, Box) {
     let footer_container = Box::new(Orientation::Horizontal, 0);
     footer_container.add_css_class("context-menu-footer");
     footer_container.set_halign(Align::Fill);
+    footer_container.set_hexpand(true);
 
-    let footer_box = Box::new(Orientation::Horizontal, 6);
-    footer_box.set_halign(Align::Start);
-    footer_box.set_homogeneous(false);
+    let footer_box = Box::new(Orientation::Horizontal, 0);
+    footer_box.set_halign(Align::Fill);
+    footer_box.set_hexpand(true);
+    footer_box.set_homogeneous(true);
 
     footer_container.append(&footer_box);
     (footer_container, footer_box)

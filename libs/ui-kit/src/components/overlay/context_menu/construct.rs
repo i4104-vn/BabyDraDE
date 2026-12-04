@@ -253,10 +253,6 @@ impl ContextMenu {
         footer_box.append(&btn);
         self
     }
-    pub fn footer_gap(mut self, gap: i32) -> Self {
-        self.ensure_footer_box().set_spacing(gap.max(0));
-        self
-    }
     pub fn footer_sensitive(
         mut self,
         icon: &str,

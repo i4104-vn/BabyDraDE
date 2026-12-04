@@ -64,9 +64,7 @@ fn build_logo_menu(anchor: &Button) -> ContextMenu {
     add_info_row(&system_info, "Uptime", &host_info.uptime.formatted);
     add_info_row(&system_info, "Desktop", &host_info.desktop);
 
-    let mut menu = ContextMenu::new(anchor)
-        .custom_widget(&system_info)
-        .footer_gap(8);
+    let mut menu = ContextMenu::new(anchor).custom_widget(&system_info);
     for (action, icon, tooltip) in [
         (PowerAction::Shutdown, "power", "Shut down"),
         (PowerAction::Reboot, "restart", "Restart"),
