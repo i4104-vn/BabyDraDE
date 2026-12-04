@@ -7,7 +7,7 @@ use std::time::Duration;
 use gtk4::prelude::*;
 
 use crate::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
-use service::{ImeSnapshot, SWITCH_METHOD};
+use service::ImeSnapshot;
 
 pub const PRIORITY: u32 = 96;
 pub const SHOW_DURATION: Duration = Duration::from_secs(2);
@@ -21,7 +21,7 @@ pub struct ImeFeature {
 impl ImeFeature {
     pub fn new() -> Self {
         Self {
-            widgets: NotchWidget::new(ICON, SWITCH_METHOD),
+            widgets: NotchWidget::new(ICON, ""),
             last: Rc::new(RefCell::new(None)),
         }
     }

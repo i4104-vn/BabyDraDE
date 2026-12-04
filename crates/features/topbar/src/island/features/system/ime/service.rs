@@ -27,7 +27,7 @@ impl ImeSnapshot {
         } else {
             language_name(&self.language)
         };
-        format!("{name}")
+        name.to_string()
     }
 }
 
@@ -89,14 +89,14 @@ mod tests {
     fn language_switch_wins_over_method_change() {
         let previous = snapshot("vi", "telex");
         let next = snapshot("en", "");
-        assert_eq!(next.title(&previous), "Switch Method: English");
+        assert_eq!(next.title(&previous), "English");
     }
 
     #[test]
     fn method_switch_shows_method_name() {
         let previous = snapshot("vi", "telex");
         let next = snapshot("vi", "vni");
-        assert_eq!(next.title(&previous), "Switch Method: VNI");
+        assert_eq!(next.title(&previous), "VNI");
     }
 
     #[test]
@@ -110,6 +110,6 @@ mod tests {
     fn unknown_method_falls_back_to_its_id() {
         let previous = snapshot("vi", "telex");
         let next = snapshot("vi", "custom");
-        assert_eq!(next.title(&previous), "Switch Method: custom");
+        assert_eq!(next.title(&previous), "custom");
     }
 }
