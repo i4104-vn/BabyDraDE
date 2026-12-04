@@ -8,7 +8,6 @@ use super::handler::{
     SlideMargins, VisibilityAfter,
 };
 
-/// Slides a widget out, optionally hiding it when the animation completes.
 pub fn slide_out(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -86,7 +85,6 @@ fn slide_out_inner(
     });
 }
 
-/// Slides a widget out and invokes a callback once the animation completes.
 pub fn slide_out_cb<F>(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -110,7 +108,6 @@ pub fn slide_out_cb<F>(
     );
 }
 
-/// Slides a widget out with generation cancellation and a completion callback.
 pub fn slide_out_cb_cancelable<F>(
     widget: &gtk4::Widget,
     direction: SlideDirection,
@@ -139,7 +136,6 @@ pub fn slide_out_cb_cancelable<F>(
     );
 }
 
-/// Slides a widget out under an explicit generation token and reports completion.
 pub fn slide_out_cb_generated<F>(
     widget: &gtk4::Widget,
     direction: SlideDirection,

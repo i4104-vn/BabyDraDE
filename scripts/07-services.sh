@@ -57,6 +57,29 @@ if [ -f "$config_src" ]; then
     fi
 fi
 
+# greetd runs the greeter as its own user, before the desktop user is logged
+# in. The home directory is usually mode 700, so grant only the traverse bit
+# needed to reach ~/.babydra/configs/display.toml.
+greeter_user="$(sed -n 's/^[[:space:]]*user[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' /etc/greetd/config.toml 2>/dev/null | head -n 1)"
+[ -n "$greeter_user" ] || greeter_user="greeter"
+
+target_home="$HOME"
+if [ -n "${SUDO_USER:-}" ]; then
+    sudo_home="$(getent passwd "$SUDO_USER" 2>/dev/null | cut -d: -f6 || true)"
+    [ -n "$sudo_home" ] && target_home="$sudo_home"
+fi
+
+if command -v setfacl >/dev/null 2>&1; then
+    step "Granting '$greeter_user' access to $target_home/.babydra/configs..."
+    run_privileged setfacl -m "u:${greeter_user}:x" "$target_home" 2>/dev/null || true
+    if [ -d "$target_home/.babydra" ]; then
+        run_privileged setfacl -dm "u:${greeter_user}:rx" "$target_home/.babydra" 2>/dev/null || true
+    fi
+    echo "[✓] greetd can read the user's .babydra display config."
+else
+    echo "[!] setfacl is unavailable; the greeter cannot read user config before login." >&2
+fi
+
 dropin_dir="/etc/systemd/system/greetd.service.d"
 if ! systemctl cat greetd.service 2>/dev/null | grep -q "Conflicts=getty@tty1.service"; then
     step "Adding tty1 override to greetd.service..."

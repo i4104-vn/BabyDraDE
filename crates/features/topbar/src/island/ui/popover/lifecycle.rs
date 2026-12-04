@@ -29,8 +29,6 @@ fn other_popover_open(capsule: &gtk4::Box, current: &gtk4::Popover) -> bool {
     false
 }
 
-/// Wires popover map/unmap handling: slide-in animation, capsule CSS state and, for modal
-/// popovers, keyboard mode and deferred focus.
 pub(super) fn configure(
     popover: &gtk4::Popover,
     capsule: &gtk4::Box,

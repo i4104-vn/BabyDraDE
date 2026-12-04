@@ -66,6 +66,10 @@ impl WindowControl for BabydraState {
         BabydraState::minimize_window(self, window);
     }
 
+    fn show_desktop(&mut self) -> bool {
+        BabydraState::show_desktop(self)
+    }
+
     fn toggle_maximize(&mut self, window: &Window) {
         BabydraState::toggle_maximize(self, window);
     }

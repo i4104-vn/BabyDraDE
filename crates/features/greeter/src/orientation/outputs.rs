@@ -39,7 +39,6 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputManagerV1, ()> for OutputState {
-    /// Collects announced output heads and the current configuration serial.
     fn event(
         state: &mut OutputState,
         _manager: &ZwlrOutputManagerV1,
@@ -65,7 +64,6 @@ impl Dispatch<ZwlrOutputManagerV1, ()> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputHeadV1, ()> for OutputState {
-    /// Pairs each head's name with the transform reported by the compositor.
     fn event(
         state: &mut OutputState,
         _head: &ZwlrOutputHeadV1,
@@ -121,7 +119,6 @@ impl Dispatch<ZwlrOutputConfigurationHeadV1, ()> for OutputState {
 }
 
 impl Dispatch<ZwlrOutputConfigurationV1, ()> for OutputState {
-    /// Records whether the compositor accepted or rejected the applied configuration.
     fn event(
         state: &mut OutputState,
         _config: &ZwlrOutputConfigurationV1,
@@ -148,10 +145,6 @@ pub(super) struct OutputConnection {
     pub(super) serial: u32,
 }
 
-/// Connects to the output manager and waits for the compositor's initial head list.
-///
-/// # Errors
-/// Returns a transport error or a timeout when the compositor never finishes its announcement.
 pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     let connection = Connection::connect_to_env()?;
     let (globals, mut queue) = registry_queue_init::<OutputState>(&connection)?;
@@ -180,13 +173,6 @@ pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     })
 }
 
-/// Applies configured transforms to all outputs and waits for compositor acceptance.
-///
-/// # Returns
-/// The number of outputs given a configured transform.
-///
-/// # Errors
-/// Returns a transport error or rejection when the compositor refuses the configuration.
 pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Error>> {
     let mut outputs = connect_outputs()?;
     let serial = outputs.serial;
@@ -214,7 +200,6 @@ pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Er
     }
 }
 
-/// Flushes and drains one round of Wayland events for the output state machine.
 fn dispatch(
     connection: &Connection,
     queue: &mut EventQueue<OutputState>,

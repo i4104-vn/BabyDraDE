@@ -1,7 +1,6 @@
-pub(crate) mod compose;
+pub(crate) mod charset;
 mod engine;
-pub(crate) mod rules;
-mod telex;
-mod vni;
+pub(crate) mod methods;
+pub(crate) mod preset;
 
 pub use engine::VietnameseEngine;

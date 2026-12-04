@@ -7,4 +7,7 @@ pub(crate) enum WindowIntent {
     Fullscreen,
     Close,
     MiddleClick,
+    ShowDesktop,
+    OpenLauncher,
+    Back,
 }

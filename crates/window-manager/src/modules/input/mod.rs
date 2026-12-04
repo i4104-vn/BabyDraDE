@@ -1,6 +1,6 @@
 pub(crate) use crate::{
     modules::window::interaction::{
-        MoveState, OverlayTouchState, ResizeState, TouchSlotData, TrackpadSwipeBuffer,
+        MoveState, OverlayTouchState, ResizeState, TouchEdge, TouchSlotData, TrackpadSwipeBuffer,
     },
     shared::ports::InputContext,
 };

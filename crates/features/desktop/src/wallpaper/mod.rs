@@ -23,7 +23,6 @@ fn needs_apply(ready: bool, current: &Option<PathBuf>, next: &Option<PathBuf>) -
     !ready || current != next
 }
 
-/// Builds the wallpaper drawing widget and wires its GPU-accelerated tick, reveal, and reload callbacks.
 pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
     let container = gtk4::Overlay::new();
     container.set_hexpand(true);
@@ -100,18 +99,15 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         *current = next.clone();
         drop(current);
 
-        // Load GPU texture
         let texture = render::load_wallpaper_texture(next.as_deref());
         widget_for_apply.set_wallpaper_texture(texture);
 
         if was_ready {
-            // Hot-reload while running: immediate display without startup reveal
             tween_for_apply.set(None);
             center_for_apply.set(None);
             progress_for_apply.set(1.0);
             widget_for_apply.set_progress(1.0);
         } else {
-            // Cold startup: generate random center and trigger silky smooth 120fps reveal
             let width = widget_for_apply.width().max(1920) as f64;
             let height = widget_for_apply.height().max(1080) as f64;
             let seed = SystemTime::now()

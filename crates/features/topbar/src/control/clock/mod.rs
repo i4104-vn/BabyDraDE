@@ -6,7 +6,6 @@ use crate::control::control_center::{close_all_panels, WindowSlot};
 pub mod calendar;
 mod render;
 
-/// Builds the clock button, starts its time updates and wires calendar panel toggling.
 pub fn create_clock_widget(app: &gtk4::Application, cal_slot: WindowSlot) -> gtk4::Button {
     let (clock_button, clock_label, _red_dot, _bell_box) = render::build_clock_ui();
 

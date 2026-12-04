@@ -40,6 +40,8 @@ pub(crate) const KEY_F1: u32 = 0xffbe;
 #[cfg(test)]
 pub(crate) const KEY_F12: u32 = 0xffc9;
 
+pub(crate) const KEY_XF86Back: u32 = 0x1008_ff26;
+
 pub(crate) const KEY_XF86AudioLowerVolume: u32 = 0x1008_ff11;
 pub(crate) const KEY_XF86AudioMute: u32 = 0x1008_ff12;
 pub(crate) const KEY_XF86AudioRaiseVolume: u32 = 0x1008_ff13;

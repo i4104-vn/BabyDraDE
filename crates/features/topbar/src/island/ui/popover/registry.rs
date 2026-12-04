@@ -12,7 +12,6 @@ pub(super) fn track(popover: &gtk4::Popover, capsule: &gtk4::Box) {
     ISLAND_CAPSULE.with(|slot| *slot.borrow_mut() = Some(capsule.clone()));
 }
 
-/// Builds the Escape controller that closes a visible popover.
 pub(super) fn escape_controller(popover: &gtk4::Popover) -> gtk4::EventControllerKey {
     let escape = gtk4::EventControllerKey::new();
     let popover = popover.clone();
@@ -26,7 +25,6 @@ pub(super) fn escape_controller(popover: &gtk4::Popover) -> gtk4::EventControlle
     escape
 }
 
-/// Closes every tracked popover that is currently visible.
 pub fn dismiss_all_popovers() {
     let popovers = OPEN_POPOVERS.with(|list| list.borrow().clone());
     for popover in popovers {
@@ -36,7 +34,6 @@ pub fn dismiss_all_popovers() {
     }
 }
 
-/// Closes all popovers when a press lands outside the island capsule.
 pub fn dismiss_outside(window: &gtk4::Widget, x: f64, y: f64) {
     let inside = ISLAND_CAPSULE.with(|slot| {
         slot.borrow().as_ref().is_some_and(|capsule| {

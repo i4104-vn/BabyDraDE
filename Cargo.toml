@@ -31,6 +31,7 @@ authors = ["BabyDraDE Contributors"]
 [workspace.dependencies]
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+bamboo-core = "0.6"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"

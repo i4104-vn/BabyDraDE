@@ -2,7 +2,7 @@ use std::fmt::Debug;
 
 use crate::{
     error::ImeError,
-    model::{EngineId, EngineUpdate, KeyEvent, MethodId},
+    model::{Charset, EngineId, EngineUpdate, KeyEvent, MethodId},
 };
 
 pub trait InputEngine: Debug + Send {
@@ -24,6 +24,14 @@ pub trait InputEngine: Debug + Send {
     }
 
     fn active_method(&self) -> Option<MethodId> {
+        None
+    }
+
+    fn select_charset(&mut self, charset: Charset) -> Result<(), ImeError> {
+        Err(ImeError::UnsupportedCharset(charset))
+    }
+
+    fn active_charset(&self) -> Option<Charset> {
         None
     }
 }

@@ -1,28 +1,34 @@
-//! Minimal `text-input-v3` server support for the compositor-owned IME.
-//!
-//! Smithay's built-in handler deliberately ignores `text-input-v3` state when
-//! no `input-method-v2` client is connected. BabyDraDE commits text itself, so
-//! it must retain that state without an external input-method process.
-
 use smithay::reexports::{
     wayland_protocols::wp::text_input::zv3::server::{
         zwp_text_input_manager_v3::{self, ZwpTextInputManagerV3},
-        zwp_text_input_v3::{self, ZwpTextInputV3},
+        zwp_text_input_v3::{self, ContentHint, ContentPurpose, ZwpTextInputV3},
     },
     wayland_server::{
         backend::GlobalId, protocol::wl_surface::WlSurface, Client, DataInit, Dispatch,
-        DisplayHandle, GlobalDispatch, New, Resource,
+        DisplayHandle, GlobalDispatch, New, Resource, WEnum,
     },
 };
 
 use crate::app::state::BabydraState;
 
-/// Byte offset of the caret inside the preedit string. The composing buffer is
-/// always built left-to-right, so the caret belongs right after the last
-/// character. `zwp_text_input_v3.preedit_string` counts offsets in bytes, not
-/// in Unicode scalar values.
 fn preedit_cursor(text: &str) -> i32 {
     text.len() as i32
+}
+
+fn preedit_argument(text: &str) -> Option<String> {
+    (!text.is_empty()).then(|| text.to_owned())
+}
+
+fn is_sensitive_content(hint: WEnum<ContentHint>, purpose: WEnum<ContentPurpose>) -> bool {
+    let sensitive_hint = match hint {
+        WEnum::Value(hint) => hint.contains(ContentHint::SensitiveData),
+        WEnum::Unknown(_) => false,
+    };
+    sensitive_hint
+        || matches!(
+            purpose,
+            WEnum::Value(ContentPurpose::Password | ContentPurpose::Pin)
+        )
 }
 
 #[derive(Debug)]
@@ -30,6 +36,8 @@ struct TextInputInstance {
     resource: ZwpTextInputV3,
     enabled: bool,
     pending_enabled: Option<bool>,
+    sensitive: bool,
+    pending_sensitive: Option<bool>,
     serial: u32,
 }
 
@@ -72,6 +80,11 @@ impl CompositorTextInputState {
         self.active_index().is_some()
     }
 
+    pub(crate) fn has_sensitive(&self) -> bool {
+        self.active_index()
+            .is_some_and(|index| self.instances[index].sensitive)
+    }
+
     pub(crate) fn apply(
         &mut self,
         preedit: Option<&str>,
@@ -87,12 +100,14 @@ impl CompositorTextInputState {
         }
         if let Some(text) = preedit {
             let cursor = preedit_cursor(text);
-            let text = (!text.is_empty()).then_some(text.to_owned());
-            instance.resource.preedit_string(text, cursor, cursor);
+            instance
+                .resource
+                .preedit_string(preedit_argument(text), cursor, cursor);
         }
         if let Some(text) = commit {
             instance.resource.commit_string(Some(text.to_owned()));
         }
+
         instance.resource.done(instance.serial);
         true
     }
@@ -120,6 +135,8 @@ impl CompositorTextInputState {
             resource,
             enabled: false,
             pending_enabled: None,
+            sensitive: false,
+            pending_sensitive: None,
             serial: 0,
         });
     }
@@ -131,29 +148,43 @@ impl CompositorTextInputState {
         if !resource.id().same_client_as(&focused.id()) {
             return;
         }
-        let Some(instance) = self
-            .instances
-            .iter_mut()
-            .find(|instance| instance.resource == *resource)
-        else {
-            return;
-        };
+        let became_sensitive = {
+            let Some(instance) = self
+                .instances
+                .iter_mut()
+                .find(|instance| instance.resource == *resource)
+            else {
+                return;
+            };
 
-        match request {
-            zwp_text_input_v3::Request::Enable => instance.pending_enabled = Some(true),
-            zwp_text_input_v3::Request::Disable => instance.pending_enabled = Some(false),
-            zwp_text_input_v3::Request::Commit => {
-                instance.serial = instance.serial.wrapping_add(1);
-                if let Some(enabled) = instance.pending_enabled.take() {
-                    instance.enabled = enabled;
+            let mut became_sensitive = false;
+            match request {
+                zwp_text_input_v3::Request::Enable => instance.pending_enabled = Some(true),
+                zwp_text_input_v3::Request::Disable => instance.pending_enabled = Some(false),
+                zwp_text_input_v3::Request::SetContentType { hint, purpose } => {
+                    instance.pending_sensitive = Some(is_sensitive_content(hint, purpose));
                 }
+                zwp_text_input_v3::Request::Commit => {
+                    instance.serial = instance.serial.wrapping_add(1);
+                    if let Some(enabled) = instance.pending_enabled.take() {
+                        instance.enabled = enabled;
+                        instance.sensitive = false;
+                    }
+                    if let Some(sensitive) = instance.pending_sensitive.take() {
+                        became_sensitive = sensitive && !instance.sensitive;
+                        instance.sensitive = sensitive;
+                    }
+                }
+                zwp_text_input_v3::Request::Destroy => {}
+                zwp_text_input_v3::Request::SetSurroundingText { .. }
+                | zwp_text_input_v3::Request::SetTextChangeCause { .. }
+                | zwp_text_input_v3::Request::SetCursorRectangle { .. } => {}
+                _ => unreachable!("unknown text-input-v3 request"),
             }
-            zwp_text_input_v3::Request::Destroy => {}
-            zwp_text_input_v3::Request::SetSurroundingText { .. }
-            | zwp_text_input_v3::Request::SetTextChangeCause { .. }
-            | zwp_text_input_v3::Request::SetContentType { .. }
-            | zwp_text_input_v3::Request::SetCursorRectangle { .. } => {}
-            _ => unreachable!("unknown text-input-v3 request"),
+            became_sensitive
+        };
+        if became_sensitive {
+            self.clear_preedit();
         }
     }
 
@@ -218,13 +249,54 @@ impl Dispatch<ZwpTextInputV3, (), BabydraState> for BabydraState {
 
 #[cfg(test)]
 mod tests {
-    use super::preedit_cursor;
+    use smithay::{
+        reexports::{
+            wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
+                ContentHint, ContentPurpose,
+            },
+            wayland_server::WEnum,
+        },
+    };
+
+    use super::{is_sensitive_content, preedit_cursor};
 
     #[test]
     fn preedit_cursor_tracks_end_of_composed_text() {
         assert_eq!(preedit_cursor(""), 0);
         assert_eq!(preedit_cursor("h"), 1);
         assert_eq!(preedit_cursor("hoa"), 3);
-        assert_eq!(preedit_cursor("hoà"), 4); // 'à' is two bytes in UTF-8
+        assert_eq!(preedit_cursor("hoà"), 4);
+    }
+
+    #[test]
+    fn password_and_pin_purposes_are_sensitive() {
+        assert!(is_sensitive_content(
+            WEnum::Value(ContentHint::None),
+            WEnum::Value(ContentPurpose::Password)
+        ));
+        assert!(is_sensitive_content(
+            WEnum::Value(ContentHint::None),
+            WEnum::Value(ContentPurpose::Pin)
+        ));
+    }
+
+    #[test]
+    fn sensitive_data_hint_is_sensitive_even_with_normal_purpose() {
+        assert!(is_sensitive_content(
+            WEnum::Value(ContentHint::SensitiveData),
+            WEnum::Value(ContentPurpose::Normal)
+        ));
+    }
+
+    #[test]
+    fn normal_and_terminal_fields_still_allow_composition() {
+        assert!(!is_sensitive_content(
+            WEnum::Value(ContentHint::None),
+            WEnum::Value(ContentPurpose::Normal)
+        ));
+        assert!(!is_sensitive_content(
+            WEnum::Value(ContentHint::None),
+            WEnum::Value(ContentPurpose::Terminal)
+        ));
     }
 }

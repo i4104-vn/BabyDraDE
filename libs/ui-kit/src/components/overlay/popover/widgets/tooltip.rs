@@ -5,15 +5,12 @@ use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
 
-/// Horizontal placement of a tooltip relative to its anchor. Vertical
-/// placement stays the `PositionType` passed to [`TooltipPopover::new`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TooltipAlign {
-    /// Pick the side from the anchor's screen half (default tooltip behavior).
     #[default]
     Auto,
     Start,
-    /// Centered below the anchor, like the system monitor tooltip.
+
     Center,
     End,
 }
@@ -78,7 +75,6 @@ impl TooltipPopover {
         Self::with_align(parent, position, TooltipAlign::Auto)
     }
 
-    /// Builds a tooltip with an explicit horizontal placement.
     pub fn with_align(
         parent: &impl IsA<Widget>,
         position: PositionType,

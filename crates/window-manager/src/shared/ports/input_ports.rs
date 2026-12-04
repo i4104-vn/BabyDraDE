@@ -69,6 +69,7 @@ pub(crate) trait WindowControl {
     fn unmaximize_window(&mut self, window: &Window);
     fn close_window(&mut self, window: &Window);
     fn minimize_window(&mut self, window: &Window);
+    fn show_desktop(&mut self) -> bool;
     fn toggle_maximize(&mut self, window: &Window);
     fn toggle_fullscreen(&mut self, window: &Window);
     fn focus_window(&mut self, window: Window, serial: smithay::utils::Serial);
@@ -212,6 +213,7 @@ pub(crate) trait SeatSink {
     fn gesture_hold_end(&mut self, event: &GestureHoldEndEvent);
     fn ime_mut(&mut self) -> &mut EngineRegistry;
     fn has_active_text_input(&self) -> bool;
+    fn sync_ime_bypass(&mut self);
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;
     fn toggle_ime_language(&mut self);
 }

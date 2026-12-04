@@ -9,10 +9,6 @@ use tracing::{error, warn};
 
 use super::{flush_peers, WmSource};
 
-/// Routes frames from the local WM endpoint into the shared router.
-///
-/// # Note
-/// Drops the WM registration on a closed or failed read.
 pub(super) fn wm_callback(
     handle: &LoopHandle<'_, CalloopData>,
     wm_id: PeerId,
@@ -47,10 +43,6 @@ pub(super) fn wm_callback(
     Ok(PostAction::Continue)
 }
 
-/// Tears down the local WM endpoint and its event-loop registration.
-///
-/// # Note
-/// Warns when the WM disconnects with a pending outbox.
 fn drop_wm(handle: &LoopHandle<'_, CalloopData>, wm_id: PeerId, data: &mut CalloopData) {
     data.bus.router.remove(wm_id);
     if let Some((token, conn, stream)) = data.bus.wm.take() {

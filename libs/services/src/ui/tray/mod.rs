@@ -79,7 +79,6 @@ pub fn get_tray_items() -> Vec<TrayItem> {
         .unwrap_or_default()
 }
 
-/// Sends an activation or context-menu request for a tray item in a background thread.
 pub fn activate_item(item: &TrayItem, x: i32, y: i32, button: u32) {
     let service = item.service.clone();
     let path = item.path.clone();

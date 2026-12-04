@@ -15,7 +15,6 @@ pub(super) struct ClickContext {
     pub button_num: u32,
 }
 
-/// Shows the item's D-Bus menu, falling back to activating the item when unavailable.
 pub(super) fn show_menu(item: &TrayItem, button: &gtk4::Button, click: ClickContext) {
     let service = item.service.clone();
     let path = item.menu_path.clone();
@@ -55,7 +54,6 @@ fn present(menu: ContextMenu) {
     menu.popup();
 }
 
-/// Attaches a click gesture that routes tray items to their menu or activation handler.
 pub(super) fn attach_tray_click_gesture(
     btn: &gtk4::Button,
     item: &TrayItem,

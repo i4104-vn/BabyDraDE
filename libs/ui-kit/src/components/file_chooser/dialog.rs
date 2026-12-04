@@ -16,7 +16,6 @@ use super::browse::navigation::{create_navigator, wire_list_selection};
 use super::browse::sidebar::build_sidebar;
 use super::state::{CallbackSlot, DialogState, NavigateSlot, RenderSlot};
 
-/// Presents a modal file chooser and reports the selected paths through `on_selected`.
 pub fn show(
     parent: Option<&Window>,
     options: FileDialogOptions,

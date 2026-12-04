@@ -50,6 +50,7 @@ impl BabydraState {
             input: InputState::new(),
             overlays: OverlayState::new(),
             windows: WindowRegistry::new(is_window_exiting),
+            show_desktop_minimized: Vec::new(),
             resources: RuntimeResources {
                 start_time: Instant::now(),
                 socket_name,
@@ -122,6 +123,7 @@ impl BabydraState {
         self.config.reload();
     }
     pub(crate) fn reload_config(&mut self) {
+        self.reload_input_config();
         self.resources.render.reload_config();
         let _ = self.bus.publish(
             crate::protocol::CONFIG_RELOAD_TOPIC,

@@ -53,10 +53,6 @@ pub enum Easing {
 }
 
 impl Easing {
-    /// Evaluates this easing at a progress value, treating NaN as zero.
-    ///
-    /// # Params
-    /// - `progress`: linear progress, clamped to `0.0..=1.0` before evaluation.
     #[inline]
     pub fn apply(self, progress: f64) -> f64 {
         let t = if progress.is_nan() {

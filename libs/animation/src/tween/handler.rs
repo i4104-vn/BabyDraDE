@@ -65,7 +65,6 @@ impl Tween {
         self.retarget_at(to, duration, easing, Instant::now());
     }
 
-    /// Restarts from the current value toward a new target at a given instant.
     #[inline]
     pub fn retarget_at(&mut self, to: f64, duration: Duration, easing: Easing, now: Instant) {
         let from = self.value_at(now);

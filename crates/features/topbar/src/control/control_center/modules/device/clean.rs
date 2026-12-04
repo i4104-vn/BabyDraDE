@@ -6,7 +6,6 @@ use ui_kit::icons::get_icon_colored;
 
 use super::super::{create_popover_tile, PopoverTileContext};
 
-/// Fills the cleaner popover with its targets and cleanup button.
 fn setup_clean_popover(popover: &gtk4::Popover) {
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     popover_box.add_css_class("media-popover-box");
@@ -89,7 +88,6 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
     popover.set_child(Some(&popover_box));
 }
 
-/// Builds the cleaner square tile with its cleanup popover.
 pub fn create_clean_tile(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) -> gtk4::Button {
     create_popover_tile(PopoverTileContext {
         icon_name: "broom",

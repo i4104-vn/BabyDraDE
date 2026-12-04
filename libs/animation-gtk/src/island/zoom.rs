@@ -5,7 +5,6 @@ use super::handler::{
     child_collapse_opacity, collapse_opacity, interpolate, reveal_opacity, run_tick_animation,
 };
 
-/// Zooms a widget from its square size to the target width, fading in its child.
 pub fn island_zoom_in(
     widget: &gtk4::Widget,
     target_width: i32,
@@ -42,7 +41,6 @@ pub fn island_zoom_in(
     );
 }
 
-/// Zooms a widget down to zero size, fading out its child and optionally hiding it.
 pub fn island_zoom_out(
     widget: &gtk4::Widget,
     target_width: i32,

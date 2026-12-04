@@ -15,10 +15,6 @@ use tracing::warn;
 
 use super::{flush_peers, Client, ClientSource};
 
-/// Accepts, verifies, and registers inbound protocol client sockets.
-///
-/// # Note
-/// Runs level-triggered on the listener, draining until `WouldBlock`.
 pub(super) fn accept_clients(
     handle: &LoopHandle<'_, CalloopData>,
     source: &mut NoIoDrop<UnixListener>,
@@ -90,10 +86,6 @@ pub(super) fn accept_clients(
     Ok(PostAction::Continue)
 }
 
-/// Routes frames from a registered protocol client into the shared router.
-///
-/// # Note
-/// Drops the client on a closed or failed read.
 fn client_callback(
     handle: &LoopHandle<'_, CalloopData>,
     id: PeerId,
@@ -127,10 +119,6 @@ fn client_callback(
     Ok(PostAction::Continue)
 }
 
-/// Removes a protocol client and tears down its event-loop registration.
-///
-/// # Note
-/// Shuts down the socket before dropping the registration token.
 fn remove_client(
     handle: &LoopHandle<'_, CalloopData>,
     id: PeerId,
