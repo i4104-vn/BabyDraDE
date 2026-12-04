@@ -4,14 +4,30 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use super::auth;
-use super::render::GreeterWidgets;
-use super::widgets::{save_last_user, top_bar::TopBarWidget};
+use super::render::{self, GreeterWidgets};
+use super::widgets::{self, top_bar::TopBarWidget};
+use crate::config::save_last_user;
 
 pub(crate) fn setup_handlers(greeter: &GreeterWidgets) {
     setup_clock(&greeter.top_bar);
     setup_splash_transition(greeter);
     setup_power_buttons(&greeter.top_bar);
+    setup_user_preview(greeter);
     setup_login_flow(greeter);
+}
+
+fn setup_user_preview(greeter: &GreeterWidgets) {
+    let dropdown = greeter.login.user_dropdown.clone();
+    let users = greeter.login.users.clone();
+    let wallpaper = greeter.wallpaper.clone();
+    let avatar_holder = greeter.login.avatar_holder.clone();
+    dropdown.connect_selected_notify(move |dropdown| {
+        let Some(user) = users.get(dropdown.selected() as usize) else {
+            return;
+        };
+        render::set_wallpaper_for_user(&wallpaper, user);
+        widgets::set_avatar_for_user(&avatar_holder, user);
+    });
 }
 
 fn format_date(fmt: &str, now: &chrono::DateTime<chrono::Local>) -> String {

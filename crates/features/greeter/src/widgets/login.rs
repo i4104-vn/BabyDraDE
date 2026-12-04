@@ -1,11 +1,13 @@
 use gtk4::prelude::*;
 use gtk4::{Align, Button, DropDown, Image, Label, Orientation, PasswordEntry, Spinner};
 
-use super::{create_avatar_img, get_last_user};
+use super::create_avatar_img;
+use crate::config::get_last_user;
 
 pub(crate) struct LoginWidget {
     pub(crate) container: gtk4::Box,
     pub(crate) login_panel: gtk4::Box,
+    pub(crate) avatar_holder: gtk4::Box,
     pub(crate) user_dropdown: DropDown,
     pub(crate) users: Vec<String>,
     pub(crate) pass_entry: PasswordEntry,
@@ -66,6 +68,16 @@ pub(crate) fn build() -> LoginWidget {
     login_panel.set_halign(Align::Center);
     login_panel.set_valign(Align::Center);
 
+    let users = get_system_users();
+    let str_refs: Vec<&str> = users.iter().map(String::as_str).collect();
+
+    let default_user = std::env::var("USER").unwrap_or_else(|_| "user".to_string());
+    let target_user = match get_last_user() {
+        Some(last) if users.contains(&last) => last,
+        _ if users.contains(&default_user) => default_user,
+        _ => users.first().cloned().unwrap_or(default_user),
+    };
+
     let avatar_ring = gtk4::Box::new(Orientation::Vertical, 0);
     avatar_ring.add_css_class("avatar-ring");
     avatar_ring.set_halign(Align::Center);
@@ -74,15 +86,12 @@ pub(crate) fn build() -> LoginWidget {
     avatar_inner.add_css_class("avatar-inner");
     avatar_inner.set_halign(Align::Center);
     avatar_inner.set_valign(Align::Center);
-    avatar_inner.append(&create_avatar_img(110));
+    avatar_inner.append(&create_avatar_img(110, Some(&target_user)));
     avatar_ring.append(&avatar_inner);
 
     let username_label = Label::new(Some(&services::trans("greeter.user")));
     username_label.add_css_class("login-username-label");
     username_label.set_halign(Align::Center);
-
-    let users = get_system_users();
-    let str_refs: Vec<&str> = users.iter().map(String::as_str).collect();
 
     let user_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
     user_capsule.add_css_class("input-capsule");
@@ -142,12 +151,6 @@ pub(crate) fn build() -> LoginWidget {
     login_panel.append(&error_box);
     container.append(&login_panel);
 
-    let default_user = std::env::var("USER").unwrap_or_else(|_| "user".to_string());
-    let target_user = match get_last_user() {
-        Some(last) if users.contains(&last) => last,
-        _ if users.contains(&default_user) => default_user,
-        _ => users.first().cloned().unwrap_or(default_user),
-    };
     let initial_index = users
         .iter()
         .position(|user| user == &target_user)
@@ -166,6 +169,7 @@ pub(crate) fn build() -> LoginWidget {
     LoginWidget {
         container,
         login_panel,
+        avatar_holder: avatar_inner,
         user_dropdown,
         users,
         pass_entry,
@@ -173,5 +177,13 @@ pub(crate) fn build() -> LoginWidget {
         btn_spinner,
         error_box,
         error_label,
+    }
+}
+
+impl LoginWidget {
+    pub(crate) fn selected_user(&self) -> Option<String> {
+        self.users
+            .get(self.user_dropdown.selected() as usize)
+            .cloned()
     }
 }

@@ -1,4 +1,5 @@
 pub(crate) mod auth;
+pub(crate) mod config;
 pub(crate) mod handler;
 pub(crate) mod orientation;
 pub(crate) mod render;

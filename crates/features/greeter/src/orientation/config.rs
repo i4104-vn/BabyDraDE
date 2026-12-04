@@ -1,67 +1,39 @@
 use services::config::{load_display_config_from, models::DisplayConfig};
-use std::{
-    path::{Path, PathBuf},
-    time::SystemTime,
-};
+use std::path::{Path, PathBuf};
 
 pub(super) fn find_config() -> Option<PathBuf> {
     let mut candidates = Vec::new();
-    if let Some(user) = crate::widgets::get_last_user() {
-        if valid_username(&user) {
-            if let Some(home) = user_home(
-                &user,
-                &std::fs::read_to_string("/etc/passwd").unwrap_or_default(),
-            ) {
-                candidates.push(home);
-            }
+
+    if let Some(user) = crate::config::get_last_user() {
+        if let Some(path) = crate::config::display_config_path_for_user(&user) {
+            candidates.push(path);
         }
     }
-    candidates.push(services::config::get_home_dir());
+
+    candidates.push(services::config::get_display_config_path());
+
     if let Ok(entries) = std::fs::read_dir("/home") {
+        let mut homes: Vec<PathBuf> = entries
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.is_dir())
+            .collect();
+        homes.sort();
         candidates.extend(
-            entries
-                .flatten()
-                .map(|entry| entry.path())
-                .filter(|path| path.is_dir()),
+            homes
+                .into_iter()
+                .map(|home| services::config::get_display_config_path_for_home(&home)),
         );
     }
 
-    let mut best: Option<(SystemTime, PathBuf)> = None;
-    for home in candidates {
-        let path = home.join(".babydra/configs/display.toml");
-        let Ok(metadata) = std::fs::metadata(&path) else {
-            continue;
-        };
-        let Ok(modified) = metadata.modified() else {
-            continue;
-        };
-        if best.as_ref().is_none_or(|(time, _)| modified > *time) {
-            best = Some((modified, path));
-        }
-    }
-    best.map(|(_, path)| path).map(|path| {
-        tracing::info!("greeter: using display config {path:?}");
-        path
-    })
+    candidates
+        .into_iter()
+        .find(|path| path.is_file())
+        .inspect(|path| {
+            tracing::info!("greeter: using display config {path:?}");
+        })
 }
 
 pub(super) fn load_config(path: &Path) -> DisplayConfig {
     load_display_config_from(path)
-}
-
-fn valid_username(user: &str) -> bool {
-    !user.is_empty()
-        && user
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
-}
-
-pub(super) fn user_home(user: &str, passwd: &str) -> Option<PathBuf> {
-    for line in passwd.lines() {
-        let fields: Vec<&str> = line.split(':').collect();
-        if fields.first() == Some(&user) && fields.len() > 5 {
-            return Some(PathBuf::from(fields[5]));
-        }
-    }
-    None
 }
