@@ -99,7 +99,7 @@ pub fn run() {
             right_stack.set_visible_child_name("content");
         });
 
-        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(3000), || {
+        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(250), || {
             bridge::drain();
             gtk4::glib::ControlFlow::Continue
         });

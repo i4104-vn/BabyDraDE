@@ -116,6 +116,9 @@ subscriber muộn vẫn nhận ngay), còn khi bấm menu thì gửi
 `Request::ImeSetLanguage`, `Request::ImeSetMethod` hoặc `Request::ImeSetCharset`.
 Nhờ vậy icon luôn đồng bộ với state của engine mà không cần service hay tiến
 trình riêng nào khác. Sự kiện `ImeStateChanged` cũng mang theo charset hiện tại.
+Mỗi khi ngôn ngữ hoặc kiểu gõ đổi, dynamic island của topbar hiện thông báo
+`Switch Method: <tên>` (tên ngôn ngữ khi đổi `EN`/`VI`, tên kiểu gõ khi đổi kiểu
+gõ).
 
 ## 4. Bảng gõ
 
