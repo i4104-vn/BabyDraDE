@@ -108,8 +108,7 @@ fn build_ime_menu(
         .item(vietnamese_item, "", move || {
             crate::bridge::ime_set_language("vi");
             apply_local_state(&vi_state, &vi_label, "vi", None, None);
-        })
-        .separator();
+        });
 
     if vietnamese {
         let method_state = local.clone();
@@ -120,6 +119,7 @@ fn build_ime_menu(
         let current_charset = state.charset.clone();
 
         menu = menu
+            .separator()
             .submenu("Kiểu gõ", None, move |menu| {
                 let mut menu = menu;
                 for (id, name) in METHODS {

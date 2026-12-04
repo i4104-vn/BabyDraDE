@@ -1,6 +1,7 @@
 pub mod bridge;
 pub mod control;
 pub mod island;
+mod overlay;
 pub mod system;
 
 use bridge::OWNER;
@@ -112,6 +113,9 @@ pub fn run() {
                 }
             });
         });
+        ui_kit::overlay::context_menu::set_before_open_hook(
+            overlay::dismiss_panels_and_island_popovers,
+        );
     });
 
     app.run_with_args::<&str>(&[]);
