@@ -7,7 +7,7 @@ pub mod shortcuts;
 mod app;
 mod core;
 mod infra;
-mod modules;
+pub mod modules;
 mod shared;
 
 use std::error::Error;

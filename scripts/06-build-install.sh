@@ -4,8 +4,6 @@ set -eu
 
 BINARIES=(
     BabyDra
-    babydra-desktop
-    babydra-topbar
     babydra-greeter
 )
 
