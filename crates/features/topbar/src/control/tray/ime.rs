@@ -99,14 +99,7 @@ fn build_ime_menu(
     let en_label = label.clone();
     let vi_state = local.clone();
     let vi_label = label.clone();
-    let method_state = local.clone();
-    let method_label = label.clone();
-    let charset_state = local.clone();
-    let charset_label = label.clone();
-    let current_method = state.method.clone();
-    let current_charset = state.charset.clone();
-
-    ContextMenu::new(button)
+    let mut menu = ContextMenu::new(button)
         .with_position(PositionType::Bottom)
         .item(english, "", move || {
             crate::bridge::ime_set_language("en");
@@ -116,42 +109,56 @@ fn build_ime_menu(
             crate::bridge::ime_set_language("vi");
             apply_local_state(&vi_state, &vi_label, "vi", None, None);
         })
-        .submenu("Kiểu gõ", None, move |menu| {
-            let mut menu = menu;
-            for (id, name) in METHODS {
-                let item = if current_method == id {
-                    format!("✓ {name}")
-                } else {
-                    name.to_string()
-                };
-                let selected_state = method_state.clone();
-                let selected_label = method_label.clone();
-                menu = menu.item(&item, "", move || {
-                    crate::bridge::ime_set_language("vi");
-                    crate::bridge::ime_set_method(id);
-                    apply_local_state(&selected_state, &selected_label, "vi", Some(id), None);
-                });
-            }
-            menu
-        })
-        .submenu("Bảng mã", None, move |menu| {
-            let mut menu = menu;
-            for (id, name) in CHARSETS {
-                let item = if current_charset == id {
-                    format!("✓ {name}")
-                } else {
-                    name.to_string()
-                };
-                let selected_state = charset_state.clone();
-                let selected_label = charset_label.clone();
-                menu = menu.item(&item, "", move || {
-                    crate::bridge::ime_set_language("vi");
-                    crate::bridge::ime_set_charset(id);
-                    apply_local_state(&selected_state, &selected_label, "vi", None, Some(id));
-                });
-            }
-            menu
-        })
+        .separator();
+
+    if vietnamese {
+        let method_state = local.clone();
+        let method_label = label.clone();
+        let charset_state = local.clone();
+        let charset_label = label.clone();
+        let current_method = state.method.clone();
+        let current_charset = state.charset.clone();
+
+        menu = menu
+            .submenu("Kiểu gõ", None, move |menu| {
+                let mut menu = menu;
+                for (id, name) in METHODS {
+                    let item = if current_method == id {
+                        format!("✓ {name}")
+                    } else {
+                        name.to_string()
+                    };
+                    let selected_state = method_state.clone();
+                    let selected_label = method_label.clone();
+                    menu = menu.item(&item, "", move || {
+                        crate::bridge::ime_set_language("vi");
+                        crate::bridge::ime_set_method(id);
+                        apply_local_state(&selected_state, &selected_label, "vi", Some(id), None);
+                    });
+                }
+                menu
+            })
+            .submenu("Bảng mã", None, move |menu| {
+                let mut menu = menu;
+                for (id, name) in CHARSETS {
+                    let item = if current_charset == id {
+                        format!("✓ {name}")
+                    } else {
+                        name.to_string()
+                    };
+                    let selected_state = charset_state.clone();
+                    let selected_label = charset_label.clone();
+                    menu = menu.item(&item, "", move || {
+                        crate::bridge::ime_set_language("vi");
+                        crate::bridge::ime_set_charset(id);
+                        apply_local_state(&selected_state, &selected_label, "vi", None, Some(id));
+                    });
+                }
+                menu
+            });
+    }
+
+    menu
 }
 
 pub(crate) fn create_ime_widget() -> gtk4::Button {
