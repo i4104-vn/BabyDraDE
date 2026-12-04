@@ -70,7 +70,7 @@ fn build_logo_menu(anchor: &Button) -> ContextMenu {
         .css_classes(["logo-power-actions"])
         .build();
 
-    let menu = ContextMenu::new(anchor).group_header("System information");
+    let menu = ContextMenu::new(anchor);
     let popover = menu.widget().clone();
     for (action, icon, tooltip) in [
         (PowerAction::Shutdown, "power", "Shut down"),
