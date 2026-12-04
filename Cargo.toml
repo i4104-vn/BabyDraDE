@@ -10,6 +10,7 @@ members = [
     "libs/common",
     "libs/ime",
     "libs/services",
+    "libs/threading",
     "libs/ui-kit",
 ]
 default-members = [
@@ -29,6 +30,7 @@ license = "MIT"
 authors = ["BabyDraDE Contributors"]
 
 [workspace.dependencies]
+threading = { path = "libs/threading" }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 bamboo-core = "0.6"

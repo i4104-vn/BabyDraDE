@@ -151,11 +151,7 @@ mod tests {
         }
     }
 
-    fn registry_with_engine() -> (
-        EngineRegistry,
-        Arc<AtomicUsize>,
-        Arc<AtomicBool>,
-    ) {
+    fn registry_with_engine() -> (EngineRegistry, Arc<AtomicUsize>, Arc<AtomicBool>) {
         let mut registry = EngineRegistry::new();
         let engine = ComposingEngine::default();
         let processed = Arc::clone(&engine.processed);

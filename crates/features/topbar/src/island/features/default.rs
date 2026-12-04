@@ -12,20 +12,31 @@ impl DefaultFeature {
     pub fn new() -> Self {
         let container = Box::builder()
             .orientation(Orientation::Horizontal)
-            .spacing(6)
             .valign(gtk4::Align::Center)
-            .halign(gtk4::Align::Center)
+            .halign(gtk4::Align::Fill)
+            .hexpand(true)
             .css_classes(["notch-content", "default-notch"])
             .build();
 
+        let center_box = gtk4::CenterBox::builder()
+            .hexpand(true)
+            .valign(gtk4::Align::Center)
+            .build();
+
         let icon = get_icon("logo", 14);
-        container.append(&icon);
+        icon.set_margin_start(4);
+        center_box.set_start_widget(Some(&icon));
 
         let label = Label::builder()
             .label("BabyDraDE")
+            .halign(gtk4::Align::Center)
             .css_classes(["island-title", "notch-player-text"])
             .build();
-        container.append(&label);
+        center_box.set_center_widget(Some(&label));
+
+        let spacer = Box::builder().width_request(18).build();
+        center_box.set_end_widget(Some(&spacer));
+        container.append(&center_box);
 
         Self { container }
     }

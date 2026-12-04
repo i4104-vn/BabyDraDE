@@ -72,21 +72,34 @@ pub fn run() {
             .hexpand(true)
             .build();
 
-        let left_pill = LeftPill::new();
-        center_box.set_start_widget(Some(left_pill.widget()));
+        let left_stack = make_slot_stack(&build_left_skeleton());
+        center_box.set_start_widget(Some(&left_stack));
+
         let dynamic_island = DynamicIsland::new();
         center_box.set_center_widget(Some(dynamic_island.widget()));
-        let island_widget = dynamic_island.widget().clone().upcast::<gtk4::Widget>();
-        let island_check = dynamic_island.clone();
-        let island_open: std::rc::Rc<dyn Fn() -> bool> =
-            std::rc::Rc::new(move || island_check.is_open());
-        let right_section = create_right_section(&window, island_widget, island_open);
-        center_box.set_end_widget(Some(&right_section));
+
+        let right_stack = make_slot_stack(&build_right_skeleton());
+        center_box.set_end_widget(Some(&right_stack));
 
         window.set_child(Some(&center_box));
         window.present();
 
-        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(1500), || {
+        let island_widget = dynamic_island.widget().clone().upcast::<gtk4::Widget>();
+        let island_check = dynamic_island.clone();
+        let island_open: std::rc::Rc<dyn Fn() -> bool> =
+            std::rc::Rc::new(move || island_check.is_open());
+        let window_c = window.clone();
+        gtk4::glib::idle_add_local_once(move || {
+            let left_pill = LeftPill::new();
+            left_stack.add_named(left_pill.widget(), Some("content"));
+            left_stack.set_visible_child_name("content");
+
+            let right_section = create_right_section(&window_c, island_widget, island_open);
+            right_stack.add_named(&right_section, Some("content"));
+            right_stack.set_visible_child_name("content");
+        });
+
+        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(3000), || {
             bridge::drain();
             gtk4::glib::ControlFlow::Continue
         });
@@ -102,6 +115,41 @@ pub fn run() {
     });
 
     app.run_with_args::<&str>(&[]);
+}
+
+fn build_skeleton_pill(width: i32) -> gtk4::Box {
+    let pill = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    pill.add_css_class("topbar-skeleton");
+    pill.set_size_request(width, 28);
+    pill.set_valign(gtk4::Align::Center);
+    pill
+}
+
+fn build_left_skeleton() -> gtk4::Box {
+    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+    cluster.set_valign(gtk4::Align::Center);
+    cluster.append(&build_skeleton_pill(34));
+    cluster.append(&build_skeleton_pill(88));
+    cluster
+}
+
+fn build_right_skeleton() -> gtk4::Box {
+    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    cluster.set_valign(gtk4::Align::Center);
+    cluster.append(&build_skeleton_pill(64));
+    cluster.append(&build_skeleton_pill(152));
+    cluster
+}
+
+fn make_slot_stack(skeleton: &impl IsA<gtk4::Widget>) -> gtk4::Stack {
+    let stack = gtk4::Stack::new();
+    stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
+    stack.set_transition_duration(120);
+    stack.set_hhomogeneous(false);
+    stack.set_vhomogeneous(false);
+    stack.add_named(skeleton, Some("skeleton"));
+    stack.set_visible_child_name("skeleton");
+    stack
 }
 
 fn create_dismiss_layer(app: &Application) -> ApplicationWindow {

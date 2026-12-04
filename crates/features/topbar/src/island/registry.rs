@@ -4,10 +4,11 @@ use crate::island::features::{
     power::PowerFeature,
     recording::RecordingFeature,
     system::{BatteryFeature, BluetoothFeature, BrightnessFeature, NetworkFeature, VolumeFeature},
-    MediaFeature,
+    MediaFeature, WelcomeFeature,
 };
 
 pub fn register_all(engine: &mut IslandEngine) {
+    engine.register_feature(WelcomeFeature::new());
     engine.register_feature(PowerFeature::new());
     engine.register_feature(VolumeFeature::new());
     engine.register_feature(BrightnessFeature::new());

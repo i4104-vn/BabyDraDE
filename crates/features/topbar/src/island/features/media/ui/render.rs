@@ -70,7 +70,7 @@ impl MediaFeature {
             *self.current_art_url.borrow_mut() = meta.art_url.clone();
             let url = meta.art_url.clone();
             let sender = self.art_tx.clone();
-            std::thread::spawn(move || {
+            let _ = threading::spawn_named("babydra-media-art-load", move || {
                 let bytes = match url.strip_prefix("file://") {
                     Some(path) => std::fs::read(path).ok(),
                     None if url.starts_with('/') => std::fs::read(&url).ok(),

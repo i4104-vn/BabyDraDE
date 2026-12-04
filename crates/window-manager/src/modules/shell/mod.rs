@@ -3,6 +3,7 @@ pub(crate) mod filedialog;
 pub(crate) mod launcher;
 pub(crate) mod lock;
 pub(crate) mod screenshot;
+pub(crate) mod settings;
 pub(crate) mod switcher;
 
 pub(crate) use edge_gesture::EdgeGestureOverlay;

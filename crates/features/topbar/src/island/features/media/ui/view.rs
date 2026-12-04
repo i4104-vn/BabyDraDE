@@ -13,26 +13,40 @@ impl MediaFeature {
     pub(crate) fn build_widgets() -> Self {
         let container = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Horizontal)
-            .spacing(8)
             .valign(gtk4::Align::Center)
-            .halign(gtk4::Align::Center)
+            .halign(gtk4::Align::Fill)
+            .hexpand(true)
             .css_classes(["notch-content", "active-music"])
             .build();
+        let center_box = gtk4::CenterBox::builder()
+            .hexpand(true)
+            .valign(gtk4::Align::Center)
+            .build();
+
         let art = gtk4::Picture::new();
         art.set_width_request(18);
         art.set_height_request(18);
-        container.append(&art);
+        art.set_valign(gtk4::Align::Center);
+        art.set_halign(gtk4::Align::Start);
+        art.set_margin_start(4);
+        center_box.set_start_widget(Some(&art));
 
         let track_label = gtk4::Label::builder()
             .label("Music Player")
             .css_classes(["notch-player-text"])
             .ellipsize(gtk4::pango::EllipsizeMode::End)
             .max_width_chars(16)
-            .hexpand(false)
+            .halign(gtk4::Align::Center)
+            .valign(gtk4::Align::Center)
             .build();
-        container.append(&track_label);
+        center_box.set_center_widget(Some(&track_label));
+
         let (visualizer, playing_state) = create_visualizer();
-        container.append(&visualizer);
+        visualizer.set_halign(gtk4::Align::End);
+        visualizer.set_valign(gtk4::Align::Center);
+        visualizer.set_margin_end(4);
+        center_box.set_end_widget(Some(&visualizer));
+        container.append(&center_box);
 
         let (art_tx, art_rx) = tokio::sync::mpsc::unbounded_channel();
 

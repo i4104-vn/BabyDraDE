@@ -20,7 +20,8 @@ pub use envelope::{
     PeerName, Target, Topic, PROTOCOL_VERSION,
 };
 pub use models::{
-    ActiveWindowInfo, Event, ProtocolError, Request, Response, WindowAction, WindowTarget,
+    ActiveWindowInfo, Event, PointerState, ProtocolError, Request, Response, WindowAction,
+    WindowTarget,
 };
 pub use socket::{abstract_addr, connect, verify_peer};
 pub use writer::Writer;

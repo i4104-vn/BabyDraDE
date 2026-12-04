@@ -33,6 +33,15 @@ pub(crate) fn check_key_shortcut(modifiers: &ModifiersState, sym: u32) -> Option
         return Some(KeyboardAction::Screenshot);
     }
 
+    if modifiers.logo
+        && !modifiers.shift
+        && !modifiers.ctrl
+        && !modifiers.alt
+        && (sym == keysyms::KEY_i || sym == keysyms::KEY_I)
+    {
+        return Some(KeyboardAction::ToggleSettings);
+    }
+
     if (modifiers.logo && !modifiers.shift && (sym == keysyms::KEY_q || sym == keysyms::KEY_Q))
         || (modifiers.alt && sym == keysyms::KEY_F4)
     {
@@ -107,6 +116,10 @@ pub(crate) fn execute_action<C: InputContext>(
         KeyboardAction::Screenshot => {
             info!("Super+Shift+S pressed: taking screenshot");
             state.trigger_screenshot();
+        }
+        KeyboardAction::ToggleSettings => {
+            info!("Super+I pressed: opening settings panel");
+            state.open_settings();
         }
         KeyboardAction::ToggleMaximize => {
             let active = state.active_window();

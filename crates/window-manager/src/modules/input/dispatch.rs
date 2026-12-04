@@ -110,6 +110,25 @@ pub(crate) fn process_input_event<C: InputContext, I: InputBackend>(
 ) where
     I::Device: 'static,
 {
+    let is_pointer_event = matches!(
+        &event,
+        InputEvent::PointerMotion { .. }
+            | InputEvent::PointerMotionAbsolute { .. }
+            | InputEvent::PointerButton { .. }
+            | InputEvent::PointerAxis { .. }
+            | InputEvent::GestureSwipeBegin { .. }
+            | InputEvent::GestureSwipeUpdate { .. }
+            | InputEvent::GestureSwipeEnd { .. }
+            | InputEvent::GesturePinchBegin { .. }
+            | InputEvent::GesturePinchUpdate { .. }
+            | InputEvent::GesturePinchEnd { .. }
+            | InputEvent::GestureHoldBegin { .. }
+            | InputEvent::GestureHoldEnd { .. }
+    );
+    if is_pointer_event && state.pointer_input_locked() {
+        return;
+    }
+
     match event {
         InputEvent::DeviceAdded { mut device } => {
             touchpad::handle_device_added(&mut device);

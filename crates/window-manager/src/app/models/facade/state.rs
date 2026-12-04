@@ -38,6 +38,8 @@ pub(crate) struct InputState {
     pub(crate) touch_gesture: TouchGestureBuffer,
     pub(crate) pointer_location: Point<f64, Logical>,
     pub(crate) cursor_visible: bool,
+    pub(crate) pointer_input_locked: bool,
+    pub(crate) forced_cursor: Option<CursorIcon>,
     pub(crate) touch_transform: Option<Transform>,
 }
 
@@ -54,7 +56,9 @@ impl InputState {
             overlay_touch: None,
             touch_gesture: TouchGestureBuffer::default(),
             pointer_location: Point::from((100.0, 100.0)),
-            cursor_visible: true,
+            cursor_visible: false,
+            pointer_input_locked: false,
+            forced_cursor: None,
             touch_transform: None,
         }
     }

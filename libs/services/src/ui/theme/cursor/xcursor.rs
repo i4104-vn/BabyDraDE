@@ -1,4 +1,4 @@
-use super::{premultiply, CursorImage};
+use super::{premultiply, CursorFrame, CursorImage};
 
 const HEADER_MAGIC: &[u8; 4] = b"Xcur";
 const IMAGE_TYPE: u32 = 0xfffd_0002;
@@ -14,49 +14,87 @@ fn read_u32(data: &[u8], offset: usize) -> Option<u32> {
 }
 
 pub fn parse_xcursor(data: &[u8], preferred_size: u32) -> Option<CursorImage> {
+    parse_xcursor_frames(data, preferred_size)
+        .into_iter()
+        .next()
+        .map(|frame| frame.image)
+}
+
+pub fn parse_xcursor_frames(data: &[u8], preferred_size: u32) -> Vec<CursorFrame> {
     if data.len() < HEADER_LEN || &data[..4] != HEADER_MAGIC {
-        return None;
+        return Vec::new();
     }
 
-    let header_len = read_u32(data, 4)? as usize;
+    let Some(header_len) = read_u32(data, 4).map(|v| v as usize) else {
+        return Vec::new();
+    };
     if header_len < HEADER_LEN || header_len > data.len() {
-        return None;
+        return Vec::new();
     }
-    let version = read_u32(data, 8)?;
+    let Some(version) = read_u32(data, 8) else {
+        return Vec::new();
+    };
     if version >> 16 != 1 {
-        return None;
+        return Vec::new();
     }
-    let ntoc = read_u32(data, 12)? as usize;
+    let Some(ntoc) = read_u32(data, 12).map(|v| v as usize) else {
+        return Vec::new();
+    };
     if ntoc == 0 || ntoc > MAX_TOC_ENTRIES {
-        return None;
+        return Vec::new();
     }
-    let toc_end = header_len.checked_add(ntoc.checked_mul(TOC_ENTRY_LEN)?)?;
+    let Some(toc_end) = ntoc
+        .checked_mul(TOC_ENTRY_LEN)
+        .and_then(|len| header_len.checked_add(len))
+    else {
+        return Vec::new();
+    };
     if toc_end > data.len() {
-        return None;
+        return Vec::new();
     }
 
-    let mut best: Option<(i64, usize)> = None;
+    let mut entries = Vec::new();
+    let mut best_distance: Option<i64> = None;
     for i in 0..ntoc {
         let entry = header_len + i * TOC_ENTRY_LEN;
-        let kind = read_u32(data, entry)?;
-        let subtype = read_u32(data, entry + 4)?;
-        let offset = read_u32(data, entry + 8)? as usize;
+        let (Some(kind), Some(subtype), Some(offset)) = (
+            read_u32(data, entry),
+            read_u32(data, entry + 4),
+            read_u32(data, entry + 8).map(|v| v as usize),
+        ) else {
+            return Vec::new();
+        };
 
         if kind != IMAGE_TYPE {
             continue;
         }
 
         let distance = (subtype as i64 - preferred_size as i64).abs();
-        if best.is_none_or(|(best_distance, _)| distance < best_distance) {
-            best = Some((distance, offset));
+        if best_distance.is_none_or(|best| distance < best) {
+            best_distance = Some(distance);
         }
+        entries.push((subtype, offset));
     }
 
-    let (_, offset) = best?;
-    parse_chunk(data, offset)
+    let Some(best_distance) = best_distance else {
+        return Vec::new();
+    };
+    let Some(target_subtype) = entries
+        .iter()
+        .find(|(subtype, _)| (*subtype as i64 - preferred_size as i64).abs() == best_distance)
+        .map(|(subtype, _)| *subtype)
+    else {
+        return Vec::new();
+    };
+
+    entries
+        .into_iter()
+        .filter(|(subtype, _)| *subtype == target_subtype)
+        .filter_map(|(_, offset)| parse_chunk(data, offset))
+        .collect()
 }
 
-fn parse_chunk(data: &[u8], offset: usize) -> Option<CursorImage> {
+fn parse_chunk(data: &[u8], offset: usize) -> Option<CursorFrame> {
     let chunk_header_len = read_u32(data, offset)? as usize;
     if chunk_header_len < IMAGE_HEADER_LEN || read_u32(data, offset + 4)? != IMAGE_TYPE {
         return None;
@@ -69,6 +107,7 @@ fn parse_chunk(data: &[u8], offset: usize) -> Option<CursorImage> {
     let height = read_u32(data, offset + 20)?;
     let xhot = read_u32(data, offset + 24)?;
     let yhot = read_u32(data, offset + 28)?;
+    let delay_ms = read_u32(data, offset + 32)?.max(16);
 
     if width == 0
         || height == 0
@@ -98,12 +137,15 @@ fn parse_chunk(data: &[u8], offset: usize) -> Option<CursorImage> {
         pixels.extend_from_slice(&[premultiply(b, a), premultiply(g, a), premultiply(r, a), a]);
     }
 
-    Some(CursorImage {
-        width,
-        height,
-        xhot,
-        yhot,
-        pixels,
+    Some(CursorFrame {
+        image: CursorImage {
+            width,
+            height,
+            xhot,
+            yhot,
+            pixels,
+        },
+        delay_ms,
     })
 }
 
@@ -183,5 +225,13 @@ mod tests {
         assert!(parse_xcursor(b"nope", 24).is_none());
         assert!(parse_xcursor(&[], 24).is_none());
         assert!(parse_xcursor(&make_xcursor(&[24], 2, 2)[..20], 24).is_none());
+    }
+
+    #[test]
+    fn parses_multiple_animated_frames_for_target_size() {
+        let data = make_xcursor(&[24, 24, 32], 2, 2);
+        let frames = parse_xcursor_frames(&data, 24);
+        assert_eq!(frames.len(), 2);
+        assert_eq!(frames[0].delay_ms, 16);
     }
 }

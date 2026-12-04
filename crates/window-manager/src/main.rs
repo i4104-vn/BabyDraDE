@@ -1,5 +1,7 @@
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    window_manager::run()
+    let result = window_manager::run();
+    threading::shutdown_all();
+    result
 }

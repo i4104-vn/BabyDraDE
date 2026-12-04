@@ -4,5 +4,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let _ = tracing_subscriber::fmt().with_env_filter(filter).try_init();
 
     babydra_topbar::run();
+    threading::shutdown_all();
     Ok(())
 }

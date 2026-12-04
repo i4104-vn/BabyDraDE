@@ -62,41 +62,35 @@ impl ClipboardState {
         let capture_mime = mime.clone();
         let capture_mimes = mimes.clone();
         let has_completion = sender.is_some();
-        let spawned = std::thread::Builder::new()
-            .name("babydrade-clipboard".to_string())
-            .spawn(move || {
-                let _ = reader.set_read_timeout(Some(Duration::from_secs(2)));
-                let mut data = Vec::new();
-                let mut buf = [0u8; 8192];
-                loop {
-                    match reader.read(&mut buf) {
-                        Ok(0) => break,
-                        Ok(n) => data.extend_from_slice(&buf[..n]),
-                        Err(err)
-                            if err.kind() == std::io::ErrorKind::TimedOut
-                                || err.kind() == std::io::ErrorKind::Interrupted =>
-                        {
-                            break;
-                        }
-                        Err(_) => break,
+        let spawned = threading::spawn_named("babydrade-clipboard", move || {
+            let _ = reader.set_read_timeout(Some(Duration::from_secs(2)));
+            let mut data = Vec::new();
+            let mut buf = [0u8; 8192];
+            loop {
+                match reader.read(&mut buf) {
+                    Ok(0) => break,
+                    Ok(n) => data.extend_from_slice(&buf[..n]),
+                    Err(err)
+                        if err.kind() == std::io::ErrorKind::TimedOut
+                            || err.kind() == std::io::ErrorKind::Interrupted =>
+                    {
+                        break;
                     }
+                    Err(_) => break,
                 }
-                if !data.is_empty() {
-                    services::system::clipboard::store_selection(
-                        &capture_mime,
-                        &capture_mimes,
-                        &data,
-                    );
-                    info!(
-                        "Cached clipboard selection ({:?}, {} bytes)",
-                        capture_mime,
-                        data.len()
-                    );
-                }
-                if let Some(sender) = sender {
-                    let _ = sender.send((!data.is_empty()).then_some(capture_mime));
-                }
-            });
+            }
+            if !data.is_empty() {
+                services::system::clipboard::store_selection(&capture_mime, &capture_mimes, &data);
+                info!(
+                    "Cached clipboard selection ({:?}, {} bytes)",
+                    capture_mime,
+                    data.len()
+                );
+            }
+            if let Some(sender) = sender {
+                let _ = sender.send((!data.is_empty()).then_some(capture_mime));
+            }
+        });
 
         match spawned {
             Ok(_) => {

@@ -263,3 +263,9 @@ window.dismiss-layer {
     border: none;
     box-shadow: none;
 }
+
+.topbar-skeleton {
+    background-color: rgba(128, 128, 140, 0.22);
+    border-radius: 9999px;
+    min-height: 28px;
+}

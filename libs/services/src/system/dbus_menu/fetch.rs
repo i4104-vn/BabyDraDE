@@ -160,7 +160,7 @@ fn collect_submenu_ids(items: &[DbusMenuItem], ids: &mut Vec<i32>) {
 pub fn activate_dbus_menu_item(service: &str, path: &str, item_id: i32) {
     let target = MenuTarget::new(service, path);
 
-    std::thread::spawn(move || {
+    let _ = threading::spawn_named("babydra-dbus-menu-activate", move || {
         if let Ok(conn) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) {
             let empty_val = Variant::from("");
             let params = Variant::from((item_id, "clicked", empty_val, 0u32));

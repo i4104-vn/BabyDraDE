@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub fn get_home_dir() -> PathBuf {
     if let Ok(home) = std::env::var("HOME") {
@@ -9,28 +9,48 @@ pub fn get_home_dir() -> PathBuf {
     gio::glib::home_dir()
 }
 
+pub fn get_babydra_dir_for_home(home: &Path) -> PathBuf {
+    home.join(".babydra")
+}
+
 pub fn get_babydra_dir() -> PathBuf {
-    get_home_dir().join(".babydra")
+    get_babydra_dir_for_home(&get_home_dir())
+}
+
+pub fn get_conf_path_for_home(home: &Path) -> PathBuf {
+    get_babydra_dir_for_home(home).join("babydra.conf")
 }
 
 pub fn get_conf_path() -> PathBuf {
-    get_babydra_dir().join("babydra.conf")
+    get_conf_path_for_home(&get_home_dir())
+}
+
+pub fn get_config_dir_for_home(home: &Path) -> PathBuf {
+    get_babydra_dir_for_home(home).join("configs")
 }
 
 pub fn get_config_dir() -> PathBuf {
-    get_babydra_dir().join("configs")
+    get_config_dir_for_home(&get_home_dir())
+}
+
+pub fn get_display_config_path_for_home(home: &Path) -> PathBuf {
+    get_config_dir_for_home(home).join("display.toml")
 }
 
 pub fn get_display_config_path() -> PathBuf {
-    get_config_dir().join("display.toml")
+    get_display_config_path_for_home(&get_home_dir())
 }
 
 pub fn get_desktop_config_path() -> PathBuf {
     get_config_dir().join("desktop.toml")
 }
 
+pub fn get_lockscreen_config_path_for_home(home: &Path) -> PathBuf {
+    get_config_dir_for_home(home).join("lockscreen.toml")
+}
+
 pub fn get_lockscreen_config_path() -> PathBuf {
-    get_config_dir().join("lockscreen.toml")
+    get_lockscreen_config_path_for_home(&get_home_dir())
 }
 
 pub fn get_clipboard_config_path() -> PathBuf {

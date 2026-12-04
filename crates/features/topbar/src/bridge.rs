@@ -7,7 +7,7 @@ use std::{
     },
 };
 
-use services::protocol::{Bus, Event, Incoming, Request, WindowAction, IME_TOPIC};
+use services::protocol::{Bus, Event, Incoming, PointerState, Request, WindowAction, IME_TOPIC};
 
 pub const OWNER: &str = "org.babydrade.topbar";
 
@@ -41,6 +41,23 @@ fn decode_ime(incoming: Incoming) -> Option<Event> {
 pub fn window_action(action: WindowAction) {
     if let Ok(bus) = bus() {
         let _ = bus.request("wm", &Request::WindowAction { action });
+    }
+}
+
+pub fn set_pointer_state(state: PointerState) {
+    set_pointer_state_at(state, None);
+}
+
+pub fn set_pointer_state_at(state: PointerState, position: Option<(f64, f64)>) {
+    match bus() {
+        Ok(bus) => {
+            if let Err(err) = bus.request("wm", &Request::PointerControl { state, position }) {
+                tracing::warn!("failed to send pointer control {state:?}: {err}");
+            }
+        }
+        Err(err) => {
+            tracing::warn!("failed to connect protocol bus for pointer control {state:?}: {err}");
+        }
     }
 }
 

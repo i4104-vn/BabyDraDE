@@ -11,6 +11,7 @@ pub(crate) struct GreeterWidgets {
     pub(crate) top_bar: TopBarWidget,
     pub(crate) splash: SplashWidget,
     pub(crate) login: LoginWidget,
+    pub(crate) wallpaper: Picture,
 }
 
 fn load_css() {
@@ -25,15 +26,23 @@ fn load_css() {
     }
 }
 
-fn build_wallpaper() -> Picture {
+fn build_wallpaper(user: Option<&str>) -> Picture {
     let picture = Picture::new();
     picture.set_can_shrink(true);
+    picture.set_content_fit(gtk4::ContentFit::Cover);
     picture.set_hexpand(true);
     picture.set_vexpand(true);
-    if let Some(path) = services::wallpaper::get_wallpaper() {
-        picture.set_filename(Some(&path));
+    if let Some(user) = user {
+        set_wallpaper_for_user(&picture, user);
     }
     picture
+}
+
+pub(crate) fn set_wallpaper_for_user(picture: &Picture, user: &str) {
+    match crate::config::lock_wallpaper_for_user(user) {
+        Some(path) => picture.set_filename(Some(path)),
+        None => picture.set_filename(None::<&std::path::Path>),
+    }
 }
 
 pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
@@ -64,16 +73,18 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     window.fullscreen();
     load_css();
 
+    let top_bar_widget = top_bar::build();
+    let splash_widget = splash::build();
+    let login_widget = login::build();
+    let wallpaper = build_wallpaper(login_widget.selected_user().as_deref());
+
     let overlay = Overlay::new();
-    overlay.set_child(Some(&build_wallpaper()));
+    overlay.set_child(Some(&wallpaper));
 
     let tint = gtk4::Box::new(Orientation::Vertical, 0);
     tint.add_css_class("greeter-tint");
     overlay.add_overlay(&tint);
 
-    let top_bar_widget = top_bar::build();
-    let splash_widget = splash::build();
-    let login_widget = login::build();
     overlay.add_overlay(&top_bar_widget.container);
 
     let center = gtk4::Box::new(Orientation::Vertical, 0);
@@ -90,5 +101,6 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
         top_bar: top_bar_widget,
         splash: splash_widget,
         login: login_widget,
+        wallpaper,
     }
 }

@@ -78,7 +78,7 @@ impl RecordingCapsuleWidget {
         let stop_click = gtk4::GestureClick::new();
         stop_click.connect_pressed(|gesture, _, _, _| {
             if service::is_recording() {
-                std::thread::spawn(|| {
+                let _ = threading::spawn_named("babydra-recording-stop", || {
                     let _ = service::stop_recording();
                 });
                 gesture.set_state(gtk4::EventSequenceState::Claimed);

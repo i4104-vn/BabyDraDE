@@ -1,0 +1,139 @@
+/* Lucian UX/UI Prompt #013 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#013 */
+/* Port of Lucian #013 "Stretchy switch" into the GTK4 settings panel.
+   Browser-only mechanics (CSS custom properties, ::before, SVG dash redraw) are
+   replaced by real widgets and state classes toggled from Rust. */
+
+.settings-panel-surface .u013 {
+    min-width: 300px;
+    min-height: 220px;
+}
+
+.settings-panel-surface .u013-card {
+    padding: 20px;
+    border-radius: 20px;
+    background-color: @ux-surface;
+    box-shadow: 0 4px 16px @ux-shadow;
+}
+
+.settings-panel-surface .u013-sw {
+    min-width: 140px;
+    min-height: 76px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background-color: @ux-surface-3;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .12), inset 0 0 0 1px @ux-line;
+    transition: box-shadow .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.settings-panel-surface .u013-sw:focus {
+    outline: 2px solid @ux-accent;
+    outline-offset: 4px;
+}
+
+.settings-panel-surface .u013.is-on .u013-sw {
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .12), 0 16px 30px -16px rgba(20, 184, 166, .8);
+}
+
+.settings-panel-surface .u013-fill {
+    border-radius: 999px;
+    background-image: linear-gradient(135deg, #2FD8A8, #14B8A6 55%, #0EA5E9);
+    opacity: 0;
+    transition: opacity .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.settings-panel-surface .u013.is-on .u013-fill {
+    opacity: 1;
+}
+
+.settings-panel-surface .u013-knob {
+    min-width: 60px;
+    min-height: 60px;
+    margin-left: 8px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background-color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 6px 14px -4px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .06);
+    transition: margin-left .5s cubic-bezier(.34, 1.45, .64, 1), min-width .32s cubic-bezier(.2, .8, .2, 1);
+}
+
+.settings-panel-surface .u013.is-on .u013-knob {
+    margin-left: 72px;
+}
+
+.settings-panel-surface .u013.is-stretch .u013-knob {
+    min-width: 84px;
+    transition: margin-left .5s cubic-bezier(.34, 1.45, .64, 1), min-width .18s cubic-bezier(.2, .8, .2, 1);
+}
+
+.settings-panel-surface .u013.is-on.is-stretch .u013-knob {
+    margin-left: 48px;
+}
+
+.settings-panel-surface .u013-x,
+.settings-panel-surface .u013-v {
+    transition: opacity .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.settings-panel-surface .u013-x {
+    opacity: 1;
+}
+
+.settings-panel-surface .u013-v {
+    opacity: 0;
+}
+
+.settings-panel-surface .u013.is-on .u013-x {
+    opacity: 0;
+}
+
+.settings-panel-surface .u013.is-on .u013-v {
+    opacity: 1;
+}
+
+.settings-panel-surface .u013-txt {
+    min-width: 260px;
+}
+
+.settings-panel-surface .u013-lab {
+    font-size: 18px;
+    font-weight: 740;
+    letter-spacing: -.03em;
+}
+
+.settings-panel-surface .u013-sub {
+    min-height: 20px;
+    margin-top: 5px;
+    font-size: 14px;
+    color: @ux-ink-3;
+}
+
+.settings-panel-surface .u013-sub-off,
+.settings-panel-surface .u013-sub-on {
+    line-height: 20px;
+    transition: transform .5s cubic-bezier(.34, 1.45, .64, 1), opacity .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.settings-panel-surface .u013-sub-on {
+    color: @ux-mint;
+    font-weight: 620;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.settings-panel-surface .u013.is-on .u013-sub-off {
+    transform: translateY(-20px);
+    opacity: 0;
+}
+
+.settings-panel-surface .u013.is-on .u013-sub-on {
+    transform: none;
+    opacity: 1;
+}
+
+/* Reduced motion: the Rust side adds .no-motion and never schedules the
+   170 ms stretch timer when GTK animations are disabled. */
+.settings-panel-surface .u013.no-motion,
+.settings-panel-surface .u013.no-motion * {
+    transition: none;
+}
