@@ -58,47 +58,29 @@ fn build_logo_menu(anchor: &Button) -> ContextMenu {
         .spacing(8)
         .css_classes(["logo-system-info"])
         .build();
+    add_info_row(&system_info, "Hostname", &host_info.uptime.hostname);
     add_info_row(&system_info, "OS", &host_info.os_name);
     add_info_row(&system_info, "Kernel", &host_info.kernel);
     add_info_row(&system_info, "Uptime", &host_info.uptime.formatted);
+    add_info_row(&system_info, "Desktop", &host_info.desktop);
 
-    let power_actions = Box::builder()
-        .orientation(Orientation::Horizontal)
-        .spacing(10)
-        .homogeneous(true)
-        .halign(gtk4::Align::Center)
-        .css_classes(["logo-power-actions"])
-        .build();
-
-    let menu = ContextMenu::new(anchor);
-    let popover = menu.widget().clone();
+    let mut menu = ContextMenu::new(anchor)
+        .group_header("System information")
+        .custom_widget(&system_info);
     for (action, icon, tooltip) in [
         (PowerAction::Shutdown, "power", "Shut down"),
         (PowerAction::Reboot, "restart", "Restart"),
         (PowerAction::Sleep, "sleep", "Suspend"),
         (PowerAction::Logout, "logout", "Log out"),
     ] {
-        let button = Button::builder()
-            .css_classes(["icon-btn-circle", "logo-power-action"])
-            .tooltip_text(tooltip)
-            .width_request(36)
-            .height_request(36)
-            .build();
-        button.set_child(Some(&get_icon(icon, 16)));
-
-        let menu_popover = popover.clone();
-        button.connect_clicked(move |_| {
-            menu_popover.popdown();
+        menu = menu.footer_button(icon, tooltip, move || {
             if let Err(error) = action.execute() {
                 tracing::warn!(?action, "cannot execute power action: {error}");
             }
         });
-        power_actions.append(&button);
     }
 
-    menu.custom_widget(&system_info)
-        .separator()
-        .custom_widget(&power_actions)
+    menu
 }
 
 fn add_info_row(container: &Box, name: &str, value: &str) {

@@ -8,6 +8,7 @@ const OS_RELEASE_FALLBACK: &str = "BabyDra Linux";
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct HostInfo {
     pub os_name: String,
+    pub desktop: String,
     pub version: String,
     pub kernel: String,
     pub uptime: UptimeInfo,
@@ -23,13 +24,23 @@ impl HostInfoReader {
 
     pub fn read(&self) -> HostInfo {
         let os_release = fs::read_to_string(OS_RELEASE_PATH).ok();
+        let uptime = UptimeReader::new().read();
         HostInfo {
             os_name: read_os_name(os_release.as_deref()),
+            desktop: read_desktop_name(),
             version: read_version(os_release.as_deref()),
             kernel: read_kernel_release(),
-            uptime: UptimeReader::new().read(),
+            uptime,
         }
     }
+}
+
+fn read_desktop_name() -> String {
+    std::env::var("XDG_CURRENT_DESKTOP")
+        .or_else(|_| std::env::var("XDG_SESSION_DESKTOP"))
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+        .unwrap_or_else(|| "Unknown".to_owned())
 }
 
 fn read_os_name(content: Option<&str>) -> String {

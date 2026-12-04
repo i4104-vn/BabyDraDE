@@ -3516,23 +3516,6 @@ button.context-menu-item.context-menu-row-hover label {
     font-weight: 600;
 }
 
-.logo-power-actions {
-    padding: 6px 14px 8px;
-}
-
-button.logo-power-action {
-    background-color: rgba(0, 0, 0, 0.06);
-    color: #1a1a1a;
-}
-
-button.logo-power-action:hover {
-    background-color: rgba(0, 0, 0, 0.12);
-}
-
-button.logo-power-action:first-child {
-    color: #dc2626;
-}
-
 .context-menu-footer {
     border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
