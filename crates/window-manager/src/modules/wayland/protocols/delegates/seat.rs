@@ -9,6 +9,7 @@ use smithay::{
 };
 
 use crate::app::state::BabydraState;
+use crate::modules::input::models::ImeChordState;
 
 impl SeatHandler for BabydraState {
     type KeyboardFocus = WlSurface;
@@ -35,6 +36,7 @@ impl SeatHandler for BabydraState {
 
     fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&WlSurface>) {
         self.ime.reset_active();
+        self.input.ime_chord = ImeChordState::default();
         let client =
             focused.and_then(|surface| self.wayland.display_handle.get_client(surface.id()).ok());
         set_data_device_focus(&self.wayland.display_handle, seat, client);

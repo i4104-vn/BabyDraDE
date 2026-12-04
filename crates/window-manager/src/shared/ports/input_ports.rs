@@ -27,6 +27,7 @@ use common::{Action, ShortcutTarget};
 use ime::{EngineRegistry, EngineUpdate};
 
 use crate::core::shortcuts::Mods;
+use crate::modules::input::models::ImeChordState;
 use crate::shared::ports::GesturePolicy;
 
 use crate::modules::window::interaction::{
@@ -214,6 +215,7 @@ pub(crate) trait SeatSink {
     fn gesture_hold_begin(&mut self, event: &GestureHoldBeginEvent);
     fn gesture_hold_end(&mut self, event: &GestureHoldEndEvent);
     fn ime_mut(&mut self) -> &mut EngineRegistry;
+    fn ime_chord_mut(&mut self) -> &mut ImeChordState;
     fn has_active_text_input(&self) -> bool;
     fn sync_ime_bypass(&mut self);
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;
