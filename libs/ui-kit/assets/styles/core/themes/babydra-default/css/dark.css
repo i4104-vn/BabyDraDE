@@ -3496,6 +3496,39 @@ button.context-menu-item.context-menu-row-hover label {
     margin: 6px 10px;
 }
 
+.logo-system-info {
+    min-width: 240px;
+    padding: 8px 14px 6px;
+}
+
+.logo-system-info-label {
+    color: rgba(232, 232, 234, 0.62);
+    font-size: 12px;
+}
+
+.logo-system-info-value {
+    color: #e8e8ea;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.logo-power-actions {
+    padding: 6px 14px 8px;
+}
+
+button.logo-power-action {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #e8e8ea;
+}
+
+button.logo-power-action:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+button.logo-power-action:first-child {
+    color: #f87171;
+}
+
 .context-menu-footer {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }

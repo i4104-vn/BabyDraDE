@@ -31,7 +31,7 @@ pub use hardware::{
     BacklightInfo, BacklightReader, BatteryInfo, BatteryReader, BatteryStatus, ThermalInfo,
     ThermalReader, ThermalZone,
 };
-pub use host::{UptimeInfo, UptimeReader};
+pub use host::{HostInfo, HostInfoReader, UptimeInfo, UptimeReader};
 pub use monitor::{get_monitor_snapshot, MonitorSnapshot};
 pub use network::{
     format_speed, get_active_network_info, ActiveNetworkInfo, ActiveNetworkType, InterfaceStats,
