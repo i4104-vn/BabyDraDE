@@ -238,13 +238,14 @@ pub(super) fn wire_actions(
         let thread_action = action_type;
         let thread_pkg = pkg_name.clone();
         let thread_password = password;
+        let progress_tx = tx.clone();
         let _ = threading::spawn_named("babydra-apps-action", move || {
             let result = service::run_pacman_action(
                 thread_action,
                 &thread_pkg,
                 &thread_password,
                 move |line| {
-                    let _ = tx.send(line);
+                    let _ = progress_tx.send(line);
                 },
             );
             match result {

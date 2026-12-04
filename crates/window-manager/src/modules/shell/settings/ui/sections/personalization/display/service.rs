@@ -191,7 +191,7 @@ pub(super) fn get_monitors() -> Vec<MonitorInfo> {
 pub(super) fn apply_monitors(monitors: &[MonitorInfo]) -> Result<(), String> {
     for monitor in monitors {
         let mode = format!(
-            "{}x{}@{:g}",
+            "{}x{}@{}",
             monitor.width, monitor.height, monitor.refresh_rate
         );
         let orientation = wlr_orientation(&monitor.orientation);
