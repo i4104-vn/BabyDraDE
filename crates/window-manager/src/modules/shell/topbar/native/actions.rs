@@ -70,13 +70,14 @@ impl TopbarOverlay {
         match self.popover {
             Popover::Calendar => return self.handle_calendar_click(position),
             Popover::Tray => return self.handle_tray_click(position),
+            Popover::Clipboard => return self.handle_clipboard_click(position),
             _ => {}
         }
         let menu_x = match self.popover {
             Popover::QuickSettings | Popover::Settings => (width - POPOVER_WIDTH - 12.0).max(8.0),
             Popover::Island => ((width - POPOVER_WIDTH) / 2.0).max(8.0),
             Popover::Power => 8.0,
-            Popover::Calendar | Popover::Tray => return false,
+            Popover::Calendar | Popover::Tray | Popover::Clipboard => return false,
             Popover::Closed => return false,
         };
         let row = ((position.y - POPOVER_TOP - 38.0) / ROW_HEIGHT).floor() as isize;
@@ -92,6 +93,11 @@ impl TopbarOverlay {
                 1 => playerctl("previous"),
                 2 => playerctl("next"),
                 3 => return true,
+                4 => {
+                    self.popover = Popover::Clipboard;
+                    return true;
+                }
+                5 => return true,
                 _ => return false,
             },
             Popover::Power => match row {
@@ -101,7 +107,9 @@ impl TopbarOverlay {
                 3 => execute_power(PowerAction::Logout),
                 _ => return false,
             },
-            Popover::Closed | Popover::Tray | Popover::Calendar => return false,
+            Popover::Closed | Popover::Tray | Popover::Calendar | Popover::Clipboard => {
+                return false;
+            }
         }
 
         self.popover = Popover::Closed;
@@ -167,6 +175,26 @@ impl TopbarOverlay {
                 position.y.round() as i32,
                 BTN_LEFT,
             );
+        }
+        self.popover = Popover::Closed;
+        true
+    }
+
+    fn handle_clipboard_click(&mut self, position: Point<f64, Logical>) -> bool {
+        let x = drawing::right_panel_x(self.logical_width);
+        let row = ((position.y - POPOVER_TOP - 38.0) / ROW_HEIGHT).floor() as usize;
+        if position.x < x || position.x > x + POPOVER_WIDTH {
+            return false;
+        }
+        if self.clipboard_entries.is_empty() {
+            self.popover = Popover::Closed;
+            return true;
+        }
+        if row >= self.clipboard_entries.len().min(8) {
+            return false;
+        }
+        if let Some(entry) = self.clipboard_entries.get(row) {
+            crate::modules::shell::topbar::island::features::clipboard::service::copy_to_system_clipboard(entry);
         }
         self.popover = Popover::Closed;
         true

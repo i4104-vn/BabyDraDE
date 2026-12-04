@@ -8,6 +8,7 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
     width: f64,
     clock: &str,
     media: &str,
+    ime_notice: Option<&str>,
     network: &str,
     tray_count: usize,
     wifi_enabled: bool,
@@ -63,7 +64,13 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
         (0.96, 0.96, 0.99, 1.0),
     )?;
 
-    let island_title = if media.is_empty() { "Welcome" } else { media };
+    let island_title = ime_notice.unwrap_or_else(|| {
+        if media.is_empty() {
+            "Welcome"
+        } else {
+            media
+        }
+    });
     set_bold_font(context, 11.0);
     let title = super::fit_label(context, island_title, center_w - 30.0)?;
     let title_w = context.text_extents(&title)?.x_advance();

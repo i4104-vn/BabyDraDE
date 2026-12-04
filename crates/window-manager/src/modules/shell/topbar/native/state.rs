@@ -38,6 +38,7 @@ pub(super) enum Popover {
     Settings,
     Tray,
     Island,
+    Clipboard,
     Calendar,
     Power,
 }
@@ -53,6 +54,12 @@ pub(crate) struct TopbarOverlay {
     pub(super) clock: String,
     pub(super) calendar_month: NaiveDate,
     pub(super) selected_date: NaiveDate,
+    pub(super) clipboard_entries: Vec<services::system::clipboard::ClipboardEntry>,
+    pub(super) ime_state: Option<
+        crate::modules::shell::topbar::island::features::system::ime::service::ImeSnapshot,
+    >,
+    pub(super) ime_notice: Option<(String, Instant)>,
+    pub(super) ime_last_poll: Option<Instant>,
     pub(super) media: String,
     pub(super) network: String,
     pub(super) wifi_enabled: bool,
@@ -88,6 +95,10 @@ impl TopbarOverlay {
             clock: String::new(),
             calendar_month,
             selected_date: today,
+            clipboard_entries: Vec::new(),
+            ime_state: None,
+            ime_notice: None,
+            ime_last_poll: None,
             media: String::new(),
             network: String::from("Offline"),
             wifi_enabled: false,
@@ -109,6 +120,7 @@ impl TopbarOverlay {
         size: (i32, i32),
         scale: Scale<f64>,
     ) -> Vec<CustomRenderElements> {
+        super::ime::poll(self);
         let screen_size = (size.0.max(1), size.1.max(1));
         if self
             .last_refresh
@@ -137,6 +149,8 @@ impl TopbarOverlay {
                     self.brightness,
                     &self.vpn_connections,
                     &self.tray_items,
+                &self.clipboard_entries,
+                self.ime_notice.as_ref().map(|(notice, _)| notice),
                     self.calendar_month,
                     self.selected_date,
                     self.popover as u8,
@@ -223,6 +237,7 @@ impl TopbarOverlay {
             .map(|battery| battery.capacity);
         self.media = actions::read_media_title().unwrap_or_default();
         self.tray_items = services::tray::get_tray_items();
+        self.clipboard_entries = crate::modules::shell::topbar::island::features::clipboard::service::get_entries();
     }
 
     fn draw(
@@ -241,6 +256,7 @@ impl TopbarOverlay {
             width,
             &self.clock,
             &self.media,
+            self.ime_notice.as_ref().map(|(notice, _)| notice.as_str()),
             &self.network,
             self.tray_items.len(),
             self.wifi_enabled,
@@ -275,7 +291,16 @@ impl TopbarOverlay {
                 self.brightness,
             )?,
             Popover::Tray => drawing::draw_tray(context, width, &self.tray_items)?,
-            Popover::Island => drawing::draw_island(context, width, &self.clock, &self.media)?,
+            Popover::Island => drawing::draw_island(
+                context,
+                width,
+                &self.clock,
+                &self.media,
+                self.clipboard_entries.len(),
+            )?,
+            Popover::Clipboard => {
+                drawing::draw_clipboard(context, width, &self.clipboard_entries)?
+            }
             Popover::Calendar => {
                 calendar::draw(context, width, self.calendar_month, self.selected_date)?
             }

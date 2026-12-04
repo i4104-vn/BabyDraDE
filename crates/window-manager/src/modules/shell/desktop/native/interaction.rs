@@ -39,12 +39,17 @@ impl DesktopOverlay {
                             previous == index && now.duration_since(at) <= DOUBLE_CLICK_INTERVAL
                         })
                         .unwrap_or(false);
-                    self.selected = Some(index);
                     self.dirty = true;
                     if double_click {
+                        self.selected = Some(index);
                         self.last_click = None;
                         self.open_entry(index);
                     } else {
+                        self.selected = if self.selected == Some(index) {
+                            None
+                        } else {
+                            Some(index)
+                        };
                         self.last_click = Some((index, now));
                     }
                 } else {
@@ -107,8 +112,8 @@ impl DesktopOverlay {
 
     fn activate_menu_item(&mut self, kind: MenuKind, row: usize) {
         match kind {
-            MenuKind::Entry { path, is_dir } => match row {
-                0 => Self::open_path(&path, is_dir),
+            MenuKind::Entry { path, .. } => match row {
+                0 => Self::open_target(&path),
                 3 => {
                     if let Err(error) = gio::File::for_path(path).trash(None::<&gio::Cancellable>) {
                         tracing::warn!("cannot move desktop entry to trash: {error}");
@@ -154,6 +159,10 @@ impl DesktopOverlay {
                 return;
             }
         }
+        Self::open_target(path);
+    }
+
+    fn open_target(path: &std::path::Path) {
         if !services::filedialog::open::open_target(&path.to_string_lossy()) {
             tracing::warn!("cannot open desktop entry {}", path.display());
         }

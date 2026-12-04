@@ -121,11 +121,48 @@ pub(in crate::modules::shell::topbar::native) fn draw_tray(
     draw_panel(context, x, "Status tray", &rows)
 }
 
+pub(in crate::modules::shell::topbar::native) fn draw_clipboard(
+    context: &Context,
+    width: f64,
+    entries: &[services::system::clipboard::ClipboardEntry],
+) -> Result<(), cairo::Error> {
+    let labels: Vec<String> = if entries.is_empty() {
+        vec!["Clipboard history is empty".to_string()]
+    } else {
+        entries
+            .iter()
+            .take(8)
+            .enumerate()
+            .map(|(index, entry)| {
+                let preview = if entry.mime.starts_with("image/") {
+                    format!("Image · {}", entry.mime)
+                } else {
+                    entry
+                        .preview
+                        .lines()
+                        .next()
+                        .map(str::trim)
+                        .filter(|line| !line.is_empty())
+                        .unwrap_or("Empty item")
+                        .chars()
+                        .take(80)
+                        .collect::<String>()
+                };
+                format!("{}. {preview}", index + 1)
+            })
+            .collect()
+    };
+    let rows: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let title = format!("Clipboard history · {}", entries.len());
+    draw_panel(context, right_panel_x(width), &title, &rows)
+}
+
 pub(in crate::modules::shell::topbar::native) fn draw_island(
     context: &Context,
     width: f64,
     clock: &str,
     media: &str,
+    clipboard_count: usize,
 ) -> Result<(), cairo::Error> {
     let x = ((width - POPOVER_WIDTH) / 2.0).max(8.0);
     let title = if media.is_empty() {
@@ -137,7 +174,14 @@ pub(in crate::modules::shell::topbar::native) fn draw_island(
         context,
         x,
         title,
-        &["Play / Pause", "Previous Track", "Next Track", clock],
+        &[
+            "Play / Pause",
+            "Previous Track",
+            "Next Track",
+            clock,
+            &format!("Clipboard history · {clipboard_count}"),
+            "Screen recording unavailable",
+        ],
     )
 }
 

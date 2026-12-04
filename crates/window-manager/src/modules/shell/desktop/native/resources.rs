@@ -1,18 +1,25 @@
 use std::{
+    cell::Cell,
     io::Cursor,
     path::{Path, PathBuf},
     process::Command,
     sync::mpsc::TryRecvError,
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 use gtk4::gdk_pixbuf::Pixbuf;
 
 use super::{DesktopOverlay, ENTRY_REFRESH_INTERVAL};
 
+const RELOAD_POLL_INTERVAL: Duration = Duration::from_millis(100);
+
+thread_local! {
+    static LAST_RELOAD_POLL: Cell<Option<Instant>> = const { Cell::new(None) };
+}
+
 impl DesktopOverlay {
     pub(super) fn refresh_if_needed(&mut self) {
-        if self.last_refresh.elapsed() >= ENTRY_REFRESH_INTERVAL {
+        if config_reload_received() || self.last_refresh.elapsed() >= ENTRY_REFRESH_INTERVAL {
             self.refresh();
         }
     }
@@ -62,6 +69,23 @@ impl DesktopOverlay {
         }
     }
 }
+
+fn config_reload_received() -> bool {
+    let should_poll = LAST_RELOAD_POLL.with(|last_poll| {
+        if last_poll
+            .get()
+            .is_some_and(|last| last.elapsed() < RELOAD_POLL_INTERVAL)
+        {
+            return false;
+        }
+
+        last_poll.set(Some(Instant::now()));
+        true
+    });
+
+    should_poll && crate::modules::shell::desktop::bridge::take_reload()
+}
+
 fn load_wallpaper(path: Option<&Path>) -> Option<Pixbuf> {
     if let Some(path) = path {
         if let Ok(pixbuf) = Pixbuf::from_file(path) {
