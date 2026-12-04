@@ -29,6 +29,7 @@ fn load_css() {
 fn build_wallpaper(user: Option<&str>) -> Picture {
     let picture = Picture::new();
     picture.set_can_shrink(true);
+    picture.set_content_fit(gtk4::ContentFit::Cover);
     picture.set_hexpand(true);
     picture.set_vexpand(true);
     if let Some(user) = user {
