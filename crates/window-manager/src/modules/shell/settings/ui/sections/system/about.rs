@@ -34,10 +34,7 @@ pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
     version_title.set_xalign(0.0);
     version_box.append(&version_title);
 
-    let version_info = gtk4::Label::new(Some(&format!(
-        "BabyDra v{} • Arch Linux",
-        info.version
-    )));
+    let version_info = gtk4::Label::new(Some(&format!("BabyDra v{} • Arch Linux", info.version)));
     version_info.add_css_class("hero-subtitle");
     version_info.set_xalign(0.0);
     version_box.append(&version_info);

@@ -25,10 +25,7 @@ impl StopSender {
 impl StopReceiver {
     /// Returns `true` if a stop has been requested without blocking.
     pub fn is_stopped(&self) -> bool {
-        matches!(
-            self.0.try_recv(),
-            Ok(()) | Err(TryRecvError::Disconnected)
-        )
+        matches!(self.0.try_recv(), Ok(()) | Err(TryRecvError::Disconnected))
     }
 
     /// Sleeps up to `interval`, returning `true` when a stop was requested.

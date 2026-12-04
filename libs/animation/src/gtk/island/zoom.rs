@@ -1,4 +1,4 @@
-use animation::Easing;
+use crate::Easing;
 use gtk4::prelude::*;
 
 use super::handler::{

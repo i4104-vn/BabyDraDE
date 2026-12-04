@@ -27,24 +27,84 @@ pub(crate) enum IconKind {
 pub(crate) const DEFAULT_TAB: &str = "about";
 
 pub(crate) const GROUP_CONNECTIVITY: [NavItem; 5] = [
-    NavItem { id: "wifi", label: "Wi-Fi", color: "#2563EB", kind: IconKind::Wifi },
-    NavItem { id: "bluetooth", label: "Bluetooth", color: "#9CA3AF", kind: IconKind::Bluetooth },
-    NavItem { id: "vpn", label: "VPN & Privacy", color: "#9CA3AF", kind: IconKind::Shield },
-    NavItem { id: "certificates", label: "CA Certificates", color: "#EAB308", kind: IconKind::Gear },
-    NavItem { id: "hosts", label: "Hosts File", color: "#10B981", kind: IconKind::Document },
+    NavItem {
+        id: "wifi",
+        label: "Wi-Fi",
+        color: "#2563EB",
+        kind: IconKind::Wifi,
+    },
+    NavItem {
+        id: "bluetooth",
+        label: "Bluetooth",
+        color: "#9CA3AF",
+        kind: IconKind::Bluetooth,
+    },
+    NavItem {
+        id: "vpn",
+        label: "VPN & Privacy",
+        color: "#9CA3AF",
+        kind: IconKind::Shield,
+    },
+    NavItem {
+        id: "certificates",
+        label: "CA Certificates",
+        color: "#EAB308",
+        kind: IconKind::Gear,
+    },
+    NavItem {
+        id: "hosts",
+        label: "Hosts File",
+        color: "#10B981",
+        kind: IconKind::Document,
+    },
 ];
 
 pub(crate) const GROUP_DISPLAY_POWER: [NavItem; 3] = [
-    NavItem { id: "display", label: "Display", color: "#0EA5E9", kind: IconKind::Monitor },
-    NavItem { id: "appearance", label: "Appearance", color: "#EC4899", kind: IconKind::WallpaperOrb },
-    NavItem { id: "power", label: "Power", color: "#22C55E", kind: IconKind::Battery },
+    NavItem {
+        id: "display",
+        label: "Display",
+        color: "#0EA5E9",
+        kind: IconKind::Monitor,
+    },
+    NavItem {
+        id: "appearance",
+        label: "Appearance",
+        color: "#EC4899",
+        kind: IconKind::WallpaperOrb,
+    },
+    NavItem {
+        id: "power",
+        label: "Power",
+        color: "#22C55E",
+        kind: IconKind::Battery,
+    },
 ];
 
 pub(crate) const GROUP_SYSTEM: [NavItem; 4] = [
-    NavItem { id: "startup", label: "Startup Applications", color: "#6366F1", kind: IconKind::Gear },
-    NavItem { id: "apps", label: "Installed Apps", color: "#A855F7", kind: IconKind::Grid },
-    NavItem { id: "env", label: "Environment Variables", color: "#06B6D4", kind: IconKind::Gear },
-    NavItem { id: "keybinds", label: "Keybinds", color: "#F97316", kind: IconKind::Gear },
+    NavItem {
+        id: "startup",
+        label: "Startup Applications",
+        color: "#6366F1",
+        kind: IconKind::Gear,
+    },
+    NavItem {
+        id: "apps",
+        label: "Installed Apps",
+        color: "#A855F7",
+        kind: IconKind::Grid,
+    },
+    NavItem {
+        id: "env",
+        label: "Environment Variables",
+        color: "#06B6D4",
+        kind: IconKind::Gear,
+    },
+    NavItem {
+        id: "keybinds",
+        label: "Keybinds",
+        color: "#F97316",
+        kind: IconKind::Gear,
+    },
 ];
 
 pub(crate) const ABOUT_NAV_ITEM: NavItem = NavItem {
@@ -99,10 +159,7 @@ fn add_separator(dock: &gtk4::Box) {
     dock.append(&sep);
 }
 
-pub(crate) fn build_sidebar(
-    initial_tab: &str,
-    on_select: Rc<dyn Fn(&str)>,
-) -> gtk4::Widget {
+pub(crate) fn build_sidebar(initial_tab: &str, on_select: Rc<dyn Fn(&str)>) -> gtk4::Widget {
     let dock = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     dock.add_css_class("settings-dock");
     dock.set_valign(gtk4::Align::Fill);
@@ -114,8 +171,7 @@ pub(crate) fn build_sidebar(
     dock.append(&logo);
     add_separator(&dock);
 
-    let buttons: Rc<RefCell<Vec<(&'static str, gtk4::Button)>>> =
-        Rc::new(RefCell::new(Vec::new()));
+    let buttons: Rc<RefCell<Vec<(&'static str, gtk4::Button)>>> = Rc::new(RefCell::new(Vec::new()));
 
     let append_group = |items: &[NavItem]| {
         for item in items {

@@ -4,10 +4,23 @@ thread_local! {
     pub(super) static OPEN_MENUS: RefCell<Vec<Popover>> = const { RefCell::new(Vec::new()) };
     pub(super) static VISIBILITY_HOOK: RefCell<Option<Rc<dyn Fn(bool)>>> =
         const { RefCell::new(None) };
+    pub(super) static BEFORE_OPEN_HOOK: RefCell<Option<Rc<dyn Fn()>>> =
+        const { RefCell::new(None) };
 }
 
 pub fn set_visibility_hook(hook: impl Fn(bool) + 'static) {
     VISIBILITY_HOOK.with(|slot| *slot.borrow_mut() = Some(Rc::new(hook)));
+}
+
+pub fn set_before_open_hook(hook: impl Fn() + 'static) {
+    BEFORE_OPEN_HOOK.with(|slot| *slot.borrow_mut() = Some(Rc::new(hook)));
+}
+
+pub(super) fn notify_before_open() {
+    let hook = BEFORE_OPEN_HOOK.with(|slot| slot.borrow().clone());
+    if let Some(hook) = hook {
+        hook();
+    }
 }
 
 pub(super) fn notify_visibility(open: bool) {
@@ -27,6 +40,21 @@ pub fn dismiss_all() {
         if popover.is_visible() {
             popover.popdown();
         }
+    }
+}
+
+pub(super) fn dismiss_open_except(except: &Popover) {
+    let popovers = OPEN_MENUS.with(|menus| {
+        let mut menus = menus.borrow_mut();
+        menus.retain(|menu| menu == except || menu.is_visible());
+        menus
+            .iter()
+            .filter(|menu| *menu != except && menu.is_visible())
+            .cloned()
+            .collect::<Vec<_>>()
+    });
+    for popover in popovers {
+        popover.popdown();
     }
 }
 

@@ -3500,22 +3500,53 @@ button.context-menu-item.context-menu-row-hover label {
     margin: 6px 10px;
 }
 
+.logo-system-info {
+    min-width: 240px;
+    padding: 8px 14px 6px;
+}
+
+.logo-system-info-label {
+    color: rgba(26, 26, 26, 0.58);
+    font-size: 12px;
+}
+
+.logo-system-info-value {
+    color: #1a1a1a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .context-menu-footer {
     border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 4px 8px 6px;
 }
 
 button.context-menu-footer-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 6px;
+    box-shadow: none;
     color: #1a1a1a;
+    min-width: 28px;
+    min-height: 26px;
+    margin: 0;
+    padding: 3px;
 }
 
 button.context-menu-footer-btn:hover,
 button.context-menu-footer-btn:active {
     background-color: rgba(0, 0, 0, 0.04);
+    background-image: none;
     color: #000000;
+    box-shadow: none;
 }
 
 button.context-menu-footer-btn:focus {
+    background-color: transparent;
+    background-image: none;
     color: #1a1a1a;
+    box-shadow: none;
 }
 
 button.suggested-action {

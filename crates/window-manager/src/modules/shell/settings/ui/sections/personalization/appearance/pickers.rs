@@ -7,7 +7,7 @@ use services::i18n::trans;
 use services::wallpaper::set_wallpaper;
 
 use super::grid::populate_static_grid;
-use super::pictures::{IMAGE_EXTENSIONS, set_avatar_from_path, set_picture_from_path};
+use super::pictures::{set_avatar_from_path, set_picture_from_path, IMAGE_EXTENSIONS};
 
 pub(super) fn connect_pick_button(
     btn: &gtk4::Button,

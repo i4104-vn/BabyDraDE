@@ -1,4 +1,6 @@
 pub mod curves;
+#[cfg(feature = "gtk")]
+pub mod gtk;
 pub mod spring;
 pub mod stagger;
 pub mod tick;

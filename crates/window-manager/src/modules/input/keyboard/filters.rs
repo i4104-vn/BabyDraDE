@@ -31,6 +31,23 @@ fn ime_key_sym(handle: &KeysymHandle<'_>) -> u32 {
     )
 }
 
+fn is_modifier_key(sym: u32) -> bool {
+    matches!(
+        sym,
+        keysyms::KEY_Shift_L
+            | keysyms::KEY_Shift_R
+            | keysyms::KEY_Caps_Lock
+            | keysyms::KEY_Shift_Lock
+            | keysyms::KEY_Control_L
+            | keysyms::KEY_Control_R
+            | keysyms::KEY_Alt_L
+            | keysyms::KEY_Alt_R
+            | keysyms::KEY_Super_L
+            | keysyms::KEY_Super_R
+            | keysyms::KEY_ISO_Level3_Shift
+    )
+}
+
 pub(crate) fn handle_launcher<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
@@ -209,28 +226,43 @@ pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> b
     false
 }
 
+/// Tracks Ctrl+Shift before any other filter, so a third key is never swallowed
+/// while a pending language switch is being tracked.
+pub(crate) fn handle_ime_chord<C: InputContext>(ctx: &mut KeyContext<'_, C>) {
+    let modifiers = *ctx.modifiers;
+    let switched = ctx
+        .state
+        .ime_chord_mut()
+        .update(ctx.key_state, ctx.sym, &modifiers);
+    if switched {
+        ctx.state.toggle_ime_language();
+    }
+}
+
 pub(crate) fn handle_ime<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
 ) -> bool {
-    if ctx.key_state == KeyState::Pressed
-        && ctx.modifiers.ctrl
-        && ctx.modifiers.shift
-        && matches!(
-            ctx.sym,
-            keysyms::KEY_Shift_L
-                | keysyms::KEY_Shift_R
-                | keysyms::KEY_Control_L
-                | keysyms::KEY_Control_R
-        )
-    {
-        ctx.state.toggle_ime_language();
-        return true;
-    }
-
     if ctx.key_state != KeyState::Pressed {
         return false;
     }
+
+    // Ctrl releases the pending syllable on press, but the key itself still has
+    // to be forwarded so the client sees the modifier change.
+    if matches!(ctx.sym, keysyms::KEY_Control_L | keysyms::KEY_Control_R) {
+        if ctx.state.has_active_text_input() {
+            ctx.state.sync_ime_bypass();
+            let update = ctx.state.ime_mut().process(KeyEvent::pressed(ctx.sym));
+            ctx.state.apply_ime_update(update);
+        }
+        return false;
+    }
+
+    // Shift (and the other modifiers) must not commit or compose anything.
+    if is_modifier_key(ctx.sym) {
+        return false;
+    }
+
     if ctx.modifiers.ctrl
         || ctx.modifiers.alt
         || ctx.modifiers.logo
@@ -289,4 +321,25 @@ pub(crate) fn handle_shortcuts<C: InputContext>(
     }
 
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_modifier_keysyms_are_skipped_by_the_ime() {
+        for sym in [
+            keysyms::KEY_Shift_L,
+            keysyms::KEY_Shift_R,
+            keysyms::KEY_Control_L,
+            keysyms::KEY_Control_R,
+            keysyms::KEY_Caps_Lock,
+        ] {
+            assert!(is_modifier_key(sym), "keysym {sym:#x} is a modifier");
+        }
+        for sym in [u32::from('a'), keysyms::KEY_BackSpace, keysyms::KEY_space] {
+            assert!(!is_modifier_key(sym), "keysym {sym:#x} is not a modifier");
+        }
+    }
 }

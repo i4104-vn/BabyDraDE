@@ -276,8 +276,7 @@ impl SettingsSlider {
                 return;
             }
             let raw = s.value();
-            let snapped =
-                ((raw - f64::from(min)) / f64::from(step)).round() as i32 * step + min;
+            let snapped = ((raw - f64::from(min)) / f64::from(step)).round() as i32 * step + min;
             let clamped = snapped.clamp(min, max);
             if (raw - f64::from(clamped)).abs() > 0.01 {
                 silent_c.set(true);

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use animation_gtk::slide_in;
+use animation::gtk::slide_in;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{KeyboardMode, LayerShell};
 
@@ -55,7 +55,7 @@ pub(super) fn configure(
         }
         slide_in(
             content_map.upcast_ref(),
-            animation_gtk::SlideDirection::Down,
+            animation::gtk::SlideDirection::Down,
             15,
             ms,
         );

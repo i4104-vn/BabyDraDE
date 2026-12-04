@@ -47,8 +47,7 @@ pub fn create_menu_popover(parent: &gtk4::Widget, x: f64, y: f64) -> (Popover, B
     let vbox = create_menu_box(200);
     let scrolled = capped_menu_scrolled(parent, &vbox);
     popover.set_child(Some(&crate::components::wrap_with_spotlight(
-        &scrolled,
-        16.0,
+        &scrolled, 16.0,
     )));
     (popover, vbox)
 }
@@ -66,8 +65,7 @@ pub fn create_menu_for(parent: &gtk4::Widget, position: PositionType) -> (Popove
     let vbox = create_menu_box(190);
     let scrolled = capped_menu_scrolled(parent, &vbox);
     popover.set_child(Some(&crate::components::wrap_with_spotlight(
-        &scrolled,
-        16.0,
+        &scrolled, 16.0,
     )));
     (popover, vbox)
 }
@@ -206,17 +204,19 @@ pub fn create_footer_box() -> (Box, Box) {
     let footer_container = Box::new(Orientation::Horizontal, 0);
     footer_container.add_css_class("context-menu-footer");
     footer_container.set_halign(Align::Fill);
+    footer_container.set_hexpand(true);
 
-    let footer_box = Box::new(Orientation::Horizontal, 6);
-    footer_box.set_halign(Align::Start);
-    footer_box.set_homogeneous(false);
+    let footer_box = Box::new(Orientation::Horizontal, 0);
+    footer_box.set_halign(Align::Fill);
+    footer_box.set_hexpand(true);
+    footer_box.set_homogeneous(true);
 
     footer_container.append(&footer_box);
     (footer_container, footer_box)
 }
 
 pub fn create_footer_btn(icon: &str, tooltip: &str) -> Button {
-    let img = resolve_icon(icon, 14);
+    let img = crate::icons::get_icon(icon, 14);
 
     let btn = Button::builder()
         .child(&img)

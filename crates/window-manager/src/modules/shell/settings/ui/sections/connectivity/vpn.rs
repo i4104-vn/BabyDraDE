@@ -4,10 +4,7 @@ use services::system::vpn::{
     delete_vpn, import_vpn_profile, list_vpn_connections, set_vpn_active, VpnConnection,
 };
 
-fn build_vpn_card(
-    conn: &VpnConnection,
-    on_reload: impl Fn() + Clone + 'static,
-) -> gtk4::Overlay {
+fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) -> gtk4::Overlay {
     let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
     card.add_css_class("settings-card");
     card.add_css_class("device-card");

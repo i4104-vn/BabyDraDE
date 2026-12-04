@@ -5,6 +5,7 @@ use common::ShortcutTarget;
 use crate::core::models::policy::GesturePolicy;
 use crate::core::shortcuts::app::{ShortcutRegistry, ShortcutService};
 use crate::core::shortcuts::Mods;
+use crate::modules::input::models::ImeChordState;
 use crate::shared::ports::LoadGesturePolicy;
 
 pub(crate) use crate::modules::wayland::clipboard::ClipboardState;
@@ -41,6 +42,7 @@ pub(crate) struct InputState {
     pub(crate) pointer_input_locked: bool,
     pub(crate) forced_cursor: Option<CursorIcon>,
     pub(crate) touch_transform: Option<Transform>,
+    pub(crate) ime_chord: ImeChordState,
 }
 
 impl InputState {
@@ -60,6 +62,7 @@ impl InputState {
             pointer_input_locked: false,
             forced_cursor: None,
             touch_transform: None,
+            ime_chord: ImeChordState::default(),
         }
     }
 }

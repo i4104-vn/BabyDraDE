@@ -1,12 +1,10 @@
 use std::fs;
 use std::path::Path;
 
-use services::system::{MemoryReader, UptimeReader};
+use services::system::{HostInfoReader, MemoryReader};
 
-const OS_RELEASE_PATH: &str = "/etc/os-release";
 const CPUINFO_PATH: &str = "/proc/cpuinfo";
 const DRM_PATH: &str = "/sys/class/drm";
-const OS_RELEASE_FALLBACK: &str = "BabyDra Linux";
 const UNKNOWN: &str = "Unknown";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -24,66 +22,21 @@ pub(crate) struct SystemInfo {
 
 impl SystemInfo {
     pub(crate) fn read() -> Self {
-        let os_release = fs::read_to_string(OS_RELEASE_PATH).ok();
-        let uptime = UptimeReader::new().read();
+        let host = HostInfoReader::new().read();
         let total_bytes = MemoryReader::new().read().total_bytes;
 
         Self {
-            os_name: read_os_name(os_release.as_deref()),
-            version: read_version(os_release.as_deref()),
-            kernel: read_kernel(),
-            hostname: uptime.hostname,
-            uptime: uptime.formatted,
+            os_name: host.os_name,
+            version: host.version,
+            kernel: host.kernel,
+            hostname: host.uptime.hostname,
+            uptime: host.uptime.formatted,
             cpu_model: read_cpu_model(),
             memory: format_memory(total_bytes),
             graphics: read_graphics(),
             architecture: std::env::consts::ARCH.to_string(),
         }
     }
-}
-
-fn strip_quotes(value: &str) -> String {
-    let trimmed = value.trim();
-    trimmed
-        .trim_matches('"')
-        .trim_matches('\'')
-        .trim()
-        .to_string()
-}
-
-fn os_release_field(content: Option<&str>, key: &str) -> Option<String> {
-    let content = content?;
-    let prefix = format!("{key}=");
-    for line in content.lines() {
-        if let Some(value) = line.strip_prefix(prefix.as_str()) {
-            return Some(strip_quotes(value));
-        }
-    }
-    None
-}
-
-fn read_os_name(content: Option<&str>) -> String {
-    os_release_field(content, "PRETTY_NAME")
-        .or_else(|| os_release_field(content, "NAME"))
-        .filter(|value| !value.is_empty())
-        .unwrap_or_else(|| OS_RELEASE_FALLBACK.to_string())
-}
-
-fn read_version(content: Option<&str>) -> String {
-    let Some(value) = os_release_field(content, "VERSION_ID").filter(|v| !v.is_empty()) else {
-        return String::new();
-    };
-    if value.starts_with('v') {
-        value
-    } else {
-        format!("v{value}")
-    }
-}
-
-fn read_kernel() -> String {
-    fs::read_to_string("/proc/sys/kernel/osrelease")
-        .map(|value| value.trim().to_string())
-        .unwrap_or_default()
 }
 
 fn read_cpu_model() -> String {

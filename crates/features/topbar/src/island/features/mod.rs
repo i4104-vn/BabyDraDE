@@ -12,7 +12,7 @@ pub use media::MediaFeature;
 pub use power::PowerFeature;
 pub use recording::RecordingFeature;
 pub use system::{
-    BatteryFeature, BluetoothFeature, BrightnessFeature, NetworkFeature, VolumeFeature,
+    BatteryFeature, BluetoothFeature, BrightnessFeature, ImeFeature, NetworkFeature, VolumeFeature,
 };
 pub use welcome::WelcomeFeature;
 

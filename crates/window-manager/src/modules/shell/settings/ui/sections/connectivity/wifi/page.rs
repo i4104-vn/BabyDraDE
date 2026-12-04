@@ -98,7 +98,11 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
             let (tx, rx) = std::sync::mpsc::channel::<(bool, Vec<WifiNetwork>)>();
             let _ = threading::spawn_named("babydra-wifi-scan", move || {
                 let enabled = get_wifi_enabled();
-                let nets = if enabled { scan_wifi_networks() } else { Vec::new() };
+                let nets = if enabled {
+                    scan_wifi_networks()
+                } else {
+                    Vec::new()
+                };
                 let _ = tx.send((enabled, nets));
             });
 

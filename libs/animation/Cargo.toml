@@ -8,6 +8,11 @@ description = "Frame-rate independent animation primitives shared by BabyDraDE U
 
 [dependencies]
 common = { path = "../common" }
+glib = { version = "0.22", optional = true }
+gtk4 = { version = "0.11", optional = true }
+
+[features]
+gtk = ["dep:glib", "dep:gtk4"]
 
 [lints]
 workspace = true

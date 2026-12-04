@@ -1,4 +1,4 @@
-use super::models::{notify_visibility, wire_row_hover};
+use super::models::{dismiss_open_except, notify_before_open, notify_visibility, wire_row_hover};
 use super::*;
 use crate::components::overlay::{
     fit_popover_at_point, CrossAlign, FitPolicy, ScreenRect, ANCHOR_GAP, EDGE_MARGIN,
@@ -15,6 +15,8 @@ impl ContextMenu {
         &self.vbox
     }
     pub fn popup(&self) {
+        dismiss_open_except(&self.popover);
+        notify_before_open();
         if let Some((x, y)) = self.pointer_point {
             fit_popover_at_point(
                 &self.popover,

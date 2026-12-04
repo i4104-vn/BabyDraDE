@@ -21,7 +21,11 @@ pub fn list_ca_certificates() -> Vec<CaCertificate> {
         if !path.is_file() {
             continue;
         }
-        let Some(name) = path.file_name().and_then(|n| n.to_str()).map(str::to_string) else {
+        let Some(name) = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(str::to_string)
+        else {
             continue;
         };
         certs.push(CaCertificate {
