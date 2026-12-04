@@ -1,4 +1,4 @@
-use animation_gtk::{slide_out_cb_cancelable, SlideDirection};
+use animation::gtk::{slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
 
 use super::buttons::{append_separator, toolbar_button};
