@@ -41,7 +41,6 @@ impl DesktopOverlay {
                         .unwrap_or(false);
                     self.dirty = true;
                     if double_click {
-                        self.selected = Some(index);
                         self.last_click = None;
                         self.open_entry(index);
                     } else {

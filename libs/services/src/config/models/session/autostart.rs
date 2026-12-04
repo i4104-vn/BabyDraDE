@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 fn default_autostart_commands() -> Vec<String> {
-    vec!["babydra-desktop".to_string(), "babydra-topbar".to_string()]
+    Vec::new()
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -25,10 +25,7 @@ mod tests {
     #[test]
     fn test_autostart_config_defaults() {
         let config = AutostartConfig::default();
-        assert_eq!(
-            config.commands,
-            vec!["babydra-desktop".to_string(), "babydra-topbar".to_string(),]
-        );
+        assert!(config.commands.is_empty());
     }
 
     #[test]

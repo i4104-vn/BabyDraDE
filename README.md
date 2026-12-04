@@ -13,14 +13,14 @@
 
 ## About
 
-BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese input engine runs inside the compositor process through `zwp_text_input_v3`; there is no external IME daemon, candidate popup, or virtual keyboard. The shell components, namely the topbar, desktop, and greeter, use GTK4 layer-shell. The compositor and features exchange typed messages over an abstract Unix socket.
+BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese input engine runs inside the compositor process through `zwp_text_input_v3`; there is no external IME daemon, candidate popup, or virtual keyboard. The topbar and desktop are rendered inside the compositor, while the greeter uses GTK4 layer-shell. The compositor and features exchange typed messages over an abstract Unix socket.
 
 ## Features
 
 - Winit backend for nested sessions and udev/DRM backend for physical sessions; Glow renderer.
 - In-process input engine: nine Vietnamese typing methods, seventeen output charsets; English passes through unchanged.
 - Any non-composing key, including punctuation, commits the preedit and is then forwarded to the client.
-- GTK4 layer-shell shell: topbar, desktop, greetd greeter, launcher, switcher, screenshot.
+- In-process rendered topbar and desktop, with a GTK4 layer-shell greetd greeter.
 - Typed message bus: Router, Connection, retained topics, and correlation by `MessageId`.
 - TOML configuration reloads within two seconds; integrated GTK file dialog and `xdg-open`.
 
