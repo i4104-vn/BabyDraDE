@@ -58,7 +58,10 @@ fn spec_row(grid: &gtk4::Grid, row: i32, key: &str, value: &str) -> gtk4::Label 
     val_lbl
 }
 
-pub(super) fn build_battery_card(info: Option<&BatteryInfo>, active_profile: Profile) -> (gtk4::Box, gtk4::Label) {
+pub(super) fn build_battery_card(
+    info: Option<&BatteryInfo>,
+    active_profile: Profile,
+) -> (gtk4::Box, gtk4::Label) {
     let card = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     card.add_css_class("glass-panel");
     card.set_hexpand(true);
@@ -125,9 +128,8 @@ pub(super) fn build_battery_card(info: Option<&BatteryInfo>, active_profile: Pro
     };
     let status_badge = gtk4::Label::new(Some(&badge_text));
     status_badge.set_halign(gtk4::Align::End);
-    let is_green = info.is_none_or(|bat| {
-        matches!(bat.status, BatteryStatus::Charging | BatteryStatus::Full)
-    });
+    let is_green =
+        info.is_none_or(|bat| matches!(bat.status, BatteryStatus::Charging | BatteryStatus::Full));
     if is_green {
         status_badge.add_css_class("battery-badge-charging");
     } else {
@@ -158,15 +160,30 @@ pub(super) fn build_battery_card(info: Option<&BatteryInfo>, active_profile: Pro
             .unwrap_or_else(|| "—".to_string());
         spec_row(&specs, 3, &trans("settings.power_energy_rate"), &draw_str);
     } else {
-        spec_row(&specs, 1, &trans("settings.power_power_source"), "AC Power Adapter");
+        spec_row(
+            &specs,
+            1,
+            &trans("settings.power_power_source"),
+            "AC Power Adapter",
+        );
         spec_row(
             &specs,
             2,
             &trans("settings.power_system_type"),
             &trans("settings.power_desktop_mains"),
         );
-        spec_row(&specs, 3, &trans("settings.power_battery_health"), "N/A (Direct AC)");
-        spec_row(&specs, 4, &trans("settings.power_battery_tech"), "Direct Mains");
+        spec_row(
+            &specs,
+            3,
+            &trans("settings.power_battery_health"),
+            "N/A (Direct AC)",
+        );
+        spec_row(
+            &specs,
+            4,
+            &trans("settings.power_battery_tech"),
+            "Direct Mains",
+        );
     }
 
     right_box.append(&specs);

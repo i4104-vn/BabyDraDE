@@ -47,8 +47,7 @@ pub fn create_menu_popover(parent: &gtk4::Widget, x: f64, y: f64) -> (Popover, B
     let vbox = create_menu_box(200);
     let scrolled = capped_menu_scrolled(parent, &vbox);
     popover.set_child(Some(&crate::components::wrap_with_spotlight(
-        &scrolled,
-        16.0,
+        &scrolled, 16.0,
     )));
     (popover, vbox)
 }
@@ -66,8 +65,7 @@ pub fn create_menu_for(parent: &gtk4::Widget, position: PositionType) -> (Popove
     let vbox = create_menu_box(190);
     let scrolled = capped_menu_scrolled(parent, &vbox);
     popover.set_child(Some(&crate::components::wrap_with_spotlight(
-        &scrolled,
-        16.0,
+        &scrolled, 16.0,
     )));
     (popover, vbox)
 }

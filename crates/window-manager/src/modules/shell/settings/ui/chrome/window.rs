@@ -201,7 +201,10 @@ fn build_stack() -> gtk4::Stack {
 
     let info = SystemInfo::read();
 
-    let about_page = wrap_scroll_page(&[sections::build_about(&info), sections::build_hardware(&info)]);
+    let about_page = wrap_scroll_page(&[
+        sections::build_about(&info),
+        sections::build_hardware(&info),
+    ]);
     stack.add_named(&about_page, Some("about"));
 
     let wifi_page = wrap_scroll_page(&[sections::build_wifi()]);
@@ -234,10 +237,8 @@ fn build_stack() -> gtk4::Stack {
     let display_page = wrap_scroll_page(&[sections::build_display()]);
     stack.add_named(&display_page, Some("display"));
 
-    let general_page = wrap_scroll_page(&[
-        sections::build_clipboard(),
-        sections::build_sound_effects(),
-    ]);
+    let general_page =
+        wrap_scroll_page(&[sections::build_clipboard(), sections::build_sound_effects()]);
     stack.add_named(&general_page, Some("general"));
 
     let apps_page = wrap_scroll_page(&[sections::build_apps()]);

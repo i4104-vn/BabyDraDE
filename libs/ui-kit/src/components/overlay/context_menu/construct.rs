@@ -30,8 +30,7 @@ impl ContextMenu {
         }
         scrolled.set_child(Some(&vbox));
         popover.set_child(Some(&crate::components::wrap_with_spotlight(
-            &scrolled,
-            16.0,
+            &scrolled, 16.0,
         )));
 
         let active_subpopover: Rc<RefCell<Option<Popover>>> = Rc::new(RefCell::new(None));

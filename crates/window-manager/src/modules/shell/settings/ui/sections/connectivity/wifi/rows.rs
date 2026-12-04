@@ -92,7 +92,11 @@ pub(super) fn build_network_row(
         net.security.clone()
     };
     let sub_text = if net.active {
-        format!("{} • {}% • {sec}", trans("settings.wifi_connected"), net.signal)
+        format!(
+            "{} • {}% • {sec}",
+            trans("settings.wifi_connected"),
+            net.signal
+        )
     } else if net.saved {
         format!("{} • {}% • {sec}", trans("settings.wifi_saved"), net.signal)
     } else {

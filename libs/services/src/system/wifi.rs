@@ -16,7 +16,11 @@ pub fn get_wifi_enabled() -> bool {
         .args(["radio", "wifi"])
         .output()
         .ok()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().eq_ignore_ascii_case("enabled"))
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .trim()
+                .eq_ignore_ascii_case("enabled")
+        })
         .unwrap_or(false)
 }
 

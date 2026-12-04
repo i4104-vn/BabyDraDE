@@ -1,13 +1,9 @@
-use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::PositionType;
 use services::protocol::Event;
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::Duration;
 use ui_kit::overlay::context_menu::ContextMenu;
-
-const POLL_INTERVAL_MS: u64 = 250;
 
 const METHODS: [(&str, &str); 9] = [
     ("telex", "Telex"),
@@ -195,33 +191,26 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
     });
     button.add_controller(gesture);
 
-    let poll_label = label.clone();
-    let poll_state = state.clone();
-    glib::timeout_add_local(Duration::from_millis(POLL_INTERVAL_MS), move || {
-        let mut changed = false;
-        for event in crate::bridge::poll_ime_events() {
-            if let Event::ImeStateChanged {
-                language,
-                method,
-                charset,
-            } = event
+    let event_label = label.clone();
+    let event_state = state.clone();
+    crate::bridge::on_ime_event(move |event| {
+        if let Event::ImeStateChanged {
+            language,
+            method,
+            charset,
+        } = event
+        {
+            let mut current = event_state.borrow_mut();
+            if current.language != *language
+                || current.method != *method
+                || current.charset != *charset
             {
-                let mut current = poll_state.borrow_mut();
-                if current.language != language
-                    || current.method != method
-                    || current.charset != charset
-                {
-                    current.language = language;
-                    current.method = method;
-                    current.charset = charset;
-                    changed = true;
-                }
+                current.language.clone_from(language);
+                current.method.clone_from(method);
+                current.charset.clone_from(charset);
+                event_label.set_text(label_text(&current));
             }
         }
-        if changed {
-            poll_label.set_text(label_text(&poll_state.borrow()));
-        }
-        glib::ControlFlow::Continue
     });
 
     button

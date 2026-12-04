@@ -151,9 +151,21 @@ pub(super) fn build_performance_section(active_profile_val: gtk4::Label) -> gtk4
     options_box.set_valign(gtk4::Align::Start);
     options_box.set_margin_top(4);
 
-    let saver_btn = create_profile_button("settings.power_saver", "settings.power_saver_desc", "refresh");
-    let balanced_btn = create_profile_button("settings.power_balanced", "settings.power_balanced_desc", "settings");
-    let high_btn = create_profile_button("settings.power_high", "settings.power_high_desc", "settings");
+    let saver_btn = create_profile_button(
+        "settings.power_saver",
+        "settings.power_saver_desc",
+        "refresh",
+    );
+    let balanced_btn = create_profile_button(
+        "settings.power_balanced",
+        "settings.power_balanced_desc",
+        "settings",
+    );
+    let high_btn = create_profile_button(
+        "settings.power_high",
+        "settings.power_high_desc",
+        "settings",
+    );
 
     high_btn.add_css_class("active");
 
@@ -180,7 +192,10 @@ pub(super) fn build_performance_section(active_profile_val: gtk4::Label) -> gtk4
     }
 
     options_box.append(&ui_kit::components::wrap_with_spotlight(&saver_btn, 14.0));
-    options_box.append(&ui_kit::components::wrap_with_spotlight(&balanced_btn, 14.0));
+    options_box.append(&ui_kit::components::wrap_with_spotlight(
+        &balanced_btn,
+        14.0,
+    ));
     options_box.append(&ui_kit::components::wrap_with_spotlight(&high_btn, 14.0));
 
     section.append(&header);

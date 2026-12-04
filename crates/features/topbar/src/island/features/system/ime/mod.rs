@@ -11,7 +11,7 @@ use service::ImeSnapshot;
 
 pub const PRIORITY: u32 = 96;
 pub const SHOW_DURATION: Duration = Duration::from_secs(2);
-const ICON: &str = "text";
+const ICON: &str = "settings";
 
 pub struct ImeFeature {
     widgets: NotchWidget,
