@@ -89,22 +89,34 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
             None
         };
 
-        let below_windows = oriented_size
+        let mut below_windows = oriented_size
             .map(|size| {
                 state
                     .overlays
-                    .launcher
+                    .desktop
                     .render(renderer, (size.w, size.h), scale)
             })
             .unwrap_or_default();
+        if let Some(size) = oriented_size {
+            below_windows.extend(
+                state
+                    .overlays
+                    .launcher
+                    .render(renderer, (size.w, size.h), scale),
+            );
+        }
         let above_windows = oriented_size
             .map(|size| {
-                let mut elements = switcher.render(
+                let mut elements = state
+                    .overlays
+                    .topbar
+                    .render(renderer, (size.w, size.h), scale);
+                elements.extend(switcher.render(
                     renderer,
                     state.overlays.alt_tab_switcher.as_ref(),
                     (size.w, size.h),
                     scale,
-                );
+                ));
                 elements.extend(state.overlays.edge_gesture.render(
                     renderer,
                     &state.input.touch_gesture,

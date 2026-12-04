@@ -11,6 +11,10 @@ pub(super) fn press<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
         .pointer_pressed_buttons_mut()
         .insert(ctx.button_code);
 
+    if ui::shell(ctx) {
+        ctx.consume();
+        return;
+    }
     if ui::switcher(ctx) {
         ctx.consume();
         return;

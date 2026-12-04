@@ -73,11 +73,15 @@ mod state {
 
     use crate::modules::shell::launcher::LauncherState;
     use crate::modules::shell::switcher::models::AltTabSwitcher;
-    use crate::modules::shell::EdgeGestureOverlay;
+    use crate::modules::shell::{
+        desktop::native::DesktopOverlay, topbar::native::TopbarOverlay, EdgeGestureOverlay,
+    };
 
     pub(crate) struct OverlayState {
         pub(crate) alt_tab_switcher: Option<AltTabSwitcher>,
         pub(crate) launcher: LauncherState,
+        pub(crate) desktop: DesktopOverlay,
+        pub(crate) topbar: TopbarOverlay,
         pub(crate) edge_gesture: EdgeGestureOverlay,
     }
 
@@ -86,6 +90,8 @@ mod state {
             Self {
                 alt_tab_switcher: None,
                 launcher: LauncherState::new(),
+                desktop: DesktopOverlay::new(),
+                topbar: TopbarOverlay::new(),
                 edge_gesture: EdgeGestureOverlay::new(),
             }
         }

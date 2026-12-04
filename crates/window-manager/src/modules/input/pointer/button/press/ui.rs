@@ -2,6 +2,11 @@ use crate::modules::input::InputContext;
 
 use crate::modules::input::pointer::button::ButtonContext;
 
+pub(super) fn shell<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool {
+    ctx.state
+        .shell_pointer_button(ctx.state.pointer_location(), ctx.button_code)
+}
+
 pub(super) fn switcher<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool {
     if ctx.state.switcher_is_active() {
         let px = ctx.state.pointer_location().x;

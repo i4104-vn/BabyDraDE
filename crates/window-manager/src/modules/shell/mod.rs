@@ -8,9 +8,5 @@ pub(crate) mod settings;
 pub(crate) mod switcher;
 pub mod topbar;
 
-mod runtime;
-
-pub(crate) use runtime::initialize;
-
 pub(crate) use edge_gesture::EdgeGestureOverlay;
 pub(crate) use switcher::SwitcherOverlay;

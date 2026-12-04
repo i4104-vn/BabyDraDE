@@ -100,17 +100,28 @@ pub(crate) fn init(
                         None
                     };
 
-                    let below_windows = state.overlays.launcher.render(
+                    let size = (oriented_size.w, oriented_size.h);
+                    let mut below_windows =
+                        state
+                            .overlays
+                            .desktop
+                            .render(backend.renderer(), size, scale);
+                    below_windows.extend(state.overlays.launcher.render(
                         backend.renderer(),
-                        (oriented_size.w, oriented_size.h),
+                        size,
                         scale,
-                    );
-                    let mut above_windows = switcher_overlay.render(
+                    ));
+                    let mut above_windows =
+                        state
+                            .overlays
+                            .topbar
+                            .render(backend.renderer(), size, scale);
+                    above_windows.extend(switcher_overlay.render(
                         backend.renderer(),
                         state.overlays.alt_tab_switcher.as_ref(),
-                        (oriented_size.w, oriented_size.h),
+                        size,
                         scale,
-                    );
+                    ));
                     above_windows.extend(state.overlays.edge_gesture.render(
                         backend.renderer(),
                         &state.input.touch_gesture,

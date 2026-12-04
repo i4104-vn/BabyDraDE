@@ -131,6 +131,8 @@ pub(crate) trait SystemActions {
 }
 
 pub(crate) trait OverlayBridge {
+    fn shell_pointer_button(&mut self, position: Point<f64, Logical>, button: u32) -> bool;
+
     fn launcher_is_visible(&self) -> bool;
     fn launcher_arrow_pressed(&mut self, direction: i32) -> bool;
     fn launcher_move_selection(&mut self, direction: i32);

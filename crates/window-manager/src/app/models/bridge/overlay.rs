@@ -8,6 +8,16 @@ use crate::modules::shell::switcher::render::compute_layout;
 use crate::shared::ports::{OverlayBridge, QueryText};
 
 impl OverlayBridge for BabydraState {
+    fn shell_pointer_button(&mut self, position: Point<f64, Logical>, button: u32) -> bool {
+        if self.overlays.topbar.pointer_button(position, button) {
+            return true;
+        }
+        if self.window_under(position).is_none() {
+            return self.overlays.desktop.pointer_button(position, button);
+        }
+        false
+    }
+
     fn launcher_is_visible(&self) -> bool {
         self.overlays.launcher.is_visible()
     }

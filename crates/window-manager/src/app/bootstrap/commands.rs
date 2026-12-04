@@ -5,6 +5,11 @@ pub(crate) fn dispatch() -> bool {
         return true;
     }
 
+    if args.get(1).is_some_and(|arg| arg == "--lock-screen") {
+        crate::modules::shell::lock::open();
+        return true;
+    }
+
     if args.len() >= 2 && args[1] == "--settings" {
         crate::modules::shell::settings::open();
         return true;

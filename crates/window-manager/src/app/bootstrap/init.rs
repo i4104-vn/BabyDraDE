@@ -79,12 +79,3 @@ fn export_local_bin() {
 pub(crate) fn export_wayland_display(socket_name: &OsStr) {
     std::env::set_var("WAYLAND_DISPLAY", socket_name);
 }
-
-pub(crate) fn init_gtk() {
-    match gtk4::init() {
-        Ok(()) => info!("GTK4 initialized."),
-        Err(err) => warn!(
-            "GTK4 initialization failed: {err}; app icons and GTK-based rendering will be unavailable."
-        ),
-    }
-}

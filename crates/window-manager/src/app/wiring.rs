@@ -48,7 +48,6 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
     )?;
 
     bootstrap::export_toolkit_env();
-    bootstrap::init_gtk();
     services::config::ensure_babydra_dirs();
 
     let mut data = CalloopData {

@@ -17,16 +17,33 @@ pub(crate) fn spawn() {
         return;
     }
 
-    if let Err(err) = threading::spawn_named("babydra-lock-screen", || {
-        run();
-        LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
-    }) {
-        tracing::warn!("cannot start lock-screen thread: {err}");
-        LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
+    let child = std::env::current_exe()
+        .map_err(|err| format!("cannot locate compositor binary: {err}"))
+        .and_then(|exe| {
+            std::process::Command::new(exe)
+                .arg("--lock-screen")
+                .spawn()
+                .map_err(|err| format!("cannot start lock-screen process: {err}"))
+        });
+
+    match child {
+        Ok(mut child) => {
+            if let Err(err) = threading::spawn_named("babydra-lock-screen-wait", move || {
+                let _ = child.wait();
+                LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
+            }) {
+                tracing::warn!("cannot wait for lock-screen process: {err}");
+                LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
+            }
+        }
+        Err(err) => {
+            tracing::warn!("{err}");
+            LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
+        }
     }
 }
 
-fn run() {
+pub(crate) fn open() {
     let args: Vec<String> = std::env::args().collect();
     let mut custom_image = None;
     if args.len() > 1 {

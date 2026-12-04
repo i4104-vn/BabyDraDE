@@ -2,7 +2,6 @@ use std::error::Error;
 use std::fmt;
 
 use smithay::reexports::calloop::channel::Event;
-use smithay::reexports::calloop::timer::{TimeoutAction, Timer};
 use tracing::info;
 
 use crate::{
@@ -57,16 +56,6 @@ pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
 
     bootstrap::export_wayland_display(&data.state.resources.socket_name);
 
-    event_loop.handle().insert_source(
-        Timer::from_duration(std::time::Duration::from_millis(16)),
-        |_, _, _| {
-            gtk4::glib::MainContext::default().iteration(false);
-            TimeoutAction::ToDuration(std::time::Duration::from_millis(16))
-        },
-    )?;
-
-    let _shell_application = crate::modules::shell::initialize();
-
     info!(
         "BabyDraDE is running. Wayland socket: {}",
         data.state.resources.socket_name.to_string_lossy()
@@ -79,7 +68,6 @@ pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
     );
 
     let run_res = event_loop.run(None, data, |_| {});
-    drop(_shell_application);
 
     info!("BabyDraDE compositor stopping, terminating autostart processes...");
     for mut child in children {
