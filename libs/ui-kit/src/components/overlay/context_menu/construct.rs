@@ -29,7 +29,13 @@ impl ContextMenu {
             scrolled.set_max_content_width(max_width);
         }
         scrolled.set_child(Some(&vbox));
+<<<<<<< HEAD
         popover.set_child(Some(&scrolled));
+=======
+        popover.set_child(Some(&crate::components::wrap_with_spotlight(
+            &scrolled, 16.0,
+        )));
+>>>>>>> refs/remotes/origin/main
 
         let active_subpopover: Rc<RefCell<Option<Popover>>> = Rc::new(RefCell::new(None));
         let active_sub_close = active_subpopover.clone();
@@ -190,7 +196,10 @@ impl ContextMenu {
             sub_scrolled.set_max_content_width(max_width);
         }
         sub_scrolled.set_child(Some(&sub_built.vbox));
-        sub_popover.set_child(Some(&sub_scrolled));
+        sub_popover.set_child(Some(&crate::components::wrap_with_spotlight(
+            &sub_scrolled,
+            16.0,
+        )));
 
         let sub_pop_click = sub_popover.clone();
         btn.connect_clicked(move |_| {

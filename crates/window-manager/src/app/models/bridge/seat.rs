@@ -19,6 +19,7 @@ use smithay::{
 use ime::{EngineId, EngineRegistry, EngineUpdate};
 
 use crate::app::models::runtime::BabydraState;
+use crate::modules::input::models::ImeChordState;
 use crate::shared::ports::SeatSink;
 
 fn should_intercept_ime(update: &EngineUpdate, applied: bool) -> bool {
@@ -205,6 +206,13 @@ impl SeatSink for BabydraState {
         &mut self.ime
     }
 
+<<<<<<< HEAD
+=======
+    fn ime_chord_mut(&mut self) -> &mut ImeChordState {
+        &mut self.input.ime_chord
+    }
+
+>>>>>>> refs/remotes/origin/main
     fn has_active_text_input(&self) -> bool {
         self.wayland.seat.text_input.has_active()
     }

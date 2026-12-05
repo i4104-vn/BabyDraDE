@@ -4,8 +4,13 @@ use std::fs;
 
 use self::png::parse_png;
 use super::reader::{cursor_theme_search_paths, valid_theme_name};
+<<<<<<< HEAD
 use super::xcursor::parse_xcursor;
 use super::CursorImage;
+=======
+use super::xcursor::parse_xcursor_frames;
+use super::{CursorFrame, CursorImage};
+>>>>>>> refs/remotes/origin/main
 
 mod png {
     use super::CursorImage;
@@ -90,6 +95,22 @@ pub fn load_cursor_icon(
     hotspot_x: u32,
     hotspot_y: u32,
 ) -> Option<CursorImage> {
+<<<<<<< HEAD
+=======
+    load_cursor_frames(theme, icon, size, hotspot_x, hotspot_y)
+        .into_iter()
+        .next()
+        .map(|frame| frame.image)
+}
+
+pub fn load_cursor_frames(
+    theme: &str,
+    icon: CursorIcon,
+    size: u32,
+    hotspot_x: u32,
+    hotspot_y: u32,
+) -> Vec<CursorFrame> {
+>>>>>>> refs/remotes/origin/main
     let context = CursorRenderContext {
         size,
         hotspot_x,
@@ -97,7 +118,7 @@ pub fn load_cursor_icon(
     };
     let theme = theme.trim();
     if !valid_theme_name(theme) {
-        return None;
+        return Vec::new();
     }
 
     let mut names: Vec<&str> = vec![icon.name()];
@@ -112,8 +133,14 @@ pub fn load_cursor_icon(
         }
         visited.push(name.clone());
 
+<<<<<<< HEAD
         if let Some(image) = load_from_theme(&name, &names, &context) {
             return Some(image);
+=======
+        let frames = load_frames_from_theme(&name, &names, &context);
+        if !frames.is_empty() {
+            return frames;
+>>>>>>> refs/remotes/origin/main
         }
 
         if visited.len() >= MAX_INHERIT_DEPTH {
@@ -124,16 +151,20 @@ pub fn load_cursor_icon(
         }
     }
 
-    None
+    Vec::new()
 }
 
-fn load_from_theme(
+fn load_frames_from_theme(
     theme: &str,
     names: &[&str],
     context: &CursorRenderContext,
+<<<<<<< HEAD
 ) -> Option<CursorImage> {
+=======
+) -> Vec<CursorFrame> {
+>>>>>>> refs/remotes/origin/main
     if !valid_theme_name(theme) {
-        return None;
+        return Vec::new();
     }
     for dir in cursor_theme_search_paths()
         .into_iter()
@@ -143,21 +174,34 @@ fn load_from_theme(
         for name in names {
             let xcursor_path = dir.join(name);
             if let Ok(bytes) = fs::read(&xcursor_path) {
+<<<<<<< HEAD
                 if let Some(image) = parse_xcursor(&bytes, context.size) {
                     return Some(image);
+=======
+                let frames = parse_xcursor_frames(&bytes, context.size);
+                if !frames.is_empty() {
+                    return frames;
+>>>>>>> refs/remotes/origin/main
                 }
             }
 
             let png_path = dir.join(format!("{name}.png"));
             if let Ok(bytes) = fs::read(&png_path) {
                 if let Some(image) = parse_png(&bytes, context.hotspot_x, context.hotspot_y) {
+<<<<<<< HEAD
                     return Some(image);
+=======
+                    return vec![CursorFrame {
+                        image,
+                        delay_ms: 50,
+                    }];
+>>>>>>> refs/remotes/origin/main
                 }
             }
         }
     }
 
-    None
+    Vec::new()
 }
 
 fn read_inherits(theme: &str) -> Vec<String> {

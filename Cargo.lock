@@ -63,13 +63,6 @@ name = "animation"
 version = "0.1.0"
 dependencies = [
  "common",
-]
-
-[[package]]
-name = "animation-gtk"
-version = "0.1.0"
-dependencies = [
- "animation",
  "glib",
  "gtk4",
 ]
@@ -146,6 +139,7 @@ dependencies = [
  "gtk4-layer-shell",
  "serde_json",
  "services",
+ "threading",
  "tracing",
  "tracing-subscriber",
  "ui-kit",
@@ -158,7 +152,6 @@ name = "babydra-topbar"
 version = "0.1.0"
 dependencies = [
  "animation",
- "animation-gtk",
  "cairo-rs",
  "chrono",
  "common",
@@ -171,6 +164,7 @@ dependencies = [
  "libc",
  "serde",
  "services",
+ "threading",
  "tokio",
  "toml",
  "tracing",
@@ -2354,6 +2348,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "threading",
  "toml",
  "tracing",
  "url",
@@ -2662,6 +2657,10 @@ checksum = "1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070"
 dependencies = [
  "cfg-if",
 ]
+
+[[package]]
+name = "threading"
+version = "0.1.0"
 
 [[package]]
 name = "tinystr"
@@ -3167,7 +3166,6 @@ name = "window-manager"
 version = "0.1.0"
 dependencies = [
  "animation",
- "animation-gtk",
  "cairo-rs",
  "chrono",
  "common",
@@ -3185,6 +3183,7 @@ dependencies = [
  "services",
  "smithay",
  "smithay-drm-extras",
+ "threading",
  "toml",
  "tracing",
  "tracing-subscriber",

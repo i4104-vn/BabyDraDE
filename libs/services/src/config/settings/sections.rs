@@ -15,7 +15,11 @@ use super::paths::{
 use super::setup::{save_root, save_root_or_log, save_section_or_log};
 
 pub fn load_babydra_config() -> BabyDraConfig {
-    store::load_root(&get_conf_path())
+    load_babydra_config_from(&get_conf_path())
+}
+
+pub fn load_babydra_config_from(path: &Path) -> BabyDraConfig {
+    store::load_root(path)
 }
 
 pub fn save_babydra_config(config: &BabyDraConfig) {
@@ -43,7 +47,11 @@ pub fn save_desktop_config(desktop: &DesktopConfig) {
 }
 
 pub fn load_lockscreen_config() -> LockscreenConfig {
-    store::load_section(&get_lockscreen_config_path(), "lockscreen")
+    load_lockscreen_config_from(&get_lockscreen_config_path())
+}
+
+pub fn load_lockscreen_config_from(path: &Path) -> LockscreenConfig {
+    store::load_section(path, "lockscreen")
 }
 
 pub fn save_lockscreen_config(lockscreen: &LockscreenConfig) {

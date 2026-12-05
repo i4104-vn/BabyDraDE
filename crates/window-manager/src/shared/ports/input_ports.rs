@@ -27,6 +27,7 @@ use common::{Action, ShortcutTarget};
 use ime::{EngineRegistry, EngineUpdate};
 
 use crate::core::shortcuts::Mods;
+use crate::modules::input::models::ImeChordState;
 use crate::shared::ports::GesturePolicy;
 
 use crate::modules::window::interaction::{
@@ -109,6 +110,10 @@ pub(crate) trait InteractionBuffer {
     fn pointer_location(&self) -> Point<f64, Logical>;
     fn set_pointer_location(&mut self, position: Point<f64, Logical>);
     fn set_cursor_visible(&mut self, visible: bool);
+<<<<<<< HEAD
+=======
+    fn pointer_input_locked(&self) -> bool;
+>>>>>>> refs/remotes/origin/main
     fn touch_transform(&self) -> Option<smithay::utils::Transform>;
     fn set_touch_transform(&mut self, transform: Option<smithay::utils::Transform>);
 }
@@ -125,6 +130,7 @@ pub(crate) trait SystemActions {
     fn launch_command(&self, command: String);
     fn lock_screen(&self);
     fn trigger_screenshot(&self);
+    fn open_settings(&self);
 }
 
 pub(crate) trait OverlayBridge {
@@ -212,6 +218,10 @@ pub(crate) trait SeatSink {
     fn gesture_hold_begin(&mut self, event: &GestureHoldBeginEvent);
     fn gesture_hold_end(&mut self, event: &GestureHoldEndEvent);
     fn ime_mut(&mut self) -> &mut EngineRegistry;
+<<<<<<< HEAD
+=======
+    fn ime_chord_mut(&mut self) -> &mut ImeChordState;
+>>>>>>> refs/remotes/origin/main
     fn has_active_text_input(&self) -> bool;
     fn sync_ime_bypass(&mut self);
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;

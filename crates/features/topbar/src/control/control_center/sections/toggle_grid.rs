@@ -52,8 +52,8 @@ pub fn create_cc_grid(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) ->
     let wifi_tile = create_wifi_tile(on_popover_toggled.clone());
     let bt_btn = create_bt_tile();
 
-    left_box.append(&wifi_tile);
-    left_box.append(&bt_btn);
+    left_box.append(&ui_kit::components::wrap_with_spotlight(&wifi_tile, 16.0));
+    left_box.append(&ui_kit::components::wrap_with_spotlight(&bt_btn, 16.0));
 
     let right_grid = gtk4::Grid::new();
     right_grid.set_column_spacing(10);
@@ -70,8 +70,8 @@ pub fn create_cc_grid(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) ->
 
     let dnd_btn = create_dnd_tile();
     let vpn_btn = create_vpn_tile(on_popover_toggled.clone());
-    top_box.append(&dnd_btn);
-    top_box.append(&vpn_btn);
+    top_box.append(&ui_kit::components::wrap_with_spotlight(&dnd_btn, 16.0));
+    top_box.append(&ui_kit::components::wrap_with_spotlight(&vpn_btn, 16.0));
     right_grid.attach(&top_box, 0, 0, 2, 1);
 
     let bottom_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
@@ -83,8 +83,8 @@ pub fn create_cc_grid(on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>) ->
     let clean_btn = create_clean_tile(on_popover_toggled);
     let night_btn = create_night_tile();
 
-    bottom_box.append(&clean_btn);
-    bottom_box.append(&night_btn);
+    bottom_box.append(&ui_kit::components::wrap_with_spotlight(&clean_btn, 16.0));
+    bottom_box.append(&ui_kit::components::wrap_with_spotlight(&night_btn, 16.0));
     right_grid.attach(&bottom_box, 0, 1, 2, 1);
 
     main_layout.append(&left_box);

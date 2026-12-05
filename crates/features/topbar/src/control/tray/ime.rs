@@ -1,14 +1,22 @@
+<<<<<<< HEAD
 use gtk4::glib;
+=======
+>>>>>>> refs/remotes/origin/main
 use gtk4::prelude::*;
 use gtk4::PositionType;
 use services::protocol::Event;
 use std::cell::RefCell;
 use std::rc::Rc;
+<<<<<<< HEAD
 use std::time::Duration;
 use ui_kit::overlay::context_menu::ContextMenu;
 
 const POLL_INTERVAL_MS: u64 = 250;
 
+=======
+use ui_kit::overlay::context_menu::ContextMenu;
+
+>>>>>>> refs/remotes/origin/main
 const METHODS: [(&str, &str); 9] = [
     ("telex", "Telex"),
     ("vni", "VNI"),
@@ -103,6 +111,7 @@ fn build_ime_menu(
     let en_label = label.clone();
     let vi_state = local.clone();
     let vi_label = label.clone();
+<<<<<<< HEAD
     let method_state = local.clone();
     let method_label = label.clone();
     let charset_state = local.clone();
@@ -111,6 +120,9 @@ fn build_ime_menu(
     let current_charset = state.charset.clone();
 
     ContextMenu::new(button)
+=======
+    let mut menu = ContextMenu::new(button)
+>>>>>>> refs/remotes/origin/main
         .with_position(PositionType::Bottom)
         .item(english, "", move || {
             crate::bridge::ime_set_language("en");
@@ -119,6 +131,7 @@ fn build_ime_menu(
         .item(vietnamese_item, "", move || {
             crate::bridge::ime_set_language("vi");
             apply_local_state(&vi_state, &vi_label, "vi", None, None);
+<<<<<<< HEAD
         })
         .submenu("Kiểu gõ", None, move |menu| {
             let mut menu = menu;
@@ -156,6 +169,59 @@ fn build_ime_menu(
             }
             menu
         })
+=======
+        });
+
+    if vietnamese {
+        let method_state = local.clone();
+        let method_label = label.clone();
+        let charset_state = local.clone();
+        let charset_label = label.clone();
+        let current_method = state.method.clone();
+        let current_charset = state.charset.clone();
+
+        menu = menu
+            .separator()
+            .submenu("Kiểu gõ", None, move |menu| {
+                let mut menu = menu;
+                for (id, name) in METHODS {
+                    let item = if current_method == id {
+                        format!("✓ {name}")
+                    } else {
+                        name.to_string()
+                    };
+                    let selected_state = method_state.clone();
+                    let selected_label = method_label.clone();
+                    menu = menu.item(&item, "", move || {
+                        crate::bridge::ime_set_language("vi");
+                        crate::bridge::ime_set_method(id);
+                        apply_local_state(&selected_state, &selected_label, "vi", Some(id), None);
+                    });
+                }
+                menu
+            })
+            .submenu("Bảng mã", None, move |menu| {
+                let mut menu = menu;
+                for (id, name) in CHARSETS {
+                    let item = if current_charset == id {
+                        format!("✓ {name}")
+                    } else {
+                        name.to_string()
+                    };
+                    let selected_state = charset_state.clone();
+                    let selected_label = charset_label.clone();
+                    menu = menu.item(&item, "", move || {
+                        crate::bridge::ime_set_language("vi");
+                        crate::bridge::ime_set_charset(id);
+                        apply_local_state(&selected_state, &selected_label, "vi", None, Some(id));
+                    });
+                }
+                menu
+            });
+    }
+
+    menu
+>>>>>>> refs/remotes/origin/main
 }
 
 pub(crate) fn create_ime_widget() -> gtk4::Button {
@@ -195,6 +261,7 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
     });
     button.add_controller(gesture);
 
+<<<<<<< HEAD
     let poll_label = label.clone();
     let poll_state = state.clone();
     glib::timeout_add_local(Duration::from_millis(POLL_INTERVAL_MS), move || {
@@ -222,6 +289,28 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
             poll_label.set_text(label_text(&poll_state.borrow()));
         }
         glib::ControlFlow::Continue
+=======
+    let event_label = label.clone();
+    let event_state = state.clone();
+    crate::bridge::on_ime_event(move |event| {
+        if let Event::ImeStateChanged {
+            language,
+            method,
+            charset,
+        } = event
+        {
+            let mut current = event_state.borrow_mut();
+            if current.language != *language
+                || current.method != *method
+                || current.charset != *charset
+            {
+                current.language.clone_from(language);
+                current.method.clone_from(method);
+                current.charset.clone_from(charset);
+                event_label.set_text(label_text(&current));
+            }
+        }
+>>>>>>> refs/remotes/origin/main
     });
 
     button

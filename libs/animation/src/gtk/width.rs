@@ -1,4 +1,8 @@
+<<<<<<< HEAD:libs/animation-gtk/src/width.rs
 use animation::Easing;
+=======
+use crate::Easing;
+>>>>>>> refs/remotes/origin/main:libs/animation/src/gtk/width.rs
 
 use gtk4::prelude::*;
 
@@ -6,7 +10,11 @@ use std::cell::{Cell, RefCell};
 
 use std::rc::Rc;
 
+<<<<<<< HEAD:libs/animation-gtk/src/width.rs
 const WIDTH_GEN_KEY: &str = "BabyDraDE.animation-gtk.width-anim-gen";
+=======
+const WIDTH_GEN_KEY: &str = "BabyDraDE.animation.gtk.width-anim-gen";
+>>>>>>> refs/remotes/origin/main:libs/animation/src/gtk/width.rs
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Fade {

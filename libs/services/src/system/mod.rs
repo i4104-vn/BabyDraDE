@@ -1,5 +1,12 @@
+<<<<<<< HEAD
 pub mod clipboard;
 pub mod dbus_menu;
+=======
+pub mod certificates;
+pub mod clipboard;
+pub mod dbus_menu;
+pub mod env;
+>>>>>>> refs/remotes/origin/main
 pub mod filedialog;
 pub mod hardware;
 pub mod host;
@@ -10,6 +17,10 @@ pub mod shortcuts;
 pub mod temperature;
 pub mod volume;
 pub mod vpn;
+<<<<<<< HEAD
+=======
+pub mod wifi;
+>>>>>>> refs/remotes/origin/main
 pub mod window;
 
 pub use clipboard::{clear_history, history as clipboard_history, store_selection, ClipboardEntry};
@@ -28,7 +39,7 @@ pub use hardware::{
     BacklightInfo, BacklightReader, BatteryInfo, BatteryReader, BatteryStatus, ThermalInfo,
     ThermalReader, ThermalZone,
 };
-pub use host::{UptimeInfo, UptimeReader};
+pub use host::{HostInfo, HostInfoReader, UptimeInfo, UptimeReader};
 pub use monitor::{get_monitor_snapshot, MonitorSnapshot};
 pub use network::{
     format_speed, get_active_network_info, ActiveNetworkInfo, ActiveNetworkType, InterfaceStats,

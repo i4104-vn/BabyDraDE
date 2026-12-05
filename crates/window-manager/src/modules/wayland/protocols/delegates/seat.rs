@@ -9,6 +9,7 @@ use smithay::{
 };
 
 use crate::app::state::BabydraState;
+use crate::modules::input::models::ImeChordState;
 
 impl SeatHandler for BabydraState {
     type KeyboardFocus = WlSurface;
@@ -20,6 +21,9 @@ impl SeatHandler for BabydraState {
     }
 
     fn cursor_image(&mut self, _seat: &Seat<Self>, image: CursorImageStatus) {
+        if self.input.pointer_input_locked || self.input.forced_cursor.is_some() {
+            return;
+        }
         match image {
             CursorImageStatus::Hidden => self.input.cursor_visible = false,
             CursorImageStatus::Named(icon) => {
@@ -32,6 +36,10 @@ impl SeatHandler for BabydraState {
 
     fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&WlSurface>) {
         self.ime.reset_active();
+<<<<<<< HEAD
+=======
+        self.input.ime_chord = ImeChordState::default();
+>>>>>>> refs/remotes/origin/main
         let client =
             focused.and_then(|surface| self.wayland.display_handle.get_client(surface.id()).ok());
         set_data_device_focus(&self.wayland.display_handle, seat, client);

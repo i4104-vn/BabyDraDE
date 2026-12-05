@@ -1,20 +1,37 @@
 use std::{
     cell::RefCell,
     io,
+<<<<<<< HEAD
+=======
+    rc::Rc,
+>>>>>>> refs/remotes/origin/main
     sync::{
         atomic::{AtomicBool, Ordering},
         OnceLock,
     },
 };
 
+<<<<<<< HEAD
 use services::protocol::{Bus, Event, Incoming, Request, WindowAction, IME_TOPIC};
 
 pub const OWNER: &str = "org.babydrade.topbar";
 
+=======
+use services::protocol::{Bus, Event, Incoming, PointerState, Request, WindowAction, IME_TOPIC};
+
+pub const OWNER: &str = "org.babydrade.topbar";
+
+type ImeListener = Rc<dyn Fn(&Event)>;
+
+>>>>>>> refs/remotes/origin/main
 static IME_SUBSCRIBED: AtomicBool = AtomicBool::new(false);
 
 thread_local! {
     static IME_EVENTS: RefCell<Vec<Event>> = const { RefCell::new(Vec::new()) };
+<<<<<<< HEAD
+=======
+    static IME_LISTENERS: RefCell<Vec<ImeListener>> = const { RefCell::new(Vec::new()) };
+>>>>>>> refs/remotes/origin/main
 }
 
 fn bus() -> io::Result<&'static Bus> {
@@ -44,6 +61,26 @@ pub fn window_action(action: WindowAction) {
     }
 }
 
+<<<<<<< HEAD
+=======
+pub fn set_pointer_state(state: PointerState) {
+    set_pointer_state_at(state, None);
+}
+
+pub fn set_pointer_state_at(state: PointerState, position: Option<(f64, f64)>) {
+    match bus() {
+        Ok(bus) => {
+            if let Err(err) = bus.request("wm", &Request::PointerControl { state, position }) {
+                tracing::warn!("failed to send pointer control {state:?}: {err}");
+            }
+        }
+        Err(err) => {
+            tracing::warn!("failed to connect protocol bus for pointer control {state:?}: {err}");
+        }
+    }
+}
+
+>>>>>>> refs/remotes/origin/main
 pub fn poll_events() -> Vec<Event> {
     let Ok(bus) = bus() else {
         return Vec::new();
@@ -64,11 +101,27 @@ pub fn drain() {
     };
     for incoming in bus.drain() {
         if let Some(event) = decode_ime(incoming) {
+<<<<<<< HEAD
             IME_EVENTS.with(|slot| slot.borrow_mut().push(event));
+=======
+            IME_EVENTS.with(|slot| slot.borrow_mut().push(event.clone()));
+            let listeners = IME_LISTENERS.with(|slot| slot.borrow().clone());
+            for listener in listeners {
+                listener(&event);
+            }
+>>>>>>> refs/remotes/origin/main
         }
     }
 }
 
+<<<<<<< HEAD
+=======
+/// Registers a main-thread callback for every `ImeStateChanged` bus event.
+pub fn on_ime_event(callback: impl Fn(&Event) + 'static) {
+    IME_LISTENERS.with(|slot| slot.borrow_mut().push(Rc::new(callback)));
+}
+
+>>>>>>> refs/remotes/origin/main
 pub fn subscribe_ime() -> io::Result<()> {
     if IME_SUBSCRIBED.load(Ordering::Relaxed) {
         return Ok(());

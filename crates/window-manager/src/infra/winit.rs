@@ -54,6 +54,12 @@ pub(crate) fn init(
     output.set_preferred(mode);
 
     data.state.windows.space.map_output(&output, (0, 0));
+    if let Some(geo) = data.state.windows.space.output_geometry(&output) {
+        data.state.input.pointer_location = smithay::utils::Point::from((
+            geo.loc.x as f64 + geo.size.w as f64 / 2.0,
+            geo.loc.y as f64 + geo.size.h as f64 / 2.0,
+        ));
+    }
     let mut damage_tracker = OutputDamageTracker::from_output(&output);
     let mut switcher_overlay = SwitcherOverlay::default();
     backend.window().request_redraw();

@@ -11,7 +11,7 @@ name = "babydra-greeter"
 path = "src/main.rs"
 
 [dependencies]
-gtk4 = { version = "0.11" }
+gtk4 = { version = "0.11", features = ["v4_8"] }
 gtk4-layer-shell = "0.8"
 glib = "0.22"
 chrono = "0.4"
@@ -20,6 +20,7 @@ serde_json = "1.0"
 common = { path = "../../../libs/common" }
 services = { path = "../../../libs/services" }
 ui-kit = { path = "../../../libs/ui-kit" }
+threading.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 wayland-client = "0.31"

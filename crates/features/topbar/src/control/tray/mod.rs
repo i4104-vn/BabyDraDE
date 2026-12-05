@@ -159,7 +159,11 @@ impl TrayController {
                         }
                         button.set_visible(true);
                         button.set_width_request(0);
+<<<<<<< HEAD
                         animation_gtk::animate_width(
+=======
+                        animation::gtk::animate_width(
+>>>>>>> refs/remotes/origin/main
                             button.upcast_ref::<gtk4::Widget>(),
                             0,
                             natural,
@@ -189,7 +193,11 @@ impl TrayController {
                 let from = if requested > 0 { requested } else { natural };
                 let gen = generation_state.clone();
                 let finishing = button.clone();
+<<<<<<< HEAD
                 animation_gtk::animate_width(
+=======
+                animation::gtk::animate_width(
+>>>>>>> refs/remotes/origin/main
                     button.upcast_ref::<gtk4::Widget>(),
                     from,
                     0,

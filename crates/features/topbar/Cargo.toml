@@ -22,8 +22,8 @@ toml = "1.2"
 common = { path = "../../../libs/common" }
 services = { path = "../../../libs/services" }
 ui-kit = { path = "../../../libs/ui-kit" }
-animation = { path = "../../../libs/animation" }
-animation-gtk = { path = "../../../libs/animation-gtk" }
+animation = { path = "../../../libs/animation", features = ["gtk"] }
+threading.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 

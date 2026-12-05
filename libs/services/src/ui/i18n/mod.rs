@@ -1,4 +1,5 @@
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
+<<<<<<< HEAD
 
 use std::collections::HashMap;
 use std::sync::{mpsc, OnceLock, RwLock};
@@ -7,6 +8,17 @@ use self::locales::{load_en_map, load_vi_map};
 
 mod locales;
 
+=======
+
+use std::collections::HashMap;
+use std::sync::{mpsc, OnceLock, RwLock};
+use std::time::Duration;
+
+use self::locales::{load_en_map, load_vi_map};
+
+mod locales;
+
+>>>>>>> refs/remotes/origin/main
 pub fn get_locale_config_path() -> std::path::PathBuf {
     let babydra_file = crate::config::get_babydra_dir().join("locale.conf");
     if babydra_file.exists() {
@@ -119,33 +131,36 @@ pub fn watch_locale_changes() -> mpsc::Receiver<String> {
         let _ = std::fs::write(&path, "LANG=en_US.UTF-8\nLANGUAGE=en_US.UTF-8\nLOCALE=en\n");
     }
 
-    std::thread::Builder::new()
-        .name("babydra-locale-watcher".into())
-        .spawn(move || {
-            let (event_tx, event_rx) = mpsc::channel();
-            let Ok(mut watcher): Result<RecommendedWatcher, _> =
-                notify::recommended_watcher(move |_| {
-                    let _ = event_tx.send(());
-                })
-            else {
-                return;
-            };
-            if watcher.watch(&path, RecursiveMode::NonRecursive).is_err() {
-                return;
-            }
-            let mut last_locale = get_locale();
-            while event_rx.recv().is_ok() {
-                let new_locale = default_locale();
-                if new_locale != last_locale {
-                    last_locale = new_locale.clone();
-                    set_locale(&new_locale);
-                    if tx.send(new_locale).is_err() {
-                        break;
+    let _ = threading::spawn_registered("babydra-locale-watcher", move |stop| {
+        let (event_tx, event_rx) = mpsc::channel();
+        let Ok(mut watcher): Result<RecommendedWatcher, _> =
+            notify::recommended_watcher(move |_| {
+                let _ = event_tx.send(());
+            })
+        else {
+            return;
+        };
+        if watcher.watch(&path, RecursiveMode::NonRecursive).is_err() {
+            return;
+        }
+        let mut last_locale = get_locale();
+        while !stop.is_stopped() {
+            match event_rx.recv_timeout(Duration::from_millis(250)) {
+                Ok(()) => {
+                    let new_locale = default_locale();
+                    if new_locale != last_locale {
+                        last_locale = new_locale.clone();
+                        set_locale(&new_locale);
+                        if tx.send(new_locale).is_err() {
+                            break;
+                        }
                     }
                 }
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
-        })
-        .ok();
+        }
+    });
 
     rx
 }

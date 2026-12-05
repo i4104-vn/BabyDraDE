@@ -12,7 +12,11 @@ use super::tray::TrayController;
 
 const HOVER_GRACE: Duration = Duration::from_millis(150);
 
+<<<<<<< HEAD
 const POLL_INTERVAL: Duration = Duration::from_millis(500);
+=======
+const POLL_INTERVAL: Duration = Duration::from_millis(1000);
+>>>>>>> refs/remotes/origin/main
 
 const ISLAND_RESTORE_DELAY: Duration = Duration::from_millis(200);
 

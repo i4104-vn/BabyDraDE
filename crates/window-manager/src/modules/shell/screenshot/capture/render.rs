@@ -140,6 +140,7 @@ where
 
     let save_path = get_screenshot_path();
     let worker_path = save_path.clone();
+<<<<<<< HEAD
     let result = std::thread::Builder::new()
         .name("babydra-screenshot-save".to_string())
         .spawn(move || {
@@ -181,6 +182,51 @@ where
                         tracing::warn!("[screenshot] cannot build output surface: {}", e);
                         return;
                     }
+=======
+    let result = threading::spawn_named("babydra-screenshot-save", move || {
+        let save_path = worker_path;
+
+        let raw_path = if transform == Transform::Normal {
+            let path = raw_preview_path();
+            write_raw_preview(&path, &rgba).then_some(path)
+        } else {
+            None
+        };
+        if let Some(ref path) = raw_path {
+            spawn_editor(&save_path, Some((path, width, height)));
+        }
+
+        rgba_to_argb32(&mut rgba);
+        let raw_surface = match ImageSurface::create_for_data(
+            rgba,
+            Format::ARgb32,
+            width as i32,
+            height as i32,
+            (width * 4) as i32,
+        ) {
+            Ok(surface) => surface,
+            Err(e) => {
+                tracing::warn!("[screenshot] cannot build source surface: {}", e);
+                return;
+            }
+        };
+
+        let surface = if transform == Transform::Normal {
+            raw_surface
+        } else {
+            let logical = transform
+                .transform_size(Size::<i32, Physical>::from((width as i32, height as i32)));
+            let rotated = match ImageSurface::create(Format::ARgb32, logical.w, logical.h) {
+                Ok(surface) => surface,
+                Err(e) => {
+                    tracing::warn!("[screenshot] cannot build output surface: {}", e);
+                    return;
+                }
+            };
+            {
+                let Ok(cr) = Context::new(&rotated) else {
+                    return;
+>>>>>>> refs/remotes/origin/main
                 };
                 {
                     let Ok(cr) = Context::new(&rotated) else {
@@ -197,19 +243,36 @@ where
                         return;
                     }
                 }
+<<<<<<< HEAD
                 rotated
             };
-
-            tracing::debug!("[screenshot] saving to {}", save_path.display());
-            if !save_png(&surface, &save_path) {
-                return;
+=======
+                if let Err(err) = cr.paint() {
+                    tracing::warn!("[screenshot] cannot composite rotated frame: {err}");
+                    return;
+                }
             }
-            tracing::info!("[screenshot] saved {}", save_path.display());
+            rotated
+        };
+>>>>>>> refs/remotes/origin/main
 
+        tracing::debug!("[screenshot] saving to {}", save_path.display());
+        if !save_png(&surface, &save_path) {
+            return;
+        }
+        tracing::info!("[screenshot] saved {}", save_path.display());
+
+<<<<<<< HEAD
             if raw_path.is_none() {
                 spawn_editor(&save_path, None);
             }
         });
+=======
+        if raw_path.is_none() {
+            spawn_editor(&save_path, None);
+        }
+    });
+>>>>>>> refs/remotes/origin/main
 
     if let Err(e) = result {
         tracing::warn!("[screenshot] cannot spawn save thread: {}", e);

@@ -76,4 +76,8 @@ impl SystemActions for BabydraState {
     fn trigger_screenshot(&self) {
         crate::modules::shell::screenshot::trigger();
     }
+
+    fn open_settings(&self) {
+        crate::modules::shell::settings::spawn();
+    }
 }

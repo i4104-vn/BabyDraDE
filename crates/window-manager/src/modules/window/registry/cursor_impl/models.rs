@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, time::Instant};
 
 use smithay::{
     backend::renderer::element::memory::MemoryRenderBuffer,
@@ -45,9 +45,19 @@ pub(super) const PRELOADED_ICONS: &[CursorIcon] = &[
     CursorIcon::AllResize,
 ];
 
+<<<<<<< HEAD
 pub(super) struct LoadedCursor {
+=======
+pub(super) struct CursorFrameBuffer {
+>>>>>>> refs/remotes/origin/main
     pub(super) buffer: MemoryRenderBuffer,
     pub(super) hotspot: Point<i32, Physical>,
+    pub(super) delay_ms: u32,
+}
+
+pub(super) struct LoadedCursor {
+    pub(super) frames: Vec<CursorFrameBuffer>,
+    pub(super) total_delay_ms: u64,
 }
 
 pub(crate) struct Cursor {
@@ -58,6 +68,7 @@ pub(crate) struct Cursor {
     pub(super) cache: HashMap<CursorIcon, LoadedCursor>,
     pub(super) fallback: LoadedCursor,
     pub(super) current: CursorIcon,
+    pub(super) anim_started_at: Instant,
 }
 
 impl Default for Cursor {

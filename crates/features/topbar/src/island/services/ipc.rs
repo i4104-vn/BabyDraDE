@@ -89,41 +89,33 @@ pub fn init() {
         }
     });
 
-    if let Err(error) = std::thread::Builder::new()
-        .name("babydra-island-ipc".into())
-        .spawn(move || {
-            let context = glib::MainContext::new();
-            let main_loop = glib::MainLoop::new(Some(&context), false);
+    if let Err(error) = threading::spawn_named("babydra-island-ipc", move || {
+        let context = glib::MainContext::new();
+        let main_loop = glib::MainLoop::new(Some(&context), false);
 
-            let services = context
-                .with_thread_default(move || {
-                    let connection =
-                        gio::bus_get_sync(gio::BusType::Session, None::<&gio::Cancellable>)
-                            .map_err(|error| tracing::warn!("island D-Bus connect failed: {error}"))
-                            .ok()?;
-                    let node = gio::DBusNodeInfo::for_xml(INTROSPECTION_XML)
-                        .map_err(|error| tracing::warn!("island introspection XML failed: {error}"))
+        let services = context
+            .with_thread_default(move || {
+                let connection =
+                    gio::bus_get_sync(gio::BusType::Session, None::<&gio::Cancellable>)
+                        .map_err(|error| tracing::warn!("island D-Bus connect failed: {error}"))
                         .ok()?;
-                    let interface = node.lookup_interface("org.babydra.Island").or_else(|| {
-                        tracing::warn!("island D-Bus interface missing from introspection");
-                        None
-                    })?;
+                let node = gio::DBusNodeInfo::for_xml(INTROSPECTION_XML)
+                    .map_err(|error| tracing::warn!("island introspection XML failed: {error}"))
+                    .ok()?;
+                let interface = node.lookup_interface("org.babydra.Island").or_else(|| {
+                    tracing::warn!("island D-Bus interface missing from introspection");
+                    None
+                })?;
 
-                    let tx = sender;
-                    let registration = connection
-                        .register_object("/org/babydra/Island", &interface)
-                        .method_call(move |_, _, _, _, method, _, invocation| {
-                            let topic = match method {
-                                "ShowClipboard" | "ToggleClipboard" => {
-                                    Some(Command::Trigger(CLIPBOARD))
-                                }
-                                "ShowPower" | "TogglePower" => Some(Command::Trigger(POWER)),
-                                "ShowRecording" => Some(Command::Trigger(RECORDING)),
-                                _ => None,
-                            };
-                            if let Some(topic) = topic {
-                                let _ = tx.send(topic);
+                let tx = sender;
+                let registration = connection
+                    .register_object("/org/babydra/Island", &interface)
+                    .method_call(move |_, _, _, _, method, _, invocation| {
+                        let topic = match method {
+                            "ShowClipboard" | "ToggleClipboard" => {
+                                Some(Command::Trigger(CLIPBOARD))
                             }
+<<<<<<< HEAD
                             invocation.return_value(None);
                         })
                         .build()
@@ -131,19 +123,36 @@ pub fn init() {
                             tracing::warn!("island D-Bus registration failed: {error}");
                         })
                         .ok()?;
+=======
+                            "ShowPower" | "TogglePower" => Some(Command::Trigger(POWER)),
+                            "ShowRecording" => Some(Command::Trigger(RECORDING)),
+                            _ => None,
+                        };
+                        if let Some(topic) = topic {
+                            let _ = tx.send(topic);
+                        }
+                        invocation.return_value(None);
+                    })
+                    .build()
+                    .map_err(|error| {
+                        tracing::warn!("island D-Bus registration failed: {error}");
+                    })
+                    .ok()?;
+>>>>>>> refs/remotes/origin/main
 
-                    let owner = gio::bus_own_name_on_connection(
-                        &connection,
-                        "org.babydra.Island",
-                        gio::BusNameOwnerFlags::NONE,
-                        |_, _| {},
-                        |_, _| {},
-                    );
-                    Some((connection, registration, owner))
-                })
-                .ok()
-                .flatten();
+                let owner = gio::bus_own_name_on_connection(
+                    &connection,
+                    "org.babydra.Island",
+                    gio::BusNameOwnerFlags::NONE,
+                    |_, _| {},
+                    |_, _| {},
+                );
+                Some((connection, registration, owner))
+            })
+            .ok()
+            .flatten();
 
+<<<<<<< HEAD
             if services.is_none() {
                 INITIALIZED.store(false, Ordering::SeqCst);
                 if attempt < MAX_INIT_ATTEMPTS {
@@ -152,10 +161,19 @@ pub fn init() {
                     tracing::warn!("island D-Bus service unavailable; triggers stay disabled");
                 }
                 return;
+=======
+        if services.is_none() {
+            INITIALIZED.store(false, Ordering::SeqCst);
+            if attempt < MAX_INIT_ATTEMPTS {
+                let _ = retry_tx.send(Command::Retry);
+            } else {
+                tracing::warn!("island D-Bus service unavailable; triggers stay disabled");
+>>>>>>> refs/remotes/origin/main
             }
-            main_loop.run();
-        })
-    {
+            return;
+        }
+        main_loop.run();
+    }) {
         tracing::warn!("cannot start island IPC thread: {error}");
         INITIALIZED.store(false, Ordering::SeqCst);
         if attempt < MAX_INIT_ATTEMPTS {

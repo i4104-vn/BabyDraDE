@@ -671,6 +671,10 @@ popover>arrow {
 }
 
 
+<<<<<<< HEAD
+=======
+.panel-notch,
+>>>>>>> refs/remotes/origin/main
 .panel-notch.active-music,
 .island-badge {
     background-color: rgb(14, 14, 18);
@@ -706,6 +710,7 @@ popover>arrow {
     color: rgba(255, 255, 255, 0.80);
 }
 
+.panel-notch:not(.popover-open):hover,
 .panel-notch.active-music:not(.popover-open):hover {
     background-color: rgb(24, 24, 28);
 }
@@ -1759,15 +1764,34 @@ popover.video-speed-popover > contents {
     color: #ffffff;
 }
 
+<<<<<<< HEAD
 window.settings-window {
+=======
+window.settings-window,
+.settings-panel-surface {
+>>>>>>> refs/remotes/origin/main
     background-color: #121214;
     color: #F5F7FA;
     box-shadow: none;
     border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
 }
 
 window.settings-window>overlay>box {
     background-color: #121214;
+}
+
+.wifi-category-title {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.wifi-info-btn {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.wifi-info-btn:hover {
+    background: transparent;
+    color: #ffffff;
 }
 
 .settings-surface-tint {
@@ -2652,6 +2676,7 @@ dropdown>popover>contents listview>row:selected {
 
 switch {
     background-color: #3A3A3E;
+    background-image: none;
     border-radius: 9999px;
     border: none;
     box-shadow: none;
@@ -2663,10 +2688,13 @@ switch {
 
 switch:checked {
     background-color: #1D68BD;
+    background-image: none;
 }
 
-switch slider {
+switch slider,
+switch > slider {
     background-color: #FFFFFF;
+    background-image: none;
     border-radius: 9999px;
     min-width: 20px;
     min-height: 20px;
@@ -2674,8 +2702,10 @@ switch slider {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-switch:checked slider {
+switch:checked slider,
+switch:checked > slider {
     background-color: #FFFFFF;
+    background-image: none;
 }
 
 checkbutton check {
@@ -2863,6 +2893,14 @@ progressbar.battery-level-bar trough {
     font-weight: 600;
 }
 
+<<<<<<< HEAD
+=======
+scale.settings-scale {
+    min-height: 24px;
+    padding: 6px 0;
+}
+
+>>>>>>> refs/remotes/origin/main
 scale.settings-scale trough,
 scale.settings-scale>trough,
 scale.settings-scale contents>trough,
@@ -2870,6 +2908,7 @@ scale.control-slider trough,
 scale.control-slider>trough,
 scale.control-slider contents>trough {
     background-color: #3A3A3E;
+    background-image: none;
     min-height: 6px;
     border-radius: 9999px;
     border: none;
@@ -2882,22 +2921,27 @@ scale.control-slider trough highlight,
 scale.control-slider>trough>highlight,
 scale.control-slider contents>trough>highlight {
     background-color: #1D68BD;
+    background-image: none;
     min-height: 6px;
     border-radius: 9999px;
 }
 
 scale.settings-scale slider,
+scale.settings-scale trough>slider,
+scale.settings-scale contents>trough>slider,
 scale.settings-scale>slider,
 scale.settings-scale contents>slider,
 scale.control-slider slider,
 scale.control-slider>slider,
 scale.control-slider contents>slider {
     background-color: #FFFFFF;
+    background-image: none;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     -gtk-icon-shadow: none;
     border: none;
     min-width: 18px;
     min-height: 18px;
+    margin: -6px 0;
     border-radius: 9999px;
     transition: transform 150ms ease;
 }
@@ -3462,22 +3506,53 @@ button.context-menu-item.context-menu-row-hover label {
     margin: 6px 10px;
 }
 
+.logo-system-info {
+    min-width: 240px;
+    padding: 8px 14px 6px;
+}
+
+.logo-system-info-label {
+    color: rgba(232, 232, 234, 0.62);
+    font-size: 12px;
+}
+
+.logo-system-info-value {
+    color: #e8e8ea;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .context-menu-footer {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 4px 8px 6px;
 }
 
 button.context-menu-footer-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 6px;
+    box-shadow: none;
     color: #e8e8e8;
+    min-width: 28px;
+    min-height: 26px;
+    margin: 0;
+    padding: 3px;
 }
 
 button.context-menu-footer-btn:hover,
 button.context-menu-footer-btn:active {
     background-color: rgba(255, 255, 255, 0.08);
+    background-image: none;
     color: #ffffff;
+    box-shadow: none;
 }
 
 button.context-menu-footer-btn:focus {
+    background-color: transparent;
+    background-image: none;
     color: #e8e8e8;
+    box-shadow: none;
 }
 
 button.suggested-action {
@@ -3925,6 +4000,10 @@ scrollbar slider:hover:active {
 
 
 
+<<<<<<< HEAD
+=======
+.panel-notch,
+>>>>>>> refs/remotes/origin/main
 .panel-notch.active-music,
 .island-badge {
     border-radius: 9999px;
@@ -3935,6 +4014,7 @@ scrollbar slider:hover:active {
     box-shadow: none;
 }
 
+.panel-notch:not(.popover-open):hover,
 .panel-notch.active-music:not(.popover-open):hover {
     background-color: rgb(24, 24, 28);
 }
@@ -4164,6 +4244,7 @@ button.panel-clock-btn {
 }
 
 window.settings-window,
+.settings-panel-surface,
 window.explore-window,
 window.viewer-window,
 window.notepad-window,
@@ -4207,10 +4288,6 @@ window.recorder-window>box {
 .launcher-box,
 .control-center-box,
 .calendar-box,
-.media-popover-box,
-.clipboard-popover-box,
-.power-popover-box,
-.recording-popover-box,
 .panel-notification-card,
 .switcher-deck-container,
 .switcher-meta-bar {

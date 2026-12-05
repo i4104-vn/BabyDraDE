@@ -17,6 +17,7 @@ pub(crate) fn spawn() {
         return;
     }
 
+<<<<<<< HEAD
     if let Err(err) = std::thread::Builder::new()
         .name("babydra-lock-screen".to_string())
         .spawn(|| {
@@ -24,6 +25,12 @@ pub(crate) fn spawn() {
             LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
         })
     {
+=======
+    if let Err(err) = threading::spawn_named("babydra-lock-screen", || {
+        run();
+        LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
+    }) {
+>>>>>>> refs/remotes/origin/main
         tracing::warn!("cannot start lock-screen thread: {err}");
         LOCK_SCREEN_RUNNING.store(false, Ordering::Release);
     }

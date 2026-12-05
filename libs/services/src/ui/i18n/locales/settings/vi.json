@@ -14,6 +14,8 @@
   "settings.power_title": "Nguồn & Pin",
   "settings.power_desc": "Quản lý trạng thái pin, tùy chọn nguồn và Hiệu năng CPU",
   "settings.power_battery_status": "Trạng thái pin",
+  "settings.power_low_battery": "Pin yếu · hãy sạc sớm",
+  "settings.power_percent_of_total": "{}% trên 100%",
   "settings.power_battery_details": "CHI TIẾT",
   "settings.power_battery_health": "SỨC KHỎE PIN",
   "settings.power_battery_tech": "CÔNG NGHỆ",

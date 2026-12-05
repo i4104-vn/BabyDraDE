@@ -57,6 +57,14 @@ impl WindowAction {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Request {
+<<<<<<< HEAD
+=======
+    PointerControl {
+        state: PointerState,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        position: Option<(f64, f64)>,
+    },
+>>>>>>> refs/remotes/origin/main
     WindowAction {
         action: WindowAction,
     },
@@ -90,6 +98,21 @@ pub enum Request {
     Ping,
 }
 
+<<<<<<< HEAD
+=======
+/// Pointer modes that may only be requested by trusted shell components.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PointerState {
+    /// Hide the cursor and consume pointer input.
+    HiddenLocked,
+    /// Show the compositor's loading cursor and accept pointer input.
+    Loading,
+    /// Restore the normal cursor and accept pointer input.
+    Normal,
+}
+
+>>>>>>> refs/remotes/origin/main
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProtocolError {
@@ -183,5 +206,16 @@ mod tests {
         ] {
             assert_eq!(WindowAction::parse(action.as_str()), Some(action));
         }
+    }
+
+    #[test]
+    fn pointer_state_request_round_trips() {
+        let request = Request::PointerControl {
+            state: PointerState::HiddenLocked,
+            position: Some((960.0, 360.0)),
+        };
+        let encoded = serde_json::to_string(&request).expect("pointer request serializes");
+        let decoded: Request = serde_json::from_str(&encoded).expect("pointer request decodes");
+        assert_eq!(decoded, request);
     }
 }

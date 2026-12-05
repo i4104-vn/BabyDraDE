@@ -38,6 +38,8 @@ pub(crate) fn handle_keyboard<B: InputBackend, K: KeyboardKeyEvent<B>>(
                 switcher_active,
             };
 
+            filters::handle_ime_chord(&mut ctx);
+
             if filters::handle_launcher(&mut ctx, &handle) {
                 return FilterResult::Intercept(());
             }

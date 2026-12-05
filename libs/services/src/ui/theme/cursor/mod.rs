@@ -3,12 +3,21 @@ pub mod reader;
 pub mod xcursor;
 
 pub use cursor_icon::CursorIcon;
-pub use loader::{load_cursor_icon, load_cursor_image};
+pub use loader::{load_cursor_frames, load_cursor_icon, load_cursor_image};
 pub use reader::{
     find_cursor_theme_path, list_available_cursor_themes, read_active_cursor_theme,
     read_default_index_theme, CursorThemeInfo,
 };
 
+<<<<<<< HEAD
+=======
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CursorFrame {
+    pub image: CursorImage,
+    pub delay_ms: u32,
+}
+
+>>>>>>> refs/remotes/origin/main
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CursorImage {
     pub width: u32,

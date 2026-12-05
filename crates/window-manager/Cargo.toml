@@ -30,8 +30,7 @@ smithay = { version = "=0.7.0", default-features = false, features = [
 ] }
 smithay-drm-extras = { version = "0.1", default-features = false }
 services = { path = "../../libs/services" }
-animation = { path = "../../libs/animation" }
-animation-gtk = { path = "../../libs/animation-gtk" }
+animation = { path = "../../libs/animation", features = ["gtk"] }
 common = { path = "../../libs/common", features = ["serde"] }
 ime = { path = "../../libs/ime" }
 tracing.workspace = true
@@ -50,6 +49,7 @@ ui-kit = { path = "../../libs/ui-kit" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "1.2"
+threading.workspace = true
 
 [lints]
 workspace = true

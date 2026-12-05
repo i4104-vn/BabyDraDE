@@ -5,6 +5,14 @@ pub(crate) fn dispatch() -> bool {
         return true;
     }
 
+<<<<<<< HEAD
+=======
+    if args.len() >= 2 && args[1] == "--settings" {
+        crate::modules::shell::settings::open();
+        return true;
+    }
+
+>>>>>>> refs/remotes/origin/main
     if args.len() >= 3 && args[1] == "--screenshot-editor" {
         let raw = if args.len() >= 6 {
             match (args[4].parse::<i32>(), args[5].parse::<i32>()) {

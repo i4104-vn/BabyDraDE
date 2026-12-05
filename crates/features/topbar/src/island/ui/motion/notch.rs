@@ -62,16 +62,23 @@ impl NotchWidget {
         center_box.set_start_widget(Some(&icon_container));
         center_box.set_center_widget(Some(&title_label));
 
-        let value_label = initial_value.map(|value| {
-            let label = Label::new(Some(value));
-            label.add_css_class("notch-system-value");
-            label.set_valign(Align::Center);
-            label.set_halign(Align::End);
-            label.set_xalign(1.0);
-            label.set_margin_end(4);
-            center_box.set_end_widget(Some(&label));
-            label
-        });
+        let value_label = match initial_value {
+            Some(value) => {
+                let label = Label::new(Some(value));
+                label.add_css_class("notch-system-value");
+                label.set_valign(Align::Center);
+                label.set_halign(Align::End);
+                label.set_xalign(1.0);
+                label.set_margin_end(4);
+                center_box.set_end_widget(Some(&label));
+                Some(label)
+            }
+            None => {
+                let spacer = gtk4::Box::builder().width_request(18).build();
+                center_box.set_end_widget(Some(&spacer));
+                None
+            }
+        };
 
         container.append(&center_box);
 

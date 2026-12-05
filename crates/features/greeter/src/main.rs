@@ -1,4 +1,5 @@
 pub(crate) mod auth;
+pub(crate) mod config;
 pub(crate) mod handler;
 pub(crate) mod orientation;
 pub(crate) mod render;
@@ -24,4 +25,5 @@ fn main() {
         greeter.window.present();
     });
     let _exit_code = app.run_with_args::<&str>(&[]);
+    threading::shutdown_all();
 }

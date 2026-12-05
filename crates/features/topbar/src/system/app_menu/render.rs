@@ -24,7 +24,11 @@ pub(super) fn load_and_render_dbus_menu_internal(
     let s_clone = service_str.clone();
     let p_clone = path_str.clone();
 
+<<<<<<< HEAD
     std::thread::spawn(move || {
+=======
+    let _ = threading::spawn_named("babydra-app-menu-fetch", move || {
+>>>>>>> refs/remotes/origin/main
         let menu_items = fetch_app_menu(&s_clone, &p_clone);
         let _ = tx.send(menu_items);
     });

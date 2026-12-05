@@ -1,0 +1,154 @@
+/* Lucian UX/UI Prompt #023 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#023 */
+/* Ported into the GTK4 settings panel by the sound-effects section. */
+
+.settings-panel-surface .u023 {
+    min-width: 340px;
+    min-height: 420px;
+    padding: 22px 20px 18px 20px;
+    border-radius: 28px;
+    background-color: @ux-surface;
+    box-shadow: 0 0 0 1px @ux-line, 0 30px 60px -36px @ux-shadow-strong;
+}
+
+.settings-panel-surface .u023-top {
+    padding: 0 4px 10px 4px;
+}
+
+.settings-panel-surface .u023-title {
+    font-size: 20px;
+    font-weight: 760;
+    letter-spacing: -0.035em;
+    color: @ux-ink;
+}
+
+.settings-panel-surface .u023-badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background-color: @ux-accent-soft;
+    color: @ux-accent;
+    transition: background-color .3s ease, color .3s ease;
+}
+
+.settings-panel-surface .u023-item {
+    border-top: 1px solid @ux-line;
+}
+
+.settings-panel-surface .u023-head {
+    padding: 14px 4px;
+}
+
+.settings-panel-surface .u023-ic {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 12px;
+    color: #fff;
+    transition: opacity .5s ease;
+}
+
+.settings-panel-surface .u023-ic-event {
+    background-image: linear-gradient(140deg, #FF8A65, #FF5A6E);
+}
+
+.settings-panel-surface .u023-ic-feedback {
+    background-image: linear-gradient(140deg, #5B8CFF, #3D6BFF);
+}
+
+.settings-panel-surface .u023-item.is-off .u023-ic {
+    opacity: .45;
+}
+
+.settings-panel-surface .u023-t {
+    min-width: 0;
+}
+
+.settings-panel-surface .u023-t-title {
+    font-size: 15.5px;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    color: @ux-ink;
+}
+
+.settings-panel-surface .u023-t-desc {
+    font-size: 13px;
+    color: @ux-ink-3;
+}
+
+.settings-panel-surface .u023-sw {
+    min-width: 52px;
+    min-height: 32px;
+    border: 0;
+    padding: 0;
+    border-radius: 999px;
+    background-color: @ux-surface-3;
+    transition: background-color .4s ease;
+}
+
+.settings-panel-surface .u023-sw.is-checked {
+    background-color: @ux-mint;
+}
+
+.settings-panel-surface .u023-thumb {
+    min-width: 26px;
+    min-height: 26px;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 2px 6px -1px rgba(0, 0, 0, .3);
+    margin-left: 3px;
+    margin-right: 3px;
+    transition: transform .5s cubic-bezier(.34, 1.45, .64, 1), width .25s ease;
+}
+
+.settings-panel-surface .u023-sw.is-checked .u023-thumb {
+    transform: translateX(20px);
+}
+
+.settings-panel-surface .u023-sw.is-pressed .u023-thumb {
+    min-width: 32px;
+}
+
+.settings-panel-surface .u023-sw.is-checked.is-pressed .u023-thumb {
+    transform: translateX(14px);
+}
+
+.settings-panel-surface .u023-sw:focus {
+    outline: 2px solid @ux-accent;
+    outline-offset: 3px;
+}
+
+.settings-panel-surface .u023-all {
+    min-height: 48px;
+    border: 0;
+    border-radius: 15px;
+    background-color: @ux-surface-2;
+    color: @ux-ink-2;
+    font-size: 14.5px;
+    font-weight: 680;
+    transition: background-color .3s ease, color .3s ease,
+        transform .4s cubic-bezier(.34, 1.45, .64, 1);
+}
+
+.settings-panel-surface .u023-all:hover,
+.settings-panel-surface .u023-all.is-on {
+    color: @ux-danger;
+    background-color: rgba(217, 58, 85, 0.1);
+}
+
+.settings-panel-surface .u023-all:active {
+    transform: scale(.98);
+}
+
+.settings-panel-surface .u023-all:focus {
+    outline: 2px solid @ux-accent;
+    outline-offset: 2px;
+}
+
+.settings-panel-surface .u023.no-motion,
+.settings-panel-surface .u023.no-motion .u023-badge,
+.settings-panel-surface .u023.no-motion .u023-ic,
+.settings-panel-surface .u023.no-motion .u023-sw,
+.settings-panel-surface .u023.no-motion .u023-thumb,
+.settings-panel-surface .u023.no-motion .u023-all {
+    transition: none;
+}

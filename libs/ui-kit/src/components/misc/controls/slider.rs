@@ -224,3 +224,84 @@ impl PillSlider {
         self.scale.value()
     }
 }
+
+/// Reusable stepped settings slider styled with `.settings-scale` and percentage marks.
+#[derive(Clone)]
+pub struct SettingsSlider {
+    pub container: gtk4::Box,
+    pub scale: gtk4::Scale,
+    silent: Rc<Cell<bool>>,
+}
+
+impl SettingsSlider {
+    pub fn new_percent_range(
+        min: i32,
+        max: i32,
+        step: i32,
+        initial: i32,
+        on_change: impl Fn(i32) + 'static,
+    ) -> Self {
+        let step = step.max(1);
+        let container = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+        container.set_hexpand(true);
+
+        let scale = gtk4::Scale::with_range(
+            gtk4::Orientation::Horizontal,
+            f64::from(min),
+            f64::from(max),
+            f64::from(step),
+        );
+        scale.add_css_class("settings-scale");
+        scale.set_hexpand(true);
+        scale.set_draw_value(false);
+        scale.set_round_digits(0);
+        scale.set_value(f64::from(initial.clamp(min, max)));
+        scale.set_cursor_from_name(Some("pointer"));
+        scale.set_increments(f64::from(step), f64::from(step));
+
+        let mut mark = min;
+        while mark <= max {
+            scale.add_mark(
+                f64::from(mark),
+                gtk4::PositionType::Bottom,
+                Some(&format!("{mark}%")),
+            );
+            mark += step;
+        }
+
+        let silent = Rc::new(Cell::new(false));
+        let silent_c = Rc::clone(&silent);
+        scale.connect_value_changed(move |s| {
+            if silent_c.get() {
+                return;
+            }
+            let raw = s.value();
+            let snapped = ((raw - f64::from(min)) / f64::from(step)).round() as i32 * step + min;
+            let clamped = snapped.clamp(min, max);
+            if (raw - f64::from(clamped)).abs() > 0.01 {
+                silent_c.set(true);
+                s.set_value(f64::from(clamped));
+                silent_c.set(false);
+            }
+            on_change(clamped);
+        });
+
+        container.append(&scale);
+
+        Self {
+            container,
+            scale,
+            silent,
+        }
+    }
+
+    pub fn set_value_silent(&self, val: i32) {
+        self.silent.set(true);
+        self.scale.set_value(f64::from(val));
+        self.silent.set(false);
+    }
+
+    pub fn value(&self) -> i32 {
+        self.scale.value().round() as i32
+    }
+}

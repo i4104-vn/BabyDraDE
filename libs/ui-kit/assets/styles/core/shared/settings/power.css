@@ -1,0 +1,164 @@
+/* Lucian UX/UI Prompt #299 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#299 */
+/* Ported into the GTK4 settings panel by the power/battery section. */
+/* GTK4 adaptations: no absolute positioning / overflow / color-mix() / :focus-visible.
+   States are class-driven; the tooltip is fixed right-aligned instead of `left: X%`. */
+
+.settings-panel-surface .u299 {
+  background-color: @ux-surface;
+  color: @ux-ink;
+  border: 1px solid @ux-line;
+  border-radius: 30px;
+  box-shadow: 0 30px 60px -36px @ux-shadow-strong;
+}
+
+/* Warning strip: hidden above the card until the root gains .is-warn. */
+.settings-panel-surface .u299-wn {
+  background-color: rgba(245, 158, 11, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.40);
+  color: #92400E;
+  border-radius: 13px;
+  padding: 9px 12px;
+  font-size: 10.5px;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateY(-54px);
+  transition: transform .45s cubic-bezier(.3,1.3,.5,1), opacity .45s cubic-bezier(.3,1.3,.5,1);
+}
+.settings-panel-surface .u299.is-warn .u299-wn {
+  transform: none;
+  opacity: 1;
+}
+.settings-panel-surface .u299.is-max .u299-wn {
+  background-color: rgba(225, 29, 72, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(225, 29, 72, 0.40);
+}
+.settings-panel-surface .u299-badge {
+  background-color: #F59E0B;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 900;
+}
+.settings-panel-surface .u299.is-max .u299-badge { background-color: #E11D48; }
+.settings-panel-surface .u299-wt { color: #92400E; }
+
+/* Header and list step aside when the strip drops in. */
+.settings-panel-surface .u299-hd {
+  transition: transform .45s cubic-bezier(.3,1.3,.5,1);
+}
+.settings-panel-surface .u299.is-warn .u299-hd { transform: translateY(36px); }
+.settings-panel-surface .u299-hdt { min-width: 0; }
+.settings-panel-surface .u299-title {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.settings-panel-surface .u299-sub {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: @ux-ink-3;
+}
+
+/* Status pill. */
+.settings-panel-surface .u299-pill {
+  background-color: @ux-surface-2;
+  border: 1px solid @ux-line;
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: @ux-ink-2;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.settings-panel-surface .u299-pill-tx { color: @ux-ink-2; }
+.settings-panel-surface .u299-dot {
+  background-color: @ux-ink-3;
+  border-radius: 50%;
+  transition: transform .25s cubic-bezier(.3,1.5,.5,1), background .25s cubic-bezier(.3,1.5,.5,1);
+}
+.settings-panel-surface .u299-pill.is-charging .u299-dot {
+  background-color: @ux-mint;
+  transform: scale(1.15);
+}
+.settings-panel-surface .u299-pill.is-discharging .u299-dot { background-color: @ux-warn; }
+.settings-panel-surface .u299-pill.is-full .u299-dot { background-color: @ux-accent; }
+
+/* Meter rows. */
+.settings-panel-surface .u299-ls {
+  transition: transform .45s cubic-bezier(.3,1.3,.5,1);
+}
+.settings-panel-surface .u299.is-warn .u299-ls { transform: translateY(26px); }
+.settings-panel-surface .u299-rw { padding: 10px 0 12px; }
+.settings-panel-surface .u299-rw + .u299-rw { border-top: 1px solid @ux-line; }
+.settings-panel-surface .u299-tp { font-size: 11.5px; font-weight: 850; }
+.settings-panel-surface .u299-nm { color: @ux-ink; }
+.settings-panel-surface .u299-val {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: @ux-ink;
+}
+.settings-panel-surface .u299-sp-k {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: @ux-ink-3;
+}
+.settings-panel-surface .u299-sp-v {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: @ux-ink;
+}
+
+/* Track and fill: GTK maps .u299-fl's progress node to the element's fill span. */
+.settings-panel-surface .u299-tr {
+  min-height: 10px;
+  border-radius: 5px;
+  background-color: @ux-surface-3;
+}
+.settings-panel-surface .u299-fl > trough { background-color: transparent; }
+.settings-panel-surface .u299-fl > trough > progress {
+  min-height: 10px;
+  border-radius: 5px;
+  background-color: @ux-accent;
+  transition: width .6s cubic-bezier(.3,1,.4,1), background .4s;
+}
+.settings-panel-surface .u299-fl.is-hi > trough > progress { background-color: #F59E0B; }
+.settings-panel-surface .u299-fl.is-max > trough > progress { background-color: #E11D48; }
+.settings-panel-surface .u299-lm {
+  min-width: 2px;
+  min-height: 16px;
+  border-radius: 1px;
+  background-color: @ux-ink-2;
+}
+
+/* Tooltip: opacity-only transition; right-aligned because GTK cannot set left: X%. */
+.settings-panel-surface .u299-tt {
+  border-radius: 7px;
+  padding: 3px 7px;
+  background-color: @ux-ink;
+  color: @ux-surface;
+  font-size: 9.5px;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.settings-panel-surface .u299-rw:hover .u299-tt,
+.settings-panel-surface .u299-rw.g-hov .u299-tt { opacity: 1; }
+
+/* Direct-AC fallback. */
+.settings-panel-surface .u299-ac {
+  font-size: 11.5px;
+  font-weight: 850;
+  color: @ux-ink;
+}
+.settings-panel-surface .u299-ac-sub {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 750;
+  color: @ux-ink-3;
+}
+
+/* Reduced-motion mirror of the element's prefers-reduced-motion block. */
+.settings-panel-surface .u299.no-motion,
+.settings-panel-surface .u299.no-motion * {
+  transition: none;
+}
