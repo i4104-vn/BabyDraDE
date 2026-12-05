@@ -89,7 +89,7 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
             None
         };
 
-        let mut below_windows = oriented_size
+        let background_overlays = oriented_size
             .map(|size| {
                 state
                     .overlays
@@ -97,44 +97,44 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
                     .render(renderer, (size.w, size.h), scale)
             })
             .unwrap_or_default();
-        if let Some(size) = oriented_size {
-            below_windows.extend(
+        let mut foreground_overlays = oriented_size
+            .map(|size| {
                 state
                     .overlays
-                    .launcher
-                    .render(renderer, (size.w, size.h), scale),
-            );
-        }
-        let above_windows = oriented_size
-            .map(|size| {
-                let mut elements = state
-                    .overlays
                     .topbar
-                    .render(renderer, (size.w, size.h), scale);
-                elements.extend(switcher.render(
-                    renderer,
-                    state.overlays.alt_tab_switcher.as_ref(),
-                    (size.w, size.h),
-                    scale,
-                ));
-                elements.extend(state.overlays.edge_gesture.render(
-                    renderer,
-                    &state.input.touch_gesture,
-                    state.config.gesture_config().touch_swipe_threshold,
-                    (size.w, size.h),
-                    scale,
-                ));
-                elements
+                    .render(renderer, (size.w, size.h), scale)
             })
             .unwrap_or_default();
+        if let Some(size) = oriented_size {
+            foreground_overlays.extend(state.overlays.launcher.render(
+                renderer,
+                (size.w, size.h),
+                scale,
+            ));
+        }
+        if let Some(size) = oriented_size {
+            foreground_overlays.extend(switcher.render(
+                renderer,
+                state.overlays.alt_tab_switcher.as_ref(),
+                (size.w, size.h),
+                scale,
+            ));
+            foreground_overlays.extend(state.overlays.edge_gesture.render(
+                renderer,
+                &state.input.touch_gesture,
+                state.config.gesture_config().touch_swipe_threshold,
+                (size.w, size.h),
+                scale,
+            ));
+        }
 
         let render_elements: Vec<CustomRenderElements> = {
             let frame_ctx = ShellFrameContext {
                 output,
                 scale,
                 cursor: cursor_element,
-                below_windows,
-                above_windows,
+                background_overlays,
+                foreground_overlays,
                 space: &state.windows.space,
                 blur_engine: Some(&state.resources.render.blur_engine),
                 pointer: state.input.pointer_location,

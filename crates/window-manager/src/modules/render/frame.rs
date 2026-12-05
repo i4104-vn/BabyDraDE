@@ -12,8 +12,8 @@ pub(crate) fn compose_frame(
         output,
         scale,
         cursor,
-        below_windows,
-        above_windows,
+        background_overlays,
+        foreground_overlays,
         space,
         blur_engine,
         pointer,
@@ -33,8 +33,7 @@ pub(crate) fn compose_frame(
         blur_engine,
     ));
 
-    elements.extend(below_windows);
-    elements.extend(above_windows);
+    elements.extend(foreground_overlays);
 
     for window in space.elements().rev() {
         if let Some(location) = space.element_location(window) {
@@ -49,6 +48,8 @@ pub(crate) fn compose_frame(
             ));
         }
     }
+
+    elements.extend(background_overlays);
 
     elements.extend(render_layer_surfaces(
         renderer,

@@ -101,28 +101,28 @@ pub(crate) fn init(
                     };
 
                     let size = (oriented_size.w, oriented_size.h);
-                    let mut below_windows =
+                    let background_overlays =
                         state
                             .overlays
                             .desktop
                             .render(backend.renderer(), size, scale);
-                    below_windows.extend(state.overlays.launcher.render(
-                        backend.renderer(),
-                        size,
-                        scale,
-                    ));
-                    let mut above_windows =
+                    let mut foreground_overlays =
                         state
                             .overlays
                             .topbar
                             .render(backend.renderer(), size, scale);
-                    above_windows.extend(switcher_overlay.render(
+                    foreground_overlays.extend(state.overlays.launcher.render(
+                        backend.renderer(),
+                        size,
+                        scale,
+                    ));
+                    foreground_overlays.extend(switcher_overlay.render(
                         backend.renderer(),
                         state.overlays.alt_tab_switcher.as_ref(),
                         size,
                         scale,
                     ));
-                    above_windows.extend(state.overlays.edge_gesture.render(
+                    foreground_overlays.extend(state.overlays.edge_gesture.render(
                         backend.renderer(),
                         &state.input.touch_gesture,
                         state.config.gesture_config().touch_swipe_threshold,
@@ -135,8 +135,8 @@ pub(crate) fn init(
                             output: &output,
                             scale,
                             cursor: cursor_element,
-                            below_windows,
-                            above_windows,
+                            background_overlays,
+                            foreground_overlays,
                             space: &state.windows.space,
                             blur_engine: Some(&state.resources.render.blur_engine),
                             pointer: state.input.pointer_location,
