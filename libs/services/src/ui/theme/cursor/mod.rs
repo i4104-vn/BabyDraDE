@@ -9,15 +9,12 @@ pub use reader::{
     read_default_index_theme, CursorThemeInfo,
 };
 
-<<<<<<< HEAD
-=======
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CursorFrame {
     pub image: CursorImage,
     pub delay_ms: u32,
 }
 
->>>>>>> refs/remotes/origin/main
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CursorImage {
     pub width: u32,

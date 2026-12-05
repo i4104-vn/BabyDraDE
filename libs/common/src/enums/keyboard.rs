@@ -7,10 +7,7 @@ pub enum KeyboardAction {
     ReloadConfig,
     ToggleLauncher,
     Screenshot,
-<<<<<<< HEAD
-=======
     ToggleSettings,
->>>>>>> refs/remotes/origin/main
     ToggleMaximize,
     Minimize,
     ToggleFullscreen,

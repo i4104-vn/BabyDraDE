@@ -45,11 +45,7 @@ pub(super) const PRELOADED_ICONS: &[CursorIcon] = &[
     CursorIcon::AllResize,
 ];
 
-<<<<<<< HEAD
-pub(super) struct LoadedCursor {
-=======
 pub(super) struct CursorFrameBuffer {
->>>>>>> refs/remotes/origin/main
     pub(super) buffer: MemoryRenderBuffer,
     pub(super) hotspot: Point<i32, Physical>,
     pub(super) delay_ms: u32,

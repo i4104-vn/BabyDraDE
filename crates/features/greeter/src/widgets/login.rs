@@ -7,10 +7,7 @@ use crate::config::get_last_user;
 pub(crate) struct LoginWidget {
     pub(crate) container: gtk4::Box,
     pub(crate) login_panel: gtk4::Box,
-<<<<<<< HEAD
-=======
     pub(crate) avatar_holder: gtk4::Box,
->>>>>>> refs/remotes/origin/main
     pub(crate) user_dropdown: DropDown,
     pub(crate) users: Vec<String>,
     pub(crate) pass_entry: PasswordEntry,
@@ -71,8 +68,6 @@ pub(crate) fn build() -> LoginWidget {
     login_panel.set_halign(Align::Center);
     login_panel.set_valign(Align::Center);
 
-<<<<<<< HEAD
-=======
     let users = get_system_users();
     let str_refs: Vec<&str> = users.iter().map(String::as_str).collect();
 
@@ -83,7 +78,6 @@ pub(crate) fn build() -> LoginWidget {
         _ => users.first().cloned().unwrap_or(default_user),
     };
 
->>>>>>> refs/remotes/origin/main
     let avatar_ring = gtk4::Box::new(Orientation::Vertical, 0);
     avatar_ring.add_css_class("avatar-ring");
     avatar_ring.set_halign(Align::Center);
@@ -99,12 +93,6 @@ pub(crate) fn build() -> LoginWidget {
     username_label.add_css_class("login-username-label");
     username_label.set_halign(Align::Center);
 
-<<<<<<< HEAD
-    let users = get_system_users();
-    let str_refs: Vec<&str> = users.iter().map(String::as_str).collect();
-
-=======
->>>>>>> refs/remotes/origin/main
     let user_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
     user_capsule.add_css_class("input-capsule");
     let user_icon = Image::from_icon_name("avatar-default-symbolic");

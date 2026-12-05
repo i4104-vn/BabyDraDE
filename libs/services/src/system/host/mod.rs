@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 mod info;
->>>>>>> refs/remotes/origin/main
 pub mod uptime;
 
 pub use info::{HostInfo, HostInfoReader};

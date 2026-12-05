@@ -689,10 +689,7 @@ popover>arrow {
 }
 
 
-<<<<<<< HEAD
-=======
 .panel-notch,
->>>>>>> refs/remotes/origin/main
 .panel-notch.active-music {
     background-color: rgba(255, 255, 255, 0.98);
     border-top: 1px solid rgba(255, 255, 255, 1.0);
@@ -1778,12 +1775,8 @@ popover.video-speed-popover > contents {
     color: #000000;
 }
 
-<<<<<<< HEAD
-window.settings-window {
-=======
 window.settings-window,
 .settings-panel-surface {
->>>>>>> refs/remotes/origin/main
     background-color: #F2F2F7;
     color: #1C1C1E;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
@@ -2912,14 +2905,11 @@ progressbar.battery-level-bar trough {
     font-weight: 600;
 }
 
-<<<<<<< HEAD
-=======
 scale.settings-scale {
     min-height: 24px;
     padding: 6px 0;
 }
 
->>>>>>> refs/remotes/origin/main
 scale.settings-scale trough,
 scale.settings-scale>trough,
 scale.settings-scale contents>trough,
@@ -4218,10 +4208,7 @@ button.modern-dialog-danger-btn:disabled,
 }
 
 
-<<<<<<< HEAD
-=======
 .panel-notch,
->>>>>>> refs/remotes/origin/main
 .panel-notch.active-music,
 .island-badge {
     border-radius: 9999px;

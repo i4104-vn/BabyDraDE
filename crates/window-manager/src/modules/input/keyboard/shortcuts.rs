@@ -33,8 +33,6 @@ pub(crate) fn check_key_shortcut(modifiers: &ModifiersState, sym: u32) -> Option
         return Some(KeyboardAction::Screenshot);
     }
 
-<<<<<<< HEAD
-=======
     if modifiers.logo
         && !modifiers.shift
         && !modifiers.ctrl
@@ -44,7 +42,6 @@ pub(crate) fn check_key_shortcut(modifiers: &ModifiersState, sym: u32) -> Option
         return Some(KeyboardAction::ToggleSettings);
     }
 
->>>>>>> refs/remotes/origin/main
     if (modifiers.logo && !modifiers.shift && (sym == keysyms::KEY_q || sym == keysyms::KEY_Q))
         || (modifiers.alt && sym == keysyms::KEY_F4)
     {

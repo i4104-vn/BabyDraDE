@@ -5,11 +5,7 @@ use crate::protocol::{
     IME_TOPIC,
 };
 use ime::{Charset, EngineId, MethodId};
-<<<<<<< HEAD
-use smithay::{desktop::Window, utils::SERIAL_COUNTER};
-=======
 use smithay::{desktop::Window, input::pointer::CursorIcon, utils::SERIAL_COUNTER};
->>>>>>> refs/remotes/origin/main
 
 use crate::{
     app::state::BabydraState,
@@ -43,8 +39,6 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
     }
 }
 
-<<<<<<< HEAD
-=======
 fn apply_pointer_state(
     state: &mut BabydraState,
     pointer_state: crate::protocol::PointerState,
@@ -94,7 +88,6 @@ fn apply_pointer_state(
     }
 }
 
->>>>>>> refs/remotes/origin/main
 fn handle_window(id: MessageId, action: WindowAction, state: &mut BabydraState) -> Response {
     BabydraState::handle_window_action(state, action);
     Response::Ok { request_id: id }

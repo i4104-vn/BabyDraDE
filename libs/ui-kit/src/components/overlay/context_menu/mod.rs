@@ -15,11 +15,7 @@ pub use items::{
     create_menu_sep, create_menu_shortcut, create_menu_text, create_submenu_item,
     create_submenu_popover, resolve_icon,
 };
-<<<<<<< HEAD
-pub use models::{any_open, dismiss_all, set_visibility_hook, ContextMenu, ContextMenuBuilder};
-=======
 pub use models::{
     any_open, dismiss_all, set_before_open_hook, set_visibility_hook, ContextMenu,
     ContextMenuBuilder,
 };
->>>>>>> refs/remotes/origin/main

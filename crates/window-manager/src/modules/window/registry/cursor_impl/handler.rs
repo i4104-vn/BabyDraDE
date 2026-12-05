@@ -42,8 +42,6 @@ impl Cursor {
         }
     }
 
-<<<<<<< HEAD
-=======
     fn load_icon_entry(
         theme: &str,
         icon: CursorIcon,
@@ -106,7 +104,6 @@ impl Cursor {
         frames
     }
 
->>>>>>> refs/remotes/origin/main
     fn builtin_image() -> CursorImage {
         let mut rgba = Vec::with_capacity(CURSOR_PIXELS.len() * 4);
         for &pixel_type in CURSOR_PIXELS {

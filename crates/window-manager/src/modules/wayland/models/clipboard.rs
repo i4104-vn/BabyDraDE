@@ -78,24 +78,6 @@ impl ClipboardState {
                     }
                     Err(_) => break,
                 }
-<<<<<<< HEAD
-                if !data.is_empty() {
-                    services::system::clipboard::store_selection(
-                        &capture_mime,
-                        &capture_mimes,
-                        &data,
-                    );
-                    info!(
-                        "Cached clipboard selection ({:?}, {} bytes)",
-                        capture_mime,
-                        data.len()
-                    );
-                }
-                if let Some(sender) = sender {
-                    let _ = sender.send((!data.is_empty()).then_some(capture_mime));
-                }
-            });
-=======
             }
             if !data.is_empty() {
                 services::system::clipboard::store_selection(&capture_mime, &capture_mimes, &data);
@@ -109,7 +91,6 @@ impl ClipboardState {
                 let _ = sender.send((!data.is_empty()).then_some(capture_mime));
             }
         });
->>>>>>> refs/remotes/origin/main
 
         match spawned {
             Ok(_) => {

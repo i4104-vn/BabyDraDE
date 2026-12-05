@@ -1,14 +1,4 @@
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
-<<<<<<< HEAD
-
-use std::collections::HashMap;
-use std::sync::{mpsc, OnceLock, RwLock};
-
-use self::locales::{load_en_map, load_vi_map};
-
-mod locales;
-
-=======
 
 use std::collections::HashMap;
 use std::sync::{mpsc, OnceLock, RwLock};
@@ -18,7 +8,6 @@ use self::locales::{load_en_map, load_vi_map};
 
 mod locales;
 
->>>>>>> refs/remotes/origin/main
 pub fn get_locale_config_path() -> std::path::PathBuf {
     let babydra_file = crate::config::get_babydra_dir().join("locale.conf");
     if babydra_file.exists() {

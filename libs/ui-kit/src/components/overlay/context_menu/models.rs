@@ -43,8 +43,6 @@ pub fn dismiss_all() {
     }
 }
 
-<<<<<<< HEAD
-=======
 pub(super) fn dismiss_open_except(except: &Popover) {
     let popovers = OPEN_MENUS.with(|menus| {
         let mut menus = menus.borrow_mut();
@@ -60,7 +58,6 @@ pub(super) fn dismiss_open_except(except: &Popover) {
     }
 }
 
->>>>>>> refs/remotes/origin/main
 pub fn any_open() -> bool {
     OPEN_MENUS.with(|menus| menus.borrow().iter().any(|menu| menu.is_visible()))
 }

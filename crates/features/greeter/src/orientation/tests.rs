@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-use super::{auto::rotate_wl, config::user_home};
-=======
 use super::auto::rotate_wl;
->>>>>>> refs/remotes/origin/main
 use wayland_client::protocol::wl_output::Transform;
 
 #[test]

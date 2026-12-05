@@ -55,11 +55,7 @@ pub(super) fn configure(
         }
         slide_in(
             content_map.upcast_ref(),
-<<<<<<< HEAD
-            animation_gtk::SlideDirection::Down,
-=======
             animation::gtk::SlideDirection::Down,
->>>>>>> refs/remotes/origin/main
             15,
             ms,
         );

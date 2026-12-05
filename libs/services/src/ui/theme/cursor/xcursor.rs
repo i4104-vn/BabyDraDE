@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-use super::{premultiply, CursorImage};
-=======
 use super::{premultiply, CursorFrame, CursorImage};
->>>>>>> refs/remotes/origin/main
 
 const HEADER_MAGIC: &[u8; 4] = b"Xcur";
 const IMAGE_TYPE: u32 = 0xfffd_0002;
@@ -35,13 +31,9 @@ pub fn parse_xcursor_frames(data: &[u8], preferred_size: u32) -> Vec<CursorFrame
     if header_len < HEADER_LEN || header_len > data.len() {
         return Vec::new();
     }
-<<<<<<< HEAD
-    let version = read_u32(data, 8)?;
-=======
     let Some(version) = read_u32(data, 8) else {
         return Vec::new();
     };
->>>>>>> refs/remotes/origin/main
     if version >> 16 != 1 {
         return Vec::new();
     }

@@ -39,11 +39,8 @@ pub(crate) struct InputState {
     pub(crate) touch_gesture: TouchGestureBuffer,
     pub(crate) pointer_location: Point<f64, Logical>,
     pub(crate) cursor_visible: bool,
-<<<<<<< HEAD
-=======
     pub(crate) pointer_input_locked: bool,
     pub(crate) forced_cursor: Option<CursorIcon>,
->>>>>>> refs/remotes/origin/main
     pub(crate) touch_transform: Option<Transform>,
     pub(crate) ime_chord: ImeChordState,
 }

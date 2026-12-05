@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-use super::models::{notify_visibility, wire_row_hover};
-=======
 use super::models::{dismiss_open_except, notify_before_open, notify_visibility, wire_row_hover};
->>>>>>> refs/remotes/origin/main
 use super::*;
 use crate::components::overlay::{
     fit_popover_at_point, CrossAlign, FitPolicy, ScreenRect, ANCHOR_GAP, EDGE_MARGIN,

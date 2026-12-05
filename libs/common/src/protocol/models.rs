@@ -57,14 +57,11 @@ impl WindowAction {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Request {
-<<<<<<< HEAD
-=======
     PointerControl {
         state: PointerState,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         position: Option<(f64, f64)>,
     },
->>>>>>> refs/remotes/origin/main
     WindowAction {
         action: WindowAction,
     },
@@ -98,8 +95,6 @@ pub enum Request {
     Ping,
 }
 
-<<<<<<< HEAD
-=======
 /// Pointer modes that may only be requested by trusted shell components.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -112,7 +107,6 @@ pub enum PointerState {
     Normal,
 }
 
->>>>>>> refs/remotes/origin/main
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProtocolError {

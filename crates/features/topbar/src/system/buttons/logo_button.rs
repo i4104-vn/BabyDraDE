@@ -25,31 +25,6 @@ impl LogoButton {
         let icon = get_icon("logo", 16);
         button.set_child(Some(&icon));
 
-<<<<<<< HEAD
-        let menu = Rc::new(
-            ContextMenu::new(&button)
-                .item("Open Terminal", "utilities-terminal", || {
-                    let _ = std::process::Command::new("alacritty")
-                        .spawn()
-                        .or_else(|_| std::process::Command::new("foot").spawn());
-                })
-                .item("About BabyDraDE", "info", || {})
-                .item("System Settings", "settings", || {})
-                .separator()
-                .item("Restart", "refresh", || {
-                    if let Err(error) = PowerAction::Reboot.execute() {
-                        tracing::warn!("cannot restart: {error}");
-                    }
-                })
-                .item("Shut Down...", "power", || {
-                    if let Err(error) = PowerAction::Shutdown.execute() {
-                        tracing::warn!("cannot shut down: {error}");
-                    }
-                }),
-        );
-
-=======
->>>>>>> refs/remotes/origin/main
         let click = GestureClick::new();
         click.set_button(0);
 

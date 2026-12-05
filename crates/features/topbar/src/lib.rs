@@ -78,25 +78,13 @@ pub fn run() {
 
         let dynamic_island = DynamicIsland::new();
         center_box.set_center_widget(Some(dynamic_island.widget()));
-<<<<<<< HEAD
-        let island_widget = dynamic_island.widget().clone().upcast::<gtk4::Widget>();
-        let island_check = dynamic_island.clone();
-        let island_open: std::rc::Rc<dyn Fn() -> bool> =
-            std::rc::Rc::new(move || island_check.is_open());
-        let right_section = create_right_section(&window, island_widget, island_open);
-        center_box.set_end_widget(Some(&right_section));
-=======
 
         let right_stack = make_slot_stack(&build_right_skeleton());
         center_box.set_end_widget(Some(&right_stack));
->>>>>>> refs/remotes/origin/main
 
         window.set_child(Some(&center_box));
         window.present();
 
-<<<<<<< HEAD
-        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(1500), || {
-=======
         let island_widget = dynamic_island.widget().clone().upcast::<gtk4::Widget>();
         let island_check = dynamic_island.clone();
         let island_open: std::rc::Rc<dyn Fn() -> bool> =
@@ -113,7 +101,6 @@ pub fn run() {
         });
 
         gtk4::glib::timeout_add_local(std::time::Duration::from_millis(250), || {
->>>>>>> refs/remotes/origin/main
             bridge::drain();
             gtk4::glib::ControlFlow::Continue
         });

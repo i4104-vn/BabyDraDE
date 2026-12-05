@@ -38,8 +38,6 @@ fn build_wallpaper(user: Option<&str>) -> Picture {
     picture
 }
 
-<<<<<<< HEAD
-=======
 pub(crate) fn set_wallpaper_for_user(picture: &Picture, user: &str) {
     match crate::config::lock_wallpaper_for_user(user) {
         Some(path) => picture.set_filename(Some(path)),
@@ -47,7 +45,6 @@ pub(crate) fn set_wallpaper_for_user(picture: &Picture, user: &str) {
     }
 }
 
->>>>>>> refs/remotes/origin/main
 pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     ui_kit::init_theme();
 
@@ -76,16 +73,6 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
     window.fullscreen();
     load_css();
 
-<<<<<<< HEAD
-    let overlay = Overlay::new();
-    overlay.set_child(Some(&build_wallpaper()));
-
-    let tint = gtk4::Box::new(Orientation::Vertical, 0);
-    tint.add_css_class("greeter-tint");
-    overlay.add_overlay(&tint);
-
-=======
->>>>>>> refs/remotes/origin/main
     let top_bar_widget = top_bar::build();
     let splash_widget = splash::build();
     let login_widget = login::build();

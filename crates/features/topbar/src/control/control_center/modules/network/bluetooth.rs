@@ -48,11 +48,7 @@ pub fn create_bt_tile() -> gtk4::Button {
         }
     });
 
-<<<<<<< HEAD
-    std::thread::spawn(move || {
-=======
     let _ = threading::spawn_named("babydra-bluetooth-query", move || {
->>>>>>> refs/remotes/origin/main
         let on = is_bluetooth_enabled();
         initial_on.store(on, Ordering::SeqCst);
         let sub_text = if on {

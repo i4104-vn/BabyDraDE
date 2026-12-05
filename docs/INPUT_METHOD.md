@@ -4,15 +4,10 @@ BabyDraDE chạy engine gõ tiếng Việt **ngay trong compositor**. Không có
 IME bên ngoài, không có popup gợi ý. Âm tiết đang gõ được hiển thị bằng preedit
 và được commit ngay khi gặp **bất kỳ phím không tạo chữ** (dấu câu, ký tự đặc
 biệt, chữ số không dùng để gõ, dấu cách, phím điều khiển...), không chỉ dấu
-<<<<<<< HEAD
-cách; phím đó sau đó được forward nguyên vẹn cho client. Cách này tương thích
-cả terminal không hỗ trợ `delete_surrounding_text`.
-=======
 cách; phím đó sau đó được forward nguyên vẹn cho client. Hai ngoại lệ là modifier:
 nhấn `Shift` chỉ được forward, không commit; nhấn `Ctrl` thì commit âm tiết đang
 gõ rồi phím `Ctrl` vẫn được forward. Cách này tương thích cả terminal không hỗ
 trợ `delete_surrounding_text`.
->>>>>>> refs/remotes/origin/main
 
 ## 1. Kiến trúc
 
@@ -48,14 +43,10 @@ Bảng mã đầu ra do `Charset` (17 lựa chọn) định nghĩa, chuyển đ�
 
 1. `modules/input/keyboard/mod.rs` chạy filter: launcher → switcher → shortcut →
    IME. IME là filter cuối cùng, chỉ chạy sau khi các shortcut đã được xử lý.
-<<<<<<< HEAD
-2. `filters::handle_ime()` bỏ qua phím nếu có Ctrl/Alt/Super/AltGr, hoặc ô nhập
-=======
 2. Modifier luôn được forward để client nhận đúng trạng thái phím: `Shift` (cùng
    Caps Lock, Alt, Super, AltGr) không đưa vào engine nên không commit; `Ctrl`
    khi bấm xuống commit âm tiết đang gõ rồi mới forward. Phím có Ctrl/Alt/Super/
    AltGr khác không được compose. `filters::handle_ime()` cũng bỏ qua nếu ô nhập
->>>>>>> refs/remotes/origin/main
    đang focus không có `zwp_text_input_v3` active (launcher, terminal thuần...).
    Trước khi đưa phím vào engine, `sync_ime_bypass()` đối chiếu trạng thái
    bypass với loại nội dung của ô đang focus (xem "Ô mật khẩu" bên dưới).
@@ -64,11 +55,7 @@ Bảng mã đầu ra do `Charset` (17 lựa chọn) định nghĩa, chuyển đ�
 4. `EngineUpdate` gồm:
    - `delete_before`: số byte cần xóa trước con trỏ (dành cho engine cần thay thế).
    - `preedit`: âm tiết đang gõ, hiển thị ngay trong ứng dụng.
-<<<<<<< HEAD
-   - `commit`: âm tiết hoàn chỉnh, được gửi khi gặp bất kỳ phím không tạo chữ.
-=======
    - `commit`: âm tiết hoàn chỉnh, được gửi khi gặp bất kỳ phím không tạo chữ hoặc khi bấm `Ctrl`.
->>>>>>> refs/remotes/origin/main
    - `forward`: phím có được đi tiếp vào app hay không.
 5. `apply_ime_update()` gọi `delete_surrounding_text()`, `commit_string()` rồi
    `done(false)` trên `zwp_text_input_v3` đang active, và intercept phím nếu
@@ -77,13 +64,9 @@ Bảng mã đầu ra do `Charset` (17 lựa chọn) định nghĩa, chuyển đ�
 Ví dụ `ee` hiển thị ngay `ê` dưới dạng preedit. Phím tạo chữ chỉ cập nhật
 preedit và bị engine tiêu thụ; ngược lại, khi gõ dấu cách **hoặc bất kỳ phím
 không tạo chữ nào** (`.`, `,`, `!`, `?`, chữ số với Telex, Tab, mũi tên...),
-<<<<<<< HEAD
-preedit được commit rồi phím đó được ứng dụng nhận nguyên vẹn. Với VNI, `1` /
-=======
 preedit được commit rồi phím đó được ứng dụng nhận nguyên vẹn. Nhấn `Shift` thì
 preedit giữ nguyên (phím được forward để client xử lý chữ hoa); nhấn `Ctrl` thì
 preedit được commit ngay, còn nhả `Ctrl` chỉ forward. Với VNI, `1` /
->>>>>>> refs/remotes/origin/main
 `2` / `6` / `9` vẫn là phím tạo chữ nên không ngắt âm tiết. Backspace đi sửa preedit;
 khi preedit rỗng thì chỉ forward. Với các preset bật `auto_correct`, từ sai như
 `mymfyk`, `cashs`, `asdf` trả về nguyên raw thay vì bị bắt thành `mỳmyk`, `cáhs`,
@@ -111,12 +94,6 @@ mục 3.
 
 | Tổ hợp | Tác dụng |
 |---|---|
-<<<<<<< HEAD
-| Giữ `Ctrl + Shift`, bấm lại `Shift` hoặc `Control` | đổi `en` ↔ `vi` |
-
-Engine được reset khi đổi ngôn ngữ, đổi kiểu gõ, hoặc khi focus thay đổi. Kiểu
-gõ và bảng mã chọn qua tray của topbar (xem bên dưới).
-=======
 | Giữ `Ctrl + Shift`, rồi nhả `Shift` hoặc `Ctrl` | đổi `en` ↔ `vi` |
 
 Chỉ đổi ngôn ngữ khi người dùng **nhả** một trong hai phím; giữ nguyên cả hai
@@ -125,7 +102,6 @@ thì không đổi. Nếu đang giữ `Ctrl + Shift` mà bấm thêm phím khác
 đang chờ, để phím đi tới shortcut/client như bình thường. Engine được reset khi
 đổi ngôn ngữ, đổi kiểu gõ, hoặc khi focus thay đổi. Kiểu gõ và bảng mã chọn qua
 tray của topbar (xem bên dưới).
->>>>>>> refs/remotes/origin/main
 
 Ngoài phím tắt, icon IME nằm ngay trong tray của topbar do compositor vẽ, cạnh
 ô nhiệt độ. Icon hiển thị ngôn ngữ hiện tại (`EN` / `VI`) và có menu:
@@ -140,11 +116,8 @@ subscriber muộn vẫn nhận ngay), còn khi bấm menu thì gửi
 `Request::ImeSetLanguage`, `Request::ImeSetMethod` hoặc `Request::ImeSetCharset`.
 Nhờ vậy icon luôn đồng bộ với state của engine mà không cần service hay tiến
 trình riêng nào khác. Sự kiện `ImeStateChanged` cũng mang theo charset hiện tại.
-<<<<<<< HEAD
-=======
 Mỗi khi ngôn ngữ hoặc kiểu gõ đổi, dynamic island của topbar hiện tên tương ứng
 (tên ngôn ngữ khi đổi `EN`/`VI`, tên kiểu gõ khi đổi kiểu gõ).
->>>>>>> refs/remotes/origin/main
 
 ## 4. Bảng gõ
 

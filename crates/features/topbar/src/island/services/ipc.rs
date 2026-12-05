@@ -115,15 +115,6 @@ pub fn init() {
                             "ShowClipboard" | "ToggleClipboard" => {
                                 Some(Command::Trigger(CLIPBOARD))
                             }
-<<<<<<< HEAD
-                            invocation.return_value(None);
-                        })
-                        .build()
-                        .map_err(|error| {
-                            tracing::warn!("island D-Bus registration failed: {error}");
-                        })
-                        .ok()?;
-=======
                             "ShowPower" | "TogglePower" => Some(Command::Trigger(POWER)),
                             "ShowRecording" => Some(Command::Trigger(RECORDING)),
                             _ => None,
@@ -138,7 +129,6 @@ pub fn init() {
                         tracing::warn!("island D-Bus registration failed: {error}");
                     })
                     .ok()?;
->>>>>>> refs/remotes/origin/main
 
                 let owner = gio::bus_own_name_on_connection(
                     &connection,
@@ -152,23 +142,12 @@ pub fn init() {
             .ok()
             .flatten();
 
-<<<<<<< HEAD
-            if services.is_none() {
-                INITIALIZED.store(false, Ordering::SeqCst);
-                if attempt < MAX_INIT_ATTEMPTS {
-                    let _ = retry_tx.send(Command::Retry);
-                } else {
-                    tracing::warn!("island D-Bus service unavailable; triggers stay disabled");
-                }
-                return;
-=======
         if services.is_none() {
             INITIALIZED.store(false, Ordering::SeqCst);
             if attempt < MAX_INIT_ATTEMPTS {
                 let _ = retry_tx.send(Command::Retry);
             } else {
                 tracing::warn!("island D-Bus service unavailable; triggers stay disabled");
->>>>>>> refs/remotes/origin/main
             }
             return;
         }

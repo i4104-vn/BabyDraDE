@@ -13,8 +13,6 @@ pub(crate) struct KeyContext<'a, C> {
     pub(crate) switcher_active: bool,
 }
 
-<<<<<<< HEAD
-=======
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct ImeChordState {
     armed: bool,
@@ -79,7 +77,6 @@ impl ImeChordState {
     }
 }
 
->>>>>>> refs/remotes/origin/main
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) struct ButtonForwarding {
     consumed: bool,

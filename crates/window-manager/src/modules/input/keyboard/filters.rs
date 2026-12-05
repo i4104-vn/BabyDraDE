@@ -31,8 +31,6 @@ fn ime_key_sym(handle: &KeysymHandle<'_>) -> u32 {
     )
 }
 
-<<<<<<< HEAD
-=======
 fn is_modifier_key(sym: u32) -> bool {
     matches!(
         sym,
@@ -50,7 +48,6 @@ fn is_modifier_key(sym: u32) -> bool {
     )
 }
 
->>>>>>> refs/remotes/origin/main
 pub(crate) fn handle_launcher<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
@@ -229,8 +226,6 @@ pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> b
     false
 }
 
-<<<<<<< HEAD
-=======
 /// Tracks Ctrl+Shift before any other filter, so a third key is never swallowed
 /// while a pending language switch is being tracked.
 pub(crate) fn handle_ime_chord<C: InputContext>(ctx: &mut KeyContext<'_, C>) {
@@ -244,31 +239,10 @@ pub(crate) fn handle_ime_chord<C: InputContext>(ctx: &mut KeyContext<'_, C>) {
     }
 }
 
->>>>>>> refs/remotes/origin/main
 pub(crate) fn handle_ime<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
 ) -> bool {
-<<<<<<< HEAD
-    if ctx.key_state == KeyState::Pressed
-        && ctx.modifiers.ctrl
-        && ctx.modifiers.shift
-        && matches!(
-            ctx.sym,
-            keysyms::KEY_Shift_L
-                | keysyms::KEY_Shift_R
-                | keysyms::KEY_Control_L
-                | keysyms::KEY_Control_R
-        )
-    {
-        ctx.state.toggle_ime_language();
-        return true;
-    }
-
-    if ctx.key_state != KeyState::Pressed {
-        return false;
-    }
-=======
     if ctx.key_state != KeyState::Pressed {
         return false;
     }
@@ -289,7 +263,6 @@ pub(crate) fn handle_ime<C: InputContext>(
         return false;
     }
 
->>>>>>> refs/remotes/origin/main
     if ctx.modifiers.ctrl
         || ctx.modifiers.alt
         || ctx.modifiers.logo

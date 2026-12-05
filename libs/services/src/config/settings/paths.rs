@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-use std::path::PathBuf;
-=======
 use std::path::{Path, PathBuf};
->>>>>>> refs/remotes/origin/main
 
 pub fn get_home_dir() -> PathBuf {
     if let Ok(home) = std::env::var("HOME") {
@@ -13,13 +9,10 @@ pub fn get_home_dir() -> PathBuf {
     gio::glib::home_dir()
 }
 
-<<<<<<< HEAD
-=======
 pub fn get_babydra_dir_for_home(home: &Path) -> PathBuf {
     home.join(".babydra")
 }
 
->>>>>>> refs/remotes/origin/main
 pub fn get_babydra_dir() -> PathBuf {
     get_babydra_dir_for_home(&get_home_dir())
 }
@@ -52,13 +45,10 @@ pub fn get_desktop_config_path() -> PathBuf {
     get_config_dir().join("desktop.toml")
 }
 
-<<<<<<< HEAD
-=======
 pub fn get_lockscreen_config_path_for_home(home: &Path) -> PathBuf {
     get_config_dir_for_home(home).join("lockscreen.toml")
 }
 
->>>>>>> refs/remotes/origin/main
 pub fn get_lockscreen_config_path() -> PathBuf {
     get_lockscreen_config_path_for_home(&get_home_dir())
 }

@@ -58,11 +58,7 @@ pub(crate) fn build_panel_window(
     main_box.add_css_class(context.box_css_class);
     main_box.set_vexpand(true);
     main_box.set_hexpand(true);
-<<<<<<< HEAD
-    blur_host.append(&main_box);
-=======
     blur_host.append(&ui_kit::components::wrap_with_spotlight(&main_box, 20.0));
->>>>>>> refs/remotes/origin/main
     window.set_child(Some(&blur_host));
     (window, blur_host, main_box)
 }

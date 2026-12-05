@@ -58,15 +58,15 @@ pub(crate) fn export_toolkit_env() {
     std::env::set_var("XDG_SESSION_DESKTOP", process::DISPLAY_NAME);
     std::env::set_var("XDG_SESSION_TYPE", "wayland");
     export_local_bin();
-<<<<<<< HEAD
+
+    // The compositor owns IME through the Wayland text-input protocol; toolkits
+    // must not install their own IM modules on top of it.
     std::env::remove_var("GTK_IM_MODULE");
     std::env::remove_var("QT_IM_MODULE");
     std::env::remove_var("QT_IM_MODULES");
     std::env::remove_var("SDL_IM_MODULE");
     std::env::remove_var("INPUT_METHOD");
     std::env::remove_var("XMODIFIERS");
-=======
->>>>>>> refs/remotes/origin/main
 }
 
 fn export_local_bin() {

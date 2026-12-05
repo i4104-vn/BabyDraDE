@@ -36,10 +36,7 @@ impl SeatHandler for BabydraState {
 
     fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&WlSurface>) {
         self.ime.reset_active();
-<<<<<<< HEAD
-=======
         self.input.ime_chord = ImeChordState::default();
->>>>>>> refs/remotes/origin/main
         let client =
             focused.and_then(|surface| self.wayland.display_handle.get_client(surface.id()).ok());
         set_data_device_focus(&self.wayland.display_handle, seat, client);
