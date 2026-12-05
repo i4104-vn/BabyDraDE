@@ -18,7 +18,7 @@ impl TopbarOverlay {
 
         if self.popover != Popover::Closed {
             if button == BTN_RIGHT {
-                self.popover = Popover::Closed;
+                self.set_popover(Popover::Closed);
                 self.cache_key = None;
                 return true;
             }
@@ -26,7 +26,7 @@ impl TopbarOverlay {
                 self.cache_key = None;
                 return true;
             }
-            self.popover = Popover::Closed;
+            self.set_popover(Popover::Closed);
         }
 
         let x = position.x;
@@ -37,25 +37,25 @@ impl TopbarOverlay {
         }
 
         if button == BTN_RIGHT {
-            self.popover = Popover::QuickSettings;
+            self.set_popover(Popover::QuickSettings);
         } else if (BAR_MARGIN_X..=BAR_MARGIN_X + 132.0).contains(&x) {
-            self.popover = Popover::Power;
+            self.set_popover(Popover::Power);
         } else {
             let center_width = 190.0;
             let center_x = (self.logical_width - center_width) / 2.0;
             let right_x = drawing::right_pill_x(self.logical_width);
             if (center_x..=center_x + center_width).contains(&x) {
-                self.popover = Popover::Island;
+                self.set_popover(Popover::Island);
             } else if (right_x..=right_x + 278.0).contains(&x) {
                 let clock_start = right_x + 278.0 - 12.0 - 40.0;
                 if x >= clock_start {
-                    self.popover = Popover::Calendar;
+                    self.set_popover(Popover::Calendar);
                 } else if !self.tray_items.is_empty()
                     && x <= right_x + 12.0 + TRAY_BUTTON_WIDTH - 6.0
                 {
-                    self.popover = Popover::Tray;
+                    self.set_popover(Popover::Tray);
                 } else {
-                    self.popover = Popover::QuickSettings;
+                    self.set_popover(Popover::QuickSettings);
                 }
             } else {
                 return false;
@@ -94,7 +94,7 @@ impl TopbarOverlay {
                 2 => playerctl("next"),
                 3 => return true,
                 4 => {
-                    self.popover = Popover::Clipboard;
+                    self.set_popover(Popover::Clipboard);
                     return true;
                 }
                 5 => return true,
@@ -112,7 +112,7 @@ impl TopbarOverlay {
             }
         }
 
-        self.popover = Popover::Closed;
+        self.set_popover(Popover::Closed);
         true
     }
 
@@ -128,17 +128,17 @@ impl TopbarOverlay {
             7 => self.toggle_vpn(),
             8 => return true,
             9 => {
-                self.popover = Popover::Settings;
+                self.set_popover(Popover::Settings);
                 return true;
             }
             10 => {
-                self.popover = Popover::Tray;
+                self.set_popover(Popover::Tray);
                 return true;
             }
             _ => return false,
         }
         self.refresh();
-        self.popover = Popover::Closed;
+        self.set_popover(Popover::Closed);
         true
     }
 
@@ -152,13 +152,13 @@ impl TopbarOverlay {
             5 => crate::modules::shell::settings::spawn(),
             6 => crate::modules::shell::lock::spawn(),
             7 => {
-                self.popover = Popover::QuickSettings;
+                self.set_popover(Popover::QuickSettings);
                 return true;
             }
             _ => return false,
         }
         self.refresh();
-        self.popover = Popover::Closed;
+        self.set_popover(Popover::Closed);
         true
     }
 
@@ -176,7 +176,7 @@ impl TopbarOverlay {
                 BTN_LEFT,
             );
         }
-        self.popover = Popover::Closed;
+        self.set_popover(Popover::Closed);
         true
     }
 
@@ -187,16 +187,16 @@ impl TopbarOverlay {
             return false;
         }
         if self.clipboard_entries.is_empty() {
-            self.popover = Popover::Closed;
+            self.set_popover(Popover::Closed);
             return true;
         }
         if row >= self.clipboard_entries.len().min(8) {
             return false;
         }
         if let Some(entry) = self.clipboard_entries.get(row) {
-            crate::modules::shell::topbar::island::features::clipboard::service::copy_to_system_clipboard(entry);
+            super::clipboard::copy_to_system_clipboard(entry);
         }
-        self.popover = Popover::Closed;
+        self.set_popover(Popover::Closed);
         true
     }
 

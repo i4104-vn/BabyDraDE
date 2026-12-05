@@ -99,6 +99,7 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
             .unwrap_or_default();
         let mut foreground_overlays = oriented_size
             .map(|size| {
+                state.overlays.topbar.sync_ime(&state.ime);
                 state
                     .overlays
                     .topbar

@@ -8,7 +8,7 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
     width: f64,
     clock: &str,
     media: &str,
-    ime_notice: Option<&str>,
+    ime_notice: Option<(&str, f64)>,
     network: &str,
     tray_count: usize,
     wifi_enabled: bool,
@@ -18,6 +18,7 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
     vpn_active: bool,
     bluetooth_enabled: Option<bool>,
     brightness: Option<u8>,
+    island_scale: f64,
 ) -> Result<(), cairo::Error> {
     let y = BAR_MARGIN_Y;
     let height = BAR_HEIGHT;
@@ -30,7 +31,7 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
     let surface = (0.055, 0.06, 0.085, 0.94);
     let border = (1.0, 1.0, 1.0, 0.12);
 
-    for (x, pill_width) in [(left_x, left_w), (center_x, center_w), (right_x, right_w)] {
+    for (x, pill_width) in [(left_x, left_w), (right_x, right_w)] {
         paint_rounded(
             context,
             x,
@@ -42,6 +43,21 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
             Some(border),
         )?;
     }
+    context.save()?;
+    context.translate(center_x + center_w / 2.0, y + height / 2.0);
+    context.scale(island_scale, island_scale);
+    context.translate(-(center_x + center_w / 2.0), -(y + height / 2.0));
+    paint_rounded(
+        context,
+        center_x,
+        y,
+        center_w,
+        height,
+        PILL_RADIUS,
+        surface,
+        Some(border),
+    )?;
+    context.restore()?;
 
     paint_rounded(
         context,
@@ -64,8 +80,10 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
         (0.96, 0.96, 0.99, 1.0),
     )?;
 
-    let island_title =
-        ime_notice.unwrap_or_else(|| if media.is_empty() { "Welcome" } else { media });
+    let (island_title, island_alpha) = ime_notice.map_or_else(
+        || (if media.is_empty() { "Welcome" } else { media }, 1.0),
+        |(notice, alpha)| (notice, alpha),
+    );
     set_bold_font(context, 11.0);
     let title = super::fit_label(context, island_title, center_w - 30.0)?;
     let title_w = context.text_extents(&title)?.x_advance();
@@ -74,7 +92,7 @@ pub(in crate::modules::shell::topbar::native) fn draw_topbar(
         &title,
         center_x + (center_w - title_w) / 2.0,
         y + 16.0,
-        (0.98, 0.98, 1.0, 1.0),
+        (0.98, 0.98, 1.0, island_alpha),
     )?;
     set_bold_font(context, 9.0);
     let clock_w = context.text_extents(clock)?.x_advance();

@@ -106,11 +106,13 @@ pub(crate) fn init(
                             .overlays
                             .desktop
                             .render(backend.renderer(), size, scale);
-                    let mut foreground_overlays =
+                    let mut foreground_overlays = {
+                        state.overlays.topbar.sync_ime(&state.ime);
                         state
                             .overlays
                             .topbar
-                            .render(backend.renderer(), size, scale);
+                            .render(backend.renderer(), size, scale)
+                    };
                     foreground_overlays.extend(state.overlays.launcher.render(
                         backend.renderer(),
                         size,

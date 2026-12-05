@@ -18,7 +18,7 @@ use smithay::{
 
 use crate::modules::render::{buffer::render_pixels, CustomRenderElements};
 
-use super::{calendar, drawing};
+use super::{animation::TopbarAnimation, calendar, drawing};
 
 pub(super) const BAR_MARGIN_X: f64 = 8.0;
 pub(super) const BAR_MARGIN_Y: f64 = 8.0;
@@ -50,15 +50,15 @@ pub(crate) struct TopbarOverlay {
     pub(super) logical_width: f64,
     pub(super) cache_key: Option<String>,
     pub(super) popover: Popover,
+    pub(super) visual_popover: Popover,
     pub(super) last_refresh: Option<Instant>,
     pub(super) clock: String,
     pub(super) calendar_month: NaiveDate,
     pub(super) selected_date: NaiveDate,
     pub(super) clipboard_entries: Vec<services::system::clipboard::ClipboardEntry>,
-    pub(super) ime_state:
-        Option<crate::modules::shell::topbar::island::features::system::ime::service::ImeSnapshot>,
+    pub(super) ime_state: Option<super::ime::ImeSnapshot>,
     pub(super) ime_notice: Option<(String, Instant)>,
-    pub(super) ime_last_poll: Option<Instant>,
+    pub(super) animation: TopbarAnimation,
     pub(super) media: String,
     pub(super) network: String,
     pub(super) wifi_enabled: bool,
@@ -90,6 +90,7 @@ impl TopbarOverlay {
             logical_width: 1.0,
             cache_key: None,
             popover: Popover::Closed,
+            visual_popover: Popover::Closed,
             last_refresh: None,
             clock: String::new(),
             calendar_month,
@@ -97,7 +98,7 @@ impl TopbarOverlay {
             clipboard_entries: Vec::new(),
             ime_state: None,
             ime_notice: None,
-            ime_last_poll: None,
+            animation: TopbarAnimation::default(),
             media: String::new(),
             network: String::from("Offline"),
             wifi_enabled: false,
@@ -128,6 +129,11 @@ impl TopbarOverlay {
             self.refresh();
         }
         self.logical_width = screen_size.0 as f64 / scale.x.max(f64::EPSILON);
+        let now = Instant::now();
+        let frame = self.animation.sample(now);
+        if matches!(self.popover, Popover::Closed) && !self.animation.is_animating_at(now) {
+            self.visual_popover = Popover::Closed;
+        }
         let time = chrono::Local::now().format("%H:%M").to_string();
 
         let key = format!(
@@ -153,6 +159,12 @@ impl TopbarOverlay {
                     self.calendar_month,
                     self.selected_date,
                     self.popover as u8,
+                    self.visual_popover as u8,
+                    frame.popover_opacity.to_bits(),
+                    frame.popover_offset_y.to_bits(),
+                    frame.popover_scale.to_bits(),
+                    frame.notice_opacity.to_bits(),
+                    frame.island_scale.to_bits(),
                 ),
             ),
         );
@@ -171,7 +183,7 @@ impl TopbarOverlay {
 
         if self.cache_key.as_ref() != Some(&key) {
             let pixels = render_pixels(screen_size.0, screen_size.1, scale, (0, 0), |ctx| {
-                self.draw(ctx, screen_size, scale)
+                self.draw(ctx, screen_size, scale, frame)
             });
             if let (Some(pixels), Some(buffer)) = (pixels, self.buffer.as_mut()) {
                 let mut context = buffer.render();
@@ -207,11 +219,16 @@ impl TopbarOverlay {
         .collect()
     }
 
+    pub(crate) fn sync_ime(&mut self, registry: &ime::EngineRegistry) {
+        super::ime::sync(self, registry);
+    }
+
     fn draw(
         &self,
         context: &Context,
         screen: (i32, i32),
         scale: Scale<f64>,
+        frame: super::animation::AnimationFrame,
     ) -> Result<(), cairo::Error> {
         context.set_operator(cairo::Operator::Clear);
         context.paint()?;
@@ -223,7 +240,13 @@ impl TopbarOverlay {
             width,
             &self.clock,
             &self.media,
-            self.ime_notice.as_ref().map(|(notice, _)| notice.as_str()),
+            (frame.notice_opacity > 0.001)
+                .then(|| {
+                    self.ime_notice
+                        .as_ref()
+                        .map(|(notice, _)| (notice.as_str(), frame.notice_opacity))
+                })
+                .flatten(),
             &self.network,
             self.tray_items.len(),
             self.wifi_enabled,
@@ -233,44 +256,92 @@ impl TopbarOverlay {
             self.vpn_active,
             self.bluetooth_enabled,
             self.brightness,
+            frame.island_scale,
         )?;
 
-        match self.popover {
-            Popover::Closed => {}
-            Popover::QuickSettings => drawing::draw_quick_settings(
-                context,
-                width,
-                self.wifi_enabled,
-                self.volume,
-                self.muted,
-                self.network.as_str(),
-                self.vpn_active,
-                self.bluetooth_enabled,
-                self.brightness,
-                self.tray_items.len(),
-            )?,
-            Popover::Settings => drawing::draw_settings(
-                context,
-                width,
-                self.wifi_enabled,
-                self.vpn_active,
-                self.bluetooth_enabled,
-                self.brightness,
-            )?,
-            Popover::Tray => drawing::draw_tray(context, width, &self.tray_items)?,
-            Popover::Island => drawing::draw_island(
-                context,
-                width,
-                &self.clock,
-                &self.media,
-                self.clipboard_entries.len(),
-            )?,
-            Popover::Clipboard => drawing::draw_clipboard(context, width, &self.clipboard_entries)?,
-            Popover::Calendar => {
-                calendar::draw(context, width, self.calendar_month, self.selected_date)?
+        if !matches!(self.visual_popover, Popover::Closed) && frame.popover_opacity > 0.001 {
+            let anchor_x = match self.visual_popover {
+                Popover::Island => width / 2.0,
+                Popover::Power => 8.0,
+                _ => width - POPOVER_WIDTH / 2.0 - 12.0,
+            };
+            context.save()?;
+            context.translate(anchor_x, POPOVER_TOP);
+            context.translate(0.0, frame.popover_offset_y);
+            context.scale(frame.popover_scale, frame.popover_scale);
+            context.translate(-anchor_x, -POPOVER_TOP);
+            context.push_group();
+            match self.visual_popover {
+                Popover::QuickSettings => drawing::draw_quick_settings(
+                    context,
+                    width,
+                    self.wifi_enabled,
+                    self.volume,
+                    self.muted,
+                    self.network.as_str(),
+                    self.vpn_active,
+                    self.bluetooth_enabled,
+                    self.brightness,
+                    self.tray_items.len(),
+                )?,
+                Popover::Settings => drawing::draw_settings(
+                    context,
+                    width,
+                    self.wifi_enabled,
+                    self.vpn_active,
+                    self.bluetooth_enabled,
+                    self.brightness,
+                )?,
+                Popover::Tray => drawing::draw_tray(context, width, &self.tray_items)?,
+                Popover::Island => drawing::draw_island(
+                    context,
+                    width,
+                    &self.clock,
+                    &self.media,
+                    self.clipboard_entries.len(),
+                )?,
+                Popover::Clipboard => {
+                    drawing::draw_clipboard(context, width, &self.clipboard_entries)?
+                }
+                Popover::Calendar => {
+                    calendar::draw(context, width, self.calendar_month, self.selected_date)?
+                }
+                Popover::Power => drawing::draw_power(context)?,
+                Popover::Closed => {}
             }
-            Popover::Power => drawing::draw_power(context)?,
+            let group = context.pop_group()?;
+            context.set_source(&group)?;
+            context.paint_with_alpha(frame.popover_opacity)?;
+            context.restore()?;
         }
         Ok(())
+    }
+
+    pub(super) fn set_popover(&mut self, popover: Popover) {
+        if self.popover == popover {
+            return;
+        }
+        self.popover = popover;
+        let now = Instant::now();
+        if matches!(popover, Popover::Closed) {
+            self.animation.set_popover_open(false, now);
+        } else {
+            self.visual_popover = popover;
+            self.animation.set_popover_open(true, now);
+            if matches!(popover, Popover::Island) {
+                self.animation.pulse_island(now);
+            }
+        }
+        self.cache_key = None;
+    }
+
+    pub(super) fn notify_ime_change(&mut self) {
+        self.animation.show_notice(Instant::now());
+        self.cache_key = None;
+    }
+
+    pub(super) fn clear_ime_notice(&mut self) {
+        self.animation.hide_notice(Instant::now());
+        self.cache_key = None;
     }
 }

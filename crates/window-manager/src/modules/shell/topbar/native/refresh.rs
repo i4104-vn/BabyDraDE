@@ -33,7 +33,6 @@ impl TopbarOverlay {
             .map(|battery| battery.capacity);
         self.media = actions::read_media_title().unwrap_or_default();
         self.tray_items = services::tray::get_tray_items();
-        self.clipboard_entries =
-            crate::modules::shell::topbar::island::features::clipboard::service::get_entries();
+        self.clipboard_entries = super::clipboard::entries();
     }
 }
