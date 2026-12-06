@@ -3,6 +3,7 @@ use animation::gtk::{island_animate_size, island_zoom_in_cb, island_zoom_out_cb}
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::Instant;
 
 const EXPAND_MS: u64 = 220;
 const COLLAPSE_MS: u64 = 240;
@@ -31,7 +32,7 @@ pub(crate) fn apply_transition(
             }
         }
         let view = &engine.views[prev];
-        view.state.active.set(false);
+        view.state.end_display(Instant::now());
         view.container.set_visible(false);
         if let Ok(mut feature) = view.feature.try_borrow_mut() {
             feature.on_hide();
@@ -41,10 +42,12 @@ pub(crate) fn apply_transition(
 
     match desired {
         Some(w) => {
+            let now = Instant::now();
             let (class, size) = {
                 let view = &engine.views[w];
                 view.container.set_visible(true);
                 view.container.set_opacity(1.0);
+                view.state.begin_display(now);
                 if let Ok(mut feature) = view.feature.try_borrow_mut() {
                     feature.on_show();
                 }

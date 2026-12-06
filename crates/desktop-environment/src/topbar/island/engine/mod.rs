@@ -31,6 +31,8 @@ pub struct IslandEngine {
     pub(crate) hovered: Cell<bool>,
     pub(crate) animating: Cell<bool>,
     pub(crate) last_size: Cell<Option<(i32, i32)>>,
+    manual: Option<usize>,
+    manual_seq: u64,
 }
 
 impl IslandEngine {
@@ -49,6 +51,8 @@ impl IslandEngine {
             hovered: shell.hovered,
             animating: Cell::new(false),
             last_size: Cell::new(None),
+            manual: None,
+            manual_seq: 0,
         }
     }
 
@@ -109,7 +113,7 @@ impl IslandEngine {
     pub fn tick(&mut self, engine_rc: &Rc<RefCell<IslandEngine>>) {
         let now = Instant::now();
         let hovered = self.hovered.get();
-        let alive_count = arbitration::refresh_requests(&self.views, now, hovered);
+        arbitration::refresh_requests(&self.views, now, hovered);
 
         for (index, view) in self.views.iter().enumerate() {
             let ctx = IslandCtx::new(
@@ -127,11 +131,10 @@ impl IslandEngine {
             }
         }
 
-        let show_brackets = alive_count > 1;
-        if self.left_bracket.is_visible() != show_brackets {
-            self.left_bracket.set_visible(show_brackets);
-            self.right_bracket.set_visible(show_brackets);
-        }
+        let stack = arbitration::ordered_requests(&self.views);
+        self.sync_brackets(stack.len() > 1);
+        self.clear_stale_manual(&stack);
+        let winner = self.manual.or_else(|| stack.first().copied());
 
         if !self.animating.get() {
             if let Some(index) = self.displayed {
@@ -143,13 +146,79 @@ impl IslandEngine {
             }
         }
 
-        let winner = arbitration::select_winner(&self.views, now);
         if winner == self.displayed {
             return;
         }
         self.animating.set(false);
         self.last_size.set(None);
         super::ui::transition::apply_transition(self, winner, engine_rc);
+    }
+
+    pub(crate) fn cycle_stack(
+        &mut self,
+        direction: i32,
+        engine_rc: &Rc<RefCell<IslandEngine>>,
+    ) -> bool {
+        if direction == 0 || self.displayed.is_none() {
+            return false;
+        }
+
+        let stack = arbitration::ordered_requests(&self.views);
+        if stack.len() < 2 {
+            return false;
+        }
+
+        let current = self.manual.or(self.displayed);
+        let position = current
+            .and_then(|index| stack.iter().position(|&candidate| candidate == index))
+            .unwrap_or(0);
+        let len = stack.len() as i32;
+        let next = (position as i32 + direction).rem_euclid(len) as usize;
+        let target = stack[next];
+
+        self.manual = Some(target);
+        self.manual_seq = handle::current_seq();
+        self.sync_brackets(true);
+
+        if self.displayed == Some(target) {
+            return true;
+        }
+
+        self.animating.set(false);
+        self.last_size.set(None);
+        super::ui::transition::apply_transition(self, Some(target), engine_rc);
+        true
+    }
+
+    fn sync_brackets(&self, stacked: bool) {
+        if self.left_bracket.is_visible() != stacked {
+            self.left_bracket.set_visible(stacked);
+            self.right_bracket.set_visible(stacked);
+        }
+    }
+
+    fn clear_stale_manual(&mut self, stack: &[usize]) {
+        let Some(manual) = self.manual else {
+            return;
+        };
+        if !stack.contains(&manual) {
+            self.manual = None;
+            return;
+        }
+        let Some(auto) = stack.first().copied() else {
+            self.manual = None;
+            return;
+        };
+        if auto == manual {
+            return;
+        }
+
+        let auto_priority = self.views[auto].feature.borrow().priority();
+        let auto_seq = self.views[auto].state.request_seq.get();
+        let manual_priority = self.views[manual].feature.borrow().priority();
+        if auto_priority > manual_priority && auto_seq > self.manual_seq {
+            self.manual = None;
+        }
     }
 }
 

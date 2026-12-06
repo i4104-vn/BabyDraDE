@@ -7,6 +7,8 @@ use super::context::IslandCtx;
 pub trait IslandFeature {
     fn id(&self) -> &'static str;
 
+    /// Higher values are shown first. Views with equal priority are queued
+    /// oldest-first and each one is shown for its own timeout.
     fn priority(&self) -> u32 {
         50
     }

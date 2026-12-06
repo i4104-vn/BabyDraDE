@@ -1,61 +1,87 @@
 use super::ViewRecord;
+use std::cmp::Ordering;
 use std::time::Instant;
 
-pub(crate) fn refresh_requests(views: &[ViewRecord], now: Instant, hovered: bool) -> usize {
-    let mut alive_count = 0usize;
-    for view in views {
-        let alive = {
-            let feature = view.feature.borrow();
-            feature.is_alive()
-                || feature.is_popover_open()
-                || (hovered && feature.hover_keep() && view.state.requested.get())
-        };
-        view.state.purge(now);
-        if alive {
-            view.state.requested.set(true);
-            alive_count += 1;
-        } else if !view.state.has_timeout(now) && !view.state.override_active.get() {
-            view.state.deactivate();
-        }
-    }
-    alive_count
+type Candidate = (bool, u32, u64, usize);
+
+fn compare_candidates(a: &Candidate, b: &Candidate) -> Ordering {
+    b.0.cmp(&a.0)
+        .then_with(|| b.1.cmp(&a.1))
+        .then_with(|| a.2.cmp(&b.2))
+        .then_with(|| a.3.cmp(&b.3))
 }
 
-pub(crate) fn select_winner(views: &[ViewRecord], now: Instant) -> Option<usize> {
-    if let Some((index, _)) = views
+pub(crate) fn refresh_requests(views: &[ViewRecord], now: Instant, hovered: bool) {
+    for view in views {
+        let (alive, popover_open, hover_keep) = {
+            let feature = view.feature.borrow();
+            (
+                feature.is_alive(),
+                feature.is_popover_open(),
+                feature.hover_keep(),
+            )
+        };
+        let hover_kept = hovered && hover_keep && view.state.requested.get();
+        if alive || popover_open || hover_kept {
+            view.state.request();
+        } else {
+            view.state.expire_if_due(now);
+        }
+    }
+}
+
+/// Active views ordered for display: popovers first, then highest priority,
+/// then oldest request first for equal priorities.
+pub(crate) fn ordered_requests(views: &[ViewRecord]) -> Vec<usize> {
+    let mut candidates: Vec<Candidate> = views
         .iter()
         .enumerate()
-        .find(|(_, view)| view.feature.borrow().is_popover_open())
-    {
-        return Some(index);
+        .filter(|(_, view)| view.state.requested.get())
+        .map(|(index, view)| {
+            let feature = view.feature.borrow();
+            (
+                feature.is_popover_open(),
+                feature.priority(),
+                view.state.request_seq.get(),
+                index,
+            )
+        })
+        .collect();
+
+    candidates.sort_by(compare_candidates);
+    candidates
+        .into_iter()
+        .map(|(_, _, _, index)| index)
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn order(mut candidates: Vec<Candidate>) -> Vec<usize> {
+        candidates.sort_by(compare_candidates);
+        candidates
+            .into_iter()
+            .map(|(_, _, _, index)| index)
+            .collect()
     }
 
-    let mut best_override: Option<(u64, usize)> = None;
-    for (index, view) in views.iter().enumerate() {
-        if view.state.override_active.get() && view.state.purge(now) {
-            let sequence = view.state.request_seq.get();
-            if best_override.is_none_or(|(best, _)| sequence > best) {
-                best_override = Some((sequence, index));
-            }
-        }
-    }
-    if let Some((_, index)) = best_override {
-        return Some(index);
+    #[test]
+    fn higher_priority_comes_first() {
+        let ordered = order(vec![(false, 50, 0, 0), (false, 95, 5, 1)]);
+        assert_eq!(ordered, vec![1, 0]);
     }
 
-    let mut best: Option<(u32, u64, usize)> = None;
-    for (index, view) in views.iter().enumerate() {
-        if !view.state.purge(now) || !view.state.requested.get() {
-            continue;
-        }
-        let key = (
-            view.feature.borrow().priority(),
-            view.state.request_seq.get(),
-            index,
-        );
-        if best.is_none_or(|value| key > value) {
-            best = Some(key);
-        }
+    #[test]
+    fn equal_priority_is_oldest_first() {
+        let ordered = order(vec![(false, 95, 2, 2), (false, 95, 1, 1)]);
+        assert_eq!(ordered, vec![1, 2]);
     }
-    best.map(|(_, _, index)| index)
+
+    #[test]
+    fn popover_outranks_priority() {
+        let ordered = order(vec![(false, 100, 0, 0), (true, 50, 5, 1)]);
+        assert_eq!(ordered, vec![1, 0]);
+    }
 }

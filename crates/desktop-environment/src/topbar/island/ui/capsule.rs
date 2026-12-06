@@ -28,6 +28,27 @@ impl IslandCapsule {
         });
         capsule.add_controller(click);
 
+        let scroll_engine = engine.clone();
+        let scroll = gtk4::EventControllerScroll::new(
+            gtk4::EventControllerScrollFlags::VERTICAL | gtk4::EventControllerScrollFlags::DISCRETE,
+        );
+        scroll.connect_scroll(move |_, _, dy| {
+            if dy == 0.0 {
+                return gtk4::glib::Propagation::Proceed;
+            }
+            let direction = if dy > 0.0 { 1 } else { -1 };
+            let rc = scroll_engine.clone();
+            let handled = rc
+                .try_borrow_mut()
+                .is_ok_and(|mut engine| engine.cycle_stack(direction, &rc));
+            if handled {
+                gtk4::glib::Propagation::Stop
+            } else {
+                gtk4::glib::Propagation::Proceed
+            }
+        });
+        capsule.add_controller(scroll);
+
         {
             let mut engine = engine.borrow_mut();
             crate::topbar::island::registry::register_all(&mut engine, preload);
