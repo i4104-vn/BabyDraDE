@@ -10,6 +10,7 @@ use ui::{render_popover, ClipboardPopover};
 
 pub const PRIORITY: u32 = 95;
 const POPUP_DURATION: Duration = Duration::from_secs(15);
+const CLOSE_GRACE: Duration = Duration::from_secs(2);
 const ENABLED_CHECK_INTERVAL: Duration = Duration::from_secs(2);
 
 pub struct ClipboardFeature {
@@ -19,6 +20,7 @@ pub struct ClipboardFeature {
     last_revision: u64,
     enabled: bool,
     enabled_checked_at: Instant,
+    suppress_close_grace: Rc<Cell<bool>>,
 }
 
 impl ClipboardFeature {
@@ -30,6 +32,7 @@ impl ClipboardFeature {
             last_revision: revision,
             enabled,
             enabled_checked_at: Instant::now(),
+            suppress_close_grace: Rc::new(Cell::new(false)),
         }
     }
 
@@ -110,6 +113,19 @@ impl IslandFeature for ClipboardFeature {
             }
         });
 
+        let close_grace = self.suppress_close_grace.clone();
+        let ctx_for_closed = ctx.clone();
+        popover.popover.connect_closed(move |_| {
+            if close_grace.replace(false) {
+                return;
+            }
+            ctx_for_closed.show_for(CLOSE_GRACE);
+        });
+        let close_grace = self.suppress_close_grace.clone();
+        popover
+            .popover
+            .connect_show(move |_| close_grace.set(false));
+
         self.popover.replace(Some(popover));
         self.widgets.container.clone().upcast()
     }
@@ -136,7 +152,10 @@ impl IslandFeature for ClipboardFeature {
 
     fn on_hide(&mut self) {
         if let Some(popover) = self.popover.borrow().as_ref() {
-            popover.popdown();
+            if popover.is_visible() {
+                self.suppress_close_grace.set(true);
+                popover.popdown();
+            }
         }
     }
 }

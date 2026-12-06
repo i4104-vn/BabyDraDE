@@ -64,7 +64,6 @@ impl MediaFeature {
             pos_base: Cell::new(0.0),
             pos_at: Cell::new(Instant::now()),
             len_secs: Cell::new(0.0),
-            view_ready: Cell::new(false),
             art_tx,
             art_rx: Some(art_rx),
             current_art_url: Rc::new(RefCell::new(String::new())),

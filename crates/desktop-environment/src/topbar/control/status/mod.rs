@@ -13,7 +13,6 @@ pub(super) struct StatusSection {
 pub(super) fn create_status_icons(
     app: &gtk4::Application,
     cc_slot: WindowSlot,
-    cal_slot: WindowSlot,
     preload: &TopbarPreload,
 ) -> StatusSection {
     let (status_box, status_button, separator, vol_icon, net_container, vpn_icon, bat_widget) =
@@ -38,9 +37,7 @@ pub(super) fn create_status_icons(
         let new_win = create_cc_window(&app_c, cc_inner.clone(), vol_icon_c.clone());
         *cc_inner.borrow_mut() = Some(new_win);
     });
-    let clock_button = super::clock::create_clock_widget(app, cal_slot);
     status_box.append(&status_button);
     status_box.append(&separator);
-    status_box.append(&clock_button);
     StatusSection { widget: status_box }
 }

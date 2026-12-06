@@ -12,6 +12,7 @@ use island::DynamicIsland;
 use preload::TopbarPreload;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::Duration;
 use system::LeftPill;
 
 thread_local! {
@@ -37,6 +38,7 @@ impl TopbarHealth {
 struct StatusGate {
     window: ApplicationWindow,
     right_stack: gtk4::Stack,
+    clock: gtk4::Button,
     health: TopbarHealth,
     preload: Rc<RefCell<Option<Rc<TopbarPreload>>>>,
     island: Rc<RefCell<Option<DynamicIsland>>>,
@@ -65,9 +67,7 @@ impl StatusGate {
             Rc::new(move || island.borrow().as_ref().is_some_and(DynamicIsland::is_open))
         };
 
-        let right_section = create_status_section(&self.window, &preload);
-        self.right_stack.add_named(&right_section, Some("content"));
-        self.right_stack.set_visible_child_name("content");
+        let right_section = create_status_section(&self.window, &preload, &self.clock);
 
         let island = self
             .island
@@ -84,6 +84,10 @@ impl StatusGate {
                 &preload,
             );
         }
+
+        reveal_icons_left_to_right(right_section.upcast_ref());
+        self.right_stack.add_named(&right_section, Some("content"));
+        self.right_stack.set_visible_child_name("content");
     }
 }
 
@@ -131,7 +135,8 @@ pub(crate) fn attach(app: &Application) {
     let center_stack = make_slot_stack(&build_center_skeleton());
     center_box.set_center_widget(Some(&center_stack));
 
-    let right_stack = make_slot_stack(&build_right_skeleton());
+    let clock = control::clock::create_clock_widget(app, Rc::new(RefCell::new(None)));
+    let right_stack = make_slot_stack(&build_right_skeleton(&clock));
     center_box.set_end_widget(Some(&right_stack));
 
     window.set_child(Some(&center_box));
@@ -139,6 +144,7 @@ pub(crate) fn attach(app: &Application) {
     let gate = StatusGate {
         window: window.clone(),
         right_stack,
+        clock,
         health: TopbarHealth::default(),
         preload: Rc::new(RefCell::new(None)),
         island: Rc::new(RefCell::new(None)),
@@ -221,7 +227,7 @@ fn build_center_skeleton() -> gtk4::Box {
     cluster
 }
 
-fn build_right_skeleton() -> gtk4::Box {
+fn build_right_skeleton(clock: &gtk4::Button) -> gtk4::Box {
     let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
     cluster.set_valign(gtk4::Align::Center);
     cluster.set_halign(gtk4::Align::End);
@@ -241,10 +247,42 @@ fn build_right_skeleton() -> gtk4::Box {
     spinner.set_valign(gtk4::Align::Center);
     spinner.start();
     status.append(&spinner);
+    status.append(clock);
 
     cluster.append(&tray);
     cluster.append(&status);
     cluster
+}
+
+fn is_reveal_icon(widget: &gtk4::Widget) -> bool {
+    widget
+        .css_classes()
+        .iter()
+        .any(|class| matches!(class.as_str(), "status-icon" | "panel-tray-item-btn"))
+}
+
+fn collect_reveal_icons(widget: &gtk4::Widget, icons: &mut Vec<gtk4::Widget>) {
+    if is_reveal_icon(widget) {
+        if widget.is_visible() {
+            icons.push(widget.clone());
+        }
+        return;
+    }
+    let mut child = widget.first_child();
+    while let Some(current) = child {
+        collect_reveal_icons(&current, icons);
+        child = current.next_sibling();
+    }
+}
+
+fn reveal_icons_left_to_right(container: &gtk4::Widget) {
+    let mut icons = Vec::new();
+    collect_reveal_icons(container, &mut icons);
+    for (index, icon) in icons.into_iter().enumerate() {
+        icon.set_opacity(0.0);
+        let delay = Duration::from_millis(90 + index as u64 * 28);
+        gtk4::glib::timeout_add_local_once(delay, move || icon.set_opacity(1.0));
+    }
 }
 
 fn make_slot_stack(skeleton: &impl IsA<gtk4::Widget>) -> gtk4::Stack {

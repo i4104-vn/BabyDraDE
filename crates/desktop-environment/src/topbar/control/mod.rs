@@ -58,6 +58,7 @@ pub(crate) fn build_panel_window(
 pub(crate) fn create_status_section(
     window: &gtk4::ApplicationWindow,
     preload: &TopbarPreload,
+    clock: &gtk4::Button,
 ) -> gtk4::Box {
     let container = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
@@ -69,8 +70,10 @@ pub(crate) fn create_status_section(
         .application()
         .expect("Window must have an application");
     let cc_slot = Rc::new(RefCell::new(None));
-    let cal_slot = Rc::new(RefCell::new(None));
-    let status = status::create_status_icons(&app, cc_slot, cal_slot, preload);
+    let status = status::create_status_icons(&app, cc_slot, preload);
+    let clock = clock.clone();
+    clock.unparent();
+    status.widget.append(&clock);
     container.append(&status.widget);
     container
 }

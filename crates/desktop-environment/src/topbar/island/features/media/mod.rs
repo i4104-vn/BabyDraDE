@@ -27,7 +27,6 @@ pub struct MediaFeature {
     pos_base: Cell<f64>,
     pos_at: Cell<Instant>,
     len_secs: Cell<f64>,
-    view_ready: Cell<bool>,
     art_tx: tokio::sync::mpsc::UnboundedSender<(String, Vec<u8>)>,
     art_rx: Option<tokio::sync::mpsc::UnboundedReceiver<(String, Vec<u8>)>>,
     current_art_url: Rc<RefCell<String>>,
@@ -54,23 +53,25 @@ impl MediaFeature {
             self.len_secs.set(self.cached.len_secs);
         }
 
-        let popover_open = self
-            .popover
-            .borrow()
-            .as_ref()
-            .is_some_and(|popover| popover.is_visible());
+        if !self.player_active {
+            if let Some(popover) = self.popover.borrow().as_ref() {
+                if popover.is_visible() {
+                    popover.popdown();
+                }
+            }
+        }
+
         let playing = self.player_active && self.cached.playing;
         self.playing_state.set(playing);
 
-        if self.player_active || popover_open || ctx.is_current() {
+        if self.player_active {
             ctx.show();
         } else {
             ctx.hide();
         }
 
-        if raw_changed || !self.view_ready.get() {
+        if raw_changed {
             self.update_view();
-            self.view_ready.set(true);
         }
         if playing && self.cached.art_url.is_empty() {
             self.art_loaded.set(false);
@@ -127,6 +128,12 @@ impl IslandFeature for MediaFeature {
     fn on_click(&mut self) {
         if let Some(popover) = self.popover.borrow().as_ref() {
             popover.toggle();
+        }
+    }
+
+    fn on_hide(&mut self) {
+        if let Some(popover) = self.popover.borrow().as_ref() {
+            popover.popdown();
         }
     }
 }
