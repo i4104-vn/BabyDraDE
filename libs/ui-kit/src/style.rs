@@ -10,7 +10,6 @@ pub use crate::theme::{
     build_css, get_active_css, init_theme, is_dark_mode, load_ui_kit_styles, reload_theme,
     set_dark_mode, DARK_CSS, LIGHT_CSS, SHARED_CSS,
 };
-
 use gtk4::gdk::Display;
 use gtk4::{CssProvider, STYLE_PROVIDER_PRIORITY_USER};
 

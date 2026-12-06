@@ -1,11 +1,8 @@
-use std::ops::Deref;
-
-use gtk4::prelude::*;
-use ui_kit::icons::get_icon;
-
-use crate::topbar::island::ui::IslandPopover;
-
 use super::super::service::playerctl;
+use crate::topbar::island::ui::IslandPopover;
+use gtk4::prelude::*;
+use std::ops::Deref;
+use ui_kit::icons::get_icon;
 
 #[derive(Clone)]
 pub struct MediaPopover {

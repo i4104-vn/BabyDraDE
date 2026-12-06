@@ -1,6 +1,5 @@
-use std::cell::Cell;
-
 use gtk4::prelude::*;
+use std::cell::Cell;
 
 pub(crate) struct Shell {
     pub(crate) root: gtk4::Box,

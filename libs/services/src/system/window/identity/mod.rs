@@ -2,7 +2,6 @@ use cache::resolve_window_identity;
 use catalogue::{clean_app_id, installed_apps};
 use process::process_executable_hints;
 use resolve::find_by_id;
-
 pub(crate) mod cache;
 pub(crate) mod catalogue;
 pub(crate) mod process;

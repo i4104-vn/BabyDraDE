@@ -1,3 +1,4 @@
+use crate::shared::types::titlebar::{self, FrameInput};
 use common::Action;
 use smithay::{
     desktop::Window,
@@ -5,8 +6,6 @@ use smithay::{
     reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State,
     utils::{Logical, Point},
 };
-
-use crate::shared::types::titlebar::{self, FrameInput};
 
 pub(crate) fn frame_input(window: &Window, location: Point<i32, Logical>) -> Option<FrameInput> {
     let state = window.toplevel()?.current_state();

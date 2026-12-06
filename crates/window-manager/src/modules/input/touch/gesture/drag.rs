@@ -1,6 +1,5 @@
-use smithay::utils::Point;
-
 use crate::modules::input::InputContext;
+use smithay::utils::Point;
 
 pub(crate) fn handle_touch_drag<C: InputContext>(
     state: &mut C,

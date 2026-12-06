@@ -1,9 +1,7 @@
+use super::launch::{fallback_open_file, launch, launch_uri};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
-
 use url::Url;
-
-use super::launch::{fallback_open_file, launch, launch_uri};
 
 pub(super) const TEXT_EXTENSIONS: &[&str] = &[
     "txt", "md", "markdown", "rs", "c", "h", "cpp", "hpp", "cxx", "py", "js", "ts", "jsx", "tsx",

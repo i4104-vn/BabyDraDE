@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
-
 mod pairs;
 
 fn aliases() -> &'static HashMap<String, String> {

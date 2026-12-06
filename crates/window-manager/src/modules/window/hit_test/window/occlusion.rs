@@ -1,9 +1,8 @@
+use crate::app::state::BabydraState;
 use smithay::{
     desktop::{Window, WindowSurfaceType},
     utils::{Logical, Point},
 };
-
-use crate::app::state::BabydraState;
 
 impl BabydraState {
     pub(super) fn is_occluded(&self, window: &Window, point: Point<f64, Logical>) -> bool {

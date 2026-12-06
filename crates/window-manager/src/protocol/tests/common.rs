@@ -1,6 +1,5 @@
-use common::protocol::{BusError, Control, Envelope, Kind, MessageId, PeerId, Target};
-
 use crate::protocol::Router;
+use common::protocol::{BusError, Control, Envelope, Kind, MessageId, PeerId, Target};
 
 pub(super) fn connect(router: &mut Router, name: &str) -> PeerId {
     let id = router.add_connection();

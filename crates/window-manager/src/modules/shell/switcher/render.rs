@@ -1,11 +1,9 @@
+use super::draw::{draw_app_badge, Rect};
+use crate::modules::shell::switcher::AltTabSwitcher;
 use cairo::{Context, Operator};
 use common::constants::launcher::{SLOT, VISIBLE_SLOTS};
 use ui_kit::components::dock::{draw_dock, visual_center, DockLayout, DockSide};
 use ui_kit::drawing::{draw_text, fit_text, set_bold_font};
-
-use crate::modules::shell::switcher::AltTabSwitcher;
-
-use super::draw::{draw_app_badge, Rect};
 
 const PREVIEW_W: f64 = 300.0;
 const PREVIEW_H: f64 = 176.0;
@@ -138,9 +136,8 @@ pub(crate) fn draw_switcher_foreground(
 
 #[cfg(test)]
 mod tests {
-    use animation::Tween;
-
     use super::*;
+    use animation::Tween;
 
     fn empty_switcher() -> AltTabSwitcher {
         AltTabSwitcher {

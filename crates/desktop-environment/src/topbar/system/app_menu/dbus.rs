@@ -1,13 +1,11 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::Duration;
-
+use super::render::load_and_render_dbus_menu_internal;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::Box;
 use services::system::dbus_menu::find_app_menu_service;
-
-use super::render::load_and_render_dbus_menu_internal;
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::Duration;
 
 pub fn clear_container(container: &Box) {
     while let Some(child) = container.first_child() {

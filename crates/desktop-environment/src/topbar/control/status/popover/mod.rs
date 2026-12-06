@@ -2,7 +2,6 @@ use gtk4::glib;
 use gtk4::prelude::*;
 use services::system::is_vpn_active;
 use ui_kit::components::overlay::popover::tooltip::{TooltipAlign, TooltipPopover};
-
 pub mod battery;
 pub mod network;
 pub mod volume;

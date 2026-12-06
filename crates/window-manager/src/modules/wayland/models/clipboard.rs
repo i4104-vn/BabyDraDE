@@ -1,9 +1,5 @@
-use std::{
-    io::Read,
-    os::unix::{io::OwnedFd, net::UnixStream},
-    time::Duration,
-};
-
+use crate::app::state::BabydraState;
+use crate::modules::wayland::clipboard::policy::preferred_mime;
 use smithay::{
     input::Seat,
     reexports::{calloop::channel::Sender, wayland_server::DisplayHandle},
@@ -11,10 +7,12 @@ use smithay::{
         request_data_device_client_selection, set_data_device_selection,
     },
 };
+use std::{
+    io::Read,
+    os::unix::{io::OwnedFd, net::UnixStream},
+    time::Duration,
+};
 use tracing::{info, warn};
-
-use crate::app::state::BabydraState;
-use crate::modules::wayland::clipboard::policy::preferred_mime;
 
 #[derive(Default)]
 pub(crate) struct ClipboardState {

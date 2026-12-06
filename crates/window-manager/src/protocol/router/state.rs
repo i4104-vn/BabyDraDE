@@ -1,7 +1,6 @@
+use common::protocol::{Envelope, MessageId, PeerId, PeerName, Topic};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
-
-use common::protocol::{Envelope, MessageId, PeerId, PeerName, Topic};
 
 pub(super) const OFFLINE_TTL: Duration = Duration::from_secs(30);
 pub(super) const RETAINED_TTL: Duration = Duration::from_secs(30);

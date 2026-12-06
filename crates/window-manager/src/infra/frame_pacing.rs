@@ -1,8 +1,6 @@
-use std::time::Duration;
-
-use smithay::{output::Output, reexports::wayland_server::DisplayHandle};
-
 use crate::app::state::BabydraState;
+use smithay::{output::Output, reexports::wayland_server::DisplayHandle};
+use std::time::Duration;
 
 pub(crate) fn begin_frame(state: &mut BabydraState) {
     state.update_window_animations();

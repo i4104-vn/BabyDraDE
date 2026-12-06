@@ -1,10 +1,8 @@
-use std::rc::Rc;
-
+use super::super::{create_popover_tile, PopoverTileContext};
 use gtk4::prelude::*;
 use services::i18n::trans;
+use std::rc::Rc;
 use ui_kit::icons::get_icon_colored;
-
-use super::super::{create_popover_tile, PopoverTileContext};
 
 fn setup_clean_popover(popover: &gtk4::Popover) {
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);

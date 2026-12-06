@@ -1,3 +1,5 @@
+pub(crate) use super::models::BlurRenderElement;
+use smithay::backend::renderer::gles::GlesFrame;
 use smithay::{
     backend::renderer::{
         element::{Element, Id, Kind, RenderElement, UnderlyingStorage},
@@ -7,11 +9,7 @@ use smithay::{
     },
     utils::{Buffer, Physical, Point, Rectangle, Scale, Transform},
 };
-
-use smithay::backend::renderer::gles::GlesFrame;
 use std::borrow::Borrow;
-
-pub(crate) use super::models::BlurRenderElement;
 
 impl Element for BlurRenderElement {
     fn id(&self) -> &Id {

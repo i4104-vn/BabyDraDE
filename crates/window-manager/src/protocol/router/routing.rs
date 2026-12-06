@@ -1,10 +1,8 @@
-use std::time::{Duration, Instant};
-
+use super::state::{Pending, Retained, Router, State, RETAINED_TTL};
 use common::protocol::{
     BusError, BusErrorCode, Control, Envelope, Kind, PeerId, PeerName, Target, Topic,
 };
-
-use super::state::{Pending, Retained, Router, State, RETAINED_TTL};
+use std::time::{Duration, Instant};
 
 impl Router {
     pub fn route(&mut self, from: PeerId, mut envelope: Envelope) {

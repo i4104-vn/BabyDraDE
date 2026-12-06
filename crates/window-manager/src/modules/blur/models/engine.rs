@@ -1,9 +1,7 @@
-use std::collections::HashMap;
-
-use smithay::backend::renderer::element::Id;
-
 use super::super::config::BlurParams;
 use super::super::pipeline::{BlurCache, BlurPipeline};
+use smithay::backend::renderer::element::Id;
+use std::collections::HashMap;
 
 pub(crate) struct BlurEngine {
     pub(crate) params: BlurParams,

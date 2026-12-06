@@ -1,11 +1,10 @@
-use gtk4::prelude::*;
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use crate::modules::shell::screenshot::editor::models::{EditorState, Tool};
 use crate::modules::shell::screenshot::editor::popovers::shape::{
     create_shape_popover, is_shape_tool,
 };
+use gtk4::prelude::*;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub(super) fn wire(
     state: &Rc<RefCell<EditorState>>,

@@ -1,13 +1,11 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use gtk4::prelude::*;
-use services::i18n::trans;
-
 use super::dialog::PasswordDialog;
 use super::handler::{self, AppsWidgets};
 use super::rows::{self, PendingAction};
 use super::service::{self, AppAction, AppItem, PkgItem};
+use gtk4::prelude::*;
+use services::i18n::trans;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 /// Builds the Installed Apps and Packages settings section.
 pub(crate) fn build_apps() -> gtk4::Widget {

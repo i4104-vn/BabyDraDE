@@ -1,11 +1,9 @@
-use std::ops::Deref;
-
-use gtk4::prelude::*;
-use gtk4::{Align, Label, Orientation};
-use ui_kit::icons::get_icon;
-
 use super::row::ClipboardItemRow;
 use crate::topbar::island::ui::IslandPopover;
+use gtk4::prelude::*;
+use gtk4::{Align, Label, Orientation};
+use std::ops::Deref;
+use ui_kit::icons::get_icon;
 
 pub const MAX_VISIBLE_ITEMS: usize = 10;
 

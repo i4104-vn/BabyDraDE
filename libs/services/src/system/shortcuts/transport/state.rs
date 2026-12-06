@@ -1,14 +1,11 @@
+use super::error::io_error;
+use crate::protocol::Bus;
+use crate::system::shortcuts::error::ShortcutError;
+use common::protocol::Incoming;
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
-
-use common::protocol::Incoming;
-
-use crate::protocol::Bus;
-use crate::system::shortcuts::error::ShortcutError;
-
-use super::error::io_error;
 
 pub(crate) const WM_PEER: &str = "wm";
 pub(super) const REPLY_TIMEOUT: Duration = Duration::from_secs(2);

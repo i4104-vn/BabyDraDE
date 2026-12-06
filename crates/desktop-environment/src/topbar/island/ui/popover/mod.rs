@@ -1,10 +1,7 @@
+use gtk4::prelude::*;
+pub use registry::{dismiss_all_popovers, dismiss_outside};
 use std::cell::Cell;
 use std::rc::Rc;
-
-use gtk4::prelude::*;
-
-pub use registry::{dismiss_all_popovers, dismiss_outside};
-
 mod animation;
 mod lifecycle;
 mod registry;

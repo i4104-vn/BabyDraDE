@@ -4,7 +4,6 @@ pub mod brightness;
 pub mod ime;
 pub mod network;
 pub mod volume;
-
 pub use battery::BatteryFeature;
 pub use bluetooth::BluetoothFeature;
 pub use brightness::BrightnessFeature;

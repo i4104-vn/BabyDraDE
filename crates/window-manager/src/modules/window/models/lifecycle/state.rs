@@ -1,6 +1,5 @@
-use smithay::utils::{Logical, Point, Size};
-
 use super::animation::WindowAnimation;
+use smithay::utils::{Logical, Point, Size};
 
 #[derive(Default, Debug, Clone)]
 pub(crate) struct WindowStateData {

@@ -1,6 +1,5 @@
-use std::path::Path;
-
 use super::desktop_entry::parse_desktop_entry;
+use std::path::Path;
 
 #[test]
 fn substitutes_desktop_entry_fields() {

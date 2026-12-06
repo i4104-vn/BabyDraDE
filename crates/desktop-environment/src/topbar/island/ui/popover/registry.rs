@@ -1,6 +1,5 @@
-use std::cell::RefCell;
-
 use gtk4::prelude::*;
+use std::cell::RefCell;
 
 thread_local! {
     static OPEN_POPOVERS: RefCell<Vec<gtk4::Popover>> = const { RefCell::new(Vec::new()) };

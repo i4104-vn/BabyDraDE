@@ -1,6 +1,5 @@
-use smithay::desktop::{Space, Window};
-
 use super::*;
+use smithay::desktop::{Space, Window};
 
 #[test]
 fn active_window_is_none_for_an_empty_registry_and_space() {

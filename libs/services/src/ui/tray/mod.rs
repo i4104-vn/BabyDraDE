@@ -1,9 +1,7 @@
+use self::watcher::run;
 use std::collections::BTreeSet;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
-
-use self::watcher::run;
-
 mod discovery;
 mod items;
 mod registration;
@@ -115,9 +113,8 @@ pub fn activate_item(item: &TrayItem, x: i32, y: i32, button: u32) {
 
 #[cfg(test)]
 mod tests {
-    use gio::glib::{Variant, VariantDict};
-
     use super::registration::{first_interface, normalize_identifier};
+    use gio::glib::{Variant, VariantDict};
 
     #[test]
     fn empty_dbus_node_has_no_interface() {

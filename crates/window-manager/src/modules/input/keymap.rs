@@ -6,11 +6,9 @@ pub(crate) fn spawn_command(state: &impl InputContext, command: String) {
 
 pub(crate) mod matcher {
 
-    use smithay::input::keyboard::ModifiersState;
-
-    use crate::core::shortcuts::Mods;
-
     use super::super::InputContext;
+    use crate::core::shortcuts::Mods;
+    use smithay::input::keyboard::ModifiersState;
 
     pub(crate) fn to_mods(modifiers: &ModifiersState) -> Mods {
         Mods {

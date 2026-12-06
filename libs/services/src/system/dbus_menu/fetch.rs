@@ -1,10 +1,8 @@
-use std::borrow::Cow;
-
-use gio::glib::Variant;
-
 use super::atspi::{activate_atspi_action, atspi_bus_name, fetch_atspi_menu};
 use super::parse::parse_layout_variant;
 use super::{DbusMenuItem, MenuActionRef};
+use gio::glib::Variant;
+use std::borrow::Cow;
 
 const SUBMENU_PREPARE_LIMIT: usize = 48;
 const PROBE_TIMEOUT_MS: i32 = 180;

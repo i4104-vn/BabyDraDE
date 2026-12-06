@@ -1,10 +1,8 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
+use super::service::{AppAction, AppItem, PkgItem};
 use gtk4::prelude::*;
 use services::i18n::trans;
-
-use super::service::{AppAction, AppItem, PkgItem};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 #[derive(Clone)]
 pub(super) struct PendingAction {

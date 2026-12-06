@@ -1,7 +1,5 @@
-use crate::modules::input::InputContext;
-
 use super::ButtonContext;
-
+use crate::modules::input::InputContext;
 mod layer;
 mod ui;
 mod window;

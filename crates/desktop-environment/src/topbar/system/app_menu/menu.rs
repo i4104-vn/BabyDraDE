@@ -1,9 +1,8 @@
+use crate::topbar::bridge;
 use gtk4::Button;
 use services::protocol::WindowAction;
 use services::system::{close_window_by_app, get_app_display_name, ActiveWindowInfo};
 use ui_kit::overlay::context_menu::ContextMenu;
-
-use crate::topbar::bridge;
 
 pub fn show_window_action_menu(anchor: &Button, info: &ActiveWindowInfo) {
     if info.is_empty() {

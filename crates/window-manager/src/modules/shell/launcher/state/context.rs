@@ -1,8 +1,7 @@
-use smithay::backend::renderer::glow::GlowRenderer;
-use smithay::utils::Scale;
-
 use crate::modules::shell::launcher::search::SearchRegion;
 use crate::modules::shell::launcher::BufferRegion;
+use smithay::backend::renderer::glow::GlowRenderer;
+use smithay::utils::Scale;
 
 pub(super) struct SurfaceContext<'a> {
     pub renderer: &'a mut GlowRenderer,

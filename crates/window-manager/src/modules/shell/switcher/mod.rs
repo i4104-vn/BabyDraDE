@@ -1,5 +1,4 @@
 pub(crate) use models::{AltTabEntry, AltTabSwitcher, SwitcherOverlay};
-
 pub(crate) mod app;
 pub(crate) mod draw;
 pub(crate) mod element;

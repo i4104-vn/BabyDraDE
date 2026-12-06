@@ -1,5 +1,4 @@
-use std::{cell::RefCell, error::Error, rc::Rc};
-
+use crate::{app::state::CalloopData, infra::models::UdevState};
 use smithay::{
     backend::{
         drm::DrmEvent,
@@ -8,9 +7,8 @@ use smithay::{
     },
     reexports::calloop::EventLoop,
 };
+use std::{cell::RefCell, error::Error, rc::Rc};
 use tracing::{error, info, warn};
-
-use crate::{app::state::CalloopData, infra::models::UdevState};
 
 pub(crate) fn register_session_notifier(
     event_loop: &mut EventLoop<'_, CalloopData>,

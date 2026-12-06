@@ -1,10 +1,8 @@
-use std::collections::{HashMap, HashSet};
-
+use super::state::{Peer, Router, State, PEERS_TOPIC};
 use common::protocol::{
     BusError, BusErrorCode, Control, Envelope, Kind, MessageId, PeerId, PeerName, Target, Topic,
 };
-
-use super::state::{Peer, Router, State, PEERS_TOPIC};
+use std::collections::{HashMap, HashSet};
 
 impl Default for Router {
     fn default() -> Self {

@@ -1,14 +1,12 @@
+use super::dialog::PasswordDialog;
+use super::rows::{self, PendingAction};
+use super::service::{self, AppAction, AppItem, PkgItem};
+use gtk4::prelude::*;
+use services::i18n::trans;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::mpsc::TryRecvError;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-use services::i18n::trans;
-
-use super::dialog::PasswordDialog;
-use super::rows::{self, PendingAction};
-use super::service::{self, AppAction, AppItem, PkgItem};
 
 pub(super) struct AppsWidgets {
     pub(super) apps_list: gtk4::ListBox,

@@ -1,15 +1,12 @@
-use std::cell::RefMut;
-
+use super::device::{SurfaceData, UdevState};
+use crate::{app::state::CalloopData, modules::shell::SwitcherOverlay};
 use smithay::backend::{
     allocator::gbm::GbmDevice,
     drm::{DrmDevice, DrmDeviceFd, DrmDeviceNotifier},
     renderer::glow::GlowRenderer,
     udev::UdevBackend,
 };
-
-use crate::{app::state::CalloopData, modules::shell::SwitcherOverlay};
-
-use super::device::{SurfaceData, UdevState};
+use std::cell::RefMut;
 
 pub(crate) struct GpuInitResult {
     pub(crate) drm_device: DrmDevice,

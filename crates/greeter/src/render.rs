@@ -1,10 +1,9 @@
+use super::widgets::{login, splash, top_bar};
+use super::widgets::{login::LoginWidget, splash::SplashWidget, top_bar::TopBarWidget};
 use gtk4::prelude::*;
 use gtk4::{Align, ApplicationWindow, Orientation, Overlay, Picture};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
-
-use super::widgets::{login, splash, top_bar};
-use super::widgets::{login::LoginWidget, splash::SplashWidget, top_bar::TopBarWidget};
 
 pub(crate) struct GreeterWidgets {
     pub(crate) window: ApplicationWindow,

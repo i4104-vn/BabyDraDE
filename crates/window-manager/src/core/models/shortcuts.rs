@@ -1,6 +1,5 @@
-use serde::{Deserialize, Serialize};
-
 use crate::core::shortcuts::parser::{parse_modifiers, to_keysym};
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Shortcut {

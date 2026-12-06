@@ -1,7 +1,6 @@
-use std::path::PathBuf;
-
 use crate::theme::cursor::reader::valid_theme_name;
 use crate::theme::list_themes;
+use std::path::PathBuf;
 
 pub fn list_available_icon_themes() -> Vec<String> {
     list_themes(get_icon_search_paths(), |path| {

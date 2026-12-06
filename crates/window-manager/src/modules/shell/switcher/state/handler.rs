@@ -1,10 +1,8 @@
-use std::time::{Duration, Instant};
-
-use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION};
-use smithay::reexports::wayland_server::Resource;
-
 use crate::app::state::BabydraState;
 use crate::modules::shell::switcher::models::{step_target, AltTabEntry, AltTabSwitcher};
+use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION};
+use smithay::reexports::wayland_server::Resource;
+use std::time::{Duration, Instant};
 
 impl BabydraState {
     pub(crate) fn cycle_alt_tab(&mut self, backwards: bool) {

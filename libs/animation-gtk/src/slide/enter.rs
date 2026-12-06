@@ -2,7 +2,6 @@ use animation::Easing;
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
-
 use super::handler::{
     entering_margin, start_margin, AnimationGeneration, GenerationToken, SlideContext,
     SlideDirection, SlideMargins, VisibilityAfter,

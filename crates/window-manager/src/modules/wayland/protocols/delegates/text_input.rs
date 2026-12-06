@@ -1,3 +1,4 @@
+use crate::app::state::BabydraState;
 use smithay::reexports::{
     wayland_protocols::wp::text_input::zv3::server::{
         zwp_text_input_manager_v3::{self, ZwpTextInputManagerV3},
@@ -8,8 +9,6 @@ use smithay::reexports::{
         DisplayHandle, GlobalDispatch, New, Resource, WEnum,
     },
 };
-
-use crate::app::state::BabydraState;
 
 fn preedit_cursor(text: &str) -> i32 {
     text.len() as i32
@@ -249,14 +248,13 @@ impl Dispatch<ZwpTextInputV3, (), BabydraState> for BabydraState {
 
 #[cfg(test)]
 mod tests {
+    use super::{is_sensitive_content, preedit_cursor};
     use smithay::reexports::{
         wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
             ContentHint, ContentPurpose,
         },
         wayland_server::WEnum,
     };
-
-    use super::{is_sensitive_content, preedit_cursor};
 
     #[test]
     fn preedit_cursor_tracks_end_of_composed_text() {

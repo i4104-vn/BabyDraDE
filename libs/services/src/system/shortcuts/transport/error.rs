@@ -1,8 +1,6 @@
-use std::io;
-
-use common::protocol::{ProtocolError, Response};
-
 use crate::system::shortcuts::error::ShortcutError;
+use common::protocol::{ProtocolError, Response};
+use std::io;
 
 pub(crate) fn io_error(error: io::Error) -> ShortcutError {
     ShortcutError::Io(error.to_string())

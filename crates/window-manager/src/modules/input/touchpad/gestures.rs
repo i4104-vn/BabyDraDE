@@ -1,3 +1,4 @@
+use super::super::InputContext;
 use smithay::{
     backend::input::{GestureBeginEvent, GestureEndEvent, InputBackend},
     input::pointer::{
@@ -6,8 +7,6 @@ use smithay::{
     },
     utils::SERIAL_COUNTER,
 };
-
-use super::super::InputContext;
 
 pub(crate) fn handle_pinch_begin<B, E>(state: &mut impl InputContext, event: E)
 where

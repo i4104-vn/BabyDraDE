@@ -1,11 +1,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
-
 pub mod cursor;
 pub mod gtk;
 pub mod icons;
 pub mod model;
-
 pub use cursor::{
     find_cursor_theme_path, list_available_cursor_themes, load_cursor_frames, load_cursor_icon,
     load_cursor_image, read_active_cursor_theme, read_default_index_theme, CursorFrame, CursorIcon,

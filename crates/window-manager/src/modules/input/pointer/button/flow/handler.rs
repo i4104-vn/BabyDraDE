@@ -1,13 +1,11 @@
+use super::release;
+use crate::modules::input::pointer::button::{press, ButtonContext};
+use crate::modules::input::InputContext;
 use smithay::{
     backend::input::{ButtonState, InputBackend, PointerButtonEvent},
     input::pointer::ButtonEvent,
     utils::SERIAL_COUNTER,
 };
-
-use crate::modules::input::pointer::button::{press, ButtonContext};
-use crate::modules::input::InputContext;
-
-use super::release;
 
 pub(crate) fn handle_pointer_button<B: InputBackend, P: PointerButtonEvent<B>>(
     state: &mut impl InputContext,

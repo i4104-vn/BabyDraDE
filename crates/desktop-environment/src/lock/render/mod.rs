@@ -12,9 +12,8 @@ use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::rc::Rc;
 use transition::schedule_blur_transition;
-use widgets::{setup_clock_timer, setup_focus_management};
-
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
+use widgets::{setup_clock_timer, setup_focus_management};
 
 pub(crate) enum KeyboardRole {
     Primary,
@@ -139,9 +138,6 @@ pub(crate) fn create_lock_window(
 }
 
 mod auth_ui;
-
 mod transition;
-
 mod wallpaper;
-
 mod widgets;

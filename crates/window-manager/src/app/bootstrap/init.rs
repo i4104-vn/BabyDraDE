@@ -1,7 +1,6 @@
+use crate::infra::process;
 use std::ffi::OsStr;
 use tracing::{info, warn};
-
-use crate::infra::process;
 use tracing_subscriber::fmt::writer::MakeWriterExt;
 
 pub(crate) fn init_tracing() {

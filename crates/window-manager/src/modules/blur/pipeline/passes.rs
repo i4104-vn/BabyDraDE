@@ -1,8 +1,7 @@
-use common::constants::MAX_BLUR_PASSES;
-use glow::HasContext;
-
 use super::super::config::BlurParams;
 use super::{BlurCache, BlurPipeline};
+use common::constants::MAX_BLUR_PASSES;
+use glow::HasContext;
 
 pub(crate) struct BlurPassTarget {
     pub(crate) texture: glow::Texture,

@@ -6,7 +6,6 @@ pub mod stagger;
 pub mod tick;
 pub mod time;
 pub mod tween;
-
 pub use curves::Easing;
 pub use spring::{Spring, SpringConfig};
 pub use stagger::Stagger;

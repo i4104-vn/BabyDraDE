@@ -1,6 +1,5 @@
 pub(crate) use element::BlurRenderElement;
 pub(crate) use engine::BlurEngine;
-
 pub(crate) mod config;
 pub(crate) mod element;
 pub(crate) mod engine;

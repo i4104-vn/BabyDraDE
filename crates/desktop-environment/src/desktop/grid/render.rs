@@ -2,11 +2,10 @@ use gtk4::gio;
 use gtk4::prelude::*;
 use gtk4::{Box, GestureClick, Label, Orientation};
 use services::desktop::DesktopEntry;
-use ui_kit::icons::get_theme_or_svg_icon;
-use ui_kit::overlay::context_menu::ContextMenu;
-
 use std::process::Command;
 use std::rc::Rc;
+use ui_kit::icons::get_theme_or_svg_icon;
+use ui_kit::overlay::context_menu::ContextMenu;
 
 pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
     let icon_box = Box::builder()

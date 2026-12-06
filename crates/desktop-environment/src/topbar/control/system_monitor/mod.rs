@@ -1,5 +1,4 @@
 mod render;
-
 use cairo::Context;
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -95,7 +94,7 @@ pub fn create_monitor_icon() -> gtk4::DrawingArea {
     let ram_hist_loop = ram_history.clone();
     let gpu_hist_loop = gpu_history.clone();
 
-    glib::timeout_add_seconds_local(1, move || {
+    let update = move || {
         let snapshot = get_monitor_snapshot(&mut sys_service.borrow_mut());
         *values.borrow_mut() = (snapshot.cpu_percent, snapshot.ram_percent);
         icon_loop.queue_draw();
@@ -123,7 +122,11 @@ pub fn create_monitor_icon() -> gtk4::DrawingArea {
                 chart.queue_draw();
             }
         }
+    };
 
+    update();
+    glib::timeout_add_seconds_local(1, move || {
+        update();
         glib::ControlFlow::Continue
     });
 

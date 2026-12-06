@@ -1,3 +1,9 @@
+use super::{gesture_state, overlay};
+use crate::modules::input::dispatch::{dismiss_popups, raise_and_focus};
+use crate::modules::input::{
+    touch::drag, transform_absolute_position, InputContext, MoveState, ResizeState,
+};
+use common::Action;
 use smithay::{
     backend::input::{
         InputBackend, TouchCancelEvent, TouchDownEvent, TouchFrameEvent, TouchMotionEvent,
@@ -6,15 +12,6 @@ use smithay::{
     input::touch::{DownEvent, MotionEvent, UpEvent},
     utils::SERIAL_COUNTER,
 };
-
-use common::Action;
-
-use crate::modules::input::dispatch::{dismiss_popups, raise_and_focus};
-use crate::modules::input::{
-    touch::drag, transform_absolute_position, InputContext, MoveState, ResizeState,
-};
-
-use super::{gesture_state, overlay};
 
 /// Starts a contact, updates focus, and routes it to an overlay, window action, or client surface.
 pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(

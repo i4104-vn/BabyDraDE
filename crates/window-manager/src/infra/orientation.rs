@@ -1,5 +1,4 @@
 pub(crate) use crate::shared::orientation::configured_transform;
-
 use crate::shared::orientation::to_transform;
 use services::config::load_display_config;
 use smithay::utils::{Physical, Size, Transform};

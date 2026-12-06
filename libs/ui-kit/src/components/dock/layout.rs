@@ -1,8 +1,7 @@
+use super::DockSide;
 use common::constants::launcher::{
     ICON, ICON_SELECTED, PANEL_PAD, PANEL_WIDTH, PANEL_X, SLOT, VISIBLE_SLOTS,
 };
-
-use super::DockSide;
 
 #[derive(Clone, Copy, Debug)]
 pub struct DockLayout {

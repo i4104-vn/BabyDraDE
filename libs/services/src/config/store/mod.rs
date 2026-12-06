@@ -38,7 +38,6 @@ mod sections;
 
 #[cfg(test)]
 mod tests;
-
 pub(crate) use io::invalidate_all;
 #[cfg(test)]
 pub(crate) use io::read_doc;

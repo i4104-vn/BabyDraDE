@@ -1,6 +1,5 @@
-use std::path::Path;
-
 use services::system::hardware::BatteryReader;
+use std::path::Path;
 
 #[derive(Debug, Clone, Copy)]
 pub struct BatteryInfo {

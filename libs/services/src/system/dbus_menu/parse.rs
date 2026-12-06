@@ -1,9 +1,7 @@
+use super::DbusMenuItem;
+use gio::glib::Variant;
 use std::borrow::Cow;
 use std::collections::HashMap;
-
-use gio::glib::Variant;
-
-use super::DbusMenuItem;
 
 pub(super) fn normalize_menu_label(raw: &str) -> String {
     raw.replace(&['_', '&'][..], " ")
@@ -188,14 +186,12 @@ pub(super) fn extract_string(var: &Variant) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
-
-    use gio::glib::Variant;
-
     use super::{
         is_separator_type, is_submenu_display, normalize_menu_label, parse_layout_variant,
         property_bool, MAX_LAYOUT_DEPTH,
     };
+    use gio::glib::Variant;
+    use std::collections::HashMap;
 
     #[test]
     fn labels_are_stripped_of_toolkit_mnemonics() {

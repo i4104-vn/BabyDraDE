@@ -1,9 +1,8 @@
-use std::time::{Duration, Instant};
-
 use crate::curves::Easing;
 use crate::time::clock::tick_between;
 use crate::time::constants::DEFAULT_DURATION;
 use crate::time::frame::frame_index_since;
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Tween {

@@ -1,9 +1,8 @@
+use crate::modules::input::{InputContext, OverlayTouchState};
 use smithay::{
     backend::input::TouchSlot,
     utils::{Logical, Point, SERIAL_COUNTER},
 };
-
-use crate::modules::input::{InputContext, OverlayTouchState};
 
 /// Captures a touch contact for the switcher or launcher when either overlay is active.
 pub(super) fn handle_overlay_touch_down<C: InputContext>(

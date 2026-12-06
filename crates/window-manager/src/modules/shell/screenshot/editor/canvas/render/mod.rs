@@ -2,10 +2,8 @@ mod annotations;
 mod cache;
 mod overlays;
 mod preview;
-
-use crate::modules::shell::screenshot::editor::models::EditorState;
-
 use super::SharedCache;
+use crate::modules::shell::screenshot::editor::models::EditorState;
 use annotations::render_annotations;
 use cache::{blit_cache, refresh_cache};
 use overlays::{draw_crop_border, draw_dimming};

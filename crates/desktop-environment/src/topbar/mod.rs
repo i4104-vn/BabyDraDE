@@ -3,17 +3,36 @@ pub mod control;
 pub mod island;
 mod overlay;
 pub mod system;
-
-use control::create_right_section;
+use control::{attach_tray, create_status_section};
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, CenterBox};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use island::DynamicIsland;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::Duration;
 use system::LeftPill;
+
+const POLL_START_DELAY: Duration = Duration::from_millis(500);
+const TRAY_REVEAL_DELAY: Duration = Duration::from_millis(100);
 
 thread_local! {
     static DISMISS_LAYER: RefCell<Option<ApplicationWindow>> = const { RefCell::new(None) };
+}
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct TopbarHealth {
+    is_healthy: Rc<Cell<bool>>,
+}
+
+impl TopbarHealth {
+    pub(crate) fn is_healthy(&self) -> bool {
+        self.is_healthy.get()
+    }
+
+    fn mark_healthy(&self) -> bool {
+        !self.is_healthy.replace(true)
+    }
 }
 
 pub(crate) const PANEL_MARGIN_X: i32 = 8;
@@ -64,21 +83,57 @@ pub(crate) fn attach(app: &Application) {
     center_box.set_end_widget(Some(&right_stack));
 
     window.set_child(Some(&center_box));
+
+    let health = TopbarHealth::default();
+    let map_health = health.clone();
+    let map_window = window.clone();
+    let map_right_stack = right_stack.clone();
+    let map_island = dynamic_island.widget().clone().upcast::<gtk4::Widget>();
+    let map_island_check = dynamic_island.clone();
+    window.connect_map(move |_| {
+        if !map_health.mark_healthy() {
+            return;
+        }
+
+        let window = map_window.clone();
+        let right_stack = map_right_stack.clone();
+        let island = map_island.clone();
+        let island_check = map_island_check.clone();
+        let health = map_health.clone();
+        gtk4::glib::timeout_add_local_once(POLL_START_DELAY, move || {
+            if !health.is_healthy() {
+                return;
+            }
+
+            let island_open: Rc<dyn Fn() -> bool> = Rc::new(move || island_check.is_open());
+            let right_section = create_status_section(&window);
+            right_stack.add_named(&right_section, Some("content"));
+            right_stack.set_visible_child_name("content");
+
+            let tray_window = window.clone();
+            let tray_island = island;
+            let tray_health = health.clone();
+            gtk4::glib::timeout_add_local_once(TRAY_REVEAL_DELAY, move || {
+                if !tray_health.is_healthy() {
+                    return;
+                }
+                attach_tray(
+                    &right_section,
+                    &tray_window,
+                    tray_island,
+                    island_open,
+                    &tray_health,
+                );
+            });
+        });
+    });
+
     window.present();
 
-    let island_widget = dynamic_island.widget().clone().upcast::<gtk4::Widget>();
-    let island_check = dynamic_island.clone();
-    let island_open: std::rc::Rc<dyn Fn() -> bool> =
-        std::rc::Rc::new(move || island_check.is_open());
-    let window_c = window.clone();
     gtk4::glib::idle_add_local_once(move || {
         let left_pill = LeftPill::new();
         left_stack.add_named(left_pill.widget(), Some("content"));
         left_stack.set_visible_child_name("content");
-
-        let right_section = create_right_section(&window_c, island_widget, island_open);
-        right_stack.add_named(&right_section, Some("content"));
-        right_stack.set_visible_child_name("content");
     });
 
     DISMISS_LAYER.with(|slot| *slot.borrow_mut() = Some(create_dismiss_layer(app)));
@@ -111,10 +166,19 @@ fn build_left_skeleton() -> gtk4::Box {
 }
 
 fn build_right_skeleton() -> gtk4::Box {
-    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     cluster.set_valign(gtk4::Align::Center);
-    cluster.append(&build_skeleton_pill(64));
-    cluster.append(&build_skeleton_pill(152));
+    cluster.set_halign(gtk4::Align::End);
+    cluster.set_size_request(228, 28);
+
+    let spinner = gtk4::Spinner::new();
+    spinner.set_size_request(18, 18);
+    spinner.set_hexpand(true);
+    spinner.set_halign(gtk4::Align::Center);
+    spinner.set_valign(gtk4::Align::Center);
+    spinner.start();
+
+    cluster.append(&spinner);
     cluster
 }
 
@@ -157,4 +221,20 @@ fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
     window.add_controller(gesture);
     window.set_visible(false);
     window
+}
+
+#[cfg(test)]
+mod tests {
+    use super::TopbarHealth;
+
+    #[test]
+    fn health_transitions_once() {
+        let health = TopbarHealth::default();
+
+        assert!(!health.is_healthy());
+        assert!(health.mark_healthy());
+        assert!(health.is_healthy());
+        assert!(!health.mark_healthy());
+        assert!(health.is_healthy());
+    }
 }

@@ -1,3 +1,5 @@
+use super::{layer_shell, xdg_shell};
+use crate::app::state::{BabydraState, ClientState};
 use smithay::{
     backend::renderer::utils::on_commit_buffer_handler,
     delegate_compositor, delegate_shm,
@@ -14,9 +16,6 @@ use smithay::{
         shm::{ShmHandler, ShmState},
     },
 };
-
-use super::{layer_shell, xdg_shell};
-use crate::app::state::{BabydraState, ClientState};
 
 impl CompositorHandler for BabydraState {
     fn compositor_state(&mut self) -> &mut CompositorState {

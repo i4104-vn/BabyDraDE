@@ -1,8 +1,6 @@
-use std::collections::HashMap;
-
-use smithay::utils::Transform;
-
 use crate::shared::ports::RotationTarget;
+use smithay::utils::Transform;
+use std::collections::HashMap;
 
 #[derive(Debug, Default)]
 pub(crate) struct Baselines(HashMap<String, Transform>);

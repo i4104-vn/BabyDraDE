@@ -1,11 +1,9 @@
+use super::desktop_entry::parse_desktop_entry;
+use super::target::{MEDIA_EXTENSIONS, TEXT_EXTENSIONS};
+use gio::AppInfo;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-
-use gio::AppInfo;
-
-use super::desktop_entry::parse_desktop_entry;
-use super::target::{MEDIA_EXTENSIONS, TEXT_EXTENSIONS};
 
 const MAIN_CONTEXT_ITERATIONS: usize = 15;
 const SMALL_TEXT_FILE_LIMIT: u64 = 10 * 1024 * 1024;

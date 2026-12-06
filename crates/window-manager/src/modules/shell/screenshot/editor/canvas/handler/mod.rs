@@ -2,13 +2,10 @@ mod click;
 mod commit;
 mod drag;
 mod selection;
-
+use crate::modules::shell::screenshot::editor::models::EditorState;
+pub(crate) use selection::delete_selected;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-
-use crate::modules::shell::screenshot::editor::models::EditorState;
-
-pub(crate) use selection::delete_selected;
 
 pub(crate) fn setup_editor_gest(
     drawing_area: &gtk4::DrawingArea,

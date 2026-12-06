@@ -1,15 +1,12 @@
-use std::{collections::HashMap, time::Instant};
-
+use super::data::{CURSOR_HEIGHT, CURSOR_PIXELS, CURSOR_WIDTH};
+use super::models::{Cursor, CursorFrameBuffer, LoadedCursor, PRELOADED_ICONS};
+use services::theme::cursor::{load_cursor_frames, CursorFrame, CursorImage};
 use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
     input::pointer::CursorIcon,
     utils::{Buffer, Point, Rectangle, Transform},
 };
-
-use services::theme::cursor::{load_cursor_frames, CursorFrame, CursorImage};
-
-use super::data::{CURSOR_HEIGHT, CURSOR_PIXELS, CURSOR_WIDTH};
-use super::models::{Cursor, CursorFrameBuffer, LoadedCursor, PRELOADED_ICONS};
+use std::{collections::HashMap, time::Instant};
 
 impl Cursor {
     pub(crate) fn new() -> Self {

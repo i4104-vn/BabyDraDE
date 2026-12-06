@@ -1,8 +1,7 @@
+use super::handler::{interpolate, run_tick_animation};
 use crate::Easing;
 use gtk4::prelude::*;
 use std::cell::RefCell;
-
-use super::handler::{interpolate, run_tick_animation};
 
 pub fn island_animate_width<F>(
     widget: &gtk4::Widget,

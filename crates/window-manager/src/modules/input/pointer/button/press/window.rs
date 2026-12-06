@@ -1,12 +1,10 @@
-use common::Action;
-use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge;
-
+use super::super::focus;
+use super::layer;
 use crate::modules::input::dispatch::{dismiss_popups, raise_and_focus};
 use crate::modules::input::pointer::button::ButtonContext;
 use crate::modules::input::{InputContext, MoveState, ResizeState};
-
-use super::super::focus;
-use super::layer;
+use common::Action;
+use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge;
 
 pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     if ctx.button_code == common::BTN_LEFT {

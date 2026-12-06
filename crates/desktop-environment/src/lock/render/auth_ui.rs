@@ -1,8 +1,7 @@
 use gtk4::prelude::*;
+use services::auth::verify_password;
 use std::rc::Rc;
 use std::time::Duration;
-
-use services::auth::verify_password;
 
 pub(super) fn setup_auth_handler(
     on_unlock: Rc<dyn Fn()>,

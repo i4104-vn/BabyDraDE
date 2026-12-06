@@ -1,11 +1,10 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
-use std::sync::Mutex;
-
 use super::ShortcutService;
 use crate::core::shortcuts::{Mods, Shortcut};
 use crate::shared::ports::{CommandLauncher, ConfigError, LaunchError, ShortcutRepository};
 use crate::shared::types::keysyms::KEY_e;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+use std::sync::Mutex;
 
 fn shortcut(command: &str) -> Shortcut {
     Shortcut {

@@ -4,7 +4,6 @@ mod error;
 mod model;
 mod registry;
 mod vi;
-
 pub use en::EnglishEngine;
 pub use engine::InputEngine;
 pub use error::ImeError;

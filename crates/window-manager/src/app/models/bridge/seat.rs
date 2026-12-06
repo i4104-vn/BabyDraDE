@@ -1,3 +1,7 @@
+use crate::app::models::runtime::BabydraState;
+use crate::modules::input::models::ImeChordState;
+use crate::shared::ports::SeatSink;
+use ime::{EngineId, EngineRegistry, EngineUpdate};
 use smithay::{
     backend::input::KeyState,
     input::{
@@ -15,12 +19,6 @@ use smithay::{
     reexports::wayland_server::protocol::wl_surface::WlSurface,
     utils::{Logical, Point, Serial},
 };
-
-use ime::{EngineId, EngineRegistry, EngineUpdate};
-
-use crate::app::models::runtime::BabydraState;
-use crate::modules::input::models::ImeChordState;
-use crate::shared::ports::SeatSink;
 
 fn should_intercept_ime(update: &EngineUpdate, applied: bool) -> bool {
     !update.forward && applied

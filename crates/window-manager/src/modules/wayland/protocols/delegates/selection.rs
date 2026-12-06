@@ -1,5 +1,4 @@
-use std::{io::Write, os::unix::io::OwnedFd};
-
+use crate::app::state::BabydraState;
 use smithay::{
     delegate_data_device,
     input::Seat,
@@ -10,8 +9,7 @@ use smithay::{
         SelectionHandler, SelectionSource, SelectionTarget,
     },
 };
-
-use crate::app::state::BabydraState;
+use std::{io::Write, os::unix::io::OwnedFd};
 
 impl SelectionHandler for BabydraState {
     type SelectionUserData = ();

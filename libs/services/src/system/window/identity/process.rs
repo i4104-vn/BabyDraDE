@@ -1,10 +1,9 @@
-use std::collections::HashSet;
-
 use super::catalogue::{basename, push_unique, AppEntry};
 use super::resolve::{
     entry_for_executable_hints, entry_identity, resolve_identity, WindowIdentity,
 };
 use super::WindowContext;
+use std::collections::HashSet;
 
 const MAX_PARENT_DEPTH: usize = 8;
 

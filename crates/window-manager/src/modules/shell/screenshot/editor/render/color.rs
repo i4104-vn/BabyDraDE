@@ -1,9 +1,8 @@
+use crate::modules::shell::screenshot::editor::models::EditorState;
+use crate::modules::shell::screenshot::editor::popovers::color::create_color_popover;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use crate::modules::shell::screenshot::editor::models::EditorState;
-use crate::modules::shell::screenshot::editor::popovers::color::create_color_popover;
 
 pub(super) fn build(
     state: &Rc<RefCell<EditorState>>,

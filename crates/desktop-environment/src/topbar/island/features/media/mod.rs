@@ -1,15 +1,12 @@
 pub mod models;
 pub mod service;
 pub mod ui;
-
+use crate::topbar::island::{IslandCtx, IslandFeature, PLAYER_CAPSULE_WIDTH};
+use gtk4::prelude::*;
+use models::{merge_transient_metadata, parse_metadata, PlayerMeta};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Instant;
-
-use gtk4::prelude::*;
-
-use crate::topbar::island::{IslandCtx, IslandFeature, PLAYER_CAPSULE_WIDTH};
-use models::{merge_transient_metadata, parse_metadata, PlayerMeta};
 use ui::MediaPopover;
 
 pub const PRIORITY: u32 = 50;

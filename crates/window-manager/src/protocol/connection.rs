@@ -1,7 +1,6 @@
+use common::protocol::{decode, encode, CodecError, Envelope, LineBuffer};
 use std::io::{self, ErrorKind, Read, Write};
 use std::os::unix::net::UnixStream;
-
-use common::protocol::{decode, encode, CodecError, Envelope, LineBuffer};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReadResult {

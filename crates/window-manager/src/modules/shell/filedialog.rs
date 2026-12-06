@@ -1,12 +1,11 @@
-use std::cell::Cell;
-use std::path::{Path, PathBuf};
-use std::rc::Rc;
-
 use gtk4::prelude::*;
 use gtk4::Application;
 use services::filedialog::open::open_target;
 use services::filedialog::{FileDialogMode, FileDialogOptions, FileFilter};
 use services::i18n::trans;
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use ui_kit::components::modals::file_chooser::show;
 
 pub(crate) fn dispatch(args: &[String]) -> bool {

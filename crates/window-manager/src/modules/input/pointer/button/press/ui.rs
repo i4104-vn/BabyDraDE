@@ -1,6 +1,5 @@
-use crate::modules::input::InputContext;
-
 use crate::modules::input::pointer::button::ButtonContext;
+use crate::modules::input::InputContext;
 
 pub(super) fn switcher<C: InputContext>(ctx: &mut ButtonContext<'_, C>) -> bool {
     if ctx.state.switcher_is_active() {

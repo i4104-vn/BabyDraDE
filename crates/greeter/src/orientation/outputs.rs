@@ -1,3 +1,4 @@
+use super::PROTOCOL_TIMEOUT;
 use services::config::models::{DisplayConfig, MonitorOrientation};
 use std::{collections::HashMap, error::Error, time::Instant};
 use wayland_client::{
@@ -12,8 +13,6 @@ use wayland_protocols_wlr::output_management::v1::client::{
     zwlr_output_manager_v1::{self, ZwlrOutputManagerV1},
     zwlr_output_mode_v1::ZwlrOutputModeV1,
 };
-
-use super::PROTOCOL_TIMEOUT;
 
 #[derive(Default)]
 pub(super) struct OutputState {

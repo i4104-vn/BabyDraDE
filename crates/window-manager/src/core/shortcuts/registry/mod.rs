@@ -4,6 +4,5 @@ mod store;
 
 #[cfg(test)]
 mod tests;
-
 pub use error::RegistrationError;
 pub use store::ShortcutRegistry;

@@ -1,15 +1,12 @@
-use std::time::{Duration, Instant};
-
-use common::protocol::{
-    BusError, BusErrorCode, Control, Envelope, Kind, Message, MessageId, Target,
-};
-
+use super::common::{connect, errors, frame};
 use crate::protocol::{
     router::{OFFLINE_LIMIT, PEERS_TOPIC},
     Router,
 };
-
-use super::common::{connect, errors, frame};
+use common::protocol::{
+    BusError, BusErrorCode, Control, Envelope, Kind, Message, MessageId, Target,
+};
+use std::time::{Duration, Instant};
 
 #[test]
 fn topic_events_reach_only_subscribers() {

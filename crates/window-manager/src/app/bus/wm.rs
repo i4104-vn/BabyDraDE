@@ -1,13 +1,11 @@
-use std::io;
-
+use super::{flush_peers, WmSource};
 use crate::{
     app::state::CalloopData,
     protocol::{connection::ReadResult, PeerId},
 };
 use smithay::reexports::calloop::{generic::NoIoDrop, LoopHandle, PostAction};
+use std::io;
 use tracing::{error, warn};
-
-use super::{flush_peers, WmSource};
 
 pub(super) fn wm_callback(
     handle: &LoopHandle<'_, CalloopData>,

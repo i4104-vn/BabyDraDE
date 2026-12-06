@@ -1,5 +1,4 @@
 pub(crate) use crate::modules::wayland::models::ClipboardState;
-
 pub(crate) mod policy {
 
     use common::constants::{MIME_TEXT_PREFIX, PREFERRED_TEXT_MIMES};

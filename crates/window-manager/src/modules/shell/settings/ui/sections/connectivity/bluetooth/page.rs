@@ -1,13 +1,11 @@
+use super::rows::render_device_list;
+use super::service::{get_bt_devices, is_bluetooth_enabled, set_bluetooth_enabled, BtDevice};
+use gtk4::prelude::*;
+use services::i18n::trans;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::mpsc::channel;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-use services::i18n::trans;
-
-use super::rows::render_device_list;
-use super::service::{get_bt_devices, is_bluetooth_enabled, set_bluetooth_enabled, BtDevice};
 
 #[derive(Clone, Debug, PartialEq)]
 struct BtUiState {

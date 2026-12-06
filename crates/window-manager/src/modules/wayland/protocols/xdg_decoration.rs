@@ -1,10 +1,9 @@
+use crate::app::state::BabydraState;
 use smithay::{
     delegate_xdg_decoration,
     reexports::wayland_protocols::xdg::decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode,
     wayland::shell::xdg::{decoration::XdgDecorationHandler, ToplevelSurface},
 };
-
-use crate::app::state::BabydraState;
 
 impl XdgDecorationHandler for BabydraState {
     fn new_decoration(&mut self, toplevel: ToplevelSurface) {

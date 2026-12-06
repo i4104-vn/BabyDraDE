@@ -1,9 +1,7 @@
-use smithay::{backend::renderer::glow::GlowRenderer, utils::Scale};
-
 use crate::modules::render::CustomRenderElements;
-use crate::modules::shell::switcher::{render::compute_layout, AltTabSwitcher};
-
 pub(crate) use crate::modules::shell::switcher::models::SwitcherOverlay;
+use crate::modules::shell::switcher::{render::compute_layout, AltTabSwitcher};
+use smithay::{backend::renderer::glow::GlowRenderer, utils::Scale};
 
 impl SwitcherOverlay {
     pub(crate) fn render(
@@ -135,7 +133,5 @@ mod tests {
 }
 
 mod backdrop;
-
 mod foreground;
-
 mod preview;

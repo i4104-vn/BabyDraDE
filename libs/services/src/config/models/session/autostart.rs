@@ -1,6 +1,5 @@
-use std::path::Path;
-
 use serde::{Deserialize, Serialize};
+use std::path::Path;
 
 const UNIFIED_AUTOSTART_COMMAND: &str = "babydra-desktop-environment";
 const LEGACY_AUTOSTART_COMMANDS: [&str; 2] = ["babydra-desktop", "babydra-topbar"];

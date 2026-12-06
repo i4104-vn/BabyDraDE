@@ -1,5 +1,4 @@
-use std::error::Error;
-
+use crate::app::state::CalloopData;
 use smithay::{
     backend::{
         libinput::{LibinputInputBackend, LibinputSessionInterface},
@@ -10,9 +9,8 @@ use smithay::{
     },
     reexports::{calloop::EventLoop, input::Libinput},
 };
+use std::error::Error;
 use tracing::info;
-
-use crate::app::state::CalloopData;
 
 pub(crate) fn claim_seat(
     event_loop: &mut EventLoop<'_, CalloopData>,

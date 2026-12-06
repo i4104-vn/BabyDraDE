@@ -1,5 +1,4 @@
 use std::time::Duration;
-
 pub mod codec;
 pub mod envelope;
 pub mod models;

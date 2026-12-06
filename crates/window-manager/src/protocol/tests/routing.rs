@@ -1,8 +1,6 @@
-use common::protocol::{BusError, BusErrorCode, Control, Kind, Message, Target, PROTOCOL_VERSION};
-
-use crate::protocol::Router;
-
 use super::common::{connect, control_frame, errors, frame};
+use crate::protocol::Router;
+use common::protocol::{BusError, BusErrorCode, Control, Kind, Message, Target, PROTOCOL_VERSION};
 
 #[test]
 fn routes_a_request_and_its_response_back_to_the_origin() {

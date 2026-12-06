@@ -1,3 +1,6 @@
+use super::codec::encode;
+use super::{Envelope, MessageId};
+use serde::Serialize;
 use std::io::{self, ErrorKind, Write};
 use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
@@ -5,11 +8,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-
-use serde::Serialize;
-
-use super::codec::encode;
-use super::{Envelope, MessageId};
 
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 

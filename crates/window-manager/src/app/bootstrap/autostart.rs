@@ -1,7 +1,6 @@
+use crate::shared::ports::AutostartLauncher;
 use std::ffi::OsStr;
 use tracing::{info, warn};
-
-use crate::shared::ports::AutostartLauncher;
 
 pub(crate) fn enabled_commands(lines: &[String]) -> impl Iterator<Item = &str> + '_ {
     lines
@@ -28,12 +27,10 @@ pub(crate) fn start<L: AutostartLauncher>(
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use crate::shared::ports::LaunchError;
     use std::cell::RefCell;
     use std::ffi::OsString;
-
-    use crate::shared::ports::LaunchError;
-
-    use super::*;
 
     #[derive(Default)]
     struct FakeLauncher {

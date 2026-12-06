@@ -1,15 +1,12 @@
-use std::sync::{Arc, Mutex};
-
+use super::CustomRenderElements;
+use crate::modules::blur::BlurEngine;
+use crate::shared::types::WindowVisualState;
 use smithay::{
     desktop::{Space, Window},
     output::Output,
     utils::Scale,
 };
-
-use crate::modules::blur::BlurEngine;
-use crate::shared::types::WindowVisualState;
-
-use super::CustomRenderElements;
+use std::sync::{Arc, Mutex};
 
 pub(crate) struct FrameContext<'a> {
     pub(crate) output: &'a Output,

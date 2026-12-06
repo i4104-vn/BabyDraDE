@@ -1,6 +1,5 @@
-use std::time::Duration;
-
 use crate::sensors::Gravity;
+use std::time::Duration;
 
 pub const DEFAULT_POLL_INTERVAL: Duration = Duration::from_millis(250);
 

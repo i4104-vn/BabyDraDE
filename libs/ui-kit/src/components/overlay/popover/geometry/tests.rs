@@ -1,6 +1,5 @@
-use gtk4::PositionType;
-
 use super::*;
+use gtk4::PositionType;
 
 fn bounds() -> ScreenRect {
     ScreenRect::new(0, 0, 1920, 1080)

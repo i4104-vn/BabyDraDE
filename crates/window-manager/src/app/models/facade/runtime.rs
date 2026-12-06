@@ -1,7 +1,6 @@
 pub(crate) use client::ClientState;
 pub(crate) use runtime::RuntimeResources;
 pub(crate) use state::{BabydraState, CalloopData};
-
 mod client {
 
     use smithay::{
@@ -23,11 +22,9 @@ mod client {
 
 mod runtime {
 
-    use std::{ffi::OsString, time::Instant};
-
-    use smithay::{desktop::PopupManager, reexports::calloop::LoopSignal};
-
     use crate::app::state::RenderState;
+    use smithay::{desktop::PopupManager, reexports::calloop::LoopSignal};
+    use std::{ffi::OsString, time::Instant};
 
     pub(crate) struct RuntimeResources {
         pub(crate) start_time: Instant,
@@ -40,11 +37,9 @@ mod runtime {
 
 mod state {
 
-    use crate::protocol::BusSender;
-    use smithay::{desktop::Window, reexports::wayland_server::DisplayHandle};
-
+    use super::RuntimeResources;
     use crate::modules::window::WindowRegistry;
-
+    use crate::protocol::BusSender;
     use crate::{
         app::{
             bus::BusHost,
@@ -53,8 +48,7 @@ mod state {
         modules::wayland::{clipboard::ClipboardState, WaylandRuntime},
         shared::config::snapshot::ConfigSnapshot,
     };
-
-    use super::RuntimeResources;
+    use smithay::{desktop::Window, reexports::wayland_server::DisplayHandle};
 
     pub(crate) struct CalloopData {
         pub(crate) state: BabydraState,

@@ -1,8 +1,6 @@
-use std::ffi::OsStr;
-
-use tracing::{error, warn};
-
 use crate::shared::ports::{AutostartLauncher, CommandLauncher, LaunchError};
+use std::ffi::OsStr;
+use tracing::{error, warn};
 
 fn try_spawn_detached(command: String) -> Result<(), LaunchError> {
     threading::spawn_named(

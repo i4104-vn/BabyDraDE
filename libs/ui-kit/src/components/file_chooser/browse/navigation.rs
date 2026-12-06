@@ -1,15 +1,12 @@
+use super::format::breadcrumb_segments;
 use crate::components::file_chooser::state::{
     load_rows, DialogState, NavigateSlot, Navigator, RenderSlot,
 };
-
 use gtk4::prelude::*;
 use gtk4::{Box, Button, Label, ListBox};
-
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
-
-use super::format::breadcrumb_segments;
 
 pub(crate) fn create_navigator(
     state: &Rc<RefCell<DialogState>>,

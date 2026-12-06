@@ -1,4 +1,7 @@
+use crate::modules::render::elements::CustomRenderElements;
+use crate::shared::types::TitlebarLayout;
 use cairo::{Context, Format, ImageSurface};
+pub(crate) use common::constants::TITLEBAR_HEIGHT;
 use smithay::{
     backend::{
         allocator::Fourcc,
@@ -13,11 +16,6 @@ use smithay::{
     desktop::Window,
     utils::{Logical, Point, Scale, Transform},
 };
-
-use crate::modules::render::elements::CustomRenderElements;
-use crate::shared::types::TitlebarLayout;
-
-pub(crate) use common::constants::TITLEBAR_HEIGHT;
 
 pub(crate) fn render(
     renderer: &mut GlowRenderer,
@@ -131,5 +129,4 @@ fn upload(
 }
 
 pub(crate) mod paint;
-
 pub(crate) mod theme;

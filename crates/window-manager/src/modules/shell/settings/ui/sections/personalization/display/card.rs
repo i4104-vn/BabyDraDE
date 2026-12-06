@@ -1,7 +1,6 @@
+use super::service::MonitorInfo;
 use gtk4::prelude::*;
 use services::i18n::trans;
-
-use super::service::MonitorInfo;
 
 #[derive(Clone)]
 pub(super) struct MonitorCardRow {

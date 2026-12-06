@@ -1,9 +1,7 @@
 use crate::system::window::refresh_due;
-
+use gio::prelude::*;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
-
-use gio::prelude::*;
 
 const CATALOGUE_TTL: Duration = Duration::from_secs(30);
 

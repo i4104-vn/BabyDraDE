@@ -1,7 +1,6 @@
+use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use gtk4::prelude::*;
 
 pub(crate) struct NavItem {
     pub id: &'static str,

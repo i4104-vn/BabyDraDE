@@ -1,9 +1,8 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::env::{load_env_vars, save_env_vars, EnvVar};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 fn create_env_row(
     var: &EnvVar,

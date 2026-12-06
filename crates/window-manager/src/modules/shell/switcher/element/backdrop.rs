@@ -1,3 +1,6 @@
+use super::SwitcherOverlay;
+use crate::modules::render::CustomRenderElements;
+use crate::modules::shell::launcher::backdrop::{render_backdrop, BackdropContext};
 use common::constants::launcher::{BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO};
 use smithay::{
     backend::allocator::Fourcc,
@@ -10,11 +13,6 @@ use smithay::{
     },
     utils::{Buffer, Physical, Point, Rectangle, Scale, Transform},
 };
-
-use crate::modules::render::CustomRenderElements;
-use crate::modules::shell::launcher::backdrop::{render_backdrop, BackdropContext};
-
-use super::SwitcherOverlay;
 
 pub(super) fn update(
     overlay: &mut SwitcherOverlay,

@@ -1,10 +1,7 @@
-use smithay::reexports::calloop::{timer::Timer, EventLoop};
-
-use services::sensors::rotation::{DriverFactory, DriverSelection, RotationDriver, RotationWorker};
-
-use crate::app::state::CalloopData;
-
 use super::super::controller::AutoRotate;
+use crate::app::state::CalloopData;
+use services::sensors::rotation::{DriverFactory, DriverSelection, RotationDriver, RotationWorker};
+use smithay::reexports::calloop::{timer::Timer, EventLoop};
 
 pub(crate) fn spawn(event_loop: &mut EventLoop<'_, CalloopData>) {
     let config = services::config::load_display_config();

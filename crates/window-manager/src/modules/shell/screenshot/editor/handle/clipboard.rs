@@ -1,8 +1,7 @@
-use gtk4::prelude::*;
-use services::screenshot::notify;
-
 use super::drawing::save_cropped_surface;
 use crate::modules::shell::screenshot::editor::models::EditorState;
+use gtk4::prelude::*;
+use services::screenshot::notify;
 
 pub(crate) fn copy_to_clipboard(state: &EditorState, window: &gtk4::ApplicationWindow) -> bool {
     if let Some(mut surface) = save_cropped_surface(state) {

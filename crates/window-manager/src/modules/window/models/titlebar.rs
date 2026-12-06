@@ -1,10 +1,8 @@
+use crate::modules::window::titlebar::paint::to_pure_location;
+use crate::shared::types::TitlebarLayout;
 use common::constants::{TITLEBAR_BUTTON_RADIUS, TITLEBAR_HEIGHT};
 use common::Action;
 use smithay::utils::{Logical, Point};
-
-use crate::shared::types::TitlebarLayout;
-
-use crate::modules::window::titlebar::paint::to_pure_location;
 
 pub(crate) struct PaintStyle {
     pub(crate) color: [f64; 3],

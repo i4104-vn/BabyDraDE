@@ -1,12 +1,10 @@
 use std::time::{Duration, Instant};
-
 mod actions;
 mod active;
 mod identity;
 
 #[cfg(test)]
 mod tests;
-
 pub use actions::{
     close_window_by_app, maximize_active_window, minimize_active_window, send_window_action,
     toggle_fullscreen_active_window,

@@ -1,12 +1,9 @@
-use std::collections::HashMap;
-
-use smithay::desktop::Window;
-
-#[cfg(test)]
-use tracing::info;
-
 use super::super::config;
 use super::BlurEngine;
+use smithay::desktop::Window;
+use std::collections::HashMap;
+#[cfg(test)]
+use tracing::info;
 
 impl BlurEngine {
     pub(crate) fn new() -> Self {

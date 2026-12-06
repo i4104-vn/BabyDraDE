@@ -1,12 +1,11 @@
-use crate::Easing;
-use gtk4::prelude::*;
-use std::cell::Cell;
-use std::rc::Rc;
-
 use super::handler::{
     exiting_margin, AnimationGeneration, GenerationToken, SlideContext, SlideDirection,
     SlideMargins, VisibilityAfter,
 };
+use crate::Easing;
+use gtk4::prelude::*;
+use std::cell::Cell;
+use std::rc::Rc;
 
 pub fn slide_out(
     widget: &gtk4::Widget,

@@ -1,7 +1,5 @@
 use gtk4::prelude::*;
-
 use services::tray::TrayItem;
-
 use ui_kit::icons::get_theme_or_svg_icon;
 
 const TRAY_ICON_SIZE: i32 = 16;

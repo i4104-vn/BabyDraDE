@@ -1,3 +1,5 @@
+use crate::app::state::BabydraState;
+use crate::modules::input::models::ImeChordState;
 use smithay::{
     delegate_cursor_shape, delegate_output, delegate_pointer_gestures, delegate_seat,
     input::{pointer::CursorImageStatus, Seat, SeatHandler, SeatState},
@@ -7,9 +9,6 @@ use smithay::{
         tablet_manager::TabletSeatHandler,
     },
 };
-
-use crate::app::state::BabydraState;
-use crate::modules::input::models::ImeChordState;
 
 impl SeatHandler for BabydraState {
     type KeyboardFocus = WlSurface;

@@ -1,13 +1,11 @@
+use super::browse::format::file_icon;
 use crate::trans;
 use services::filedialog::filter::matches_filter;
 use services::filedialog::{FileDialogMode, FileDialogOptions};
-
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::SystemTime;
-
-use super::browse::format::file_icon;
 
 #[derive(Clone)]
 pub(super) struct FileRow {

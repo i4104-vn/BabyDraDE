@@ -1,16 +1,14 @@
-use std::cell::RefCell;
-
-use animation::{Easing, Stagger};
-use common::constants::launcher::{
-    SEARCH_HEADER_HEIGHT, SEARCH_INPUT_HEIGHT, SEARCH_INPUT_SPAN, SEARCH_PAD_Y, SEARCH_ROW_HEIGHT,
-    SEARCH_ROW_SPAN, SEARCH_ROW_START, SEARCH_ROW_STEP, SEARCH_SECTION_GAP,
-};
-
 use super::super::index::FileIndex;
 use super::super::layout::SearchLayout;
 use super::super::SearchItem;
 use super::super::SearchText;
 use super::handler::caret_phase;
+use animation::{Easing, Stagger};
+use common::constants::launcher::{
+    SEARCH_HEADER_HEIGHT, SEARCH_INPUT_HEIGHT, SEARCH_INPUT_SPAN, SEARCH_PAD_Y, SEARCH_ROW_HEIGHT,
+    SEARCH_ROW_SPAN, SEARCH_ROW_START, SEARCH_ROW_STEP, SEARCH_SECTION_GAP,
+};
+use std::cell::RefCell;
 
 pub(crate) struct SearchState {
     pub(super) text: SearchText,

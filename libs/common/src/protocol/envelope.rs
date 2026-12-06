@@ -1,6 +1,5 @@
-use std::fmt;
-
 use serde::{Deserialize, Serialize};
+use std::fmt;
 
 pub const PROTOCOL_VERSION: u16 = 2;
 

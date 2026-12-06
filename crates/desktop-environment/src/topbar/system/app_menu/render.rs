@@ -1,14 +1,12 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::Duration;
-
+use super::dbus::clear_container;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, PositionType};
 use services::system::dbus_menu::{activate_app_menu_item, fetch_app_menu, DbusMenuItem};
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::Duration;
 use ui_kit::overlay::context_menu::ContextMenu;
-
-use super::dbus::clear_container;
 
 pub(super) fn load_and_render_dbus_menu_internal(
     menubar_box: &Box,

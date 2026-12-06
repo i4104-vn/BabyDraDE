@@ -1,7 +1,6 @@
+use services::wallpaper::{get_default_wallpaper_bytes, get_wallpaper_dir};
 use std::fs;
 use std::path::{Path, PathBuf};
-
-use services::wallpaper::{get_default_wallpaper_bytes, get_wallpaper_dir};
 
 pub(super) const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "bmp"];
 

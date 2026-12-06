@@ -1,7 +1,6 @@
-use gtk4::prelude::*;
-
 use super::popover::PowerPopover;
 use crate::topbar::island::features::power::models::PowerAction;
+use gtk4::prelude::*;
 
 pub fn highlight_selection(popover: &PowerPopover, selected_index: usize) {
     for (index, button) in popover.buttons.iter().enumerate() {

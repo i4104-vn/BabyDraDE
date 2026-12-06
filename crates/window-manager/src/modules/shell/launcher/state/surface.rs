@@ -1,3 +1,13 @@
+use super::context::SurfaceContext;
+use super::LauncherState;
+use crate::modules::render::buffer::render_pixels;
+use crate::modules::render::CustomRenderElements;
+use crate::modules::shell::launcher::search::buffer::{
+    buffer_damage as search_buffer_damage, panel_region,
+    render_backdrop_pixels as render_search_backdrop,
+};
+use crate::modules::shell::launcher::search::draw::draw_panel;
+use crate::modules::shell::launcher::search::layout::SearchLayout;
 use common::constants::launcher::SEARCH_BACKDROP_ALPHA;
 use smithay::{
     backend::{
@@ -9,18 +19,6 @@ use smithay::{
     },
     utils::{Physical, Point, Transform},
 };
-
-use crate::modules::render::buffer::render_pixels;
-use crate::modules::render::CustomRenderElements;
-use crate::modules::shell::launcher::search::buffer::{
-    buffer_damage as search_buffer_damage, panel_region,
-    render_backdrop_pixels as render_search_backdrop,
-};
-use crate::modules::shell::launcher::search::draw::draw_panel;
-use crate::modules::shell::launcher::search::layout::SearchLayout;
-
-use super::context::SurfaceContext;
-use super::LauncherState;
 
 pub(super) fn render_search(state: &mut LauncherState, ctx: &SurfaceContext<'_>) {
     let layout = SearchLayout::compute(ctx.logical.0, ctx.logical.1, state.search.content_height());

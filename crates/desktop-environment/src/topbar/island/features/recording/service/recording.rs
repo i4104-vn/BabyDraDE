@@ -1,6 +1,5 @@
-use std::path::PathBuf;
-
 use crate::topbar::island::features::recording::models::RecordingConfig;
+use std::path::PathBuf;
 
 pub fn is_recording() -> bool {
     false

@@ -1,16 +1,13 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use gtk4::prelude::*;
-
 use self::panel::build_control_center;
+pub use self::panel::setup_click_outside_dismiss;
 use super::modules::backlight;
 use super::modules::header::create_header_row;
 use super::modules::storage;
 use super::modules::toggle_grid::create_cc_grid;
 use super::modules::volume;
-
-pub use self::panel::setup_click_outside_dismiss;
+use gtk4::prelude::*;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 #[path = "panel.rs"]
 mod panel;

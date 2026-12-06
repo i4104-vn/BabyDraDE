@@ -1,5 +1,4 @@
 use crate::theme::list_themes;
-
 use std::fs;
 use std::path::PathBuf;
 

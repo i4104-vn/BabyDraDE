@@ -1,11 +1,9 @@
+use super::super::InputContext;
+use super::focus::{cycle_window_focus, focus_window};
+pub(crate) use common::KeyboardAction;
 use smithay::input::keyboard::{keysyms, ModifiersState};
 use smithay::utils::Serial;
 use tracing::info;
-
-use super::super::InputContext;
-use super::focus::{cycle_window_focus, focus_window};
-
-pub(crate) use common::KeyboardAction;
 
 pub(crate) fn check_key_shortcut(modifiers: &ModifiersState, sym: u32) -> Option<KeyboardAction> {
     if (modifiers.logo && sym == keysyms::KEY_Escape)

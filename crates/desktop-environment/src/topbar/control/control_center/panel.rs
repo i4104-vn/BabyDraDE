@@ -1,6 +1,5 @@
-use gtk4::prelude::*;
-
 use crate::topbar::control::{build_panel_window, PanelWindowContext};
+use gtk4::prelude::*;
 
 pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4::Box) {
     let click = gtk4::GestureClick::new();

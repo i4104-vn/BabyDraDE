@@ -10,12 +10,11 @@ pub(crate) use crate::modules::window::animation::{
 pub(crate) mod ops {
 
     use crate::protocol::{ActiveWindowInfo, Event};
+    use crate::{app::state::BabydraState, modules::window::windows::WindowAction};
     use smithay::{
         desktop::Window, reexports::wayland_server::Resource, utils::IsAlive,
         wayland::shell::xdg::ToplevelSurface,
     };
-
-    use crate::{app::state::BabydraState, modules::window::windows::WindowAction};
 
     impl BabydraState {
         pub(crate) fn cleanup_windows(&mut self) {

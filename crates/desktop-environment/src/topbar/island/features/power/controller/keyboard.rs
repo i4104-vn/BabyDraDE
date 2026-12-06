@@ -1,13 +1,11 @@
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-
-use gtk4::gdk::Key;
-use gtk4::glib;
-
 use crate::topbar::island::features::power::ui::{
     execute_power_action, highlight_selection, PowerPopover,
 };
 use crate::topbar::island::IslandCtx;
+use gtk4::gdk::Key;
+use gtk4::glib;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 pub fn create_keyboard_controller(
     selected: Rc<Cell<usize>>,

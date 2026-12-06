@@ -1,11 +1,9 @@
+use super::recording;
+pub use crate::topbar::island::features::recording::models::IslandRecordingState;
+use crate::topbar::island::poller::spawn_cached_poller;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-
-pub use crate::topbar::island::features::recording::models::IslandRecordingState;
-use crate::topbar::island::poller::spawn_cached_poller;
-
-use super::recording;
 
 fn read_recording_state() -> IslandRecordingState {
     let mut state = IslandRecordingState::default();

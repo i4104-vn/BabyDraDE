@@ -1,17 +1,14 @@
+use super::toolbar::{BottomWidgets, HeaderWidgets, NavWidgets};
 use crate::components::file_chooser::state::{
     confirm_paths, CallbackSlot, DialogState, Navigator, RenderSlot,
 };
 use crate::trans;
-
 use gtk4::gdk::Key;
 use gtk4::prelude::*;
 use gtk4::{EventControllerKey, Window};
-
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
-
-use super::toolbar::{BottomWidgets, HeaderWidgets, NavWidgets};
 
 pub(crate) fn wire_confirm_cancel(
     window: &Window,

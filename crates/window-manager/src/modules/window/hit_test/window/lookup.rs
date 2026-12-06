@@ -1,10 +1,9 @@
+use crate::app::state::BabydraState;
 use smithay::{
     desktop::Window,
     utils::{Logical, Point},
     wayland::shell::wlr_layer::Layer,
 };
-
-use crate::app::state::BabydraState;
 
 impl BabydraState {
     pub(crate) fn window_under(

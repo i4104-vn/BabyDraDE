@@ -1,5 +1,9 @@
-use std::error::Error;
-
+use crate::{
+    app::state::{BabydraState, CalloopData},
+    modules::render::{compose_frame, CustomRenderElements, FrameContext},
+    modules::shell::SwitcherOverlay,
+    modules::window::cursor_impl::Cursor,
+};
 use services::theme::DesktopTheme;
 use smithay::{
     backend::{
@@ -10,13 +14,7 @@ use smithay::{
     reexports::calloop::EventLoop,
     utils::{Scale, Transform},
 };
-
-use crate::{
-    app::state::{BabydraState, CalloopData},
-    modules::render::{compose_frame, CustomRenderElements, FrameContext},
-    modules::shell::SwitcherOverlay,
-    modules::window::cursor_impl::Cursor,
-};
+use std::error::Error;
 const OUTPUT_REFRESH_MHZ: i32 = animation::TARGET_FPS as i32 * 1000;
 
 pub(crate) fn init(

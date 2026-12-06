@@ -41,32 +41,37 @@ pub fn create_network_widget() -> gtk4::Box {
         );
     });
 
-    let eth_timer = eth_area.clone();
-    let wifi_timer = wifi_icon.clone();
-    let conn_timer = is_connected_cell.clone();
     let last_state = Rc::new(Cell::new(None::<(bool, bool)>));
 
-    glib::timeout_add_seconds_local(2, move || {
+    let eth_update = eth_area.clone();
+    let wifi_update = wifi_icon.clone();
+    let conn_update = is_connected_cell.clone();
+    let last_update = last_state.clone();
+    let update = move || {
         let net = get_active_network_info();
         let is_eth = net.network_type == ActiveNetworkType::Ethernet;
         let state = (is_eth, net.is_connected);
-        if last_state.get() == Some(state) {
-            return glib::ControlFlow::Continue;
+        if last_update.get() == Some(state) {
+            return;
         }
-        last_state.set(Some(state));
+        last_update.set(Some(state));
 
         if is_eth {
-            wifi_timer.set_visible(false);
-            eth_timer.set_visible(true);
-            conn_timer.set(net.is_connected);
-            eth_timer.queue_draw();
+            wifi_update.set_visible(false);
+            eth_update.set_visible(true);
+            conn_update.set(net.is_connected);
+            eth_update.queue_draw();
         } else {
-            eth_timer.set_visible(false);
-            wifi_timer.set_visible(true);
-            set_image_from_icon(&wifi_timer, "wifi", 14);
-            wifi_timer.set_opacity(if net.is_connected { 1.0 } else { 0.5 });
+            eth_update.set_visible(false);
+            wifi_update.set_visible(true);
+            set_image_from_icon(&wifi_update, "wifi", 14);
+            wifi_update.set_opacity(if net.is_connected { 1.0 } else { 0.5 });
         }
+    };
 
+    update();
+    glib::timeout_add_seconds_local(2, move || {
+        update();
         glib::ControlFlow::Continue
     });
 

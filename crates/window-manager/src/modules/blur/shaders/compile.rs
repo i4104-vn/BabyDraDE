@@ -1,9 +1,8 @@
-use glow::HasContext;
-
 use super::{
     CompositeProgram, DownsampleProgram, PassProgram, UpsampleProgram, COMPOSITE_SHADER_SRC,
     DOWNSAMPLE_SHADER_SRC, UPSAMPLE_SHADER_SRC, VERTEX_SHADER_SRC,
 };
+use glow::HasContext;
 
 pub(crate) unsafe fn setup_tex_params(gl: &glow::Context) {
     gl.tex_parameter_i32(

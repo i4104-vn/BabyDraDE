@@ -17,18 +17,15 @@ pub(crate) fn take_requested() -> bool {
 }
 
 pub(crate) use render::capture_screen;
-
 mod render;
-
 mod transform;
 
 #[cfg(test)]
 mod tests {
-    use smithay::utils::{Size, Transform};
-
     use super::transform::transform_matrix;
     use super::*;
     use smithay::utils::{Physical, Point};
+    use smithay::utils::{Size, Transform};
 
     #[test]
     fn rgba_conversion_keeps_rows_top_down() {

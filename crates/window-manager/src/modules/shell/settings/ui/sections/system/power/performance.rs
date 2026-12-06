@@ -1,11 +1,9 @@
+use super::battery::Profile;
+use gtk4::prelude::*;
+use services::i18n::trans;
 use std::cell::RefCell;
 use std::fs;
 use std::rc::Rc;
-
-use gtk4::prelude::*;
-use services::i18n::trans;
-
-use super::battery::Profile;
 
 pub(super) fn get_cpu_frequency() -> Option<(f64, String)> {
     let mut max_freq = 0.0;

@@ -1,6 +1,5 @@
-use services::files::index::{scan_home, FileEntry, MAX_DEPTH, MAX_ENTRIES, SKIP_DIRS};
-
 use super::super::SearchItem;
+use services::files::index::{scan_home, FileEntry, MAX_DEPTH, MAX_ENTRIES, SKIP_DIRS};
 
 pub(crate) struct FileIndex {
     entries: Vec<FileEntry>,
@@ -45,9 +44,8 @@ impl FileIndex {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
-
     use super::*;
+    use std::path::PathBuf;
 
     fn entry(name: &str) -> FileEntry {
         FileEntry {

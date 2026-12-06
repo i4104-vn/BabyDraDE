@@ -1,15 +1,13 @@
-use std::fmt;
-use std::sync::Mutex;
-
-use common::protocol::{Request, Response};
-use common::{ShortcutBinding, ShortcutTarget};
-
 use super::super::transport::{
     await_response, ensure_bus, into_ack, into_entries, into_removal, io_error, lock_state,
     valid_owner, ClientState, WM_PEER,
 };
 use super::error::ShortcutError;
 use super::snapshot::entries_for_owner;
+use common::protocol::{Request, Response};
+use common::{ShortcutBinding, ShortcutTarget};
+use std::fmt;
+use std::sync::Mutex;
 
 pub struct ShortcutClient {
     owner: String,

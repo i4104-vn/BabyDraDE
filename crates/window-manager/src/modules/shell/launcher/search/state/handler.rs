@@ -1,14 +1,12 @@
-use std::time::Instant;
-
-use animation::{FADE_OUT_DURATION, SEARCH_REVEAL_DURATION};
-use common::constants::launcher::SEARCH_CARET_BLINK_MS;
-use smithay::utils::{Logical, Point};
-
 use super::super::index::build_results;
 use super::super::layout::SearchLayout;
 use super::super::{SearchAction, SearchPanelKey, SearchRegion};
 use super::models::SearchState;
 use crate::modules::shell::launcher::LauncherApp;
+use animation::{FADE_OUT_DURATION, SEARCH_REVEAL_DURATION};
+use common::constants::launcher::SEARCH_CARET_BLINK_MS;
+use smithay::utils::{Logical, Point};
+use std::time::Instant;
 
 pub(super) fn caret_phase() -> u64 {
     static EPOCH: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();

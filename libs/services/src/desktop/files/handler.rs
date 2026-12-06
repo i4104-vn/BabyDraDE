@@ -1,7 +1,6 @@
+use super::models::FileEntry;
 use std::fs;
 use std::path::Path;
-
-use super::models::FileEntry;
 
 pub fn scan_home(limit: usize, depth: usize, skip_dirs: &[&str]) -> Vec<FileEntry> {
     let Some(home) = dirs::home_dir() else {

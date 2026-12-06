@@ -1,8 +1,6 @@
-use std::path::PathBuf;
-
-use crate::i18n::trans;
-
 use super::super::QuickAccessPlace;
+use crate::i18n::trans;
+use std::path::PathBuf;
 
 pub fn default_places() -> Vec<QuickAccessPlace> {
     let mut places = Vec::new();

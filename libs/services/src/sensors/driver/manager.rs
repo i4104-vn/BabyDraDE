@@ -1,9 +1,7 @@
-use std::time::Duration;
-
-use crate::sensors::Gravity;
-
 use super::selection::DriverEntry;
 use super::{RotationDriver, DEFAULT_POLL_INTERVAL};
+use crate::sensors::Gravity;
+use std::time::Duration;
 
 const MAX_CONSECUTIVE_FAILURES: u8 = 3;
 

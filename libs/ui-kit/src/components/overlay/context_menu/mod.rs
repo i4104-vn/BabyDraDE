@@ -2,12 +2,10 @@ use gtk4::prelude::*;
 use gtk4::{Box, Button, Popover, PositionType};
 use std::cell::RefCell;
 use std::rc::Rc;
-
 mod construct;
 mod items;
 mod models;
 mod widget;
-
 pub use items::{
     create_danger_btn, create_danger_item, create_footer_box, create_footer_btn,
     create_group_header, create_menu_box, create_menu_for, create_menu_full, create_menu_item,

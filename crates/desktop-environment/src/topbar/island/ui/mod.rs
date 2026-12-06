@@ -1,9 +1,6 @@
 pub mod capsule;
-pub mod popover;
-
 mod motion;
-
-pub use motion::{notch, transition};
-
+pub mod popover;
 pub use motion::notch::NotchWidget;
+pub use motion::{notch, transition};
 pub use popover::IslandPopover;

@@ -5,7 +5,6 @@ pub mod socket;
 
 #[cfg(test)]
 mod tests;
-
 pub use common::protocol::{
     abstract_addr, codec, connect, decode, encode, envelope, models, verify_peer, writer,
     ActiveWindowInfo, BusError, BusErrorCode, CodecError, Control, Envelope, Event, Incoming, Kind,

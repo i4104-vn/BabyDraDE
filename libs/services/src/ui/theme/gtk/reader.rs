@@ -1,7 +1,6 @@
+use crate::theme::model::GtkThemeConfig;
 use std::fs;
 use std::path::PathBuf;
-
-use crate::theme::model::GtkThemeConfig;
 
 pub fn find_settings_ini_path() -> Option<PathBuf> {
     let mut candidates = Vec::new();

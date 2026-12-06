@@ -1,11 +1,9 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
+use super::rows::{build_category_header, build_network_row};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::wifi::WifiNetwork;
-
-use super::rows::{build_category_header, build_network_row};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub(super) fn populate_wifi_list(
     list_box: &gtk4::ListBox,

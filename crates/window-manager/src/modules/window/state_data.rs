@@ -1,7 +1,6 @@
+pub(crate) use crate::modules::window::models::state::WindowStateData;
 use smithay::desktop::Window;
 use tracing::warn;
-
-pub(crate) use crate::modules::window::models::state::WindowStateData;
 
 pub(crate) fn window_state(window: &Window) -> &std::sync::Mutex<WindowStateData> {
     window.user_data().get_or_insert(Default::default)

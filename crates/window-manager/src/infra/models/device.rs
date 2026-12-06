@@ -1,5 +1,5 @@
-use std::{error::Error, path::PathBuf};
-
+use crate::{app::state::CalloopData, modules::window::cursor_impl::Cursor};
+use services::theme::DesktopTheme;
 use smithay::{
     backend::{
         allocator::{
@@ -15,10 +15,7 @@ use smithay::{
     },
     reexports::calloop::EventLoop,
 };
-
-use services::theme::DesktopTheme;
-
-use crate::{app::state::CalloopData, modules::window::cursor_impl::Cursor};
+use std::{error::Error, path::PathBuf};
 
 pub(crate) struct UdevSession {
     pub(crate) session: LibSeatSession,

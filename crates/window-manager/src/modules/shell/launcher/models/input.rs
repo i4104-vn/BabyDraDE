@@ -1,7 +1,6 @@
+use super::LauncherState;
 use animation::NAVIGATION_DURATION;
 use smithay::utils::{Logical, Point};
-
-use super::LauncherState;
 
 impl LauncherState {
     pub(crate) fn is_visible(&self) -> bool {

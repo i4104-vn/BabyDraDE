@@ -1,8 +1,7 @@
+use super::indicators::{create_battery_w, create_network_widget};
 use gtk4::prelude::*;
 use services::system::{get_volume_state, is_vpn_active};
 use ui_kit::icons::get_icon;
-
-use super::indicators::{create_battery_w, create_network_widget};
 
 pub fn build_status_row() -> (
     gtk4::Box,

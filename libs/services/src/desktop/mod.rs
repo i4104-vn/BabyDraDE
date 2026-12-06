@@ -1,7 +1,6 @@
 pub mod files;
 pub mod screenshot;
 pub mod wallpaper;
-
 pub use crate::config::{load_desktop_config, save_desktop_config};
 pub use crate::models::DesktopConfig;
 pub use files::{scan_home, FileEntry, MAX_DEPTH, MAX_ENTRIES, SKIP_DIRS};

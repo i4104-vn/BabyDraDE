@@ -1,10 +1,9 @@
-use bamboo_core::{Config, Engine, InputMethodPreset, Mode};
-
 use crate::{
     engine::InputEngine,
     error::ImeError,
     model::{Charset, EngineId, EngineUpdate, KeyEvent, KeyState, MethodId},
 };
+use bamboo_core::{Config, Engine, InputMethodPreset, Mode};
 
 const BACKSPACE: u32 = 0xff08;
 const ESCAPE: u32 = 0xff1b;

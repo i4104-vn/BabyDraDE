@@ -1,11 +1,9 @@
-use std::time::{Duration, Instant};
-
+use super::state::{Offline, Router, State, OFFLINE_LIMIT, OFFLINE_TTL, ROUTER_SOURCE};
 use common::protocol::{
     BusError, BusErrorCode, Control, Envelope, Kind, MessageId, PeerId, PeerName, Target, Topic,
     REQUEST_TIMEOUT,
 };
-
-use super::state::{Offline, Router, State, OFFLINE_LIMIT, OFFLINE_TTL, ROUTER_SOURCE};
+use std::time::{Duration, Instant};
 
 impl Router {
     pub fn subscribe(&mut self, id: PeerId, topic: Topic) -> Result<(), BusError> {

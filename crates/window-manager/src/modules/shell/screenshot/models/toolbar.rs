@@ -1,7 +1,6 @@
+use crate::modules::shell::screenshot::editor::models::EditorState;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-
-use crate::modules::shell::screenshot::editor::models::EditorState;
 
 pub(crate) struct ToolbarContext {
     pub(crate) state: Rc<RefCell<EditorState>>,

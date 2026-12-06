@@ -1,8 +1,7 @@
-use std::process::Command;
-
 use serde::Deserialize;
 use services::config::models::{DisplayMonitorSetting, MonitorOrientation};
 use services::config::{load_display_config, save_display_config};
+use std::process::Command;
 use tracing::warn;
 
 #[derive(Clone, Debug, PartialEq)]

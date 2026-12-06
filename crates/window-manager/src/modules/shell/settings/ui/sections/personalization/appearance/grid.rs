@@ -1,12 +1,10 @@
-use std::cell::Cell;
-use std::rc::Rc;
-
+use super::pictures::{build_cover_thumbnail, list_static_wallpapers, set_picture_from_path};
 use gtk4::prelude::*;
 use services::config::{load_lockscreen_config, save_lockscreen_config};
 use services::i18n::trans;
 use services::wallpaper::set_wallpaper;
-
-use super::pictures::{build_cover_thumbnail, list_static_wallpapers, set_picture_from_path};
+use std::cell::Cell;
+use std::rc::Rc;
 
 pub(super) fn build_dropdown_field(
     label_key: &str,

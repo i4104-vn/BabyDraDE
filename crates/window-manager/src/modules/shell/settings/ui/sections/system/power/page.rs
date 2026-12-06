@@ -1,10 +1,9 @@
-use gtk4::prelude::*;
-use services::i18n::trans;
-use services::system::BatteryReader;
-
 use super::battery::{build_battery_card, Profile};
 use super::performance::build_performance_section;
 use super::saver::build_saver_section;
+use gtk4::prelude::*;
+use services::i18n::trans;
+use services::system::BatteryReader;
 
 pub(crate) fn build_power() -> gtk4::Widget {
     let container = gtk4::Box::new(gtk4::Orientation::Vertical, 12);

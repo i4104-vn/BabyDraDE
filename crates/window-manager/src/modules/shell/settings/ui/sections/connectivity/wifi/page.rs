@@ -1,13 +1,11 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
+use super::list::populate_wifi_list;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::wifi::{
     connect_wifi, get_wifi_enabled, scan_wifi_networks, set_wifi_enabled, WifiNetwork,
 };
-
-use super::list::populate_wifi_list;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub(crate) fn build_wifi() -> gtk4::Widget {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 16);

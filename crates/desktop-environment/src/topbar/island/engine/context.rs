@@ -1,11 +1,9 @@
+use super::handle::IslandViewHandle;
+use super::IslandEngine;
+use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Weak;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-
-use super::handle::IslandViewHandle;
-use super::IslandEngine;
 
 #[derive(Clone)]
 pub struct IslandCtx {

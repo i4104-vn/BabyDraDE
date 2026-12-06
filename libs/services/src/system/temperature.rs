@@ -1,6 +1,5 @@
 use std::fs;
 use std::path::Path;
-
 mod categories {
 
     fn is_ignored(label: &str) -> bool {

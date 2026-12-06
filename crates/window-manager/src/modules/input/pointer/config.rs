@@ -1,6 +1,5 @@
-use tracing::{info, warn};
-
 pub(crate) use crate::modules::input::models::MouseConfig;
+use tracing::{info, warn};
 
 pub(crate) fn configure_mouse(
     device: &mut smithay::reexports::input::Device,

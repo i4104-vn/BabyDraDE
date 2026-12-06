@@ -1,3 +1,4 @@
+use crate::app::state::BabydraState;
 use smithay::{
     delegate_layer_shell,
     desktop::{layer_map_for_output, LayerSurface, WindowSurfaceType},
@@ -9,8 +10,6 @@ use smithay::{
     },
 };
 use tracing::{info, warn};
-
-use crate::app::state::BabydraState;
 
 impl WlrLayerShellHandler for BabydraState {
     fn shell_state(&mut self) -> &mut WlrLayerShellState {

@@ -1,3 +1,5 @@
+use crate::app::state::BabydraState;
+use crate::modules::wayland::protocols::delegates::text_input::CompositorTextInputState;
 use smithay::{
     input::{Seat, SeatState},
     reexports::wayland_server::DisplayHandle,
@@ -14,9 +16,6 @@ use smithay::{
         shm::ShmState,
     },
 };
-
-use crate::app::state::BabydraState;
-use crate::modules::wayland::protocols::delegates::text_input::CompositorTextInputState;
 
 pub(crate) struct WaylandRuntime {
     pub(crate) display_handle: DisplayHandle,

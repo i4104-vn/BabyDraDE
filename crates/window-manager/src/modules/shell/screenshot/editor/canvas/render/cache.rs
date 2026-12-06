@@ -1,7 +1,6 @@
-use gtk4::gdk::prelude::GdkCairoContextExt;
-
 use super::super::{LayerCache, SharedCache};
 use crate::modules::shell::screenshot::editor::models::EditorState;
+use gtk4::gdk::prelude::GdkCairoContextExt;
 
 pub(super) fn render_cache_surface(
     s: &EditorState,

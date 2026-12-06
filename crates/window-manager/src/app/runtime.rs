@@ -1,15 +1,12 @@
-use std::error::Error;
-use std::fmt;
-
-use smithay::reexports::calloop::channel::Event;
-use tracing::info;
-
+use super::{bootstrap, wiring::Wiring};
 use crate::{
     app::bootstrap::autostart,
     infra::{self as backends, process::process::ProcessLauncher},
 };
-
-use super::{bootstrap, wiring::Wiring};
+use smithay::reexports::calloop::channel::Event;
+use std::error::Error;
+use std::fmt;
+use tracing::info;
 
 #[derive(Debug)]
 struct ClipboardChannelError(smithay::reexports::calloop::Error);

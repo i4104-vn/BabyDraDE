@@ -1,12 +1,10 @@
+use super::layout::SearchLayout;
+use super::SearchRegion;
+pub(crate) use crate::modules::shell::launcher::backdrop::buffer_damage;
+use crate::modules::shell::launcher::backdrop::padded_buffer_region;
 use cairo::{Context, Format, ImageSurface};
 use common::constants::launcher::SEARCH_BUFFER_PAD;
 use smithay::utils::Scale;
-
-pub(crate) use crate::modules::shell::launcher::backdrop::buffer_damage;
-use crate::modules::shell::launcher::backdrop::padded_buffer_region;
-
-use super::layout::SearchLayout;
-use super::SearchRegion;
 
 pub(crate) fn panel_region(
     layout: &SearchLayout,

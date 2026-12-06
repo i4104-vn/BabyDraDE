@@ -1,13 +1,11 @@
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-
-use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION};
-use gtk4::prelude::*;
-use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-
 use super::sidebar;
 use crate::modules::shell::settings::models::SystemInfo;
 use crate::modules::shell::settings::ui::sections;
+use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION};
+use gtk4::prelude::*;
+use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 const PANEL_WIDTH: i32 = 480;
 const PANEL_MARGIN: i32 = 12;

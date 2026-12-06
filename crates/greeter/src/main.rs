@@ -4,7 +4,6 @@ pub(crate) mod handler;
 pub(crate) mod orientation;
 pub(crate) mod render;
 pub(crate) mod widgets;
-
 use gtk4::gio::prelude::ApplicationExt;
 use gtk4::prelude::*;
 

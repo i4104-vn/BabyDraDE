@@ -1,13 +1,10 @@
 pub mod service;
-
+use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use gtk4::prelude::*;
+use service::ImeSnapshot;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-
-use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
-use service::ImeSnapshot;
 
 pub const PRIORITY: u32 = 96;
 pub const SHOW_DURATION: Duration = Duration::from_secs(2);

@@ -1,15 +1,13 @@
-use std::{
-    collections::HashMap,
-    sync::{OnceLock, RwLock},
-};
-
+use crate::shared::types::window::WindowMetadata;
 use smithay::{
     desktop::Window,
     reexports::wayland_server::Resource,
     wayland::{compositor::with_states, shell::xdg::XdgToplevelSurfaceData},
 };
-
-use crate::shared::types::window::WindowMetadata;
+use std::{
+    collections::HashMap,
+    sync::{OnceLock, RwLock},
+};
 
 #[derive(Default)]
 struct MetadataCache(HashMap<String, WindowMetadata>);

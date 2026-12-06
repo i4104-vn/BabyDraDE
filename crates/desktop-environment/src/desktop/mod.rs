@@ -1,13 +1,11 @@
 pub mod bridge;
 pub mod grid;
 pub mod wallpaper;
-
+use crate::desktop::wallpaper::WallpaperFreeze;
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, Overlay};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
-
-use crate::desktop::wallpaper::WallpaperFreeze;
 
 pub fn build_desktop_window(app: &Application) -> (ApplicationWindow, WallpaperFreeze) {
     let window = ApplicationWindow::builder()

@@ -1,5 +1,5 @@
-use std::path::{Path, PathBuf};
-
+use super::transform::transform_matrix;
+use super::*;
 use cairo::{Context, Format, ImageSurface, Matrix};
 use services::screenshot::{get_screenshot_path, save_png};
 use services::theme::DesktopTheme;
@@ -18,9 +18,7 @@ use smithay::{
     output::Output,
     utils::{Physical, Size, Transform},
 };
-
-use super::transform::transform_matrix;
-use super::*;
+use std::path::{Path, PathBuf};
 
 fn raw_preview_path() -> PathBuf {
     let nanos = std::time::SystemTime::now()

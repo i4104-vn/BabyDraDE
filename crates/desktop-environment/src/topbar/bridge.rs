@@ -1,6 +1,5 @@
-use std::{cell::RefCell, io, rc::Rc};
-
 use services::protocol::{Bus, Event, PointerState, Request, WindowAction};
+use std::{cell::RefCell, io, rc::Rc};
 
 pub const OWNER: &str = crate::bus::OWNER;
 

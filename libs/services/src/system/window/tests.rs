@@ -1,5 +1,3 @@
-use std::time::{Duration, Instant};
-
 use crate::system::window::active::{fallback_probe_due, parse_wlrctl_line};
 use crate::system::window::get_title_app_part;
 use crate::system::window::identity::cache::IdentityCache;
@@ -10,6 +8,7 @@ use crate::system::window::identity::resolve::{
 };
 use crate::system::window::identity::WindowContext;
 use crate::system::window::refresh_due;
+use std::time::{Duration, Instant};
 
 fn entry(id: &str, name: &str, executable: &str, visible: bool) -> AppEntry {
     AppEntry {

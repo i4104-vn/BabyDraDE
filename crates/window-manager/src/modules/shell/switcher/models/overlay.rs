@@ -1,6 +1,5 @@
-use std::time::Instant;
-
 use smithay::backend::renderer::element::memory::MemoryRenderBuffer;
+use std::time::Instant;
 
 pub(crate) type RenderKey = (Instant, usize, Option<usize>, usize, u64, u64, u64, u64);
 

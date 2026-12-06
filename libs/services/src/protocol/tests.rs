@@ -1,3 +1,10 @@
+use super::bus::Bus;
+use super::state::{handle_frame, BusState, Inbox, ReaderPending, CHUNK};
+use common::protocol::writer::{lock, Writer};
+use common::protocol::{
+    abstract_addr, decode, encode, verify_peer, Control, Envelope, Incoming, Kind, LineBuffer,
+    Target,
+};
 use std::collections::{HashMap, VecDeque};
 use std::io::{ErrorKind, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -5,15 +12,6 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{mpsc, Condvar, Mutex, PoisonError, RwLock};
 use std::thread;
 use std::time::{Duration, Instant};
-
-use common::protocol::writer::{lock, Writer};
-use common::protocol::{
-    abstract_addr, decode, encode, verify_peer, Control, Envelope, Incoming, Kind, LineBuffer,
-    Target,
-};
-
-use super::bus::Bus;
-use super::state::{handle_frame, BusState, Inbox, ReaderPending, CHUNK};
 
 fn serve_one_request(listener: UnixListener, done: mpsc::Sender<()>) {
     let (mut peer, mut buffer, mut chunk, mut answered) =

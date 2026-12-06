@@ -1,11 +1,10 @@
-use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, Instant};
-
 use super::catalogue::installed_apps;
 use super::process::resolve_identity_for_pid;
 use super::resolve::WindowIdentity;
 use super::WindowContext;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 const IDENTITY_TTL: Duration = Duration::from_secs(2);
 const IDENTITY_CACHE_LIMIT: usize = 128;

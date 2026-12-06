@@ -1,11 +1,9 @@
+use crate::topbar::island::engine::IslandEngine;
+use animation::gtk::{current_anim_gen, island_animate_size, island_zoom_in, island_zoom_out};
+use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-
-use crate::topbar::island::engine::IslandEngine;
-use animation::gtk::{current_anim_gen, island_animate_size, island_zoom_in, island_zoom_out};
 
 const EXPAND_MS: u64 = 350;
 const COLLAPSE_MS: u64 = 500;

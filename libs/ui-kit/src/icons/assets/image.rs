@@ -1,5 +1,4 @@
 use crate::icons::{get_fallback_icon, is_dark_mode, resolve_icon_pair};
-
 use gtk4::gdk::Texture;
 use gtk4::gdk_pixbuf::Pixbuf;
 use gtk4::gio::MemoryInputStream;

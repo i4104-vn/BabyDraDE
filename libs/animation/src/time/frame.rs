@@ -1,6 +1,5 @@
-use std::time::{Duration, Instant};
-
 use super::constants::FRAME_INTERVAL;
+use std::time::{Duration, Instant};
 
 pub fn frame_index_since(started_at: Instant) -> u64 {
     let elapsed = started_at.elapsed();

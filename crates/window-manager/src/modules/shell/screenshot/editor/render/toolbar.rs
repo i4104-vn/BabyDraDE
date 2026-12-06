@@ -1,11 +1,10 @@
-use animation::gtk::{slide_out_cb_cancelable, SlideDirection};
-use gtk4::prelude::*;
-
 use super::buttons::{append_separator, toolbar_button};
 use super::{ToolbarContext, ToolbarParts};
 use crate::modules::shell::screenshot::editor::handle::clipboard::copy_to_clipboard;
 use crate::modules::shell::screenshot::editor::handle::drawing::trigger_save;
 use crate::modules::shell::screenshot::editor::models::Tool;
+use animation::gtk::{slide_out_cb_cancelable, SlideDirection};
+use gtk4::prelude::*;
 
 fn wire_reset(ctx: &ToolbarContext, button: &gtk4::Button) {
     let state_reset = ctx.state.clone();

@@ -1,22 +1,18 @@
-use std::cell::RefCell;
-use std::ops::Deref;
-use std::rc::Rc;
-
-use gtk4::prelude::*;
-use gtk4::Label;
-
 use crate::topbar::island::features::recording::controller::{
     connect_popover_actions, PopoverActionsContext,
 };
 use crate::topbar::island::features::recording::models::RecordingConfig;
 use crate::topbar::island::ui::IslandPopover;
-
+use gtk4::prelude::*;
+use gtk4::Label;
+use std::cell::RefCell;
+use std::ops::Deref;
+use std::rc::Rc;
 pub mod header;
 pub mod live;
 pub mod render;
 pub mod row;
 pub mod settings;
-
 pub use header::create_popover_header;
 pub use live::create_live_card;
 pub use row::setting_row;

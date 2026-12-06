@@ -1,12 +1,10 @@
+use super::ButtonContext;
+use crate::modules::input::InputContext;
 use smithay::{
     input::pointer::MotionEvent,
     reexports::wayland_server::protocol::wl_surface::WlSurface,
     utils::{Logical, Point},
 };
-
-use crate::modules::input::InputContext;
-
-use super::ButtonContext;
 
 fn update_focus<C: InputContext>(
     ctx: &mut ButtonContext<'_, C>,

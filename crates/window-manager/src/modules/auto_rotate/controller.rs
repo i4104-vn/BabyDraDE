@@ -1,11 +1,8 @@
-use std::time::Duration;
-
+use super::models::{rotate, Baselines};
+use crate::shared::ports::RotationTarget;
 use services::sensors::rotation::{RotationDriver, RotationTracker};
 use smithay::utils::Transform;
-
-use crate::shared::ports::RotationTarget;
-
-use super::models::{rotate, Baselines};
+use std::time::Duration;
 
 pub(crate) struct AutoRotate<R: RotationDriver> {
     source: R,
@@ -57,11 +54,10 @@ impl<R: RotationDriver> AutoRotate<R> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
-    use std::time::Duration;
-
     use super::{AutoRotate, RotationDriver, RotationTarget, Transform};
     use services::sensors::rotation::Gravity;
+    use std::collections::HashMap;
+    use std::time::Duration;
 
     #[derive(Debug)]
     struct Source {

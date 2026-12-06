@@ -1,8 +1,4 @@
-use std::error::Error;
-use std::sync::Arc;
-
-use smithay::reexports::{calloop::EventLoop, wayland_server::Display};
-
+use super::bootstrap;
 use crate::{
     app::state::{BabydraState, CalloopData},
     core::shortcuts::{ShortcutRegistry, ShortcutService},
@@ -10,8 +6,9 @@ use crate::{
     shared::config::{gesture_policy, keymap as config},
     shortcuts as api,
 };
-
-use super::bootstrap;
+use smithay::reexports::{calloop::EventLoop, wayland_server::Display};
+use std::error::Error;
+use std::sync::Arc;
 
 pub(crate) struct Wiring<'a> {
     pub(crate) event_loop: EventLoop<'a, CalloopData>,

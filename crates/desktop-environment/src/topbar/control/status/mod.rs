@@ -1,13 +1,8 @@
-use gtk4::prelude::*;
-
 use crate::topbar::control::control_center::{close_all_panels, create_cc_window, WindowSlot};
-
+use gtk4::prelude::*;
 use popover::{setup_status_popover, StatusPopoverContext};
-
 pub mod indicators;
-
 pub mod popover;
-
 pub mod render;
 
 pub(super) struct StatusSection {

@@ -1,7 +1,6 @@
+use services::system::{HostInfoReader, MemoryReader};
 use std::fs;
 use std::path::Path;
-
-use services::system::{HostInfoReader, MemoryReader};
 
 const CPUINFO_PATH: &str = "/proc/cpuinfo";
 const DRM_PATH: &str = "/sys/class/drm";

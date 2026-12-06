@@ -1,5 +1,3 @@
-use gio::DBusConnection;
-
 use super::super::discovery::{connection_process_id, service_matches_app_id};
 use super::connection::{
     accessible_children, connect_atspi, property_string, role_name, state_set,
@@ -8,6 +6,7 @@ use super::ids::{
     classify_role, state_has, AccessibleRef, AccessibleRole, A11Y_DESKTOP_PATH, A11Y_REGISTRY,
     MAX_TREE_NODES, MENU_TREE_DEPTH, STATE_ACTIVE, STATE_FOCUSED,
 };
+use gio::DBusConnection;
 
 pub(in crate::system::dbus_menu) fn find_atspi_menubar(
     app_id: &str,

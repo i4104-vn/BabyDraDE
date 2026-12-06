@@ -1,10 +1,8 @@
-use smithay::wayland::shell::wlr_layer::Layer;
-
+use super::super::focus;
 use crate::modules::input::dispatch::dismiss_popups;
 use crate::modules::input::pointer::button::ButtonContext;
 use crate::modules::input::InputContext;
-
-use super::super::focus;
+use smithay::wayland::shell::wlr_layer::Layer;
 
 pub(super) fn handle<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     let clicked_layer = ctx.state.layer_under(ctx.state.pointer_location());

@@ -1,10 +1,9 @@
-use std::path::PathBuf;
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::certificates::{
     install_ca_certificate, list_ca_certificates, remove_ca_certificate,
 };
+use std::path::PathBuf;
 
 fn build_cert_card(
     name: &str,

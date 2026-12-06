@@ -3,10 +3,8 @@ pub mod edge_gesture;
 pub mod file_chooser;
 pub mod misc;
 pub mod overlay;
-
 pub mod modals {
     pub use crate::components::file_chooser::show;
-
     pub mod file_chooser {
         pub use crate::components::file_chooser::show;
     }

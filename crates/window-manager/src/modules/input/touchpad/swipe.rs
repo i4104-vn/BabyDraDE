@@ -1,16 +1,14 @@
-use smithay::{
-    backend::input::{GestureBeginEvent, GestureEndEvent, InputBackend},
-    input::pointer::{GestureSwipeBeginEvent, GestureSwipeEndEvent, GestureSwipeUpdateEvent},
-    utils::{Point, SERIAL_COUNTER},
-};
-
 use super::super::InputContext;
 use crate::modules::input::gestures::{
     is_compositor_swipe, should_start_scrub, touchpad_swipe_intent,
 };
 use crate::modules::input::{execute_window_intent, TrackpadSwipeBuffer};
-
 use common::constants::SWIPE_THREE_FINGERS;
+use smithay::{
+    backend::input::{GestureBeginEvent, GestureEndEvent, InputBackend},
+    input::pointer::{GestureSwipeBeginEvent, GestureSwipeEndEvent, GestureSwipeUpdateEvent},
+    utils::{Point, SERIAL_COUNTER},
+};
 
 pub(crate) fn handle_swipe_begin<B, E>(state: &mut impl InputContext, event: E)
 where

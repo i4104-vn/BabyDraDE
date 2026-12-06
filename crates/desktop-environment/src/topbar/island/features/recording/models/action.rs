@@ -1,11 +1,9 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use gtk4::{Button, DropDown, Label, Switch};
-
 use super::config::RecordingConfig;
 use crate::topbar::island::features::recording::ui::RecordingButtonWidget;
 use crate::topbar::island::ui::IslandPopover;
+use gtk4::{Button, DropDown, Label, Switch};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub struct PopoverActionsContext {
     pub popover: IslandPopover,

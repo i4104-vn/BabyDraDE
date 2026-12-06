@@ -1,6 +1,5 @@
-use smithay::{desktop::Window, utils::Serial};
-
 use super::super::InputContext;
+use smithay::{desktop::Window, utils::Serial};
 
 pub(crate) fn cycle_window_focus<C: InputContext>(
     state: &mut C,

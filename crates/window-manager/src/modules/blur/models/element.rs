@@ -1,9 +1,7 @@
-use std::sync::{Arc, Mutex};
-
+use super::super::engine::BlurEngine;
 use smithay::backend::renderer::element::Id;
 use smithay::utils::{Logical, Rectangle};
-
-use super::super::engine::BlurEngine;
+use std::sync::{Arc, Mutex};
 
 #[derive(Debug, Clone)]
 pub(crate) struct BlurRenderElement {

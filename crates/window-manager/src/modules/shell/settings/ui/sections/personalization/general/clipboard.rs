@@ -1,10 +1,9 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::Duration;
-
 use gtk4::prelude::*;
 use services::config::{load_clipboard_config, save_clipboard_config};
 use services::i18n::trans;
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::Duration;
 use ui_kit::get_icon;
 
 const SECTION_SPACING: i32 = 12;

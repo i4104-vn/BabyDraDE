@@ -1,10 +1,8 @@
-use std::ops::Deref;
-
-use gtk4::prelude::*;
-use gtk4::{Align, Label, Orientation};
-
 use super::button::PowerButtonWidget;
 use crate::topbar::island::ui::IslandPopover;
+use gtk4::prelude::*;
+use gtk4::{Align, Label, Orientation};
+use std::ops::Deref;
 
 #[derive(Clone)]
 pub struct PowerPopover {

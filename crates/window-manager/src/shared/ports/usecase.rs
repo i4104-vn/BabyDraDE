@@ -1,8 +1,6 @@
-use std::ffi::OsStr;
-
-use crate::core::shortcuts::Shortcut;
-
 use super::{ConfigError, GesturePolicy, LaunchError};
+use crate::core::shortcuts::Shortcut;
+use std::ffi::OsStr;
 
 pub(crate) trait ShortcutRepository {
     fn load(&self) -> Result<Vec<Shortcut>, ConfigError>;

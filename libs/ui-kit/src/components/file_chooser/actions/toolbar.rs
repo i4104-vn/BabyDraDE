@@ -1,7 +1,6 @@
 use crate::components::file_chooser::state::confirm_label;
 use crate::icons::get_icon;
 use crate::trans;
-
 use gtk4::prelude::*;
 use gtk4::{Align, Box, Button, DropDown, Entry, Label, Orientation, StringList};
 use services::filedialog::{FileDialogMode, FileDialogOptions};

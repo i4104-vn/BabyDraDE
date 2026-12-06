@@ -1,8 +1,3 @@
-use glow::HasContext;
-use smithay::utils::{Physical, Rectangle};
-
-use common::constants::MAX_BLUR_PASSES;
-
 use super::super::config::BlurParams;
 use super::super::models::GlStateSnapshot;
 use super::super::shaders::{
@@ -11,6 +6,9 @@ use super::super::shaders::{
 };
 use super::projection::project_rect_to_gl;
 use super::{run_blur, run_composite, BlurCache, BlurPassTarget};
+use common::constants::MAX_BLUR_PASSES;
+use glow::HasContext;
+use smithay::utils::{Physical, Rectangle};
 
 impl BlurPipeline {
     pub(crate) unsafe fn new(gl: &glow::Context) -> Result<Self, String> {

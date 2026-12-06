@@ -1,8 +1,7 @@
-use std::cell::Cell;
-use std::rc::Rc;
-
 use animation::gtk::{slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
+use std::cell::Cell;
+use std::rc::Rc;
 
 pub(super) fn toggle(
     popover: &gtk4::Popover,

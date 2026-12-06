@@ -1,7 +1,6 @@
-use std::rc::Rc;
-
 use gtk4::prelude::*;
 use services::i18n::trans;
+use std::rc::Rc;
 
 const ICON_SIZE: i32 = 20;
 const HEAD_SPACING: i32 = 14;

@@ -1,14 +1,12 @@
+use super::{visual_center, DockLayout, DockSide};
+use crate::drawing::{
+    docked_panel_path, draw_docked_panel, paint_rounded, DockSide as GraphicsSide,
+};
 use cairo::Context;
 use common::constants::launcher::{
     HAIRLINE, INDICATOR_HEIGHT, INDICATOR_WIDTH, PANEL_CORNER_RADIUS, PANEL_FILLET_RADIUS,
     PANEL_SURFACE, SELECTION_SIZE, SLOT, VISIBLE_SLOTS,
 };
-
-use crate::drawing::{
-    docked_panel_path, draw_docked_panel, paint_rounded, DockSide as GraphicsSide,
-};
-
-use super::{visual_center, DockLayout, DockSide};
 
 #[expect(
     clippy::too_many_arguments,

@@ -4,7 +4,6 @@ mod fit;
 mod tests;
 mod types;
 mod widget;
-
 pub use apply::{
     fit_popover, fit_popover_at_point, fit_popover_below, fit_popover_default,
     fit_popover_with_policy, popup_fit, popup_fit_below, popup_fit_below_aligned,

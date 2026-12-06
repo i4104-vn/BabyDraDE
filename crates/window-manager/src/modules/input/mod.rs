@@ -6,7 +6,6 @@ pub(crate) use crate::{
 };
 pub(crate) use dispatch::{execute_window_intent, process_input_event};
 pub(crate) use transform::transform_absolute_position;
-
 pub(crate) mod dispatch;
 pub(crate) mod gestures;
 pub(crate) mod keyboard;

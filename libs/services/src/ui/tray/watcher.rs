@@ -1,8 +1,3 @@
-use std::collections::BTreeSet;
-use std::sync::Mutex;
-
-use gio::glib::VariantDict;
-
 use super::discovery::{find_sni_path, refresh};
 use super::items::publish_snapshot;
 use super::registration::{register_watcher, request_watcher_name};
@@ -10,6 +5,9 @@ use super::{
     HostState, DBUS_IFACE, DBUS_NAME, DBUS_PATH, HOST_STATE, ITEM_IFACE, PROPERTIES_IFACE,
     REFRESH_INTERVAL, WATCHER_IFACE, WATCHER_NAME,
 };
+use gio::glib::VariantDict;
+use std::collections::BTreeSet;
+use std::sync::Mutex;
 
 pub(super) const WATCHER_XML: &str = r#"
 <node>

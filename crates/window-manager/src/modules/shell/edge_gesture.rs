@@ -1,5 +1,7 @@
-use std::time::Instant;
-
+use crate::modules::input::TouchEdge;
+use crate::modules::render::buffer::render_pixels;
+use crate::modules::render::CustomRenderElements;
+use crate::modules::window::interaction::TouchGestureBuffer;
 use smithay::{
     backend::allocator::Fourcc,
     backend::renderer::{
@@ -11,14 +13,10 @@ use smithay::{
     },
     utils::{Buffer, Physical, Point, Rectangle, Scale, Transform},
 };
+use std::time::Instant;
 use ui_kit::components::edge_gesture::{
     draw_edge_gesture, EdgeGestureShape, EdgeGestureSide, EdgeGestureStyle,
 };
-
-use crate::modules::input::TouchEdge;
-use crate::modules::render::buffer::render_pixels;
-use crate::modules::render::CustomRenderElements;
-use crate::modules::window::interaction::TouchGestureBuffer;
 
 const OVERLAY_START_PULL: f64 = 14.0;
 const MIN_ACTIVE_DEPTH: f64 = 3.0;

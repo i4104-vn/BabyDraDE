@@ -1,8 +1,7 @@
+use crate::modules::shell::screenshot::editor::models::{EditorState, Tool};
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use crate::modules::shell::screenshot::editor::models::{EditorState, Tool};
 
 const SHAPES: &[(Tool, &str)] = &[
     (Tool::Rect, "rect"),

@@ -1,8 +1,6 @@
-use common::{ShortcutBinding, ShortcutTarget};
-
-use crate::core::shortcuts::{parse_combo, parse_modifiers, to_keysym, Mods};
-
 use super::RegistrationError;
+use crate::core::shortcuts::{parse_combo, parse_modifiers, to_keysym, Mods};
+use common::{ShortcutBinding, ShortcutTarget};
 
 #[derive(Debug, Clone)]
 pub(super) struct Entry {

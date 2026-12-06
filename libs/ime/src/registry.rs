@@ -113,14 +113,13 @@ impl EngineRegistry {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-    use std::sync::Arc;
-
     use super::EngineRegistry;
     use crate::{
         engine::InputEngine,
         model::{EngineId, EngineUpdate, KeyEvent},
     };
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::Arc;
 
     #[derive(Debug, Default)]
     struct ComposingEngine {

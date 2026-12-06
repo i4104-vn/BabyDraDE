@@ -1,16 +1,14 @@
+use super::state::{await_welcome, reader_loop, with_self, BusState, Inbox, HANDSHAKE_TIMEOUT};
+use common::protocol::writer::{lock, to_value, Writer, WRITE_TIMEOUT};
+use common::protocol::{
+    connect, encode, Control, Envelope, Incoming, Kind, MessageId, PeerName, Target,
+};
 use std::collections::HashMap;
 use std::io::{self, ErrorKind, Write};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Condvar, Mutex, RwLock};
 use std::thread::JoinHandle;
 use std::time::Instant;
-
-use common::protocol::writer::{lock, to_value, Writer, WRITE_TIMEOUT};
-use common::protocol::{
-    connect, encode, Control, Envelope, Incoming, Kind, MessageId, PeerName, Target,
-};
-
-use super::state::{await_welcome, reader_loop, with_self, BusState, Inbox, HANDSHAKE_TIMEOUT};
 
 pub struct Bus {
     pub(crate) name: PeerName,

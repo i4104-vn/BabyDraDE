@@ -1,8 +1,6 @@
-use std::fmt;
-
-use serde::Serialize;
-
 use super::{Envelope, PROTOCOL_VERSION};
+use serde::Serialize;
+use std::fmt;
 
 pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
 

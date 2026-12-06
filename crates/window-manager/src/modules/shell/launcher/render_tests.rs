@@ -1,9 +1,8 @@
+use super::backdrop::{render_backdrop, BackdropContext};
+use super::LABEL_FONT_SIZE;
 use cairo::Context;
 use ui_kit::components::dock::{draw_dock, DockLayout, DockSide};
 use ui_kit::drawing::{fit_text, set_bold_font};
-
-use super::backdrop::{render_backdrop, BackdropContext};
-use super::LABEL_FONT_SIZE;
 
 #[test]
 fn fit_text_adds_an_ellipsis_when_too_wide() {

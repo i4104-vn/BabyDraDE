@@ -1,5 +1,4 @@
 pub mod render;
-
 use animation::{Easing, Tween, REVEAL_DURATION};
 use gtk4::glib;
 use gtk4::prelude::*;

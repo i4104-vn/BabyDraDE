@@ -1,10 +1,9 @@
-use std::path::PathBuf;
-
 use services::config::{
     get_babydra_dir, get_conf_path_for_home, get_display_config_path_for_home,
     get_lockscreen_config_path_for_home, load_babydra_config_from, load_lockscreen_config_from,
     models::LockscreenConfig,
 };
+use std::path::PathBuf;
 
 const PASSWD_PATH: &str = "/etc/passwd";
 

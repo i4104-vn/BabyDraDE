@@ -1,10 +1,8 @@
-use gtk4::gio::{prelude::*, AppInfo};
-use smithay::utils::{Logical, Point};
-
 use super::LauncherState;
-
 use crate::modules::shell::launcher::search::index::url_encode;
 use crate::modules::shell::launcher::search::{SearchAction, SearchText};
+use gtk4::gio::{prelude::*, AppInfo};
+use smithay::utils::{Logical, Point};
 
 impl LauncherState {
     pub(crate) fn search_is_active(&self) -> bool {

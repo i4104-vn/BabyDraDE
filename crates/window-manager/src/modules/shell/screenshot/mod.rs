@@ -1,6 +1,5 @@
 pub(crate) mod editor;
 pub(crate) mod models;
-
 use gtk4::prelude::*;
 use gtk4::Application;
 

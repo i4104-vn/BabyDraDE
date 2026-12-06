@@ -1,6 +1,6 @@
 pub mod input;
 pub mod visual;
-
+pub use input::{clipboard, launcher, switcher};
 pub use input::{
     is_text_mime, BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT,
     DEFAULT_SWIPE_THRESHOLD, DOCK_BOTTOM_MARGIN, DOCK_GAP, DOCK_MAX_VISIBLE_ITEMS,
@@ -20,6 +20,7 @@ pub use input::{
     STAGE_SIDE_GAP, STAGE_SLIDE_DISTANCE, SWIPE_FOUR_FINGERS, SWIPE_THREE_FINGERS,
     TEXT_MIME_ALIASES, TOUCH_EDGE_SWIPE_ZONE, VISIBLE_SLOTS,
 };
+pub use visual::{animation, rendering, window};
 pub use visual::{
     SpringConfig, BLUR_CACHE_LIFETIME, BORDER_MARGIN, CORNER_RADIUS, CORNER_RADIUS_F32,
     CURSOR_HEIGHT, CURSOR_WIDTH, DEFAULT_DURATION, DOCK_TARGET_ANIM_DURATION, FADE_IN_DURATION,
@@ -30,6 +31,3 @@ pub use visual::{
     WINDOW_MINIMIZE_DURATION, WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH, WINDOW_OPEN_DURATION,
     WINDOW_RESTORE_DURATION,
 };
-
-pub use input::{clipboard, launcher, switcher};
-pub use visual::{animation, rendering, window};

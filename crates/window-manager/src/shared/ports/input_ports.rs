@@ -1,5 +1,11 @@
-use std::{collections::HashSet, time::Instant};
-
+use crate::core::shortcuts::Mods;
+use crate::modules::input::models::ImeChordState;
+use crate::modules::window::interaction::{
+    MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
+};
+use crate::shared::ports::GesturePolicy;
+use common::{Action, ShortcutTarget};
+use ime::{EngineRegistry, EngineUpdate};
 use smithay::{
     backend::input::{KeyState, TouchSlot},
     desktop::{Space, Window},
@@ -22,17 +28,7 @@ use smithay::{
     utils::{Logical, Point, Serial, Size},
     wayland::shell::wlr_layer::Layer,
 };
-
-use common::{Action, ShortcutTarget};
-use ime::{EngineRegistry, EngineUpdate};
-
-use crate::core::shortcuts::Mods;
-use crate::modules::input::models::ImeChordState;
-use crate::shared::ports::GesturePolicy;
-
-use crate::modules::window::interaction::{
-    MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
-};
+use std::{collections::HashSet, time::Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CaretUnit {

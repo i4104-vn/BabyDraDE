@@ -1,13 +1,11 @@
+use super::super::pipeline::{BlurCache, BlurPipeline};
+use super::BlurEngine;
+use common::constants::{BLUR_CACHE_LIFETIME, MAX_BLUR_CACHE_BYTES};
 use smithay::{
     backend::renderer::element::Id,
     utils::{Physical, Rectangle},
 };
 use tracing::error;
-
-use common::constants::{BLUR_CACHE_LIFETIME, MAX_BLUR_CACHE_BYTES};
-
-use super::super::pipeline::{BlurCache, BlurPipeline};
-use super::BlurEngine;
 
 impl BlurEngine {
     pub(crate) fn init_pipeline(&mut self, gl: &glow::Context) {

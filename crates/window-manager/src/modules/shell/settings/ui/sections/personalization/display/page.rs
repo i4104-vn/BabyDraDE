@@ -1,12 +1,10 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use gtk4::prelude::*;
-use services::i18n::trans;
-use tracing::warn;
-
 use super::card::{build_monitor_card, MonitorCardRow};
 use super::service::{apply_monitors, get_monitors, MonitorInfo};
+use gtk4::prelude::*;
+use services::i18n::trans;
+use std::cell::RefCell;
+use std::rc::Rc;
+use tracing::warn;
 
 /// Builds the display settings page with monitor cards and apply controls.
 pub(crate) fn build_display() -> gtk4::Widget {

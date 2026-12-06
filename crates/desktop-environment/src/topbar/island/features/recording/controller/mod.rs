@@ -1,6 +1,5 @@
 pub mod actions;
 mod input;
-
 pub use crate::topbar::island::features::recording::models::PopoverActionsContext;
 pub use actions::{
     open_recordings_dir_action, select_recording_area_action, start_recording_action,

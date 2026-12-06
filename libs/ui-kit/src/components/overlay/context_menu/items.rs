@@ -1,8 +1,6 @@
 use crate::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
-
 use gtk4::prelude::*;
 use gtk4::{Align, Box, Button, Image, Label, Orientation, Popover, PositionType, Separator};
-
 use std::path::Path;
 
 pub const MENU_ROW_SPACING: i32 = 8;

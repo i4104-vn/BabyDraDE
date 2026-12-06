@@ -1,7 +1,6 @@
+use chrono::{DateTime, Local};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
-
-use chrono::{DateTime, Local};
 
 pub(crate) fn breadcrumb_segments(path: &Path) -> Vec<(String, PathBuf)> {
     let mut segments = Vec::new();

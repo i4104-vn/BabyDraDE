@@ -1,7 +1,6 @@
+use common::KeyboardAction;
 use smithay::backend::input::KeyState;
 use smithay::input::keyboard::{keysyms, ModifiersState};
-
-use common::KeyboardAction;
 
 pub(crate) struct KeyContext<'a, C> {
     pub(crate) state: &'a mut C,

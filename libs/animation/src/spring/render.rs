@@ -1,7 +1,6 @@
-use std::time::Instant;
-
 use super::handler::Spring;
 use common::SpringConfig;
+use std::time::Instant;
 
 impl Spring {
     #[inline]

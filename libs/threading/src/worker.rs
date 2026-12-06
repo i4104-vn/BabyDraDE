@@ -1,7 +1,6 @@
+use crate::stop::{stop_channel, StopReceiver, StopSender};
 use std::io;
 use std::thread::JoinHandle;
-
-use crate::stop::{stop_channel, StopReceiver, StopSender};
 
 /// Spawns a named thread. Dropping the returned handle detaches it.
 pub fn spawn_named<F>(name: impl Into<String>, f: F) -> io::Result<JoinHandle<()>>

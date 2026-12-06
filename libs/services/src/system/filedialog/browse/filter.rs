@@ -1,8 +1,6 @@
-use std::path::Path;
-
-use gio::content_type_guess;
-
 use super::super::FileFilter;
+use gio::content_type_guess;
+use std::path::Path;
 
 pub fn matches_pattern(filename: &str, pattern: &str) -> bool {
     let pat = pattern.trim().to_ascii_lowercase();

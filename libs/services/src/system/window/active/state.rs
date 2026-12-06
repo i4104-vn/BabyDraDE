@@ -1,11 +1,9 @@
+use super::probe::{probe_wlrctl, ProbeResult};
+use super::watcher::ensure_active_watcher;
 use crate::system::window::{refresh_due, ActiveWindowInfo};
-
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
-
-use super::probe::{probe_wlrctl, ProbeResult};
-use super::watcher::ensure_active_watcher;
 
 const FALLBACK_INTERVAL: Duration = Duration::from_secs(1);
 const UNAVAILABLE_BACKOFF: Duration = Duration::from_secs(30);

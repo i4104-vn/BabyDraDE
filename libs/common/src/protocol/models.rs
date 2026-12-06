@@ -1,7 +1,6 @@
-use serde::{Deserialize, Serialize};
-
 use super::MessageId;
 use crate::{ShortcutBinding, ShortcutTarget};
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveWindowInfo {

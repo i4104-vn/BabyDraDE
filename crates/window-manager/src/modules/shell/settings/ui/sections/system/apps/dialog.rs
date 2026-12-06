@@ -1,7 +1,6 @@
-use std::rc::Rc;
-
 use gtk4::prelude::*;
 use services::i18n::trans;
+use std::rc::Rc;
 
 pub(super) struct PasswordDialog {
     pub(super) container: gtk4::Box,

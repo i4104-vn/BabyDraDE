@@ -1,30 +1,24 @@
-use std::sync::{Arc, Mutex};
-
-use common::ShortcutTarget;
-
 use crate::core::models::policy::GesturePolicy;
 use crate::core::shortcuts::app::{ShortcutRegistry, ShortcutService};
 use crate::core::shortcuts::Mods;
 use crate::modules::input::models::ImeChordState;
-use crate::shared::ports::LoadGesturePolicy;
-
 pub(crate) use crate::modules::wayland::clipboard::ClipboardState;
 pub(crate) use crate::modules::wayland::WaylandRuntime;
+use crate::modules::window::interaction::{
+    MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
+};
 pub(crate) use crate::modules::window::WindowRegistry;
-
-use std::collections::HashSet;
-use std::time::Instant;
-
+use crate::shared::ports::LoadGesturePolicy;
+use common::ShortcutTarget;
 use smithay::{
     backend::input::TouchSlot,
     desktop::Window,
     input::pointer::CursorIcon,
     utils::{Logical, Point, Transform},
 };
-
-use crate::modules::window::interaction::{
-    MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
-};
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 #[derive(Default)]
 pub(crate) struct InputState {
@@ -68,7 +62,6 @@ impl InputState {
 }
 
 pub(crate) use state::OverlayState;
-
 mod state {
 
     use crate::modules::shell::launcher::LauncherState;

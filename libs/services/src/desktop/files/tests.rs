@@ -1,7 +1,6 @@
-use std::fs;
-
 use super::handler::scan_root;
 use super::models::{FileEntry, SKIP_DIRS};
+use std::fs;
 
 fn names(entries: &[FileEntry]) -> Vec<&str> {
     entries.iter().map(|entry| entry.name.as_str()).collect()

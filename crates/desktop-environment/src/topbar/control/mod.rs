@@ -1,21 +1,12 @@
-use std::cell::RefCell;
-
-use std::rc::Rc;
-
 use gtk4::prelude::*;
-
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-
+use std::cell::RefCell;
+use std::rc::Rc;
 pub mod clock;
-
 pub mod control_center;
-
 mod layout;
-
 pub mod status;
-
 pub mod system_monitor;
-
 pub mod tray;
 
 pub(crate) struct PanelWindowContext {
@@ -63,11 +54,7 @@ pub(crate) fn build_panel_window(
     (window, blur_host, main_box)
 }
 
-pub fn create_right_section(
-    window: &gtk4::ApplicationWindow,
-    island: gtk4::Widget,
-    island_open: std::rc::Rc<dyn Fn() -> bool>,
-) -> gtk4::Box {
+pub(crate) fn create_status_section(window: &gtk4::ApplicationWindow) -> gtk4::Box {
     let container = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
         .spacing(12)
@@ -79,10 +66,24 @@ pub fn create_right_section(
         .expect("Window must have an application");
     let cc_slot = Rc::new(RefCell::new(None));
     let cal_slot = Rc::new(RefCell::new(None));
-    let tray = tray::TrayController::new(window);
     let status = status::create_status_icons(&app, cc_slot, cal_slot);
-    container.append(tray.widget());
     container.append(&status.widget);
+    container
+}
+
+pub(crate) fn attach_tray(
+    container: &gtk4::Box,
+    window: &gtk4::ApplicationWindow,
+    island: gtk4::Widget,
+    island_open: Rc<dyn Fn() -> bool>,
+    health: &crate::topbar::TopbarHealth,
+) {
+    if !health.is_healthy() {
+        return;
+    }
+
+    let tray = tray::TrayController::new(window);
+    container.prepend(tray.widget());
     let _coordinator = layout::LayoutCoordinator::new(
         tray,
         container.clone(),
@@ -90,5 +91,4 @@ pub fn create_right_section(
         island,
         island_open,
     );
-    container
 }

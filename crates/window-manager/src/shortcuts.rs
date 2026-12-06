@@ -1,8 +1,6 @@
-use std::sync::{Arc, OnceLock};
-
-pub use common::{ShortcutBinding, ShortcutTarget};
-
 pub use crate::core::shortcuts::app::{RegistrationError, ShortcutRegistry};
+pub use common::{ShortcutBinding, ShortcutTarget};
+use std::sync::{Arc, OnceLock};
 
 static REGISTRY: OnceLock<Arc<ShortcutRegistry>> = OnceLock::new();
 

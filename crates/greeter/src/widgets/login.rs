@@ -1,8 +1,7 @@
-use gtk4::prelude::*;
-use gtk4::{Align, Button, DropDown, Image, Label, Orientation, PasswordEntry, Spinner};
-
 use super::create_avatar_img;
 use crate::config::get_last_user;
+use gtk4::prelude::*;
+use gtk4::{Align, Button, DropDown, Image, Label, Orientation, PasswordEntry, Spinner};
 
 pub(crate) struct LoginWidget {
     pub(crate) container: gtk4::Box,

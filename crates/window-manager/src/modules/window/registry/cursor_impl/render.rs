@@ -1,3 +1,5 @@
+use super::models::{Cursor, CursorFrameBuffer, LoadedCursor};
+use crate::modules::render::CustomRenderElements;
 use smithay::{
     backend::renderer::{
         element::{memory::MemoryRenderBufferRenderElement, Kind},
@@ -5,10 +7,6 @@ use smithay::{
     },
     utils::{Logical, Point, Scale},
 };
-
-use crate::modules::render::CustomRenderElements;
-
-use super::models::{Cursor, CursorFrameBuffer, LoadedCursor};
 
 impl LoadedCursor {
     fn frame_at(&self, elapsed_ms: u64) -> &CursorFrameBuffer {

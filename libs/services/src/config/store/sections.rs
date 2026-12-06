@@ -1,9 +1,7 @@
-use std::path::Path;
-
-use serde::{de::DeserializeOwned, Serialize};
-
 use super::io::{read_doc, write_doc};
 use super::{empty_doc, table_mut};
+use serde::{de::DeserializeOwned, Serialize};
+use std::path::Path;
 
 pub fn has_section(path: &Path, section: &str) -> bool {
     read_doc(path).get(section).is_some()

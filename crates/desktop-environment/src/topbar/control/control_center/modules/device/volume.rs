@@ -1,3 +1,4 @@
+pub use self::topbar::update_topbar_volume_state;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::volume::{get_active_output_name, get_volume_state, set_muted, set_volume};
@@ -6,8 +7,6 @@ use std::rc::Rc;
 use ui_kit::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
 use ui_kit::components::{create_popover, create_slider_header, PillSlider};
 use ui_kit::icons::{get_icon, get_icon_colored};
-
-pub use self::topbar::update_topbar_volume_state;
 
 #[path = "topbar.rs"]
 mod topbar;

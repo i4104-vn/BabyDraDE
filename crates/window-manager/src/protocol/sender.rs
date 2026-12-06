@@ -1,10 +1,8 @@
+use common::protocol::{Control, Envelope, Kind, Message, MessageId, PeerName, Target, Writer};
+use serde::Serialize;
 use std::io::{self, ErrorKind};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
-
-use serde::Serialize;
-
-use common::protocol::{Control, Envelope, Kind, Message, MessageId, PeerName, Target, Writer};
 
 fn to_value<T: Serialize>(body: &T) -> io::Result<serde_json::Value> {
     serde_json::to_value(body).map_err(|error| io::Error::new(ErrorKind::InvalidInput, error))

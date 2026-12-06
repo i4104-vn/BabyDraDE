@@ -1,3 +1,6 @@
+pub(crate) use super::{GeometryTransition, WindowAnimation};
+use crate::app::state::BabydraState;
+use crate::modules::window::state_data::lock_window_state;
 use animation::{
     Easing, Tween, WINDOW_CLOSE_DURATION, WINDOW_GEOMETRY_DURATION, WINDOW_MINIMIZE_DURATION,
     WINDOW_OPEN_DURATION, WINDOW_RESTORE_DURATION,
@@ -6,11 +9,6 @@ use smithay::{
     desktop::Window,
     utils::{Logical, Rectangle, SERIAL_COUNTER},
 };
-
-use crate::app::state::BabydraState;
-use crate::modules::window::state_data::lock_window_state;
-
-pub(crate) use super::{GeometryTransition, WindowAnimation};
 
 pub(crate) fn is_window_exiting(window: &Window) -> bool {
     let guard = lock_window_state(window);

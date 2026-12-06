@@ -1,17 +1,15 @@
-use std::time::Duration;
-
 use crate::protocol::{
     Event, Message, MessageId, ProtocolError, Request, Response, WindowAction, WindowTarget,
     IME_TOPIC,
 };
-use ime::{Charset, EngineId, MethodId};
-use smithay::{desktop::Window, input::pointer::CursorIcon, utils::SERIAL_COUNTER};
-
 use crate::{
     app::state::BabydraState,
     modules::{input::keyboard::shortcuts::execute_action, window::metadata},
     shared::ports::SystemActions,
 };
+use ime::{Charset, EngineId, MethodId};
+use smithay::{desktop::Window, input::pointer::CursorIcon, utils::SERIAL_COUNTER};
+use std::time::Duration;
 
 fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response {
     match request {

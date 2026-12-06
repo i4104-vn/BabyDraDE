@@ -1,18 +1,3 @@
-use std::cell::RefCell;
-use std::error::Error;
-use std::rc::Rc;
-
-use animation::FRAME_INTERVAL;
-use smithay::{
-    backend::{drm::compositor::FrameFlags, renderer::glow::GlowRenderer},
-    reexports::calloop::{
-        timer::{TimeoutAction, Timer},
-        EventLoop,
-    },
-    utils::Scale,
-};
-use tracing::warn;
-
 use crate::infra::models::{FrameRenderContext, UdevState};
 use crate::{
     app::state::CalloopData,
@@ -27,6 +12,19 @@ use crate::{
         },
     },
 };
+use animation::FRAME_INTERVAL;
+use smithay::{
+    backend::{drm::compositor::FrameFlags, renderer::glow::GlowRenderer},
+    reexports::calloop::{
+        timer::{TimeoutAction, Timer},
+        EventLoop,
+    },
+    utils::Scale,
+};
+use std::cell::RefCell;
+use std::error::Error;
+use std::rc::Rc;
+use tracing::warn;
 
 pub(crate) fn insert_frame_timer(
     event_loop: &mut EventLoop<'_, CalloopData>,

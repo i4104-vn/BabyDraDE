@@ -1,9 +1,7 @@
 mod greeting;
-
-use std::time::Duration;
-
 use crate::topbar::island::{IslandCtx, IslandFeature};
 use greeting::build_greeting;
+use std::time::Duration;
 
 pub const PRIORITY: u32 = 100;
 const DISPLAY_DURATION: Duration = Duration::from_secs(5);

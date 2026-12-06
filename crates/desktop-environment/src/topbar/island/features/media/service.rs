@@ -1,8 +1,7 @@
+use crate::topbar::island::poller::spawn_cached_poller;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-
-use crate::topbar::island::poller::spawn_cached_poller;
 
 const METADATA_FORMAT: &str = "{{ status }}|//|{{ title }}|//|{{ artist }}|//|{{ playerName }}|//|{{ mpris:artUrl }}|//|{{ position }}|//|{{ mpris:length }}";
 

@@ -1,11 +1,10 @@
+use crate::app::state::BabydraState;
 use smithay::{
     desktop::{layer_map_for_output, WindowSurfaceType},
     reexports::wayland_server::protocol::wl_surface::WlSurface,
     utils::{Logical, Point},
     wayland::shell::wlr_layer::Layer,
 };
-
-use crate::app::state::BabydraState;
 
 impl BabydraState {
     pub(crate) fn surface_under(

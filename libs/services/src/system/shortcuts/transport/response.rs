@@ -1,13 +1,10 @@
-use std::collections::VecDeque;
-use std::time::Instant;
-
-use common::protocol::{Incoming, Message, MessageId, ProtocolError, Response};
-
-use crate::protocol::Bus;
-use crate::system::shortcuts::error::ShortcutError;
-
 use super::error::{failure, unexpected};
 use super::state::REPLY_TIMEOUT;
+use crate::protocol::Bus;
+use crate::system::shortcuts::error::ShortcutError;
+use common::protocol::{Incoming, Message, MessageId, ProtocolError, Response};
+use std::collections::VecDeque;
+use std::time::Instant;
 
 fn is_response_for(message: &Message, id: MessageId) -> bool {
     message.id == id

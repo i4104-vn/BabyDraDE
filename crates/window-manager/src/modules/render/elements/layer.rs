@@ -1,5 +1,5 @@
-use std::sync::{Arc, Mutex};
-
+use super::{CustomRenderElements, LayerBlurId};
+use crate::modules::blur::{BlurEngine, BlurRenderElement};
 use smithay::{
     backend::renderer::{
         element::{surface::WaylandSurfaceRenderElement, AsRenderElements, Id},
@@ -10,10 +10,7 @@ use smithay::{
     utils::{Rectangle, Scale},
     wayland::shell::wlr_layer::Layer,
 };
-
-use crate::modules::blur::{BlurEngine, BlurRenderElement};
-
-use super::{CustomRenderElements, LayerBlurId};
+use std::sync::{Arc, Mutex};
 
 pub(crate) fn render_layer_surfaces(
     renderer: &mut GlowRenderer,

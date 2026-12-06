@@ -1,8 +1,7 @@
-use common::{KeyboardAction, ShortcutBinding, ShortcutManifest, ShortcutTarget};
-
 use super::{RegistrationError, ShortcutRegistry};
 use crate::core::shortcuts::Mods;
 use crate::shared::types::keysyms::{KEY_e, KEY_t, KEY_F1};
+use common::{KeyboardAction, ShortcutBinding, ShortcutManifest, ShortcutTarget};
 
 const KEY_F4: u32 = KEY_F1 + 3;
 

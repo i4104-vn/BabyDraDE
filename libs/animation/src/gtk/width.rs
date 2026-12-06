@@ -1,9 +1,6 @@
 use crate::Easing;
-
 use gtk4::prelude::*;
-
 use std::cell::{Cell, RefCell};
-
 use std::rc::Rc;
 
 const WIDTH_GEN_KEY: &str = "BabyDraDE.animation.gtk.width-anim-gen";

@@ -1,11 +1,9 @@
+use super::state::{active_state, ActiveState};
 use crate::protocol::{Bus, Event, Incoming, Request};
 use crate::system::window::refresh_due;
-
 use std::io;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
-
-use super::state::{active_state, ActiveState};
 
 const CONNECT_INTERVAL: Duration = Duration::from_secs(2);
 

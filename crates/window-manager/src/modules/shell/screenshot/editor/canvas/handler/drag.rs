@@ -1,10 +1,9 @@
-use gtk4::prelude::*;
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-
 use super::commit::finish_drag;
 use super::selection::erase_at;
 use crate::modules::shell::screenshot::editor::models::{EditorState, Tool};
+use gtk4::prelude::*;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 pub(super) fn setup_drag(
     drawing_area: &gtk4::DrawingArea,

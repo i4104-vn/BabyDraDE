@@ -1,7 +1,6 @@
+use super::super::shaders::setup_tex_params;
 use glow::HasContext;
 use smithay::utils::{Physical, Rectangle};
-
-use super::super::shaders::setup_tex_params;
 
 pub(crate) struct BlurCache {
     pub(crate) backdrop: glow::Texture,

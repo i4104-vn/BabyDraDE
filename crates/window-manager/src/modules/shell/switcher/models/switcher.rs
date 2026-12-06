@@ -1,10 +1,9 @@
-use std::time::{Duration, Instant};
-
 use animation::{
     Easing, Tween, HOVER_DURATION, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION,
 };
 use gtk4::gdk_pixbuf::Pixbuf;
 use smithay::desktop::Window;
+use std::time::{Duration, Instant};
 
 pub(crate) struct AltTabEntry {
     pub(crate) window: Window,

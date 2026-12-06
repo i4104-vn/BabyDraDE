@@ -1,14 +1,11 @@
 pub mod service;
-
+use crate::topbar::island::poller::spawn_poller;
+use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use gtk4::prelude::*;
+use service::BatteryInfo;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-
-use crate::topbar::island::poller::spawn_poller;
-use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
-use service::BatteryInfo;
 
 pub const PRIORITY: u32 = 94;
 pub const SHOW_DURATION: Duration = Duration::from_secs(5);

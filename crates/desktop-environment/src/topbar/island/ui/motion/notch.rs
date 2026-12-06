@@ -1,9 +1,8 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use gtk4::pango::EllipsizeMode;
 use gtk4::prelude::*;
 use gtk4::{Align, CenterBox, Label, Orientation};
+use std::cell::RefCell;
+use std::rc::Rc;
 use ui_kit::icons::get_icon;
 
 #[derive(Clone)]

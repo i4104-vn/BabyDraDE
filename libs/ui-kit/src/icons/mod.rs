@@ -1,21 +1,17 @@
 pub mod assets;
 pub mod filesystem;
 pub mod resolver;
-
+pub use crate::theme::is_dark_mode;
+pub use assets::image;
+pub use filesystem::{get_icon_pixbuf_from_filesystem, pixbuf_from_gicon};
 use gtk4::gdk_pixbuf::Pixbuf;
 use gtk4::gio::prelude::*;
 use gtk4::gio::MemoryInputStream;
 use gtk4::glib;
-
-pub use crate::theme::is_dark_mode;
-pub use assets::image;
-pub use filesystem::{get_icon_pixbuf_from_filesystem, pixbuf_from_gicon};
 pub use resolver::resolve_icon_pair;
-
 mod app;
 mod theme;
 mod widget;
-
 pub use app::{
     get_app_icon_pixbuf, get_app_icon_pixbuf_any, get_app_icon_pixbuf_any_for_window,
     get_app_icon_pixbuf_any_for_window_pid, get_app_icon_pixbuf_for_window,

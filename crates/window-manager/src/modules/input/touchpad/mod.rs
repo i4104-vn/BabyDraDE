@@ -4,11 +4,7 @@ pub(crate) use gestures::{
 };
 pub(crate) use scroll::handle_axis;
 pub(crate) use swipe::{handle_swipe_begin, handle_swipe_end, handle_swipe_update};
-
 pub(crate) mod config;
-
 pub(crate) mod gestures;
-
 pub(crate) mod scroll;
-
 pub(crate) mod swipe;

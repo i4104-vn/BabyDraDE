@@ -1,7 +1,5 @@
 pub mod geometry;
-
 mod widgets;
-
 pub use geometry::{
     clamp_to_bounds, fit_popover, fit_popover_at_point, fit_popover_below, fit_popover_default,
     fit_popover_with_policy, fit_rect, fit_rect_with_policy, flip_position, max_popover_height,

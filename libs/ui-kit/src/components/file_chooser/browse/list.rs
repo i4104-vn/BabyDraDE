@@ -1,16 +1,13 @@
+use super::format::{format_size, format_time};
 use crate::components::file_chooser::state::{visible_rows, CallbackSlot, DialogState, FileRow};
 use crate::icons::get_icon;
 use crate::trans;
-
 use gtk4::prelude::*;
 use gtk4::{Align, Box, GestureClick, Label, ListBox, ListBoxRow, Orientation, Window};
 use services::filedialog::FileDialogMode;
-
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
-
-use super::format::{format_size, format_time};
 
 pub(crate) fn create_renderer(
     state: &Rc<RefCell<DialogState>>,

@@ -1,3 +1,6 @@
+use super::layout::SearchLayout;
+use super::state::SearchState;
+use super::{SearchCategory, SearchItem};
 use animation::Easing;
 use cairo::{Context, FontSlant, FontWeight};
 use common::constants::launcher::{
@@ -7,10 +10,6 @@ use common::constants::launcher::{
 };
 use gtk4::gdk::prelude::GdkCairoContextExt;
 use ui_kit::drawing::{draw_text, fit_text, paint_rounded, rounded_rect, set_bold_font};
-
-use super::layout::SearchLayout;
-use super::state::SearchState;
-use super::{SearchCategory, SearchItem};
 
 type Color = (f64, f64, f64, f64);
 
@@ -60,7 +59,5 @@ mod tests {
 }
 
 mod badge;
-
 mod panel;
-
 mod results;

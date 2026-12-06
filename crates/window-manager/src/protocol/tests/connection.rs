@@ -1,9 +1,7 @@
+use super::common::connection_frame;
+use crate::protocol::{Connection, ReadResult};
 use std::io::{ErrorKind, Write};
 use std::os::unix::net::UnixStream;
-
-use crate::protocol::{Connection, ReadResult};
-
-use super::common::connection_frame;
 
 #[test]
 fn decodes_queued_frames_and_reports_would_block() {

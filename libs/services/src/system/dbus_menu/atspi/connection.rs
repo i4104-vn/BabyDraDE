@@ -1,11 +1,10 @@
-use gio::glib::Variant;
-use gio::DBusConnection;
-
 use super::super::parse::extract_string;
 use super::ids::{
     AccessibleRef, A11Y_BUS_PATH, A11Y_BUS_SERVICE, ACCESSIBLE_IFACE, ACTION_IFACE,
     CALL_TIMEOUT_MS, PROPERTIES_IFACE,
 };
+use gio::glib::Variant;
+use gio::DBusConnection;
 
 pub(super) fn connect_atspi() -> Option<DBusConnection> {
     let session = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;

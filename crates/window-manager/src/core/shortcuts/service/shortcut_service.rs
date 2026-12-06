@@ -1,7 +1,6 @@
-use std::sync::{Arc, RwLock};
-
 use crate::core::shortcuts::{command_for, Mods, Shortcut};
 use crate::shared::ports::{CommandLauncher, ShortcutRepository};
+use std::sync::{Arc, RwLock};
 
 pub(crate) struct ShortcutService {
     shortcuts: Arc<RwLock<Vec<Shortcut>>>,

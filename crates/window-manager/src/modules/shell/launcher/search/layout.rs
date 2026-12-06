@@ -1,10 +1,9 @@
+use super::SearchItem;
 use common::constants::launcher::{
     SEARCH_HEADER_HEIGHT, SEARCH_INPUT_HEIGHT, SEARCH_PAD_X, SEARCH_PAD_Y, SEARCH_PANEL_MAX_HEIGHT,
     SEARCH_PANEL_WIDTH, SEARCH_ROW_HEIGHT, SEARCH_SCREEN_MARGIN, SEARCH_SECTION_GAP,
 };
 use smithay::utils::{Logical, Point};
-
-use super::SearchItem;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct SearchLayout {

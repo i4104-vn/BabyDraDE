@@ -1,13 +1,11 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use gtk4::Label;
-
 use crate::topbar::island::features::recording::models::{
     RecordingArea, RecordingConfig, RecordingMode,
 };
 use crate::topbar::island::features::recording::service;
 use crate::topbar::island::ui::IslandPopover;
+use gtk4::Label;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub fn open_recordings_dir_action() {
     let _ =

@@ -1,9 +1,8 @@
-use std::path::Path;
-
 use gtk4::{
     gdk_pixbuf::Pixbuf,
     gio::{prelude::*, FileIcon, Icon, ThemedIcon},
 };
+use std::path::Path;
 
 const SIZES: &[&str] = &[
     "scalable", "128x128", "96x96", "64x64", "48x48", "32x32", "24x24", "22x22", "16x16",

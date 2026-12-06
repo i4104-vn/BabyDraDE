@@ -1,8 +1,7 @@
-use animation::Tween;
-use smithay::utils::SERIAL_COUNTER;
-
 use crate::app::state::BabydraState;
 use crate::shared::ports::WindowControl;
+use animation::Tween;
+use smithay::utils::SERIAL_COUNTER;
 
 impl BabydraState {
     pub(crate) fn begin_switcher_scrub(&mut self) -> Option<usize> {

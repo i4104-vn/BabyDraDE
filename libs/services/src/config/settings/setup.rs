@@ -1,17 +1,14 @@
+use super::paths::{
+    get_babydra_dir, get_conf_path, get_config_dir, get_cursor_dir, get_keymap_path,
+    get_legacy_keymap_path, get_logs_dir, get_wallpaper_dir,
+};
 use crate::config::store;
 use crate::models::{
     BabyDraConfig, BlurConfig, ClipboardConfig, CursorConfig, DesktopConfig, DisplayConfig,
     GestureConfig, LockscreenConfig, MouseConfig, TouchpadConfig,
 };
-
 use serde::Serialize;
-
 use std::path::{Path, PathBuf};
-
-use super::paths::{
-    get_babydra_dir, get_conf_path, get_config_dir, get_cursor_dir, get_keymap_path,
-    get_legacy_keymap_path, get_logs_dir, get_wallpaper_dir,
-};
 
 pub fn ensure_babydra_dirs() {
     let babydra_dir = get_babydra_dir();

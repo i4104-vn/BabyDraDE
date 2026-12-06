@@ -1,17 +1,13 @@
-pub mod stats;
-
 mod ssid;
+pub mod stats;
 
 #[cfg(test)]
 mod tests;
-
+use ssid::wifi_ssid;
 pub use stats::{InterfaceStats, NetworkInfo, NetworkReader};
-
 use std::fs;
 use std::path::Path;
 use std::process::Command;
-
-use ssid::wifi_ssid;
 
 const BYTES_PER_MIB: f64 = 1_048_576.0;
 const BYTES_PER_KIB: f64 = 1024.0;

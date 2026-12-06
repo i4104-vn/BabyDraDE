@@ -6,7 +6,6 @@ pub mod clipboard;
 pub mod input;
 pub mod launcher;
 pub mod switcher;
-
 pub use clipboard::{
     is_text_mime, MIME_STRING, MIME_TEXT_PLAIN, MIME_TEXT_PLAIN_UTF16LE, MIME_TEXT_PLAIN_UTF8,
     MIME_TEXT_PREFIX, MIME_UTF8_STRING, PREFERRED_TEXT_MIMES, TEXT_MIME_ALIASES,

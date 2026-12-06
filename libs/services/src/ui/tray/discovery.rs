@@ -1,10 +1,8 @@
-use std::time::Instant;
-
-use crate::system::dbus_menu::discovery::list_bus_names;
-
 use super::items::publish_snapshot;
 use super::watcher::state;
 use super::{ITEM_IFACE, MAX_PROBES_PER_CYCLE, RESCAN_INTERVAL};
+use crate::system::dbus_menu::discovery::list_bus_names;
+use std::time::Instant;
 
 pub(super) fn refresh(connection: &gio::DBusConnection) {
     let rescan = state()

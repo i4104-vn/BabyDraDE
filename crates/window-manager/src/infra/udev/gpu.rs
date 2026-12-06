@@ -1,6 +1,5 @@
-use std::error::Error;
-use std::path::Path;
-
+use crate::app::state::CalloopData;
+use crate::infra::models::{GpuActivation, GpuContext, GpuInitResult, SurfaceData};
 use smithay::{
     backend::{
         allocator::{
@@ -16,11 +15,9 @@ use smithay::{
     reexports::rustix::fs::OFlags,
     utils::DeviceFd,
 };
+use std::error::Error;
+use std::path::Path;
 use tracing::{info, warn};
-
-use crate::app::state::CalloopData;
-
-use crate::infra::models::{GpuActivation, GpuContext, GpuInitResult, SurfaceData};
 
 pub(crate) fn open_gpu(path: &Path, session: &mut LibSeatSession) -> Option<GpuContext> {
     let owned_fd = match session.open(path, OFlags::RDWR | OFlags::CLOEXEC | OFlags::NOCTTY) {
@@ -179,14 +176,13 @@ pub(crate) fn scan_and_init_gpu(
     )))
 }
 
+use crate::app::state::BabydraState;
 use smithay::{
     backend::{allocator::Fourcc, drm::compositor::DrmCompositor},
     output::{Mode, Output, PhysicalProperties, Subpixel},
     reexports::drm::control::ModeTypeFlags,
 };
 use smithay_drm_extras::drm_scanner::{DrmScanEvent, DrmScanner, SimpleCrtcMapper};
-
-use crate::app::state::BabydraState;
 
 pub(crate) fn build_surfaces(gpu: &mut GpuContext, data: &mut CalloopData) -> Vec<SurfaceData> {
     let mut scanner: DrmScanner<SimpleCrtcMapper> = DrmScanner::new();

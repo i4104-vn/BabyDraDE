@@ -1,8 +1,6 @@
-use std::path::PathBuf;
-
 use gtk4::gdk_pixbuf::Pixbuf;
-
 pub(crate) use state::SearchState;
+use std::path::PathBuf;
 pub(crate) use text::SearchText;
 
 pub(crate) type SearchRegion = (i32, i32, i32, i32);
@@ -91,13 +89,8 @@ impl SearchItem {
 }
 
 pub(crate) mod buffer;
-
 pub(crate) mod draw;
-
 pub(crate) mod index;
-
 pub(crate) mod layout;
-
 pub(crate) mod state;
-
 pub(crate) mod text;

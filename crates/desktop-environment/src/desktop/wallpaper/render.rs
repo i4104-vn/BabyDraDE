@@ -9,7 +9,6 @@ use gtk4::subclass::prelude::*;
 use services::wallpaper::get_default_wallpaper_bytes;
 use std::cell::{Cell, RefCell};
 use std::path::Path;
-
 mod imp {
     use super::*;
 

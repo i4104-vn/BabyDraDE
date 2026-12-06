@@ -1,10 +1,8 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
+use super::card::build_startup_card;
 use gtk4::prelude::*;
 use services::config::{load_autostart_config, save_autostart_config};
-
-use super::card::build_startup_card;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub(super) fn reload_startup(
     flow: &gtk4::FlowBox,

@@ -1,8 +1,7 @@
-use std::time::Duration;
-
 use animation::gtk::slide_in;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{KeyboardMode, LayerShell};
+use std::time::Duration;
 
 fn set_layer_keyboard_mode(widget: &impl IsA<gtk4::Widget>, mode: KeyboardMode) {
     if let Some(root) = widget.root() {

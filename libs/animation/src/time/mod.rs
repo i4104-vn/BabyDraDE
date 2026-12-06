@@ -1,7 +1,6 @@
 pub mod clock;
 pub mod constants;
 pub mod frame;
-
 pub use clock::{tick_between, tick_since};
 pub use constants::{
     DEFAULT_DURATION, DOCK_TARGET_ANIM_DURATION, FADE_IN_DURATION, FADE_OUT_DURATION,

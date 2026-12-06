@@ -5,7 +5,6 @@ mod traits;
 
 #[cfg(test)]
 mod tests;
-
 pub use factory::DriverFactory;
 pub use manager::DriverManager;
 pub use selection::DriverSelection;

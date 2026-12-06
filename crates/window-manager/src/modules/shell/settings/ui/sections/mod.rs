@@ -1,7 +1,6 @@
 mod connectivity;
 mod personalization;
 mod system;
-
 pub(crate) use connectivity::build_bluetooth;
 pub(crate) use connectivity::build_certificates;
 pub(crate) use connectivity::build_hosts;

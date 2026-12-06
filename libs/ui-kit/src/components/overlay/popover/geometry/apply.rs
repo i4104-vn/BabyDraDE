@@ -1,11 +1,10 @@
-use gtk4::prelude::*;
-use gtk4::{Align, Popover, PositionType, Widget};
-
 use super::widget::{popover_size, widget_origin};
 use super::{
     fit_rect_with_policy, monitor_rect_for, native_rect_for, offset_for_rect, widget_rect,
     CrossAlign, FitPolicy, PopoverFit, ScreenRect,
 };
+use gtk4::prelude::*;
+use gtk4::{Align, Popover, PositionType, Widget};
 
 fn apply_offset(popover: &Popover, position: PositionType, native: ScreenRect, target: ScreenRect) {
     popover.set_position(position);

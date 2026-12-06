@@ -1,6 +1,5 @@
-use std::time::Instant;
-
 use super::ViewRecord;
+use std::time::Instant;
 
 pub(crate) fn refresh_requests(views: &[ViewRecord], now: Instant, hovered: bool) -> usize {
     let mut alive_count = 0usize;

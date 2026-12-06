@@ -4,7 +4,6 @@ mod state;
 
 #[cfg(test)]
 mod tests;
-
 pub use bus::Bus;
 pub use common::protocol::{
     ActiveWindowInfo, BusError, BusErrorCode, Control, Envelope, Event, Incoming, Kind, Message,

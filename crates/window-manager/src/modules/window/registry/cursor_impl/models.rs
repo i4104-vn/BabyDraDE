@@ -1,10 +1,9 @@
-use std::{collections::HashMap, time::Instant};
-
 use smithay::{
     backend::renderer::element::memory::MemoryRenderBuffer,
     input::pointer::CursorIcon,
     utils::{Physical, Point},
 };
+use std::{collections::HashMap, time::Instant};
 
 pub(super) const PRELOADED_ICONS: &[CursorIcon] = &[
     CursorIcon::Default,

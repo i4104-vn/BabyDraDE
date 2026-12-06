@@ -1,9 +1,8 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::wifi::{connect_wifi, disconnect_wifi, forget_wifi, WifiNetwork};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub(super) fn build_category_header(title: &str) -> gtk4::ListBoxRow {
     let row = gtk4::ListBoxRow::new();

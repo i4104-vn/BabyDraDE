@@ -1,7 +1,6 @@
+use super::solver::solve_spring;
 use common::SpringConfig;
 use std::time::Instant;
-
-use super::solver::solve_spring;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Spring {

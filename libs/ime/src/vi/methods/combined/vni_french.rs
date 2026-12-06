@@ -1,9 +1,8 @@
-use bamboo_core::InputMethodPreset;
-
 use crate::{
     model::MethodId,
     vi::preset::{MethodSource, PresetEngine},
 };
+use bamboo_core::InputMethodPreset;
 
 const FRENCH_TO_VNI: [(char, char); 10] = [
     ('é', '1'),
@@ -31,9 +30,8 @@ pub(crate) fn engine() -> PresetEngine {
 
 #[cfg(test)]
 mod tests {
-    use crate::{engine::InputEngine, model::KeyEvent};
-
     use super::engine;
+    use crate::{engine::InputEngine, model::KeyEvent};
 
     fn press(engine: &mut crate::vi::preset::PresetEngine, key: char) -> crate::EngineUpdate {
         engine.process(KeyEvent::pressed(key.into()))

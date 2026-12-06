@@ -1,6 +1,14 @@
+use crate::modules::window::state_data::lock_window_state;
 use crate::modules::window::windows::{default_position, maximize_target, restore_target};
 use crate::shared::types::geometry::{
     Point as PurePoint, Rectangle as PureRectangle, Size as PureSize,
+};
+use crate::{
+    app::state::BabydraState,
+    modules::window::ops::{
+        cancel_minimizing_animation, is_window_exiting, start_window_minimizing,
+        start_window_restoring, start_window_transition,
+    },
 };
 use smithay::{
     desktop::Window,
@@ -9,15 +17,6 @@ use smithay::{
         wayland_server::protocol::{wl_output::WlOutput, wl_surface::WlSurface},
     },
     utils::{Logical, Point, Rectangle, Size, SERIAL_COUNTER},
-};
-
-use crate::modules::window::state_data::lock_window_state;
-use crate::{
-    app::state::BabydraState,
-    modules::window::ops::{
-        cancel_minimizing_animation, is_window_exiting, start_window_minimizing,
-        start_window_restoring, start_window_transition,
-    },
 };
 
 fn to_pure_point(point: Point<i32, Logical>) -> PurePoint<i32> {
@@ -60,7 +59,5 @@ fn smithay_restore_target(
 }
 
 mod fullscreen;
-
 mod maximize;
-
 mod minimize;

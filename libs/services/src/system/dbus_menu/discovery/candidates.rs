@@ -1,6 +1,5 @@
-use std::collections::HashSet;
-
 use super::{connection_process_id, service_matches_app_id};
+use std::collections::HashSet;
 
 const CANDIDATE_PATHS: &[&str] = &[
     "/MenuBar",

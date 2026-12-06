@@ -1,6 +1,5 @@
-use serde::{Deserialize, Serialize};
-
 use crate::KeyboardAction;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ShortcutTarget {

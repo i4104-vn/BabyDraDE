@@ -1,9 +1,8 @@
+use gtk4::prelude::*;
+use gtk4::Button;
 use std::cell::RefCell;
 use std::ops::Deref;
 use std::rc::Rc;
-
-use gtk4::prelude::*;
-use gtk4::Button;
 use ui_kit::components::{create_icon_button, IconButtonContext};
 use ui_kit::icons::get_icon;
 

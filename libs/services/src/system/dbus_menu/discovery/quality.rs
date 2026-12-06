@@ -10,9 +10,8 @@ pub(in crate::system::dbus_menu) fn menu_quality(items: &[DbusMenuItem]) -> usiz
 
 #[cfg(test)]
 mod tests {
-    use crate::system::dbus_menu::DbusMenuItem;
-
     use super::menu_quality;
+    use crate::system::dbus_menu::DbusMenuItem;
 
     #[test]
     fn menu_quality_rejects_empty_and_separator_only_menus() {

@@ -1,10 +1,9 @@
-use std::ops::{Deref, DerefMut};
-
 use smithay::{
     desktop::{Space, Window},
     utils::IsAlive,
     wayland::shell::xdg::ToplevelSurface,
 };
+use std::ops::{Deref, DerefMut};
 
 pub(crate) struct WindowRegistry {
     pub(crate) entries: Vec<Window>,

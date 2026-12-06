@@ -1,9 +1,8 @@
-use std::{fmt, io};
-
 use crate::{
     app::state::{BabydraState, CalloopData},
     protocol::{Envelope, Kind, Message, PeerId},
 };
+use std::{fmt, io};
 use tracing::warn;
 
 pub(super) fn flush_peers(data: &mut CalloopData) {

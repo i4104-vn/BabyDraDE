@@ -1,12 +1,9 @@
-use std::rc::Rc;
-
-use gtk4::prelude::*;
-use ui_kit::components::{create_color_btn, create_popover, ColorButtonContext};
-
 pub use crate::topbar::control::control_center::sections::{header, toggle_grid};
 pub use device::{backlight, clean, storage, volume};
+use gtk4::prelude::*;
 pub use network::{bluetooth, vpn, wifi};
-
+use std::rc::Rc;
+use ui_kit::components::{create_color_btn, create_popover, ColorButtonContext};
 mod device;
 mod network;
 

@@ -1,15 +1,12 @@
+use self::shortcuts::execute_action;
+use crate::modules::input::InputContext;
+use filters::KeyContext;
+pub(crate) use focus::cycle_window_focus;
 use smithay::{
     backend::input::{Event, InputBackend, KeyboardKeyEvent},
     input::keyboard::FilterResult,
     utils::SERIAL_COUNTER,
 };
-
-use crate::modules::input::InputContext;
-
-use self::shortcuts::execute_action;
-use filters::KeyContext;
-
-pub(crate) use focus::cycle_window_focus;
 
 pub(crate) fn handle_keyboard<B: InputBackend, K: KeyboardKeyEvent<B>>(
     state: &mut impl InputContext,
@@ -67,7 +64,5 @@ pub(crate) fn handle_keyboard<B: InputBackend, K: KeyboardKeyEvent<B>>(
 }
 
 pub(crate) mod filters;
-
 pub(crate) mod focus;
-
 pub(crate) mod shortcuts;

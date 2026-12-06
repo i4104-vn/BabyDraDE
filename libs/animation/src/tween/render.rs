@@ -1,7 +1,6 @@
-use std::time::{Duration, Instant};
-
 use super::handler::Tween;
 use crate::curves::Easing;
+use std::time::{Duration, Instant};
 
 impl Tween {
     #[inline]

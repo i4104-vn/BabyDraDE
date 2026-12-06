@@ -1,6 +1,5 @@
-use gtk4_layer_shell::{Edge, LayerShell};
-
 use super::LayerWindowConfig;
+use gtk4_layer_shell::{Edge, LayerShell};
 
 pub fn init_layer_window(window: &gtk4::ApplicationWindow, config: &LayerWindowConfig<'_>) {
     if !gtk4_layer_shell::is_supported() {

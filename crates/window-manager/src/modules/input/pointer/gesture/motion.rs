@@ -1,12 +1,11 @@
+use super::drag::{handle_window_drag, handle_window_resize};
+use crate::modules::input::transform::transform_absolute_position;
+use crate::modules::input::InputContext;
 use smithay::{
     backend::input::{AbsolutePositionEvent, InputBackend, PointerMotionEvent},
     input::pointer::MotionEvent,
     utils::{Logical, Point, SERIAL_COUNTER},
 };
-
-use super::drag::{handle_window_drag, handle_window_resize};
-use crate::modules::input::transform::transform_absolute_position;
-use crate::modules::input::InputContext;
 
 fn update_overlay_hover<C: InputContext>(state: &mut C, position: Point<f64, Logical>) {
     if !state.switcher_is_active() {

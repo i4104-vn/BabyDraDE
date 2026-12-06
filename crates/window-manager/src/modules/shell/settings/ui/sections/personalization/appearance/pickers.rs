@@ -1,13 +1,11 @@
-use std::cell::Cell;
-use std::rc::Rc;
-
+use super::grid::populate_static_grid;
+use super::pictures::{set_avatar_from_path, set_picture_from_path, IMAGE_EXTENSIONS};
 use gtk4::prelude::*;
 use services::config::{load_lockscreen_config, save_lockscreen_config};
 use services::i18n::trans;
 use services::wallpaper::set_wallpaper;
-
-use super::grid::populate_static_grid;
-use super::pictures::{set_avatar_from_path, set_picture_from_path, IMAGE_EXTENSIONS};
+use std::cell::Cell;
+use std::rc::Rc;
 
 pub(super) fn connect_pick_button(
     btn: &gtk4::Button,

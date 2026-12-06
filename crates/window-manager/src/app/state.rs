@@ -1,5 +1,9 @@
-use std::{error::Error, ffi::OsString, sync::Arc, time::Instant};
-
+pub(crate) use crate::app::models::{
+    BabydraState, CalloopData, ClientState, ClipboardState, ConfigSnapshot, InputState,
+    OverlayState, RenderState, RuntimeResources, WaylandRuntime, WindowRegistry,
+};
+pub(crate) use crate::modules::window::cursor::resize_cursor_icon;
+pub(crate) use crate::modules::window::ops::{is_window_exiting, start_window_opening};
 use smithay::{
     desktop::PopupManager,
     input::pointer::CursorIcon,
@@ -9,13 +13,7 @@ use smithay::{
     },
     wayland::socket::ListeningSocketSource,
 };
-
-pub(crate) use crate::app::models::{
-    BabydraState, CalloopData, ClientState, ClipboardState, ConfigSnapshot, InputState,
-    OverlayState, RenderState, RuntimeResources, WaylandRuntime, WindowRegistry,
-};
-pub(crate) use crate::modules::window::cursor::resize_cursor_icon;
-pub(crate) use crate::modules::window::ops::{is_window_exiting, start_window_opening};
+use std::{error::Error, ffi::OsString, sync::Arc, time::Instant};
 
 impl BabydraState {
     pub(crate) fn process_input_event<I: smithay::backend::input::InputBackend>(

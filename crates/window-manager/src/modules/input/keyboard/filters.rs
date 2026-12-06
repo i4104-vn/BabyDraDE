@@ -1,11 +1,3 @@
-use smithay::{
-    backend::input::KeyState,
-    input::keyboard::{keysyms, xkb, KeysymHandle},
-};
-
-use common::ShortcutTarget;
-use ime::KeyEvent;
-
 pub(crate) use crate::modules::input::models::KeyContext;
 use crate::modules::input::{
     keyboard::shortcuts::{check_key_shortcut, KeyboardAction},
@@ -16,6 +8,12 @@ use crate::modules::input::{
     InputContext,
 };
 use crate::shared::ports::{CaretSelection, CaretUnit};
+use common::ShortcutTarget;
+use ime::KeyEvent;
+use smithay::{
+    backend::input::KeyState,
+    input::keyboard::{keysyms, xkb, KeysymHandle},
+};
 
 fn ime_key_sym_from(modified: u32, raw_latin: Option<u32>) -> u32 {
     if char::from_u32(modified).is_some_and(|ch| ch.is_ascii()) {

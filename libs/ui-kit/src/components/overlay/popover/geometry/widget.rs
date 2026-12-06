@@ -1,7 +1,6 @@
+use super::ScreenRect;
 use gtk4::prelude::*;
 use gtk4::{Orientation, Popover, Widget};
-
-use super::ScreenRect;
 
 pub fn monitor_rect_for(widget: &Widget) -> Option<ScreenRect> {
     let root = widget.root()?;

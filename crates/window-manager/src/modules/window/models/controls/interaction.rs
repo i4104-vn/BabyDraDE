@@ -1,10 +1,9 @@
-use std::collections::HashMap;
-
 use smithay::{
     desktop::Window,
     reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge,
     utils::{Logical, Point, Size},
 };
+use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
 pub(crate) struct MoveState {

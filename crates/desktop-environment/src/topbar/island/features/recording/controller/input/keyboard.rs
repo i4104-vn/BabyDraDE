@@ -1,12 +1,10 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use gtk4::gdk::Key;
-use gtk4::glib;
-
 use crate::topbar::island::features::recording::service;
 use crate::topbar::island::features::recording::ui::RecordingPopover;
 use crate::topbar::island::IslandCtx;
+use gtk4::gdk::Key;
+use gtk4::glib;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub fn create_keyboard_controller(
     popover_rc: Rc<RefCell<Option<RecordingPopover>>>,

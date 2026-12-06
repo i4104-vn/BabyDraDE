@@ -1,6 +1,5 @@
 use animation::Easing;
 use gtk4::prelude::*;
-
 use super::handler::{
     child_collapse_opacity, collapse_opacity, interpolate, reveal_opacity, run_tick_animation,
 };

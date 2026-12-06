@@ -1,9 +1,8 @@
+use crate::modules::input::InputContext;
 use smithay::{
     backend::input::{AbsolutePositionEvent, InputBackend},
     utils::{Logical, Point, Size},
 };
-
-use crate::modules::input::InputContext;
 
 pub(crate) fn transform_absolute_position<B: InputBackend, T: AbsolutePositionEvent<B>>(
     state: &impl InputContext,

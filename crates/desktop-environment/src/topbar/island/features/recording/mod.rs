@@ -2,19 +2,15 @@ pub mod controller;
 pub mod models;
 pub mod service;
 pub mod ui;
-
+use crate::topbar::island::{IslandCtx, IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use gtk4::prelude::*;
 pub use models::{
     IslandRecordingState, PopoverActionsContext, RecordingArea, RecordingConfig, RecordingMode,
 };
-
+use service::spawn_recording_polling;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-
-use crate::topbar::island::{IslandCtx, IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH};
-use service::spawn_recording_polling;
 use ui::{RecordingCapsuleWidget, RecordingPopover};
 
 pub const PRIORITY: u32 = 85;

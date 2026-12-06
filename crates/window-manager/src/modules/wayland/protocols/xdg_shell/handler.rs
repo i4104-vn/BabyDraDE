@@ -1,3 +1,5 @@
+use super::window_ops;
+use crate::app::state::BabydraState;
 use smithay::{
     delegate_xdg_shell,
     desktop::{PopupKind, Window},
@@ -7,10 +9,6 @@ use smithay::{
         PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
     },
 };
-
-use crate::app::state::BabydraState;
-
-use super::window_ops;
 
 fn refresh_window_metadata(state: &mut BabydraState, surface: &ToplevelSurface) {
     crate::modules::window::metadata::refresh(&Window::new_wayland_window(surface.clone()));

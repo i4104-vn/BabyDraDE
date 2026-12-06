@@ -109,9 +109,8 @@ impl InputEngine for VietnameseEngine {
 
 #[cfg(test)]
 mod tests {
-    use crate::{engine::InputEngine, model::Charset};
-
     use super::VietnameseEngine;
+    use crate::{engine::InputEngine, model::Charset};
 
     #[test]
     fn registers_every_input_method() {

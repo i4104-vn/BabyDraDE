@@ -1,6 +1,5 @@
-use std::time::Duration;
-
 use crate::{Easing, Tween};
+use std::time::Duration;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Stagger {

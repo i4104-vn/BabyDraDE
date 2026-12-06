@@ -1,7 +1,6 @@
 mod paths;
 mod sections;
 mod setup;
-
 pub use paths::{
     get_babydra_dir, get_babydra_dir_for_home, get_blur_config_path, get_clipboard_config_path,
     get_conf_path, get_conf_path_for_home, get_config_dir, get_config_dir_for_home,
@@ -10,7 +9,6 @@ pub use paths::{
     get_legacy_keymap_path, get_lockscreen_config_path, get_lockscreen_config_path_for_home,
     get_logs_dir, get_wallpaper_dir,
 };
-
 pub use paths::{
     get_babydra_dir as babydra_dir, get_blur_config_path as blur_config_path,
     get_clipboard_config_path as clipboard_config_path, get_conf_path as conf_path,

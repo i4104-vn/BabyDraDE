@@ -1,14 +1,11 @@
+use super::bus::Bus;
+use super::state::{ReaderPending, REQUEST_TIMEOUT};
+use common::protocol::writer::{lock, to_value};
+use common::protocol::{Control, Envelope, Incoming, Kind, Message, MessageId, PeerName, Target};
+use serde::Serialize;
 use std::io;
 use std::sync::PoisonError;
 use std::time::{Duration, Instant};
-
-use serde::Serialize;
-
-use common::protocol::writer::{lock, to_value};
-use common::protocol::{Control, Envelope, Incoming, Kind, Message, MessageId, PeerName, Target};
-
-use super::bus::Bus;
-use super::state::{ReaderPending, REQUEST_TIMEOUT};
 
 impl Bus {
     pub fn send<T: Serialize>(&self, target: impl Into<Target>, body: &T) -> io::Result<MessageId> {

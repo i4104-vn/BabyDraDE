@@ -1,3 +1,4 @@
+use crate::app::state::BabydraState;
 use common::BORDER_MARGIN;
 use smithay::{
     desktop::Window,
@@ -5,8 +6,6 @@ use smithay::{
     utils::{Logical, Point},
     wayland::shell::wlr_layer::Layer,
 };
-
-use crate::app::state::BabydraState;
 
 impl BabydraState {
     pub(crate) fn window_border_under(

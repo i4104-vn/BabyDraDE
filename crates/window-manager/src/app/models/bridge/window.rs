@@ -1,5 +1,7 @@
-use std::{collections::HashSet, time::Instant};
-
+use crate::app::models::runtime::BabydraState;
+use crate::modules::window::hit_test::titlebar;
+use crate::modules::window::state_data::lock_window_state;
+use crate::shared::ports::{HitTestQuery, InteractionBuffer, WindowControl};
 use common::Action;
 use smithay::{
     backend::input::TouchSlot,
@@ -11,11 +13,7 @@ use smithay::{
     utils::{Logical, Point, Serial, Size, Transform},
     wayland::shell::wlr_layer::Layer,
 };
-
-use crate::app::models::runtime::BabydraState;
-use crate::modules::window::hit_test::titlebar;
-use crate::modules::window::state_data::lock_window_state;
-use crate::shared::ports::{HitTestQuery, InteractionBuffer, WindowControl};
+use std::{collections::HashSet, time::Instant};
 
 impl WindowControl for BabydraState {
     fn space(&self) -> &Space<Window> {

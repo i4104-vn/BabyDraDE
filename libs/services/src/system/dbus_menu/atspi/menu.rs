@@ -1,8 +1,3 @@
-use std::collections::HashSet;
-
-use gio::glib::Variant;
-use gio::DBusConnection;
-
 use super::super::parse::normalize_menu_label;
 use super::super::{DbusMenuItem, MenuActionRef};
 use super::connection::{
@@ -12,6 +7,9 @@ use super::ids::{
     classify_role, state_has, AccessibleRef, AccessibleRole, ACTION_IFACE, MAX_TREE_NODES,
     MENU_TREE_DEPTH, STATE_DEFUNCT, STATE_HAS_POPUP, STATE_SENSITIVE,
 };
+use gio::glib::Variant;
+use gio::DBusConnection;
+use std::collections::HashSet;
 
 pub(in crate::system::dbus_menu) fn fetch_atspi_menu(
     bus_name: &str,

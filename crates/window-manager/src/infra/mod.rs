@@ -4,12 +4,10 @@ pub(crate) mod orientation;
 pub(crate) mod process;
 pub(crate) mod udev;
 pub(crate) mod winit;
-
+use crate::app::state::CalloopData;
 use smithay::reexports::calloop::EventLoop;
 use std::error::Error;
 use tracing::info;
-
-use crate::app::state::CalloopData;
 
 pub(crate) fn init(
     event_loop: &mut EventLoop<'_, CalloopData>,

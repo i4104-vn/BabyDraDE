@@ -1,7 +1,6 @@
 pub(crate) mod login;
 pub(crate) mod splash;
 pub(crate) mod top_bar;
-
 use gtk4::prelude::*;
 
 const AVATAR_SIZE: i32 = 110;

@@ -1,9 +1,8 @@
-use common::protocol::{ProtocolError, Response};
-use common::{ShortcutBinding, ShortcutTarget};
-
 use super::error::ShortcutError;
 use super::snapshot::{entries_for_owner, group_manifests};
 use super::transport::{into_ack, into_removal, valid_owner};
+use common::protocol::{ProtocolError, Response};
+use common::{ShortcutBinding, ShortcutTarget};
 
 fn binding(id: &str) -> ShortcutBinding {
     ShortcutBinding {

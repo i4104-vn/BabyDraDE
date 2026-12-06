@@ -2,19 +2,14 @@ pub(crate) mod context;
 pub(crate) mod gpu;
 pub(crate) mod handler;
 pub(crate) mod render;
-
+pub(crate) use crate::infra::models::{UdevSession, UdevState};
+use crate::{app::state::CalloopData, modules::window::cursor_impl::Cursor};
 pub(crate) use gpu::scan_and_init_gpu;
 pub(crate) use render::setup_render_loop;
-
-use std::{cell::RefCell, error::Error, rc::Rc};
-
 use services::theme::DesktopTheme;
 use smithay::reexports::calloop::EventLoop;
+use std::{cell::RefCell, error::Error, rc::Rc};
 use tracing::info;
-
-use crate::{app::state::CalloopData, modules::window::cursor_impl::Cursor};
-
-pub(crate) use crate::infra::models::{UdevSession, UdevState};
 
 pub(crate) fn init(
     event_loop: &mut EventLoop<'_, CalloopData>,

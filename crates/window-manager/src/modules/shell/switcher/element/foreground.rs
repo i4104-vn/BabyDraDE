@@ -1,3 +1,11 @@
+use super::SwitcherOverlay;
+use crate::modules::render::buffer::render_pixels;
+use crate::modules::render::CustomRenderElements;
+use crate::modules::shell::switcher::models::RenderKey;
+use crate::modules::shell::switcher::{
+    render::{draw_switcher_foreground, SwitcherLayout},
+    AltTabSwitcher,
+};
 use smithay::{
     backend::allocator::Fourcc,
     backend::renderer::{
@@ -9,16 +17,6 @@ use smithay::{
     },
     utils::{Buffer, Physical, Point, Rectangle, Scale, Transform},
 };
-
-use crate::modules::render::buffer::render_pixels;
-use crate::modules::render::CustomRenderElements;
-use crate::modules::shell::switcher::{
-    render::{draw_switcher_foreground, SwitcherLayout},
-    AltTabSwitcher,
-};
-
-use super::SwitcherOverlay;
-use crate::modules::shell::switcher::models::RenderKey;
 
 pub(super) fn update(
     overlay: &mut SwitcherOverlay,

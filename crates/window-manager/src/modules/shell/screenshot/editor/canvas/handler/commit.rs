@@ -1,9 +1,8 @@
+use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};
 use animation::gtk::{slide_in_cancelable, slide_out_cb_cancelable, SlideDirection};
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-
-use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, Tool};
 
 pub(super) fn finish_drag(
     state: &Rc<RefCell<EditorState>>,

@@ -1,7 +1,6 @@
 mod draw;
 mod layout;
 mod state;
-
 pub use common::DockSide;
 pub use draw::draw_dock;
 pub use layout::{visual_center, DockLayout};

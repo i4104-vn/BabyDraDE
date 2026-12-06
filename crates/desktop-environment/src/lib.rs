@@ -1,11 +1,9 @@
 //! Unified desktop environment: wallpaper/grid, top bar and lock screen.
 
+mod bus;
 pub mod desktop;
 pub mod lock;
 pub mod topbar;
-
-mod bus;
-
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::Application;

@@ -1,11 +1,9 @@
+use super::service::{connect_device, disconnect_device, BtDevice};
+use gtk4::prelude::*;
+use services::i18n::trans;
 use std::rc::Rc;
 use std::sync::mpsc::channel;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-use services::i18n::trans;
-
-use super::service::{connect_device, disconnect_device, BtDevice};
 
 fn placeholder_row(title: &str, subtitle: &str) -> gtk4::ListBoxRow {
     let row = gtk4::ListBoxRow::new();

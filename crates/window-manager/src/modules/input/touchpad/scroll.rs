@@ -1,9 +1,8 @@
+use super::super::InputContext;
 use smithay::{
     backend::input::{Axis, AxisRelativeDirection, AxisSource, InputBackend, PointerAxisEvent},
     input::pointer::AxisFrame,
 };
-
-use super::super::InputContext;
 
 pub(crate) fn apply_natural_scroll(
     natural_scroll: bool,

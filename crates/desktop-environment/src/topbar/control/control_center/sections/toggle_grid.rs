@@ -1,12 +1,11 @@
-use gtk4::prelude::*;
-use std::process::Command;
-use std::rc::Rc;
-use ui_kit::components::create_square_tile;
-
 use crate::topbar::control::control_center::modules::bluetooth::create_bt_tile;
 use crate::topbar::control::control_center::modules::clean::create_clean_tile;
 use crate::topbar::control::control_center::modules::vpn::create_vpn_tile;
 use crate::topbar::control::control_center::modules::wifi::create_wifi_tile;
+use gtk4::prelude::*;
+use std::process::Command;
+use std::rc::Rc;
+use ui_kit::components::create_square_tile;
 
 fn is_night_light_active() -> bool {
     let check = |name: &str| {

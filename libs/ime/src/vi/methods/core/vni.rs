@@ -1,9 +1,8 @@
-use bamboo_core::InputMethodPreset;
-
 use crate::{
     model::MethodId,
     vi::preset::{MethodSource, PresetEngine},
 };
+use bamboo_core::InputMethodPreset;
 
 pub(crate) fn engine() -> PresetEngine {
     PresetEngine::new(MethodId::VNI, MethodSource::Preset(InputMethodPreset::Vni))
@@ -11,9 +10,8 @@ pub(crate) fn engine() -> PresetEngine {
 
 #[cfg(test)]
 mod tests {
-    use crate::{engine::InputEngine, model::KeyEvent};
-
     use super::engine;
+    use crate::{engine::InputEngine, model::KeyEvent};
 
     fn press(engine: &mut crate::vi::preset::PresetEngine, key: char) -> crate::EngineUpdate {
         engine.process(KeyEvent::pressed(key.into()))

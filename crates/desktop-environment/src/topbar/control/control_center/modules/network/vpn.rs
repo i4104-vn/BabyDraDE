@@ -1,10 +1,8 @@
-use std::rc::Rc;
-
+use super::super::{create_popover_tile, PopoverTileContext};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::vpn::is_vpn_active;
-
-use super::super::{create_popover_tile, PopoverTileContext};
+use std::rc::Rc;
 
 fn setup_vpn_popover(popover: &gtk4::Popover) {
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);

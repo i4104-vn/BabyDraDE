@@ -32,7 +32,6 @@ impl SearchText {
 }
 
 mod edit;
-
 mod words;
 
 #[cfg(test)]

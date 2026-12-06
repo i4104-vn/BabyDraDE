@@ -1,8 +1,7 @@
-use std::io;
-use std::sync::{Mutex, OnceLock};
-
 use crate::stop::StopReceiver;
 use crate::worker::{spawn_worker, WorkerHandle};
+use std::io;
+use std::sync::{Mutex, OnceLock};
 
 /// Owns worker handles so a process can stop them all at shutdown.
 #[derive(Debug, Default)]

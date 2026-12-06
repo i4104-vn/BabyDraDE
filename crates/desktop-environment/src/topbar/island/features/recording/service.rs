@@ -4,7 +4,6 @@ pub use recording::{
     start_recording, stop_recording, toggle_pause, toggle_recording_audio_mute,
     toggle_recording_mic_mute,
 };
-
 pub mod polling;
 pub mod recording;
 

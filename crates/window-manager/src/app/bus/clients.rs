@@ -1,5 +1,4 @@
-use std::{cell::RefCell, io, os::unix::net::UnixListener, rc::Rc};
-
+use super::{flush_peers, Client, ClientSource};
 use crate::{
     app::state::CalloopData,
     protocol::{
@@ -11,9 +10,8 @@ use smithay::reexports::calloop::{
     generic::{Generic, NoIoDrop},
     Interest, LoopHandle, Mode, PostAction,
 };
+use std::{cell::RefCell, io, os::unix::net::UnixListener, rc::Rc};
 use tracing::warn;
-
-use super::{flush_peers, Client, ClientSource};
 
 pub(super) fn accept_clients(
     handle: &LoopHandle<'_, CalloopData>,

@@ -1,8 +1,7 @@
+use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, STROKE_WIDTHS};
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState, STROKE_WIDTHS};
 
 pub(crate) fn create_color_popover(
     parent: &gtk4::Button,

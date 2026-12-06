@@ -1,12 +1,9 @@
-use cursor_icon::CursorIcon;
-
-use std::fs;
-
 use self::png::parse_png;
 use super::reader::{cursor_theme_search_paths, valid_theme_name};
 use super::xcursor::parse_xcursor_frames;
 use super::{CursorFrame, CursorImage};
-
+use cursor_icon::CursorIcon;
+use std::fs;
 mod png {
     use super::CursorImage;
 

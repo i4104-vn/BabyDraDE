@@ -1,10 +1,9 @@
-use gtk4::gio::{prelude::*, AppInfo};
-use smithay::backend::renderer::element::memory::MemoryRenderBuffer;
-
 use crate::modules::shell::launcher::search::{
     SearchBackdropKey, SearchPanelKey, SearchRegion, SearchState,
 };
 use crate::modules::shell::launcher::{BackdropKey, BufferRegion, CacheKey, LauncherApp};
+use gtk4::gio::{prelude::*, AppInfo};
+use smithay::backend::renderer::element::memory::MemoryRenderBuffer;
 use ui_kit::components::dock::{DockLayout, DockSide, DockState};
 
 pub(crate) struct LauncherState {

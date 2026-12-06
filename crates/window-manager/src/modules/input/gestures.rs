@@ -1,8 +1,6 @@
-use common::SwipeDirection;
-
-use crate::shared::ports::GesturePolicy;
-
 pub(crate) use crate::modules::input::models::WindowIntent;
+use crate::shared::ports::GesturePolicy;
+use common::SwipeDirection;
 
 const SCRUB_START_DISTANCE: f64 = 40.0;
 

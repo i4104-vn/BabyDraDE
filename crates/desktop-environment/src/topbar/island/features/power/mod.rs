@@ -1,16 +1,12 @@
 pub mod controller;
 pub mod models;
 pub mod ui;
-
+use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use gtk4::prelude::*;
 pub use models::PowerAction;
-
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
-
-use gtk4::prelude::*;
-
-use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
 use ui::{execute_power_action, highlight_selection, PowerPopover};
 
 pub const PRIORITY: u32 = 100;

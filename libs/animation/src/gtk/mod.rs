@@ -1,7 +1,6 @@
 mod island;
 mod slide;
 mod width;
-
 pub use island::{
     current_anim_gen, island_animate_size, island_animate_width, island_zoom_in, island_zoom_out,
     next_anim_gen,

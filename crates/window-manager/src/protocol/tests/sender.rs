@@ -1,9 +1,7 @@
+use crate::protocol::{BusSender, Connection, ReadResult};
+use common::protocol::{Kind, Target};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
-
-use common::protocol::{Kind, Target};
-
-use crate::protocol::{BusSender, Connection, ReadResult};
 
 #[test]
 fn sender_publishes_a_retained_event_with_ttl() {

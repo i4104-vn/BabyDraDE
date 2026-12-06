@@ -1,10 +1,8 @@
 use crate::icons::get_icon;
 use crate::trans;
-
 use gtk4::prelude::*;
 use gtk4::{Align, Box, Button, Label, Orientation, PolicyType, ScrolledWindow};
 use services::filedialog::places::default_places;
-
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;

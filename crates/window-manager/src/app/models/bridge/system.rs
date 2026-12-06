@@ -1,9 +1,8 @@
-use common::ShortcutTarget;
-
 use crate::app::models::runtime::BabydraState;
 use crate::core::shortcuts::Mods;
 use crate::modules::shell::launcher::search::SearchText;
 use crate::shared::ports::{CaretSelection, CaretUnit, GesturePolicy, QueryText, SystemActions};
+use common::ShortcutTarget;
 
 impl QueryText for SearchText {
     fn insert(&mut self, text: &str) {

@@ -1,13 +1,11 @@
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-use std::time::Instant;
-
-use gdk_pixbuf::prelude::*;
-use gtk4::prelude::*;
-
 use super::super::service::spawn_playerctl_polling;
 use super::super::MediaFeature;
 use super::visualizer::create_visualizer;
+use gdk_pixbuf::prelude::*;
+use gtk4::prelude::*;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::Instant;
 
 impl MediaFeature {
     pub(crate) fn build_widgets() -> Self {

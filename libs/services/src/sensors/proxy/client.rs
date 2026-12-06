@@ -1,6 +1,5 @@
-use gio::glib::Variant;
-
 use crate::sensors::Gravity;
+use gio::glib::Variant;
 
 const PROXY_NAME: &str = "net.hadess.SensorProxy";
 const PROXY_PATH: &str = "/net/hadess/SensorProxy";

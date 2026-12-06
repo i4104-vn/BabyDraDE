@@ -1,16 +1,14 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::{Duration, Instant};
-
+use super::dbus::{clear_menubar, load_and_render_dbus_menu, trigger_dbus_menu_discovery};
+use super::identity::{app_identity, has_stable_identity};
+use super::menu::show_window_action_menu;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, GestureClick, Label, Orientation};
 use services::system::{get_active_window, get_app_display_name_with_pid, ActiveWindowInfo};
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
 use ui_kit::VerticalSeparator;
-
-use super::dbus::{clear_menubar, load_and_render_dbus_menu, trigger_dbus_menu_discovery};
-use super::identity::{app_identity, has_stable_identity};
-use super::menu::show_window_action_menu;
 
 pub struct AppMenu {
     container: Box,

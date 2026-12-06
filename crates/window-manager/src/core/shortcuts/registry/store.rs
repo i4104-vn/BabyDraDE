@@ -1,12 +1,9 @@
-use std::collections::BTreeMap;
-use std::sync::RwLock;
-
-use common::{ShortcutBinding, ShortcutManifest, ShortcutTarget};
-
-use crate::core::shortcuts::Mods;
-
 use super::entry::{resolve, Entry};
 use super::RegistrationError;
+use crate::core::shortcuts::Mods;
+use common::{ShortcutBinding, ShortcutManifest, ShortcutTarget};
+use std::collections::BTreeMap;
+use std::sync::RwLock;
 
 #[derive(Debug, Default)]
 pub struct ShortcutRegistry {

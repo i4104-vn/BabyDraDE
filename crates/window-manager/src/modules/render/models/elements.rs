@@ -1,3 +1,4 @@
+use crate::modules::blur::BlurRenderElement;
 use smithay::backend::renderer::{
     element::{
         memory::MemoryRenderBufferRenderElement,
@@ -8,8 +9,6 @@ use smithay::backend::renderer::{
     },
     glow::GlowRenderer,
 };
-
-use crate::modules::blur::BlurRenderElement;
 
 #[derive(Debug, Clone)]
 pub(crate) struct WindowBlurId(pub(crate) Id);

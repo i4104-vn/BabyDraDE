@@ -1,8 +1,7 @@
+pub(crate) use crate::modules::window::models::titlebar::{Controls, PaintStyle};
 use cairo::Context;
 use common::constants::{CORNER_RADIUS, TITLEBAR_HEIGHT};
 use smithay::utils::{Logical, Point};
-
-pub(crate) use crate::modules::window::models::titlebar::{Controls, PaintStyle};
 pub(crate) fn to_pure_location(
     location: Point<i32, Logical>,
 ) -> crate::shared::types::geometry::Point<i32> {

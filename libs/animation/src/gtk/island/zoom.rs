@@ -1,9 +1,8 @@
-use crate::Easing;
-use gtk4::prelude::*;
-
 use super::handler::{
     child_collapse_opacity, collapse_opacity, interpolate, reveal_opacity, run_tick_animation,
 };
+use crate::Easing;
+use gtk4::prelude::*;
 
 pub fn island_zoom_in(
     widget: &gtk4::Widget,

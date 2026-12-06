@@ -1,11 +1,3 @@
-use smithay::{
-    backend::input::TouchSlot,
-    input::pointer::ButtonEvent,
-    utils::{Logical, Point, SERIAL_COUNTER},
-};
-
-use common::constants::{BTN_MIDDLE, TOUCH_EDGE_SWIPE_ZONE};
-
 use crate::modules::input::InputContext;
 use crate::modules::input::{execute_window_intent, TouchEdge, TouchSlotData};
 use crate::{
@@ -13,6 +5,12 @@ use crate::{
         should_start_scrub, three_finger_tap_intent, two_finger_touch_intent, WindowIntent,
     },
     shared::ports::GesturePolicy,
+};
+use common::constants::{BTN_MIDDLE, TOUCH_EDGE_SWIPE_ZONE};
+use smithay::{
+    backend::input::TouchSlot,
+    input::pointer::ButtonEvent,
+    utils::{Logical, Point, SERIAL_COUNTER},
 };
 
 pub(crate) fn on_touch_down<C: InputContext>(

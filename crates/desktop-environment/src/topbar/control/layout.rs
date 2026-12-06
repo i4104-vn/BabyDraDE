@@ -1,14 +1,9 @@
-use std::cell::{Cell, RefCell};
-
-use std::rc::Rc;
-
-use std::time::Duration;
-
-use gtk4::glib;
-
-use gtk4::prelude::*;
-
 use super::tray::TrayController;
+use gtk4::glib;
+use gtk4::prelude::*;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::Duration;
 
 const HOVER_GRACE: Duration = Duration::from_millis(150);
 

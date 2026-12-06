@@ -1,8 +1,7 @@
+use super::drawing_render::{draw_pixelated_rect, render_shape};
 use crate::modules::shell::screenshot::editor::models::{Drawing, EditorState};
 use gtk4::gdk::prelude::GdkCairoContextExt;
 use services::screenshot::{get_screenshot_path, notify, save_png};
-
-use super::drawing_render::{draw_pixelated_rect, render_shape};
 
 pub(crate) fn trigger_save(state: &EditorState) -> bool {
     let Some(surface) = save_cropped_surface(state) else {

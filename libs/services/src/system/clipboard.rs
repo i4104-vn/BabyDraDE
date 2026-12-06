@@ -1,10 +1,9 @@
+use serde::{Deserialize, Serialize};
 use std::{
     fs,
     path::PathBuf,
     time::{SystemTime, UNIX_EPOCH},
 };
-
-use serde::{Deserialize, Serialize};
 
 const PREVIEW_CHAR_LIMIT: usize = 240;
 

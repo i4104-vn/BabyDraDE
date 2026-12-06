@@ -1,13 +1,11 @@
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-
-use gtk4::prelude::*;
-
 use crate::topbar::island::features::clipboard::service;
 use crate::topbar::island::features::clipboard::ui::{
     render_popover, ClipboardPopover, MAX_VISIBLE_ITEMS,
 };
 use crate::topbar::island::IslandCtx;
+use gtk4::prelude::*;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 pub(crate) fn wire(
     popover: &ClipboardPopover,

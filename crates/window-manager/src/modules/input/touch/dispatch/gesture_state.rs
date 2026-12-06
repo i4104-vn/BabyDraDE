@@ -1,10 +1,9 @@
+use crate::modules::input::touch::gestures::{on_touch_down, on_touch_motion, on_touch_up};
+use crate::modules::input::InputContext;
 use smithay::{
     backend::input::TouchSlot,
     utils::{Logical, Point},
 };
-
-use crate::modules::input::touch::gestures::{on_touch_down, on_touch_motion, on_touch_up};
-use crate::modules::input::InputContext;
 
 pub(super) fn track_down<C: InputContext>(
     state: &mut C,

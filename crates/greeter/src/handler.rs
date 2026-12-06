@@ -1,12 +1,11 @@
-use common::PowerAction;
-use gtk4::prelude::*;
-use std::sync::mpsc;
-use std::time::Duration;
-
 use super::auth;
 use super::render::{self, GreeterWidgets};
 use super::widgets::{self, top_bar::TopBarWidget};
 use crate::config::save_last_user;
+use common::PowerAction;
+use gtk4::prelude::*;
+use std::sync::mpsc;
+use std::time::Duration;
 
 pub(crate) fn setup_handlers(greeter: &GreeterWidgets) {
     setup_clock(&greeter.top_bar);

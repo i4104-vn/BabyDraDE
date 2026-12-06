@@ -1,3 +1,7 @@
+use super::super::draw::Rect;
+use crate::modules::render::elements::ConstrainedSurface;
+use crate::modules::render::CustomRenderElements;
+use crate::modules::shell::switcher::{render::SwitcherLayout, AltTabSwitcher};
 use smithay::{
     backend::renderer::{
         element::utils::{ConstrainAlign, ConstrainScaleBehavior, CropRenderElement},
@@ -9,12 +13,6 @@ use smithay::{
     },
     utils::{Logical, Physical, Point, Rectangle, Scale, Size},
 };
-
-use crate::modules::render::elements::ConstrainedSurface;
-use crate::modules::render::CustomRenderElements;
-use crate::modules::shell::switcher::{render::SwitcherLayout, AltTabSwitcher};
-
-use super::super::draw::Rect;
 
 pub(super) fn elements(
     renderer: &mut GlowRenderer,

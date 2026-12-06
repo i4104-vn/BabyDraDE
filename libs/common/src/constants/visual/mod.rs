@@ -1,7 +1,6 @@
 pub mod animation;
 pub mod rendering;
 pub mod window;
-
 pub use animation::{
     SpringConfig, DEFAULT_DURATION, DOCK_TARGET_ANIM_DURATION, FADE_IN_DURATION, FADE_OUT_DURATION,
     FRAME_INTERVAL, HOVER_DURATION, NAVIGATION_DURATION, REVEAL_DURATION, SCROLL_DURATION,

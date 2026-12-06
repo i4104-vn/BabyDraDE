@@ -1,6 +1,5 @@
-use crate::protocol::{Request, WindowAction, WindowTarget};
-
 use super::active::send_request;
+use crate::protocol::{Request, WindowAction, WindowTarget};
 
 pub fn send_window_action(action: &str) {
     let Some(action) = WindowAction::parse(action) else {

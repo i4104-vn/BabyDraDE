@@ -1,5 +1,4 @@
 use std::time::Duration;
-
 mod auto;
 mod config;
 mod outputs;

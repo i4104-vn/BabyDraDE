@@ -1,11 +1,10 @@
+use super::DockSide;
 use animation::{
     animation_tick, Easing, Tween, FADE_IN_DURATION, FADE_OUT_DURATION, HOVER_DURATION,
     SCROLL_DURATION,
 };
 use common::constants::{launcher::PANEL_WIDTH, KEY_REPEAT_DELAY_MS, KEY_REPEAT_INTERVAL_MS};
 use std::time::{Duration, Instant};
-
-use super::DockSide;
 
 fn step_target(current: f64, delta: f64, count: usize) -> (f64, bool) {
     let raw = current + delta;

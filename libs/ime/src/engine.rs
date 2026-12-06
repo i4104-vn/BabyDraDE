@@ -1,9 +1,8 @@
-use std::fmt::Debug;
-
 use crate::{
     error::ImeError,
     model::{Charset, EngineId, EngineUpdate, KeyEvent, MethodId},
 };
+use std::fmt::Debug;
 
 pub trait InputEngine: Debug + Send {
     fn id(&self) -> EngineId;

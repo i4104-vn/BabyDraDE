@@ -1,15 +1,13 @@
+use super::{keyboard, pointer, touch, touchpad};
+use crate::modules::input::gestures::WindowIntent;
+use crate::shared::models::keysyms::KEY_XF86Back;
+use crate::shared::ports::{InputContext, WindowControl};
 use smithay::{
     backend::input::{InputBackend, InputEvent, KeyState},
     desktop::{layer_map_for_output, PopupManager, Window},
     input::keyboard::{FilterResult, Keycode},
     utils::{Serial, SERIAL_COUNTER},
 };
-
-use crate::modules::input::gestures::WindowIntent;
-use crate::shared::models::keysyms::KEY_XF86Back;
-use crate::shared::ports::{InputContext, WindowControl};
-
-use super::{keyboard, pointer, touch, touchpad};
 
 fn with_active_window<C: WindowControl>(
     state: &mut C,

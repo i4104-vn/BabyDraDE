@@ -1,8 +1,7 @@
 //! Shared protocol bus connection for the desktop environment.
 
-use std::{io, sync::OnceLock};
-
 use services::protocol::{Bus, Event, Incoming, CONFIG_RELOAD_TOPIC, IME_TOPIC, LOCK_TOPIC};
+use std::{io, sync::OnceLock};
 
 /// Protocol peer name used by the desktop environment.
 pub(crate) const OWNER: &str = "org.babydrade.desktop-environment";

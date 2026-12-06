@@ -1,13 +1,10 @@
-use std::collections::BTreeMap;
-use std::collections::VecDeque;
-
-use common::protocol::{Incoming, Request};
-use common::ShortcutManifest;
-
-use crate::protocol::Bus;
-
 use super::super::transport::{await_response, connect_bus, into_entries, io_error, WM_PEER};
 use super::error::ShortcutError;
+use crate::protocol::Bus;
+use common::protocol::{Incoming, Request};
+use common::ShortcutManifest;
+use std::collections::BTreeMap;
+use std::collections::VecDeque;
 
 const SYNTHESIZED_REVISION: u64 = 1;
 

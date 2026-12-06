@@ -1,7 +1,6 @@
 pub mod loader;
 pub mod reader;
 pub mod xcursor;
-
 pub use cursor_icon::CursorIcon;
 pub use loader::{load_cursor_frames, load_cursor_icon, load_cursor_image};
 pub use reader::{

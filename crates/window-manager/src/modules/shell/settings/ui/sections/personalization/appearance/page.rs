@@ -1,7 +1,5 @@
-use std::cell::Cell;
-use std::path::PathBuf;
-use std::rc::Rc;
-
+use super::grid::{build_dropdown_field, populate_static_grid};
+use super::pictures::{set_avatar_from_path, set_picture_from_path};
 use gtk4::prelude::*;
 use services::config::load_lockscreen_config;
 use services::i18n::trans;
@@ -9,9 +7,9 @@ use services::ui::theme::{
     list_available_cursor_themes, list_available_icon_themes, read_active_cursor_theme,
 };
 use services::wallpaper::get_wallpaper;
-
-use super::grid::{build_dropdown_field, populate_static_grid};
-use super::pictures::{set_avatar_from_path, set_picture_from_path};
+use std::cell::Cell;
+use std::path::PathBuf;
+use std::rc::Rc;
 
 pub(crate) fn build_appearance() -> gtk4::Widget {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 16);

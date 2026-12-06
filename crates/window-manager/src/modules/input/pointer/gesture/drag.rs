@@ -1,9 +1,8 @@
+use crate::modules::input::InputContext;
 use smithay::{
     input::pointer::MotionEvent,
     utils::{Point, SERIAL_COUNTER},
 };
-
-use crate::modules::input::InputContext;
 
 pub(crate) fn handle_window_drag<C: InputContext>(
     state: &mut C,

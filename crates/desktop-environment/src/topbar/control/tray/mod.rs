@@ -1,28 +1,17 @@
-use std::cell::{Cell, RefCell};
-
-use std::collections::HashMap;
-
-use std::rc::Rc;
-
-use std::time::Duration;
-
 use gtk4::glib;
-
 use gtk4::prelude::*;
-
-use services::tray::{get_tray_items, TrayItem};
-
 use render::{
     build_tray_button, build_tray_container, compact_row_width, full_row_width, update_tray_button,
     COMPACT_ICON_COUNT,
 };
-
+use services::tray::{get_tray_items, TrayItem};
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::time::Duration;
 mod ime;
-
 mod menu;
-
 mod render;
-
 mod temperature;
 
 const EXPAND_DURATION_MS: u64 = 180;

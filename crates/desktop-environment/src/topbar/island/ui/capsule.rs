@@ -1,9 +1,8 @@
+use crate::topbar::island::engine::IslandEngine;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-
-use crate::topbar::island::engine::IslandEngine;
 
 #[derive(Clone)]
 pub struct IslandCapsule {

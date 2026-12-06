@@ -1,16 +1,15 @@
-use std::collections::{HashMap, VecDeque};
-use std::io::{self, ErrorKind, Read};
-use std::os::unix::net::UnixStream;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex, PoisonError, RwLock};
-use std::time::{Duration, Instant};
-
 use common::protocol::writer::lock;
 use common::protocol::{
     decode, BusError, BusErrorCode, Control, Envelope, Incoming, Kind, LineBuffer, Message,
     MessageId, PeerName, Target,
 };
 pub(crate) use common::protocol::{PEERS_TOPIC, REQUEST_TIMEOUT};
+use std::collections::{HashMap, VecDeque};
+use std::io::{self, ErrorKind, Read};
+use std::os::unix::net::UnixStream;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Condvar, Mutex, PoisonError, RwLock};
+use std::time::{Duration, Instant};
 
 pub(crate) const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 pub(crate) const CHUNK: usize = 4096;

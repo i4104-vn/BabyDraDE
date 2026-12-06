@@ -1,7 +1,6 @@
+use crate::system::window::ActiveWindowInfo;
 use std::io;
 use std::process::Command;
-
-use crate::system::window::ActiveWindowInfo;
 
 pub(crate) fn parse_wlrctl_line(stdout: &str) -> Option<ActiveWindowInfo> {
     let line = stdout.lines().next()?;

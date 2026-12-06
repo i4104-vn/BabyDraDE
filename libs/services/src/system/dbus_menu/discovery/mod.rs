@@ -1,13 +1,11 @@
 use super::atspi::{encode_atspi_source, find_atspi_menubar};
 use super::fetch::probe_dbus_menu;
+pub(super) use app_id::{connection_process_id, service_matches_app_id};
+pub(crate) use bus_names::list_bus_names;
 use bus_names::{find_registered_appmenus, LIST_NAMES_TIMEOUT_MS};
 use candidates::{build_candidates, candidate_paths, MenuResult, MAX_SERVICES};
 use paths::find_dbusmenu_paths;
-
-pub(super) use app_id::{connection_process_id, service_matches_app_id};
-pub(crate) use bus_names::list_bus_names;
 pub(super) use quality::menu_quality;
-
 mod app_id;
 mod bus_names;
 mod candidates;

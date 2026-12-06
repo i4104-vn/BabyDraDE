@@ -1,9 +1,8 @@
+use super::row::setting_row;
 use gtk4::prelude::*;
 use gtk4::{Align, Button, DropDown, Label, Orientation, Switch};
 use ui_kit::components::{create_icon_button, IconButtonContext};
 use ui_kit::icons::get_icon;
-
-use super::row::setting_row;
 
 pub struct SettingsCardWidgets {
     pub card: gtk4::Box,

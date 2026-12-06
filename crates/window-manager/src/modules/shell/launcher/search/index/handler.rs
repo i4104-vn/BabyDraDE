@@ -1,8 +1,7 @@
-use common::constants::launcher::SEARCH_ROWS_PER_CATEGORY;
-
 use super::super::SearchItem;
 use super::models::FileIndex;
 use crate::modules::shell::launcher::LauncherApp;
+use common::constants::launcher::SEARCH_ROWS_PER_CATEGORY;
 
 pub(super) fn score(haystack: &str, needle: &str) -> Option<usize> {
     if needle.is_empty() {

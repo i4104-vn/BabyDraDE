@@ -1,9 +1,8 @@
+use gtk4::cairo;
+use gtk4::prelude::*;
 use std::cell::Cell;
 use std::f64::consts::PI;
 use std::rc::Rc;
-
-use gtk4::cairo;
-use gtk4::prelude::*;
 
 fn rounded_rect_path(cr: &cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64) {
     let r = r.min(w * 0.5).min(h * 0.5);

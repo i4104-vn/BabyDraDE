@@ -1,12 +1,11 @@
-use crate::Easing;
-use gtk4::prelude::*;
-use std::cell::Cell;
-use std::rc::Rc;
-
 use super::handler::{
     entering_margin, start_margin, AnimationGeneration, GenerationToken, SlideContext,
     SlideDirection, SlideMargins, VisibilityAfter,
 };
+use crate::Easing;
+use gtk4::prelude::*;
+use std::cell::Cell;
+use std::rc::Rc;
 
 pub fn slide_in_cancelable(
     widget: &gtk4::Widget,

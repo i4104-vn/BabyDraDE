@@ -1,9 +1,8 @@
+pub use services::system::clipboard::{history, ClipboardEntry};
 use std::cell::RefCell;
 use std::io::Write;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
-
-pub use services::system::clipboard::{history, ClipboardEntry};
 
 const REVISION_TTL: Duration = Duration::from_millis(500);
 thread_local! {

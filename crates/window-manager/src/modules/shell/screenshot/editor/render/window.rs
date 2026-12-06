@@ -1,13 +1,12 @@
-use gtk4::prelude::*;
-use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-
 use super::toolbar;
 use super::ToolbarContext;
 use crate::modules::shell::screenshot::editor::canvas::{draw_editor_canvas, setup_editor_gest};
 use crate::modules::shell::screenshot::editor::models::EditorState;
 use crate::modules::shell::screenshot::editor::setup_editor_keys;
+use gtk4::prelude::*;
+use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
 fn load_pixbuf(

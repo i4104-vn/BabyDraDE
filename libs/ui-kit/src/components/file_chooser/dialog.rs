@@ -1,20 +1,17 @@
-use services::filedialog::{FileDialogMode, FileDialogOptions};
-
-use gtk4::prelude::*;
-use gtk4::{
-    Application, Box, ListBox, Orientation, PolicyType, ScrolledWindow, SelectionMode, Window,
-};
-
-use std::cell::RefCell;
-use std::path::PathBuf;
-use std::rc::Rc;
-
 use super::actions::toolbar::{build_bottom_bar, build_header, build_nav_row};
 use super::actions::wiring::{wire_confirm_cancel, wire_toolbar};
 use super::browse::list::create_renderer;
 use super::browse::navigation::{create_navigator, wire_list_selection};
 use super::browse::sidebar::build_sidebar;
 use super::state::{CallbackSlot, DialogState, NavigateSlot, RenderSlot};
+use gtk4::prelude::*;
+use gtk4::{
+    Application, Box, ListBox, Orientation, PolicyType, ScrolledWindow, SelectionMode, Window,
+};
+use services::filedialog::{FileDialogMode, FileDialogOptions};
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::rc::Rc;
 
 pub fn show(
     parent: Option<&Window>,

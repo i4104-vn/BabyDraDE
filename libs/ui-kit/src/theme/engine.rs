@@ -1,12 +1,10 @@
-use std::cell::Cell;
-use std::path::PathBuf;
-
-use gtk4::gdk::Display;
-use gtk4::{CssProvider, STYLE_PROVIDER_PRIORITY_USER};
-
 use super::dark_css::DARK_CSS;
 use super::light_css::LIGHT_CSS;
 use super::shared_css::SHARED_CSS;
+use gtk4::gdk::Display;
+use gtk4::{CssProvider, STYLE_PROVIDER_PRIORITY_USER};
+use std::cell::Cell;
+use std::path::PathBuf;
 
 thread_local! {
     static CSS_PROVIDER: CssProvider = CssProvider::new();

@@ -14,19 +14,11 @@ pub mod volume;
 pub mod vpn;
 pub mod wifi;
 pub mod window;
-
 pub use clipboard::{clear_history, history as clipboard_history, store_selection, ClipboardEntry};
 pub use dbus_menu::{
     activate_dbus_menu_item, fetch_dbus_menu, fetch_dbus_menu_with_prepared_submenus,
     find_app_menu_service, DbusMenuItem,
 };
-pub use shortcuts::{read_all, ShortcutClient, ShortcutError, ShortcutTarget};
-pub use window::{
-    close_window_by_app, get_active_window, get_app_display_name, get_app_display_name_with_pid,
-    maximize_active_window, minimize_active_window, send_window_action,
-    toggle_fullscreen_active_window, ActiveWindowInfo,
-};
-
 pub use hardware::{
     BacklightInfo, BacklightReader, BatteryInfo, BatteryReader, BatteryStatus, ThermalInfo,
     ThermalReader, ThermalZone,
@@ -38,6 +30,7 @@ pub use network::{
     NetworkInfo, NetworkReader,
 };
 pub use resources::{CpuInfo, CpuReader, DiskInfo, DiskReader, MemoryInfo, MemoryReader};
+pub use shortcuts::{read_all, ShortcutClient, ShortcutError, ShortcutTarget};
 pub use temperature::{
     get_all_temperatures, get_cpu_temperature, get_important_temperatures, TemperatureReading,
 };
@@ -46,6 +39,11 @@ pub use volume::{
     MuteState,
 };
 pub use vpn::is_vpn_active;
+pub use window::{
+    close_window_by_app, get_active_window, get_app_display_name, get_app_display_name_with_pid,
+    maximize_active_window, minimize_active_window, send_window_action,
+    toggle_fullscreen_active_window, ActiveWindowInfo,
+};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 #[non_exhaustive]

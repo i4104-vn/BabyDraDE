@@ -1,10 +1,8 @@
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-
-use gio::glib::Variant;
-
 use super::watcher::{state, subscribe_property_changes, WATCHER_XML};
 use super::{ItemKey, DBUS_IFACE, DBUS_NAME, DBUS_PATH, WATCHER_IFACE, WATCHER_NAME, WATCHER_PATH};
+use gio::glib::Variant;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 const DO_NOT_QUEUE: u32 = 4;
 const PROTOCOL_VERSION: i32 = 0;

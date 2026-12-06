@@ -1,10 +1,8 @@
+pub(crate) use crate::modules::shell::switcher::models::Rect;
+use crate::modules::shell::switcher::AltTabEntry;
 use cairo::{Context, FontSlant, FontWeight};
 use gtk4::gdk::prelude::GdkCairoContextExt;
 use ui_kit::drawing::{app_color, draw_text, rounded_rect};
-
-use crate::modules::shell::switcher::AltTabEntry;
-
-pub(crate) use crate::modules::shell::switcher::models::Rect;
 
 pub(crate) fn draw_app_badge(
     context: &Context,

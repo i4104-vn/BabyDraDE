@@ -5,7 +5,7 @@ pub mod power;
 pub mod recording;
 pub mod system;
 pub mod welcome;
-
+pub use crate::topbar::island::engine::IslandFeature;
 pub use clipboard::ClipboardFeature;
 pub use default::DefaultFeature;
 pub use media::MediaFeature;
@@ -15,5 +15,3 @@ pub use system::{
     BatteryFeature, BluetoothFeature, BrightnessFeature, ImeFeature, NetworkFeature, VolumeFeature,
 };
 pub use welcome::WelcomeFeature;
-
-pub use crate::topbar::island::engine::IslandFeature;

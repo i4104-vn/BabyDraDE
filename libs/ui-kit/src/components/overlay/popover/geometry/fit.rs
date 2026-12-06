@@ -1,6 +1,5 @@
-use gtk4::PositionType;
-
 use super::{CrossAlign, FitPolicy, ScreenRect};
+use gtk4::PositionType;
 
 pub fn flip_position(position: PositionType) -> PositionType {
     match position {

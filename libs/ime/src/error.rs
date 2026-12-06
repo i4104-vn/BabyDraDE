@@ -1,6 +1,5 @@
-use std::fmt;
-
 use crate::model::{Charset, EngineId, MethodId};
+use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ImeError {

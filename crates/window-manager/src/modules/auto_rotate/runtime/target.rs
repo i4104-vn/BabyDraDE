@@ -1,9 +1,8 @@
-use smithay::utils::Transform;
-
 use crate::{
     app::state::CalloopData,
     shared::ports::{InteractionBuffer, RotationTarget},
 };
+use smithay::utils::Transform;
 
 impl RotationTarget for CalloopData {
     fn output_names(&self) -> Vec<String> {

@@ -1,9 +1,7 @@
+use super::{DriverManager, Gravity, RotationDriver};
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
-
 use threading::WorkerHandle;
-
-use super::{DriverManager, Gravity, RotationDriver};
 
 const DRAIN_INTERVAL: Duration = Duration::from_millis(100);
 
@@ -61,12 +59,11 @@ impl RotationDriver for RotationWorker {
 
 #[cfg(test)]
 mod tests {
+    use super::RotationWorker;
+    use crate::sensors::{DriverFactory, DriverSelection, Gravity, RotationDriver};
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
-
-    use super::RotationWorker;
-    use crate::sensors::{DriverFactory, DriverSelection, Gravity, RotationDriver};
 
     fn worker_with(samples: Vec<Gravity>) -> RotationWorker {
         let (sender, receiver) = mpsc::channel();

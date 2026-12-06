@@ -39,10 +39,6 @@ pub mod system {
 }
 
 pub use appearance::{blur, cursor, desktop, display, wallpaper};
-pub use input::{gestures, mouse, touchpad};
-pub use session::{autostart, babydra, lockscreen, notification};
-pub use system::{clipboard, power};
-
 pub use autostart::AutostartConfig;
 pub use babydra::BabyDraConfig;
 pub use blur::BlurConfig;
@@ -51,10 +47,13 @@ pub use cursor::CursorConfig;
 pub use desktop::{CustomContextItem, DesktopConfig};
 pub use display::{DisplayConfig, DisplayMonitorSetting, MonitorOrientation};
 pub use gestures::GestureConfig;
+pub use input::{gestures, mouse, touchpad};
 pub use lockscreen::LockscreenConfig;
 pub use mouse::MouseConfig;
 pub use notification::NotificationConfig;
 pub use power::PowerConfig;
+pub use session::{autostart, babydra, lockscreen, notification};
+pub use system::{clipboard, power};
 pub use touchpad::TouchpadConfig;
 pub use wallpaper::WallpaperConfig;
 

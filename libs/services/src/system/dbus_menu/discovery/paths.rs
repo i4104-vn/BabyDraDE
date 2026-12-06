@@ -1,6 +1,5 @@
-use gio::glib::Variant;
-
 use super::super::parse::extract_string;
+use gio::glib::Variant;
 
 const INTROSPECT_TIMEOUT_MS: i32 = 200;
 
@@ -89,9 +88,8 @@ pub(super) fn find_dbusmenu_paths(
 
 #[cfg(test)]
 mod tests {
-    use gio::glib::Variant;
-
     use super::parse_registered_menu_entry;
+    use gio::glib::Variant;
 
     #[test]
     fn registrar_entries_accept_both_a_so_and_a_sso_shapes() {

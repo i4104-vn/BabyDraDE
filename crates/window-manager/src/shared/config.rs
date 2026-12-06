@@ -1,5 +1,4 @@
 pub(crate) use gesture::gesture_policy;
-
 pub(crate) mod gesture {
 
     use crate::shared::ports::GesturePolicy;
@@ -31,16 +30,14 @@ pub(crate) mod gesture {
 
 pub(crate) mod keymap {
 
+    use crate::core::shortcuts::{parse_combo, Shortcut};
+    use crate::shared::ports::{ConfigError, ShortcutRepository};
+    use serde::Deserialize;
+    use std::time::Duration;
     use std::{
         collections::HashMap,
         sync::{Arc, OnceLock, RwLock},
     };
-
-    use crate::core::shortcuts::{parse_combo, Shortcut};
-    use crate::shared::ports::{ConfigError, ShortcutRepository};
-    use serde::Deserialize;
-
-    use std::time::Duration;
 
     const DEFAULT_KEYMAP: &str = include_str!("../../resources/keymap.toml");
     const WATCH_INTERVAL: Duration = Duration::from_secs(2);

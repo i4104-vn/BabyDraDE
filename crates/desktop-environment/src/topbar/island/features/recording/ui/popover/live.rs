@@ -1,7 +1,6 @@
+use crate::topbar::island::features::recording::ui::RecordingButtonWidget;
 use gtk4::prelude::*;
 use gtk4::{Align, Label, Orientation};
-
-use crate::topbar::island::features::recording::ui::RecordingButtonWidget;
 
 pub struct LiveCardWidgets {
     pub card: gtk4::Box,

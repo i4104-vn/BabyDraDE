@@ -1,11 +1,9 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
+use super::editor::reload_startup;
 use gtk4::prelude::*;
 use services::config::{load_autostart_config, save_autostart_config};
 use services::i18n::trans;
-
-use super::editor::reload_startup;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub(crate) fn build_startup() -> gtk4::Widget {
     let container = gtk4::Box::new(gtk4::Orientation::Vertical, 16);

@@ -1,13 +1,12 @@
+use super::{
+    LauncherApp, LABEL_FONT_SIZE, LABEL_GAP, LABEL_HEIGHT, LABEL_MAX_TEXT, LABEL_MAX_WIDTH,
+    LABEL_PAD, SLOT,
+};
 use cairo::Context;
 use common::constants::launcher::{HAIRLINE, PANEL_SURFACE};
 use gtk4::gdk::prelude::GdkCairoContextExt;
 use ui_kit::components::dock::{draw_dock, visual_center, DockLayout, DockSide};
 use ui_kit::drawing::{app_color, draw_text, fit_text, paint_rounded, rounded_rect, set_bold_font};
-
-use super::{
-    LauncherApp, LABEL_FONT_SIZE, LABEL_GAP, LABEL_HEIGHT, LABEL_MAX_TEXT, LABEL_MAX_WIDTH,
-    LABEL_PAD, SLOT,
-};
 
 fn draw_icon(
     context: &Context,

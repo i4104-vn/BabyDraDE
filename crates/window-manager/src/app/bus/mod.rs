@@ -1,3 +1,13 @@
+use self::{clients::accept_clients, flush::flush_peers, wm::wm_callback};
+use crate::{
+    app::state::CalloopData,
+    protocol::{connection::Connection, socket::bind, BusSender, PeerId, Router},
+};
+use smithay::reexports::calloop::{
+    generic::Generic,
+    timer::{TimeoutAction, Timer},
+    EventLoop, Interest, Mode, PostAction, RegistrationToken,
+};
 use std::{
     cell::RefCell,
     collections::HashMap,
@@ -9,19 +19,6 @@ use std::{
     rc::Rc,
     time::{Duration, Instant},
 };
-
-use crate::{
-    app::state::CalloopData,
-    protocol::{connection::Connection, socket::bind, BusSender, PeerId, Router},
-};
-use smithay::reexports::calloop::{
-    generic::Generic,
-    timer::{TimeoutAction, Timer},
-    EventLoop, Interest, Mode, PostAction, RegistrationToken,
-};
-
-use self::{clients::accept_clients, flush::flush_peers, wm::wm_callback};
-
 mod clients;
 mod flush;
 mod wm;

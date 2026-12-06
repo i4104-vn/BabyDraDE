@@ -1,13 +1,11 @@
 pub mod render;
-
 use gtk4::prelude::*;
 use gtk4::{Fixed, GestureClick};
 use services::desktop::fetch_desktop_entries;
-use ui_kit::overlay::context_menu::ContextMenu;
-
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
+use ui_kit::overlay::context_menu::ContextMenu;
 
 type RebuildCallback = Rc<dyn Fn()>;
 type RebuildHolder = Rc<std::cell::RefCell<Option<RebuildCallback>>>;

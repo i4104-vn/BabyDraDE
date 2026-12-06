@@ -1,5 +1,9 @@
-use std::sync::{Arc, Mutex};
-
+use super::{CustomRenderElements, WindowBlurId};
+use crate::modules::blur::{BlurEngine, BlurRenderElement};
+use crate::modules::window::animation::{render_animated_window, WindowAnimationRenderParams};
+use crate::modules::window::titlebar;
+use crate::shared::types::WindowVisualState;
+use common::TITLEBAR_HEIGHT;
 use smithay::{
     backend::renderer::{
         element::{surface::WaylandSurfaceRenderElement, AsRenderElements, Id},
@@ -9,14 +13,7 @@ use smithay::{
     reexports::wayland_protocols::xdg::shell::server::xdg_toplevel,
     utils::{Logical, Point, Rectangle, Scale},
 };
-
-use crate::modules::blur::{BlurEngine, BlurRenderElement};
-use crate::modules::window::animation::{render_animated_window, WindowAnimationRenderParams};
-use crate::modules::window::titlebar;
-use crate::shared::types::WindowVisualState;
-use common::TITLEBAR_HEIGHT;
-
-use super::{CustomRenderElements, WindowBlurId};
+use std::sync::{Arc, Mutex};
 
 fn to_smithay_rect(
     rect: crate::shared::types::geometry::Rectangle<f64>,

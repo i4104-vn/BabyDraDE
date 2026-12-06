@@ -1,9 +1,8 @@
+use gtk4::prelude::*;
+use services::i18n::trans;
 use std::fs;
 use std::io::Write;
 use std::process::{Command, Stdio};
-
-use gtk4::prelude::*;
-use services::i18n::trans;
 
 fn load_hosts_file(buffer: &gtk4::TextBuffer, status_badge: &gtk4::Label) {
     match fs::read_to_string("/etc/hosts") {

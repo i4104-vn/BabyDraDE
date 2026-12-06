@@ -1,9 +1,8 @@
+use super::selection::pick_drawing;
+use crate::modules::shell::screenshot::editor::models::EditorState;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use super::selection::pick_drawing;
-use crate::modules::shell::screenshot::editor::models::EditorState;
 
 pub(super) fn setup_click(
     drawing_area: &gtk4::DrawingArea,

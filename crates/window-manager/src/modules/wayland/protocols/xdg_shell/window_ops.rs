@@ -1,3 +1,5 @@
+use crate::app::state::BabydraState;
+use crate::modules::window::interaction::{MoveState, ResizeState};
 use smithay::{
     reexports::{
         wayland_protocols::xdg::shell::server::xdg_toplevel::{ResizeEdge, State},
@@ -5,9 +7,6 @@ use smithay::{
     },
     wayland::shell::xdg::ToplevelSurface,
 };
-
-use crate::app::state::BabydraState;
-use crate::modules::window::interaction::{MoveState, ResizeState};
 
 pub(super) fn move_request(state: &mut BabydraState, surface: ToplevelSurface) {
     if state.input.pointer_pressed_buttons.is_empty() && state.input.touch_slots.is_empty() {

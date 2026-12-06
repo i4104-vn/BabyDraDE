@@ -1,10 +1,9 @@
+use super::outputs::{connect_outputs, OutputConnection};
 use services::sensors::rotation::{
     DriverFactory, DriverSelection, RotationDriver, RotationTracker, RotationWorker,
 };
 use std::{cell::RefCell, collections::HashMap, error::Error, rc::Rc};
 use wayland_client::protocol::wl_output::Transform;
-
-use super::outputs::{connect_outputs, OutputConnection};
 
 struct RotationSession {
     driver: RotationWorker,

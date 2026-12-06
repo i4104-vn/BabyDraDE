@@ -1,15 +1,11 @@
+pub use context::IslandCtx;
+pub use feature::{IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
+use gtk4::prelude::*;
+pub use handle::IslandViewHandle;
+use handle::ViewState;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Instant;
-
-use gtk4::prelude::*;
-
-use handle::ViewState;
-
-pub use context::IslandCtx;
-pub use feature::{IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
-pub use handle::IslandViewHandle;
-
 mod arbitration;
 mod builder;
 mod context;
