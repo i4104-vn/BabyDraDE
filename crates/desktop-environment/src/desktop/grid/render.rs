@@ -2,12 +2,17 @@ use gtk4::gio;
 use gtk4::prelude::*;
 use gtk4::{Box, GestureClick, Label, Orientation};
 use services::desktop::DesktopEntry;
+use std::cell::RefCell;
 use std::process::Command;
 use std::rc::Rc;
 use ui_kit::icons::get_theme_or_svg_icon;
 use ui_kit::overlay::context_menu::ContextMenu;
 
-pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
+pub fn create_icon_widget(
+    entry: &DesktopEntry,
+    rebuild: Rc<dyn Fn()>,
+    cursor: Option<&gtk4::gdk::Cursor>,
+) -> Box {
     let icon_box = Box::builder()
         .orientation(Orientation::Vertical)
         .spacing(4)
@@ -16,8 +21,8 @@ pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
         .css_classes(["desktop-icon"])
         .build();
 
-    if let Some(cursor) = gtk4::gdk::Cursor::from_name("pointer", None) {
-        icon_box.set_cursor(Some(&cursor));
+    if let Some(cursor) = cursor {
+        icon_box.set_cursor(Some(cursor));
     }
 
     let icon_img = get_theme_or_svg_icon(&entry.icon_name, 48);
@@ -33,34 +38,14 @@ pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
     icon_box.append(&label);
 
     let path_clone = entry.path.clone();
-    let path_trash = entry.path.clone();
     let is_dir = entry.is_dir;
-
-    let menu = Rc::new(
-        ContextMenu::new(&icon_box)
-            .item("Open", "folder", {
-                let p = path_clone.clone();
-                move || {
-                    let _ = services::filedialog::open::open_target(&p.to_string_lossy());
-                }
-            })
-            .separator()
-            .item("Copy", "copy", || {})
-            .item("Cut", "cut", || {})
-            .destructive_item("Move to Trash", "trash", move || {
-                let f = gio::File::for_path(&path_trash);
-                let _ = f.trash(None::<&gio::Cancellable>);
-                rebuild();
-            })
-            .separator()
-            .item("Properties", "info", || {}),
-    );
+    let menu_slot: Rc<RefCell<Option<Rc<ContextMenu>>>> = Rc::new(RefCell::new(None));
 
     let click = GestureClick::new();
     click.set_button(0);
 
-    let menu_click = menu.clone();
     let box_click = icon_box.clone();
+    let path_for_menu = path_clone.clone();
 
     click.connect_pressed(move |gesture, n_press, _, _| {
         let btn = gesture.current_button();
@@ -99,7 +84,31 @@ pub fn create_icon_widget(entry: &DesktopEntry, rebuild: Rc<dyn Fn()>) -> Box {
                 _ => {}
             },
             _ if btn == 3 => {
-                menu_click.popup();
+                let mut slot = menu_slot.borrow_mut();
+                let menu = slot.get_or_insert_with(|| {
+                    let path_open = path_for_menu.clone();
+                    let path_trash = path_for_menu.clone();
+                    let rebuild = rebuild.clone();
+                    Rc::new(
+                        ContextMenu::new(&box_click)
+                            .item("Open", "folder", move || {
+                                let _ = services::filedialog::open::open_target(
+                                    &path_open.to_string_lossy(),
+                                );
+                            })
+                            .separator()
+                            .item("Copy", "copy", || {})
+                            .item("Cut", "cut", || {})
+                            .destructive_item("Move to Trash", "trash", move || {
+                                let f = gio::File::for_path(&path_trash);
+                                let _ = f.trash(None::<&gio::Cancellable>);
+                                rebuild();
+                            })
+                            .separator()
+                            .item("Properties", "info", || {}),
+                    )
+                });
+                menu.popup();
             }
             _ => {}
         }

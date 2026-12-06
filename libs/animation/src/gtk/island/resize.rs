@@ -53,15 +53,13 @@ pub fn island_animate_size<F>(
             }
         },
         move |w, t| {
-            let eased = Easing::EaseOutBackSoft.apply(t);
+            let eased = Easing::EaseOutCubic.apply(t);
             let current_w = interpolate(start_width, target_width, eased);
             let current_h = interpolate(start_height, target_height, eased);
             w.set_size_request(current_w.max(0), current_h.max(0));
 
             if target_width == 0 || target_height == 0 {
                 w.set_opacity((1.0 - eased).clamp(0.0, 1.0));
-            } else {
-                w.set_opacity(1.0);
             }
         },
         move |w| {

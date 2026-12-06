@@ -1,3 +1,4 @@
+use crate::topbar::preload::TopbarPreload;
 use gtk4::glib;
 use gtk4::prelude::*;
 use render::{
@@ -59,9 +60,10 @@ pub(super) struct TrayController {
 }
 
 impl TrayController {
-    pub(super) fn new(window: &gtk4::ApplicationWindow) -> Self {
+    pub(super) fn new(window: &gtk4::ApplicationWindow, preload: &TopbarPreload) -> Self {
         let widget = build_tray_container();
-        let temperature = temperature::create_temperature_widget();
+        let temperature =
+            temperature::create_temperature_widget(preload.tray_cpu_temp, &preload.tray_temps);
         let ime = ime::create_ime_widget();
         widget.append(&ime);
         widget.append(&temperature);
@@ -88,8 +90,8 @@ impl TrayController {
         let compact = controller.compact_width();
         controller.target_width.set(compact);
         let refresh = controller.clone();
-        glib::timeout_add_local(Duration::from_millis(200), move || {
-            if active_window_changed() {
+        glib::timeout_add_local(Duration::from_millis(500), move || {
+            if ui_kit::overlay::context_menu::any_open() && active_window_changed() {
                 ui_kit::overlay::context_menu::dismiss_all();
             }
             let items = get_tray_items();

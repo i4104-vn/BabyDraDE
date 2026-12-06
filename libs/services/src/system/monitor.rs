@@ -1,4 +1,4 @@
-use super::SystemService;
+use super::{CpuReader, MemoryReader, SystemService};
 
 const MIB_PER_GIB: f64 = 1024.0;
 
@@ -11,18 +11,43 @@ pub struct MonitorSnapshot {
     pub gpu_percent: f64,
 }
 
+/// Lightweight reader that samples only CPU and memory without probing unrelated hardware.
+#[derive(Debug, Clone, Default)]
+pub struct MonitorReader {
+    cpu: CpuReader,
+    memory: MemoryReader,
+}
+
+impl MonitorReader {
+    pub fn new() -> Self {
+        Self {
+            cpu: CpuReader::new(),
+            memory: MemoryReader::new(),
+        }
+    }
+
+    pub fn read(&mut self) -> MonitorSnapshot {
+        let cpu = self.cpu.read();
+        let memory = self.memory.read();
+        MonitorSnapshot {
+            cpu_percent: cpu.usage_percent as f64,
+            ram_percent: memory.used_percent as f64,
+            ram_used_gb: memory.used_mb() as f64 / MIB_PER_GIB,
+            ram_total_gb: memory.total_mb() as f64 / MIB_PER_GIB,
+            gpu_percent: 0.0,
+        }
+    }
+}
+
 pub fn get_monitor_snapshot(sys: &mut SystemService) -> MonitorSnapshot {
-    let snap = sys.snapshot();
-    let cpu_pct = snap.cpu.usage_percent as f64;
-    let used_gb = snap.memory.used_mb() as f64 / MIB_PER_GIB;
-    let total_gb = snap.memory.total_mb() as f64 / MIB_PER_GIB;
-    let ram_pct = snap.memory.used_percent as f64;
+    let cpu = sys.cpu_mut().read();
+    let memory = sys.memory().read();
 
     MonitorSnapshot {
-        cpu_percent: cpu_pct,
-        ram_percent: ram_pct,
-        ram_used_gb: used_gb,
-        ram_total_gb: total_gb,
+        cpu_percent: cpu.usage_percent as f64,
+        ram_percent: memory.used_percent as f64,
+        ram_used_gb: memory.used_mb() as f64 / MIB_PER_GIB,
+        ram_total_gb: memory.total_mb() as f64 / MIB_PER_GIB,
         gpu_percent: 0.0,
     }
 }

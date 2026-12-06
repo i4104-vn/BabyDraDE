@@ -1,8 +1,9 @@
-use gtk4::glib;
+use crate::topbar::island::poller::spawn_poller;
 use gtk4::prelude::*;
 use services::system::{get_active_network_info, ActiveNetworkInfo, ActiveNetworkType};
 use std::cell::Cell;
 use std::rc::Rc;
+use std::time::Duration;
 use ui_kit::drawing::draw_cairo_ethernet_desktop;
 use ui_kit::icons::{get_icon, is_dark_mode, set_image_from_icon};
 
@@ -72,25 +73,29 @@ pub fn create_network_widget(initial: &ActiveNetworkInfo) -> gtk4::Box {
     );
     let last_state = Rc::new(Cell::new(Some(initial_state)));
 
-    let eth_update = eth_area.clone();
-    let wifi_update = wifi_icon.clone();
-    let conn_update = is_connected_cell.clone();
-    let last_update = last_state.clone();
-    let update = move || {
-        let net = get_active_network_info();
-        let is_eth = net.network_type == ActiveNetworkType::Ethernet;
-        let state = (is_eth, net.is_connected);
-        if last_update.get() == Some(state) {
-            return;
-        }
-        last_update.set(Some(state));
-        apply_state(state, &eth_update, &wifi_update, conn_update.as_ref());
-    };
+    let eth_update = eth_area;
+    let wifi_update = wifi_icon;
+    let conn_update = is_connected_cell;
+    let last_update = last_state;
 
-    glib::timeout_add_seconds_local(2, move || {
-        update();
-        glib::ControlFlow::Continue
-    });
+    spawn_poller(
+        "status-network-indicator",
+        Duration::from_secs(2),
+        || {
+            let net = get_active_network_info();
+            (
+                net.network_type == ActiveNetworkType::Ethernet,
+                net.is_connected,
+            )
+        },
+        move |state| {
+            if last_update.get() == Some(state) {
+                return;
+            }
+            last_update.set(Some(state));
+            apply_state(state, &eth_update, &wifi_update, conn_update.as_ref());
+        },
+    );
 
     container
 }

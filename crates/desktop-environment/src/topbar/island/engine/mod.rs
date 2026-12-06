@@ -30,6 +30,7 @@ pub struct IslandEngine {
     pub(crate) displayed_class: Option<&'static str>,
     pub(crate) hovered: Cell<bool>,
     pub(crate) animating: Cell<bool>,
+    pub(crate) last_size: Cell<Option<(i32, i32)>>,
 }
 
 impl IslandEngine {
@@ -47,6 +48,7 @@ impl IslandEngine {
             displayed_class: None,
             hovered: shell.hovered,
             animating: Cell::new(false),
+            last_size: Cell::new(None),
         }
     }
 
@@ -133,8 +135,11 @@ impl IslandEngine {
 
         if !self.animating.get() {
             if let Some(index) = self.displayed {
-                let (width, height) = self.views[index].feature.borrow().size();
-                self.capsule.set_size_request(width, height);
+                let size = self.views[index].feature.borrow().size();
+                if self.last_size.get() != Some(size) {
+                    self.capsule.set_size_request(size.0, size.1);
+                    self.last_size.set(Some(size));
+                }
             }
         }
 
@@ -143,6 +148,7 @@ impl IslandEngine {
             return;
         }
         self.animating.set(false);
+        self.last_size.set(None);
         super::ui::transition::apply_transition(self, winner, engine_rc);
     }
 }

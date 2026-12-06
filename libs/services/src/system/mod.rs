@@ -24,7 +24,7 @@ pub use hardware::{
     ThermalReader, ThermalZone,
 };
 pub use host::{HostInfo, HostInfoReader, UptimeInfo, UptimeReader};
-pub use monitor::{get_monitor_snapshot, MonitorSnapshot};
+pub use monitor::{get_monitor_snapshot, MonitorReader, MonitorSnapshot};
 pub use network::{
     format_speed, get_active_network_info, ActiveNetworkInfo, ActiveNetworkType, InterfaceStats,
     NetworkInfo, NetworkReader,
@@ -92,6 +92,10 @@ impl SystemService {
 
     pub fn cpu(&self) -> &CpuReader {
         &self.cpu
+    }
+
+    pub fn cpu_mut(&mut self) -> &mut CpuReader {
+        &mut self.cpu
     }
 
     pub fn memory(&self) -> &MemoryReader {

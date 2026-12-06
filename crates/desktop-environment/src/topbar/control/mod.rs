@@ -81,12 +81,13 @@ pub(crate) fn attach_tray(
     island: gtk4::Widget,
     island_open: Rc<dyn Fn() -> bool>,
     health: &crate::topbar::TopbarHealth,
+    preload: &TopbarPreload,
 ) {
     if !health.is_healthy() {
         return;
     }
 
-    let tray = tray::TrayController::new(window);
+    let tray = tray::TrayController::new(window, preload);
     container.prepend(tray.widget());
     let _coordinator = layout::LayoutCoordinator::new(
         tray,

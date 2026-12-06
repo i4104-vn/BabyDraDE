@@ -61,8 +61,19 @@ pub(crate) fn attach(app: &Application) {
     let (window, _freeze, wallpaper_apply, grid) = build_desktop_window(app);
     window.present();
 
-    crate::startup::spawn_preload("babydra-desktop-startup", preload::load, move |preload| {
-        wallpaper_apply.apply(preload.wallpaper);
-        grid.apply_entries(preload.entries);
-    });
+    crate::startup::spawn_preload(
+        "babydra-wallpaper-startup",
+        preload::load_wallpaper,
+        move |wallpaper| {
+            wallpaper_apply.apply(wallpaper);
+        },
+    );
+
+    crate::startup::spawn_preload(
+        "babydra-desktop-entries-startup",
+        preload::load_entries,
+        move |entries| {
+            grid.apply_entries(entries);
+        },
+    );
 }

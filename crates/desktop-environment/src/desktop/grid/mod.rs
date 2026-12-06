@@ -2,7 +2,7 @@ pub mod render;
 use gtk4::prelude::*;
 use gtk4::{Fixed, GestureClick};
 use services::desktop::{fetch_desktop_entries, DesktopEntry};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
@@ -38,36 +38,55 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, D
     fixed.add_css_class("desktop-grid");
 
     let entries: Rc<RefCell<Vec<DesktopEntry>>> = Rc::new(RefCell::new(Vec::new()));
+    let loaded = Rc::new(Cell::new(false));
+    let last_max_rows = Rc::new(Cell::new(0_usize));
     let rebuild_holder: RebuildHolder = Rc::new(RefCell::new(None));
+
+    let compute_max_rows = {
+        let parent_win_c = parent_window.clone();
+        move || {
+            let win_h = parent_win_c.height().max(600);
+            ((win_h as f64 - 48.0 - 20.0) / 100.0).max(1.0) as usize
+        }
+    };
 
     let render_entries: Rc<dyn Fn()> = {
         let fixed_rebuild = fixed.clone();
-        let parent_win_c = parent_window.clone();
         let entries = entries.clone();
         let holder_c = rebuild_holder.clone();
+        let last_max_rows = last_max_rows.clone();
+        let compute_max_rows = compute_max_rows.clone();
 
         Rc::new(move || {
             while let Some(child) = fixed_rebuild.first_child() {
                 fixed_rebuild.remove(&child);
             }
 
-            let win_h = parent_win_c.height().max(600);
-
             let icon_w = 90.0;
             let icon_h = 100.0;
             let pad_x = 16.0;
             let pad_y = 48.0;
 
-            let max_rows = ((win_h as f64 - pad_y - 20.0) / icon_h).max(1.0) as usize;
+            let max_rows = compute_max_rows();
+            last_max_rows.set(max_rows);
 
             let entries = entries.borrow();
-            let names: Vec<String> = entries.iter().map(|e| e.name.clone()).collect();
+            let names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();
             services::config::desktop_layout::cleanup_stale(&names);
+            let positions = services::config::desktop_layout::get_all_positions();
+            let pointer_cursor = gtk4::gdk::Cursor::from_name("pointer", None);
+
+            let rebuild_shared: Rc<dyn Fn()> = {
+                let holder_icon = holder_c.clone();
+                Rc::new(move || {
+                    if let Some(ref f) = *holder_icon.borrow() {
+                        f();
+                    }
+                })
+            };
 
             for (idx, entry) in entries.iter().enumerate() {
-                let (x, y) = if let Some(pos) =
-                    services::config::desktop_layout::get_position(&entry.name)
-                {
+                let (x, y) = if let Some(pos) = positions.get(&entry.name) {
                     (pos.0 as f64, pos.1 as f64)
                 } else {
                     let col = idx / max_rows;
@@ -78,37 +97,48 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, D
                     )
                 };
 
-                let holder_icon = holder_c.clone();
-                let rebuild_self: Rc<dyn Fn()> = Rc::new(move || {
-                    if let Some(ref f) = *holder_icon.borrow() {
-                        f();
-                    }
-                });
-
-                let icon_widget = render::create_icon_widget(entry, rebuild_self);
+                let icon_widget = render::create_icon_widget(
+                    entry,
+                    rebuild_shared.clone(),
+                    pointer_cursor.as_ref(),
+                );
                 fixed_rebuild.put(&icon_widget, x, y);
             }
         })
     };
 
     let apply_entries: Rc<dyn Fn(Vec<DesktopEntry>)> = {
-        let entries = entries.clone();
+        let loaded = loaded.clone();
         let render = render_entries.clone();
         Rc::new(move |new_entries| {
             *entries.borrow_mut() = new_entries;
+            loaded.set(true);
             render();
         })
     };
 
     let rebuild_from_disk: Rc<dyn Fn()> = {
         let apply = apply_entries.clone();
-        Rc::new(move || apply(fetch_desktop_entries()))
+        Rc::new(move || {
+            let apply = apply.clone();
+            crate::startup::spawn_preload(
+                "babydra-desktop-grid-reload",
+                fetch_desktop_entries,
+                move |new_entries| apply(new_entries),
+            );
+        })
     };
     *rebuild_holder.borrow_mut() = Some(rebuild_from_disk.clone());
 
-    let rebuild_resize = render_entries.clone();
+    let rebuild_resize = render_entries;
     parent_window.connect_notify_local(Some("default-height"), move |_, _| {
-        rebuild_resize();
+        if !loaded.get() {
+            return;
+        }
+        let max_rows = compute_max_rows();
+        if max_rows != last_max_rows.get() {
+            rebuild_resize();
+        }
     });
 
     let bg_click = GestureClick::new();

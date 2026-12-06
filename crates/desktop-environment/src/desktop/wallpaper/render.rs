@@ -129,6 +129,14 @@ impl WallpaperWidget {
         self.queue_draw();
     }
 
+    pub fn prepare_reveal(&self, texture: Option<gdk::Texture>, center: Option<(f64, f64)>) {
+        let imp = self.imp();
+        imp.texture.replace(texture);
+        imp.center.set(center);
+        imp.progress.set(0.0);
+        self.queue_draw();
+    }
+
     pub fn set_center(&self, center: Option<(f64, f64)>) {
         self.imp().center.set(center);
     }
@@ -162,7 +170,7 @@ pub fn load_wallpaper_texture(path: Option<&Path>) -> Option<gdk::Texture> {
     }
 
     let wallpaper_bytes = get_default_wallpaper_bytes();
-    let bytes = glib::Bytes::from(wallpaper_bytes);
+    let bytes = glib::Bytes::from_static(wallpaper_bytes);
     let stream = MemoryInputStream::from_bytes(&bytes);
     if let Ok(pb) = Pixbuf::from_stream(&stream, gio::Cancellable::NONE) {
         return Some(gdk::Texture::for_pixbuf(&pb));

@@ -31,7 +31,7 @@ where
     R: Fn() -> T + Send + 'static,
     F: Fn(T) + 'static,
 {
-    let Some(_name_guard) = PollerName::claim(name) else {
+    let Some(name_guard) = PollerName::claim(name) else {
         return;
     };
 
@@ -47,13 +47,16 @@ where
         }
     });
 
-    let _ = threading::spawn_registered(name, move |stop| {
+    if let Err(err) = threading::spawn_registered(name, move |stop| {
+        let _guard = name_guard;
         while !stop.sleep_or_stop(interval) {
             if sender.try_send(read()).is_err() && sender.is_closed() {
                 break;
             }
         }
-    });
+    }) {
+        tracing::warn!("failed to spawn poller {name}: {err}");
+    }
 }
 
 pub fn spawn_cached_poller<T, R>(

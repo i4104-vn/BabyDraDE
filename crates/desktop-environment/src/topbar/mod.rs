@@ -12,11 +12,7 @@ use island::DynamicIsland;
 use preload::TopbarPreload;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::time::Duration;
 use system::LeftPill;
-
-const POLL_START_DELAY: Duration = Duration::from_millis(500);
-const TRAY_REVEAL_DELAY: Duration = Duration::from_millis(100);
 
 thread_local! {
     static DISMISS_LAYER: RefCell<Option<ApplicationWindow>> = const { RefCell::new(None) };
@@ -53,11 +49,7 @@ impl StatusGate {
             return;
         }
         self.started.set(true);
-
-        let gate = self.clone();
-        gtk4::glib::timeout_add_local_once(POLL_START_DELAY, move || {
-            gate.create_status();
-        });
+        self.create_status();
     }
 
     fn create_status(&self) {
@@ -77,27 +69,21 @@ impl StatusGate {
         self.right_stack.add_named(&right_section, Some("content"));
         self.right_stack.set_visible_child_name("content");
 
-        let gate = self.clone();
-        gtk4::glib::timeout_add_local_once(TRAY_REVEAL_DELAY, move || {
-            if !gate.health.is_healthy() {
-                return;
-            }
-            let island = gate
-                .island
-                .borrow()
-                .as_ref()
-                .map(|island| island.widget().clone().upcast::<gtk4::Widget>());
-            let Some(island) = island else {
-                return;
-            };
+        let island = self
+            .island
+            .borrow()
+            .as_ref()
+            .map(|island| island.widget().clone().upcast::<gtk4::Widget>());
+        if let Some(island) = island {
             attach_tray(
                 &right_section,
-                &gate.window,
+                &self.window,
                 island,
                 island_open,
-                &gate.health,
+                &self.health,
+                &preload,
             );
-        });
+        }
     }
 }
 
@@ -169,8 +155,18 @@ pub(crate) fn attach(app: &Application) {
 
     window.present();
 
-    let apply_gate = gate;
     let apply_left_stack = left_stack;
+    crate::startup::spawn_preload(
+        "babydra-topbar-left-startup",
+        preload::load_left,
+        move |loaded| {
+            let left_pill = LeftPill::new(&loaded);
+            apply_left_stack.add_named(left_pill.widget(), Some("content"));
+            apply_left_stack.set_visible_child_name("content");
+        },
+    );
+
+    let apply_gate = gate;
     let apply_center_stack = center_stack;
     crate::startup::spawn_preload("babydra-topbar-startup", preload::load, move |loaded| {
         let loaded = Rc::new(loaded);
@@ -180,10 +176,6 @@ pub(crate) fn attach(app: &Application) {
         apply_center_stack.add_named(island.widget(), Some("content"));
         apply_center_stack.set_visible_child_name("content");
         *apply_gate.island.borrow_mut() = Some(island);
-
-        let left_pill = LeftPill::new(&loaded);
-        apply_left_stack.add_named(left_pill.widget(), Some("content"));
-        apply_left_stack.set_visible_child_name("content");
 
         apply_gate.schedule();
     });
@@ -234,22 +226,14 @@ fn build_right_skeleton() -> gtk4::Box {
     cluster.set_valign(gtk4::Align::Center);
     cluster.set_halign(gtk4::Align::End);
     cluster.set_size_request(228, 28);
-
-    let spinner = gtk4::Spinner::new();
-    spinner.set_size_request(18, 18);
-    spinner.set_hexpand(true);
-    spinner.set_halign(gtk4::Align::Center);
-    spinner.set_valign(gtk4::Align::Center);
-    spinner.start();
-
-    cluster.append(&spinner);
+    cluster.append(&build_skeleton_pill(228));
     cluster
 }
 
 fn make_slot_stack(skeleton: &impl IsA<gtk4::Widget>) -> gtk4::Stack {
     let stack = gtk4::Stack::new();
     stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
-    stack.set_transition_duration(120);
+    stack.set_transition_duration(80);
     stack.set_hhomogeneous(false);
     stack.set_vhomogeneous(false);
     stack.add_named(skeleton, Some("skeleton"));

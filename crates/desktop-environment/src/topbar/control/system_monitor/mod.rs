@@ -1,12 +1,14 @@
 mod render;
+use crate::topbar::island::poller::spawn_poller;
 use cairo::Context;
-use gtk4::glib;
 use gtk4::prelude::*;
-use services::system::{get_monitor_snapshot, MonitorSnapshot, SystemService};
+use services::system::{MonitorReader, MonitorSnapshot};
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::f64::consts::FRAC_PI_2;
 use std::rc::Rc;
+use std::sync::Mutex;
+use std::time::Duration;
 
 fn rounded_bar(cr: &Context, x: f64, y: f64, width: f64, height: f64) {
     if width <= 0.0 || height <= 0.0 {
@@ -84,7 +86,7 @@ pub fn create_monitor_icon(initial: MonitorSnapshot) -> gtk4::DrawingArea {
         }
     });
 
-    let sys_service = Rc::new(RefCell::new(SystemService::new()));
+    let reader = Mutex::new(None::<MonitorReader>);
     let icon_loop = icon.clone();
     let popover_loop = popover.clone();
     let cpu_chart_loop = cpu_chart.clone();
@@ -94,40 +96,49 @@ pub fn create_monitor_icon(initial: MonitorSnapshot) -> gtk4::DrawingArea {
     let ram_hist_loop = ram_history.clone();
     let gpu_hist_loop = gpu_history.clone();
 
-    let update = move || {
-        let snapshot = get_monitor_snapshot(&mut sys_service.borrow_mut());
-        *values.borrow_mut() = (snapshot.cpu_percent, snapshot.ram_percent);
-        icon_loop.queue_draw();
-
-        let visible = popover_loop.is_visible();
-        if visible {
-            cpu_label.set_text(&format!("CPU Usage: {:.1}%", snapshot.cpu_percent));
-            ram_label.set_text(&format!("RAM Usage: {:.1}%", snapshot.ram_percent));
-            ram_detail.set_text(&format!(
-                "{:.2} GB / {:.2} GB",
-                snapshot.ram_used_gb, snapshot.ram_total_gb
-            ));
-            gpu_label.set_text(&format!("GPU Usage: {:.1}%", snapshot.gpu_percent));
-        }
-
-        for (hist, chart, value) in [
-            (&cpu_hist_loop, &cpu_chart_loop, snapshot.cpu_percent),
-            (&ram_hist_loop, &ram_chart_loop, snapshot.ram_percent),
-            (&gpu_hist_loop, &gpu_chart_loop, snapshot.gpu_percent),
-        ] {
-            let mut hist = hist.borrow_mut();
-            hist.pop_front();
-            hist.push_back(value);
-            if visible {
-                chart.queue_draw();
+    spawn_poller(
+        "status-system-monitor",
+        Duration::from_secs(1),
+        move || {
+            let mut guard = reader
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            guard.get_or_insert_with(MonitorReader::new).read()
+        },
+        move |snapshot: MonitorSnapshot| {
+            let prev = *values.borrow();
+            let icon_changed = (prev.0 - snapshot.cpu_percent).abs() >= 0.5
+                || (prev.1 - snapshot.ram_percent).abs() >= 0.5;
+            *values.borrow_mut() = (snapshot.cpu_percent, snapshot.ram_percent);
+            if icon_changed {
+                icon_loop.queue_draw();
             }
-        }
-    };
 
-    glib::timeout_add_seconds_local(1, move || {
-        update();
-        glib::ControlFlow::Continue
-    });
+            let visible = popover_loop.is_visible();
+            if visible {
+                cpu_label.set_text(&format!("CPU Usage: {:.1}%", snapshot.cpu_percent));
+                ram_label.set_text(&format!("RAM Usage: {:.1}%", snapshot.ram_percent));
+                ram_detail.set_text(&format!(
+                    "{:.2} GB / {:.2} GB",
+                    snapshot.ram_used_gb, snapshot.ram_total_gb
+                ));
+                gpu_label.set_text(&format!("GPU Usage: {:.1}%", snapshot.gpu_percent));
+            }
+
+            for (hist, chart, value) in [
+                (&cpu_hist_loop, &cpu_chart_loop, snapshot.cpu_percent),
+                (&ram_hist_loop, &ram_chart_loop, snapshot.ram_percent),
+                (&gpu_hist_loop, &gpu_chart_loop, snapshot.gpu_percent),
+            ] {
+                let mut hist = hist.borrow_mut();
+                hist.pop_front();
+                hist.push_back(value);
+                if visible {
+                    chart.queue_draw();
+                }
+            }
+        },
+    );
 
     let cpu_hover = cpu_chart.clone();
     let ram_hover = ram_chart.clone();

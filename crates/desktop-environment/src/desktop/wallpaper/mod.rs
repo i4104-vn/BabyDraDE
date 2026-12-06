@@ -1,5 +1,5 @@
 pub mod render;
-use animation::{Easing, Tween, REVEAL_DURATION};
+use animation::Easing;
 use gtk4::gdk;
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -9,6 +9,8 @@ use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+const REVEAL_DURATION_US: i64 = 500_000;
 
 #[derive(Clone)]
 pub struct WallpaperFreeze(Rc<dyn Fn(bool)>);
@@ -55,22 +57,18 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze, WallpaperApply) 
     let wallpaper_widget = WallpaperWidget::new();
 
     let reveal_progress = Rc::new(Cell::new(0.0_f64));
-    let reveal_center = Rc::new(Cell::new(None::<(f64, f64)>));
     let wallpaper_path = Rc::new(RefCell::new(None::<PathBuf>));
     let wallpaper_ready = Rc::new(Cell::new(false));
-    let reveal_tween = Rc::new(Cell::new(None::<Tween>));
     let is_animating = Rc::new(Cell::new(false));
 
     let widget_tick = wallpaper_widget.clone();
     let is_animating_for_tick = is_animating.clone();
-    let tween_for_tick = reveal_tween.clone();
     let progress_for_tick = reveal_progress.clone();
 
     let start_reveal_animation: Rc<dyn Fn()> = {
-        let widget = widget_tick.clone();
-        let tween_cell = tween_for_tick.clone();
-        let progress_cell = progress_for_tick.clone();
-        let animating_flag = is_animating_for_tick.clone();
+        let widget = widget_tick;
+        let progress_cell = progress_for_tick;
+        let animating_flag = is_animating_for_tick;
 
         Rc::new(move || {
             if animating_flag.get() {
@@ -79,38 +77,40 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze, WallpaperApply) 
             animating_flag.set(true);
 
             let widget_inner = widget.clone();
-            let tween_inner = tween_cell.clone();
             let progress_inner = progress_cell.clone();
             let animating_inner = animating_flag.clone();
+            let start_time = Cell::new(0_i64);
 
-            widget.add_tick_callback(move |_, _| {
-                if let Some(tween) = tween_inner.get() {
-                    let current_val = tween.value();
-                    progress_inner.set(current_val);
-                    widget_inner.set_progress(current_val);
-
-                    if !tween.is_animating() {
-                        progress_inner.set(1.0);
-                        widget_inner.set_progress(1.0);
-                        animating_inner.set(false);
-                        return glib::ControlFlow::Break;
-                    }
-                } else {
+            widget.add_tick_callback(move |_, clock| {
+                if !animating_inner.get() {
+                    return glib::ControlFlow::Break;
+                }
+                let now = clock.frame_time();
+                if start_time.get() == 0 {
+                    start_time.set(now);
+                }
+                let elapsed_us = now - start_time.get();
+                if elapsed_us >= REVEAL_DURATION_US {
+                    progress_inner.set(1.0);
+                    widget_inner.set_progress(1.0);
                     animating_inner.set(false);
                     return glib::ControlFlow::Break;
                 }
+                let t = (elapsed_us as f64 / REVEAL_DURATION_US as f64).clamp(0.0, 1.0);
+                let current_val = Easing::EaseOutCubic.apply(t);
+                progress_inner.set(current_val);
+                widget_inner.set_progress(current_val);
                 glib::ControlFlow::Continue
             });
         })
     };
 
-    let path_for_apply = wallpaper_path.clone();
-    let ready_for_apply = wallpaper_ready.clone();
-    let tween_for_apply = reveal_tween.clone();
-    let center_for_apply = reveal_center.clone();
-    let progress_for_apply = reveal_progress.clone();
+    let path_for_apply = wallpaper_path;
+    let ready_for_apply = wallpaper_ready;
+    let progress_for_apply = reveal_progress;
+    let animating_for_apply = is_animating;
     let widget_for_apply = wallpaper_widget.clone();
-    let start_animation_apply = start_reveal_animation.clone();
+    let start_animation_apply = start_reveal_animation;
     let applied_sequence = Rc::new(Cell::new(0_u64));
 
     let apply_wallpaper = Rc::new(move |data: WallpaperData, sequence: u64| {
@@ -131,13 +131,12 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze, WallpaperApply) 
         *current = next;
         drop(current);
 
-        widget_for_apply.set_wallpaper_texture(texture);
-
         if was_ready {
-            tween_for_apply.set(None);
-            center_for_apply.set(None);
+            animating_for_apply.set(false);
+            widget_for_apply.set_center(None);
             progress_for_apply.set(1.0);
             widget_for_apply.set_progress(1.0);
+            widget_for_apply.set_wallpaper_texture(texture);
         } else {
             let width = widget_for_apply.width().max(1920) as f64;
             let height = widget_for_apply.height().max(1080) as f64;
@@ -147,14 +146,9 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze, WallpaperApply) 
                 .unwrap_or(1);
             let x = (seed % width as u64) as f64;
             let y = (seed.rotate_left(17) % height as u64) as f64;
-            center_for_apply.set(Some((x, y)));
-            widget_for_apply.set_center(Some((x, y)));
 
             progress_for_apply.set(0.0);
-            widget_for_apply.set_progress(0.0);
-
-            let tween = Tween::new(0.0, 1.0, REVEAL_DURATION, Easing::EaseInOutCubic);
-            tween_for_apply.set(Some(tween));
+            widget_for_apply.prepare_reveal(texture, Some((x, y)));
             start_animation_apply();
         }
 

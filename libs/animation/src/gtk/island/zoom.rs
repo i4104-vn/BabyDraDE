@@ -3,6 +3,7 @@ use super::handler::{
 };
 use crate::Easing;
 use gtk4::prelude::*;
+use std::cell::RefCell;
 
 pub fn island_zoom_in(
     widget: &gtk4::Widget,
@@ -10,6 +11,19 @@ pub fn island_zoom_in(
     target_height: i32,
     duration_ms: u64,
 ) {
+    island_zoom_in_cb(widget, target_width, target_height, duration_ms, || {});
+}
+
+pub fn island_zoom_in_cb<F>(
+    widget: &gtk4::Widget,
+    target_width: i32,
+    target_height: i32,
+    duration_ms: u64,
+    on_complete: F,
+) where
+    F: FnOnce() + 'static,
+{
+    let on_complete = RefCell::new(Some(on_complete));
     run_tick_animation(
         widget,
         duration_ms,
@@ -22,8 +36,7 @@ pub fn island_zoom_in(
             }
         },
         move |w, t| {
-            w.set_opacity(1.0);
-            let eased_w = Easing::EaseOutBackSoft.apply(t);
+            let eased_w = Easing::EaseOutCubic.apply(t);
             let current_w = interpolate(target_height, target_width, eased_w);
             w.set_size_request(current_w, target_height);
             if let Some(ref child) = w.first_child() {
@@ -36,6 +49,9 @@ pub fn island_zoom_in(
             if let Some(ref child) = w.first_child() {
                 child.set_opacity(1.0);
             }
+            if let Some(cb) = on_complete.borrow_mut().take() {
+                cb();
+            }
         },
     );
 }
@@ -46,7 +62,20 @@ pub fn island_zoom_out(
     duration_ms: u64,
     hide_after: bool,
 ) {
+    island_zoom_out_cb(widget, target_width, duration_ms, hide_after, || {});
+}
+
+pub fn island_zoom_out_cb<F>(
+    widget: &gtk4::Widget,
+    target_width: i32,
+    duration_ms: u64,
+    hide_after: bool,
+    on_complete: F,
+) where
+    F: FnOnce() + 'static,
+{
     let start_h = widget.height().max(22);
+    let on_complete = RefCell::new(Some(on_complete));
     run_tick_animation(
         widget,
         duration_ms,
@@ -72,6 +101,9 @@ pub fn island_zoom_out(
             }
             if hide_after {
                 w.set_visible(false);
+            }
+            if let Some(cb) = on_complete.borrow_mut().take() {
+                cb();
             }
         },
     );

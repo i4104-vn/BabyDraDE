@@ -5,10 +5,12 @@ use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, GestureClick, Label, Orientation};
 use services::system::{get_active_window, get_app_display_name_with_pid, ActiveWindowInfo};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use ui_kit::VerticalSeparator;
+
+const MAX_DISCOVERY_RETRIES: u8 = 2;
 
 pub struct AppMenu {
     container: Box,
@@ -105,15 +107,6 @@ impl AppMenu {
         container.append(&menubar_box);
 
         let sep_sync = sep.widget().clone();
-        let menubar_sync = menubar_box.clone();
-        glib::timeout_add_local(Duration::from_millis(250), move || {
-            let visible = menubar_sync.first_child().is_some();
-            if sep_sync.is_visible() != visible {
-                sep_sync.set_visible(visible);
-            }
-            glib::ControlFlow::Continue
-        });
-
         let container_poll = container.clone();
         let app_info_poll = current_app_info.clone();
         let icon_poll = app_title_icon.clone();
@@ -124,6 +117,8 @@ impl AppMenu {
         let gen_poll = generation.clone();
         let last_discovery = Rc::new(RefCell::new(None::<Instant>));
         let last_discovery_poll = last_discovery.clone();
+        let discovery_retries = Rc::new(Cell::new(0_u8));
+        let discovery_retries_poll = discovery_retries.clone();
 
         {
             let info = app_info_poll.borrow().clone();
@@ -134,6 +129,7 @@ impl AppMenu {
                     0,
                     gen_poll.clone(),
                     menubar_poll.clone(),
+                    sep_sync.clone(),
                     service_poll.clone(),
                     path_poll.clone(),
                 );
@@ -151,6 +147,7 @@ impl AppMenu {
             let discovery_retry_due = has_app
                 && !identity_changed
                 && service_poll.borrow().is_none()
+                && discovery_retries_poll.get() < MAX_DISCOVERY_RETRIES
                 && last_discovery_poll
                     .borrow()
                     .is_none_or(|attempt| attempt.elapsed() >= Duration::from_secs(1));
@@ -158,10 +155,12 @@ impl AppMenu {
             if identity_changed {
                 *app_info_poll.borrow_mut() = latest.clone();
                 container_poll.set_visible(has_app);
+                discovery_retries_poll.set(0);
 
                 let next_gen = *gen_poll.borrow() + 1;
                 *gen_poll.borrow_mut() = next_gen;
                 clear_menubar(&menubar_poll, &service_poll, &path_poll);
+                sep_sync.set_visible(false);
 
                 if has_app {
                     let display_name = get_app_display_name_with_pid(
@@ -177,6 +176,7 @@ impl AppMenu {
                         next_gen,
                         gen_poll.clone(),
                         menubar_poll.clone(),
+                        sep_sync.clone(),
                         service_poll.clone(),
                         path_poll.clone(),
                     );
@@ -197,6 +197,7 @@ impl AppMenu {
                     label_poll.set_label(&display_name);
                 }
             } else if discovery_retry_due {
+                discovery_retries_poll.set(discovery_retries_poll.get() + 1);
                 let next_gen = *gen_poll.borrow() + 1;
                 *gen_poll.borrow_mut() = next_gen;
                 trigger_dbus_menu_discovery(
@@ -205,6 +206,7 @@ impl AppMenu {
                     next_gen,
                     gen_poll.clone(),
                     menubar_poll.clone(),
+                    sep_sync.clone(),
                     service_poll.clone(),
                     path_poll.clone(),
                 );
