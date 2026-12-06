@@ -1,14 +1,15 @@
 pub mod render;
 use gtk4::prelude::*;
 use gtk4::{Fixed, GestureClick};
-use services::desktop::fetch_desktop_entries;
+use services::desktop::{fetch_desktop_entries, DesktopEntry};
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
 use ui_kit::overlay::context_menu::ContextMenu;
 
 type RebuildCallback = Rc<dyn Fn()>;
-type RebuildHolder = Rc<std::cell::RefCell<Option<RebuildCallback>>>;
+type RebuildHolder = Rc<RefCell<Option<RebuildCallback>>>;
 
 struct DesktopMenuContext {
     parent: Fixed,
@@ -18,39 +19,55 @@ struct DesktopMenuContext {
     rebuild: RebuildCallback,
 }
 
-pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, Rc<dyn Fn()>) {
+/// Applies preloaded desktop entries without touching the filesystem.
+#[derive(Clone)]
+pub struct DesktopGrid {
+    apply: Rc<dyn Fn(Vec<DesktopEntry>)>,
+}
+
+impl DesktopGrid {
+    pub fn apply_entries(&self, entries: Vec<DesktopEntry>) {
+        (self.apply)(entries);
+    }
+}
+
+pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, DesktopGrid) {
     let fixed = Fixed::new();
     fixed.set_hexpand(true);
     fixed.set_vexpand(true);
     fixed.add_css_class("desktop-grid");
 
-    let fixed_rebuild = fixed.clone();
-    let parent_win_c = parent_window.clone();
+    let entries: Rc<RefCell<Vec<DesktopEntry>>> = Rc::new(RefCell::new(Vec::new()));
+    let rebuild_holder: RebuildHolder = Rc::new(RefCell::new(None));
 
-    let rebuild_holder: RebuildHolder = Rc::new(std::cell::RefCell::new(None));
-    let holder_c = rebuild_holder.clone();
+    let render_entries: Rc<dyn Fn()> = {
+        let fixed_rebuild = fixed.clone();
+        let parent_win_c = parent_window.clone();
+        let entries = entries.clone();
+        let holder_c = rebuild_holder.clone();
 
-    let rebuild_fn: Rc<dyn Fn()> = Rc::new(move || {
-        while let Some(child) = fixed_rebuild.first_child() {
-            fixed_rebuild.remove(&child);
-        }
+        Rc::new(move || {
+            while let Some(child) = fixed_rebuild.first_child() {
+                fixed_rebuild.remove(&child);
+            }
 
-        let entries = fetch_desktop_entries();
-        let win_h = parent_win_c.height().max(600);
+            let win_h = parent_win_c.height().max(600);
 
-        let icon_w = 90.0;
-        let icon_h = 100.0;
-        let pad_x = 16.0;
-        let pad_y = 48.0;
+            let icon_w = 90.0;
+            let icon_h = 100.0;
+            let pad_x = 16.0;
+            let pad_y = 48.0;
 
-        let max_rows = ((win_h as f64 - pad_y - 20.0) / icon_h).max(1.0) as usize;
+            let max_rows = ((win_h as f64 - pad_y - 20.0) / icon_h).max(1.0) as usize;
 
-        let names: Vec<String> = entries.iter().map(|e| e.name.clone()).collect();
-        services::config::desktop_layout::cleanup_stale(&names);
+            let entries = entries.borrow();
+            let names: Vec<String> = entries.iter().map(|e| e.name.clone()).collect();
+            services::config::desktop_layout::cleanup_stale(&names);
 
-        for (idx, entry) in entries.iter().enumerate() {
-            let (x, y) =
-                if let Some(pos) = services::config::desktop_layout::get_position(&entry.name) {
+            for (idx, entry) in entries.iter().enumerate() {
+                let (x, y) = if let Some(pos) =
+                    services::config::desktop_layout::get_position(&entry.name)
+                {
                     (pos.0 as f64, pos.1 as f64)
                 } else {
                     let col = idx / max_rows;
@@ -61,26 +78,35 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, R
                     )
                 };
 
-            let holder_icon = holder_c.clone();
-            let rebuild_self: Rc<dyn Fn()> = Rc::new(move || {
-                if let Some(ref f) = *holder_icon.borrow() {
-                    f();
-                }
-            });
+                let holder_icon = holder_c.clone();
+                let rebuild_self: Rc<dyn Fn()> = Rc::new(move || {
+                    if let Some(ref f) = *holder_icon.borrow() {
+                        f();
+                    }
+                });
 
-            let icon_widget = render::create_icon_widget(entry, rebuild_self);
-            fixed_rebuild.put(&icon_widget, x, y);
-        }
-    });
+                let icon_widget = render::create_icon_widget(entry, rebuild_self);
+                fixed_rebuild.put(&icon_widget, x, y);
+            }
+        })
+    };
 
-    *rebuild_holder.borrow_mut() = Some(rebuild_fn.clone());
+    let apply_entries: Rc<dyn Fn(Vec<DesktopEntry>)> = {
+        let entries = entries.clone();
+        let render = render_entries.clone();
+        Rc::new(move |new_entries| {
+            *entries.borrow_mut() = new_entries;
+            render();
+        })
+    };
 
-    let initial_rebuild = rebuild_fn.clone();
-    glib::idle_add_local_once(move || {
-        initial_rebuild();
-    });
+    let rebuild_from_disk: Rc<dyn Fn()> = {
+        let apply = apply_entries.clone();
+        Rc::new(move || apply(fetch_desktop_entries()))
+    };
+    *rebuild_holder.borrow_mut() = Some(rebuild_from_disk.clone());
 
-    let rebuild_resize = rebuild_fn.clone();
+    let rebuild_resize = render_entries.clone();
     parent_window.connect_notify_local(Some("default-height"), move |_, _| {
         rebuild_resize();
     });
@@ -90,7 +116,7 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, R
 
     let fixed_click = fixed.clone();
     let win_for_menu = parent_window.clone();
-    let rebuild_for_menu = rebuild_fn.clone();
+    let rebuild_for_menu = rebuild_from_disk.clone();
 
     bg_click.connect_pressed(move |g, _, x, y| {
         let btn = g.current_button();
@@ -116,7 +142,12 @@ pub fn create_desktop_grid(parent_window: &gtk4::ApplicationWindow) -> (Fixed, R
     });
     fixed.add_controller(bg_click);
 
-    (fixed, rebuild_fn)
+    (
+        fixed,
+        DesktopGrid {
+            apply: apply_entries,
+        },
+    )
 }
 
 fn show_desktop_context_menu(ctx: &DesktopMenuContext) {

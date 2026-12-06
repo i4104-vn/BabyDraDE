@@ -23,23 +23,19 @@ pub struct AppMenu {
 }
 
 impl AppMenu {
-    pub fn new() -> Self {
+    pub fn new(initial_info: Option<ActiveWindowInfo>, initial_name: &str) -> Self {
         let container = Box::builder()
             .orientation(Orientation::Horizontal)
             .spacing(4)
             .valign(gtk4::Align::Center)
             .build();
 
-        let initial_info = get_active_window().unwrap_or_default();
+        let initial_info = initial_info.unwrap_or_default();
         let has_active_window = !initial_info.is_empty();
         container.set_visible(has_active_window);
 
         let initial_name = if has_active_window {
-            get_app_display_name_with_pid(
-                &initial_info.app_id,
-                &initial_info.title,
-                initial_info.process_id,
-            )
+            initial_name.to_string()
         } else {
             String::new()
         };
@@ -291,10 +287,4 @@ fn update_app_icon(icon: &gtk4::Image, app_id: &str, title: &str, process_id: Op
     }
     icon.set_icon_name(Some("application-x-executable"));
     icon.set_pixel_size(16);
-}
-
-impl Default for AppMenu {
-    fn default() -> Self {
-        Self::new()
-    }
 }

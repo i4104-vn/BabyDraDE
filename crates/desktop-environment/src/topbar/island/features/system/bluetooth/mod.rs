@@ -30,19 +30,12 @@ pub struct BluetoothFeature {
 }
 
 impl BluetoothFeature {
-    pub fn new() -> Self {
-        let initial = service::read();
+    pub fn new(initial: Vec<BtConnectedDevice>) -> Self {
         let (title, value) = presentation(&initial);
         Self {
             widgets: NotchWidget::with_value("bluetooth", &title, &value),
             last: Rc::new(RefCell::new(initial)),
         }
-    }
-}
-
-impl Default for BluetoothFeature {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

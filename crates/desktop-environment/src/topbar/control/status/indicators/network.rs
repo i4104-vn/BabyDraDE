@@ -1,12 +1,31 @@
 use gtk4::glib;
 use gtk4::prelude::*;
-use services::system::{get_active_network_info, ActiveNetworkType};
+use services::system::{get_active_network_info, ActiveNetworkInfo, ActiveNetworkType};
 use std::cell::Cell;
 use std::rc::Rc;
 use ui_kit::drawing::draw_cairo_ethernet_desktop;
 use ui_kit::icons::{get_icon, is_dark_mode, set_image_from_icon};
 
-pub fn create_network_widget() -> gtk4::Box {
+fn apply_state(
+    state: (bool, bool),
+    eth_area: &gtk4::DrawingArea,
+    wifi_icon: &gtk4::Image,
+    connected: &Cell<bool>,
+) {
+    if state.0 {
+        wifi_icon.set_visible(false);
+        eth_area.set_visible(true);
+        connected.set(state.1);
+        eth_area.queue_draw();
+    } else {
+        eth_area.set_visible(false);
+        wifi_icon.set_visible(true);
+        set_image_from_icon(wifi_icon, "wifi", 14);
+        wifi_icon.set_opacity(if state.1 { 1.0 } else { 0.5 });
+    }
+}
+
+pub fn create_network_widget(initial: &ActiveNetworkInfo) -> gtk4::Box {
     let container = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     container.set_valign(gtk4::Align::Center);
     container.set_halign(gtk4::Align::Center);
@@ -41,7 +60,17 @@ pub fn create_network_widget() -> gtk4::Box {
         );
     });
 
-    let last_state = Rc::new(Cell::new(None::<(bool, bool)>));
+    let initial_state = (
+        initial.network_type == ActiveNetworkType::Ethernet,
+        initial.is_connected,
+    );
+    apply_state(
+        initial_state,
+        &eth_area,
+        &wifi_icon,
+        is_connected_cell.as_ref(),
+    );
+    let last_state = Rc::new(Cell::new(Some(initial_state)));
 
     let eth_update = eth_area.clone();
     let wifi_update = wifi_icon.clone();
@@ -55,21 +84,9 @@ pub fn create_network_widget() -> gtk4::Box {
             return;
         }
         last_update.set(Some(state));
-
-        if is_eth {
-            wifi_update.set_visible(false);
-            eth_update.set_visible(true);
-            conn_update.set(net.is_connected);
-            eth_update.queue_draw();
-        } else {
-            eth_update.set_visible(false);
-            wifi_update.set_visible(true);
-            set_image_from_icon(&wifi_update, "wifi", 14);
-            wifi_update.set_opacity(if net.is_connected { 1.0 } else { 0.5 });
-        }
+        apply_state(state, &eth_update, &wifi_update, conn_update.as_ref());
     };
 
-    update();
     glib::timeout_add_seconds_local(2, move || {
         update();
         glib::ControlFlow::Continue

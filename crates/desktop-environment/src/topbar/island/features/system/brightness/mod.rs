@@ -31,8 +31,7 @@ pub struct BrightnessFeature {
 }
 
 impl BrightnessFeature {
-    pub fn new() -> Self {
-        let initial = service::read();
+    pub fn new(initial: f64) -> Self {
         Self {
             widgets: NotchWidget::with_value(
                 icon_for(initial),
@@ -42,12 +41,6 @@ impl BrightnessFeature {
             last: Rc::new(RefCell::new(initial)),
             initialized: Rc::new(Cell::new(false)),
         }
-    }
-}
-
-impl Default for BrightnessFeature {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

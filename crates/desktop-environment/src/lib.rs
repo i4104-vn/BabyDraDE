@@ -3,6 +3,7 @@
 mod bus;
 pub mod desktop;
 pub mod lock;
+mod startup;
 pub mod topbar;
 use gtk4::glib;
 use gtk4::prelude::*;

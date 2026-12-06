@@ -36,19 +36,12 @@ pub struct NetworkFeature {
 }
 
 impl NetworkFeature {
-    pub fn new() -> Self {
-        let initial = service::read();
+    pub fn new(initial: NetworkSnapshot) -> Self {
         let (icon, title, value) = presentation(&initial);
         Self {
             widgets: NotchWidget::with_value(icon, &title, &value),
             last: Rc::new(RefCell::new(initial)),
         }
-    }
-}
-
-impl Default for NetworkFeature {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

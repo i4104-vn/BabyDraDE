@@ -1,5 +1,6 @@
 use super::super::app_menu::AppMenu;
 use super::logo_button::LogoButton;
+use crate::topbar::preload::TopbarPreload;
 use gtk4::prelude::*;
 use gtk4::{Box, Orientation};
 use ui_kit::PillBox;
@@ -10,7 +11,7 @@ pub struct LeftPill {
 }
 
 impl LeftPill {
-    pub fn new() -> Self {
+    pub fn new(preload: &TopbarPreload) -> Self {
         let container = Box::builder()
             .css_classes(["left-cluster"])
             .orientation(Orientation::Horizontal)
@@ -22,7 +23,7 @@ impl LeftPill {
         container.append(logo_button.widget());
 
         let app_pill = PillBox::with_extra_class(0, "left-app-pill");
-        let app_menu = AppMenu::new();
+        let app_menu = AppMenu::new(preload.active_window.clone(), &preload.active_app_name);
         app_pill.append(app_menu.widget());
         container.append(app_pill.widget());
 
@@ -44,11 +45,5 @@ impl LeftPill {
 
     pub fn widget(&self) -> &gtk4::Box {
         &self.container
-    }
-}
-
-impl Default for LeftPill {
-    fn default() -> Self {
-        Self::new()
     }
 }

@@ -1,13 +1,22 @@
 pub mod bridge;
 pub mod grid;
+mod preload;
 pub mod wallpaper;
-use crate::desktop::wallpaper::WallpaperFreeze;
+use crate::desktop::grid::DesktopGrid;
+use crate::desktop::wallpaper::{WallpaperApply, WallpaperFreeze};
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, Overlay};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
-pub fn build_desktop_window(app: &Application) -> (ApplicationWindow, WallpaperFreeze) {
+fn build_desktop_window(
+    app: &Application,
+) -> (
+    ApplicationWindow,
+    WallpaperFreeze,
+    WallpaperApply,
+    DesktopGrid,
+) {
     let window = ApplicationWindow::builder()
         .application(app)
         .title("BabyDraDE Desktop")
@@ -37,18 +46,23 @@ pub fn build_desktop_window(app: &Application) -> (ApplicationWindow, WallpaperF
     overlay.set_hexpand(true);
     overlay.set_vexpand(true);
 
-    let (wallpaper_widget, freeze_wallpaper) = wallpaper::create_wallpaper_w();
-    let (desktop_grid, _rebuild) = grid::create_desktop_grid(&window);
+    let (wallpaper_widget, freeze_wallpaper, wallpaper_apply) = wallpaper::create_wallpaper_w();
+    let (desktop_grid, grid_apply) = grid::create_desktop_grid(&window);
 
     overlay.set_child(Some(&wallpaper_widget));
     overlay.add_overlay(&desktop_grid);
 
     window.set_child(Some(&overlay));
 
-    (window, freeze_wallpaper)
+    (window, freeze_wallpaper, wallpaper_apply, grid_apply)
 }
 
 pub(crate) fn attach(app: &Application) {
-    let (window, _freeze) = build_desktop_window(app);
+    let (window, _freeze, wallpaper_apply, grid) = build_desktop_window(app);
     window.present();
+
+    crate::startup::spawn_preload("babydra-desktop-startup", preload::load, move |preload| {
+        wallpaper_apply.apply(preload.wallpaper);
+        grid.apply_entries(preload.entries);
+    });
 }

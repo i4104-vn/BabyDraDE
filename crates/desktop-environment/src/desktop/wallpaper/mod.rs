@@ -1,5 +1,6 @@
 pub mod render;
 use animation::{Easing, Tween, REVEAL_DURATION};
+use gtk4::gdk;
 use gtk4::glib;
 use gtk4::prelude::*;
 use render::WallpaperWidget;
@@ -18,11 +19,34 @@ impl WallpaperFreeze {
     }
 }
 
+/// Wallpaper data loaded off the main thread.
+pub struct WallpaperData {
+    pub path: Option<PathBuf>,
+    pub texture: Option<gdk::Texture>,
+}
+
+pub fn load_wallpaper_data() -> WallpaperData {
+    let path = get_wallpaper();
+    let texture = render::load_wallpaper_texture(path.as_deref());
+    WallpaperData { path, texture }
+}
+
+#[derive(Clone)]
+pub struct WallpaperApply {
+    apply: Rc<dyn Fn(WallpaperData, u64)>,
+}
+
+impl WallpaperApply {
+    pub fn apply(&self, data: WallpaperData) {
+        (self.apply)(data, 0);
+    }
+}
+
 fn needs_apply(ready: bool, current: &Option<PathBuf>, next: &Option<PathBuf>) -> bool {
     !ready || current != next
 }
 
-pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
+pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze, WallpaperApply) {
     let container = gtk4::Overlay::new();
     container.set_hexpand(true);
     container.set_vexpand(true);
@@ -87,18 +111,26 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
     let progress_for_apply = reveal_progress.clone();
     let widget_for_apply = wallpaper_widget.clone();
     let start_animation_apply = start_reveal_animation.clone();
+    let applied_sequence = Rc::new(Cell::new(0_u64));
 
-    let apply_wallpaper = Rc::new(move || {
-        let next = get_wallpaper();
+    let apply_wallpaper = Rc::new(move |data: WallpaperData, sequence: u64| {
+        if sequence < applied_sequence.get() {
+            return;
+        }
+        applied_sequence.set(sequence);
+
+        let WallpaperData {
+            path: next,
+            texture,
+        } = data;
         let mut current = path_for_apply.borrow_mut();
         if !needs_apply(ready_for_apply.get(), &current, &next) {
             return;
         }
         let was_ready = ready_for_apply.get();
-        *current = next.clone();
+        *current = next;
         drop(current);
 
-        let texture = render::load_wallpaper_texture(next.as_deref());
         widget_for_apply.set_wallpaper_texture(texture);
 
         if was_ready {
@@ -129,13 +161,18 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         ready_for_apply.set(true);
     });
 
-    let idle_apply = apply_wallpaper.clone();
-    glib::idle_add_local_once(move || idle_apply());
-
     let reload_apply = apply_wallpaper.clone();
+    let request_sequence = Rc::new(Cell::new(0_u64));
     glib::timeout_add_local(Duration::from_millis(100), move || {
         if crate::desktop::bridge::take_reload() {
-            reload_apply();
+            let sequence = request_sequence.get() + 1;
+            request_sequence.set(sequence);
+            let apply = reload_apply.clone();
+            crate::startup::spawn_preload(
+                "babydra-wallpaper-reload",
+                load_wallpaper_data,
+                move |data| apply(data, sequence),
+            );
         }
         glib::ControlFlow::Continue
     });
@@ -147,7 +184,13 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
         widget_freeze.set_frozen(should_freeze);
     });
 
-    (container, WallpaperFreeze(set_frozen))
+    (
+        container,
+        WallpaperFreeze(set_frozen),
+        WallpaperApply {
+            apply: apply_wallpaper,
+        },
+    )
 }
 
 #[cfg(test)]

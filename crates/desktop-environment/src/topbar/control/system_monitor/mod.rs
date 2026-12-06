@@ -2,7 +2,7 @@ mod render;
 use cairo::Context;
 use gtk4::glib;
 use gtk4::prelude::*;
-use services::system::{get_monitor_snapshot, SystemService};
+use services::system::{get_monitor_snapshot, MonitorSnapshot, SystemService};
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::f64::consts::FRAC_PI_2;
@@ -39,7 +39,7 @@ fn rounded_bar(cr: &Context, x: f64, y: f64, width: f64, height: f64) {
     cr.close_path();
 }
 
-pub fn create_monitor_icon() -> gtk4::DrawingArea {
+pub fn create_monitor_icon(initial: MonitorSnapshot) -> gtk4::DrawingArea {
     let icon = gtk4::DrawingArea::new();
     icon.add_css_class("status-icon");
     icon.set_content_width(20);
@@ -49,15 +49,15 @@ pub fn create_monitor_icon() -> gtk4::DrawingArea {
     let (popover, cpu_chart, ram_chart, gpu_chart, cpu_label, ram_label, ram_detail, gpu_label) =
         render::build_sys_monitor(icon.upcast_ref::<gtk4::Widget>());
 
-    let cpu_history = Rc::new(RefCell::new(VecDeque::from(vec![0.0; 30])));
-    let ram_history = Rc::new(RefCell::new(VecDeque::from(vec![0.0; 30])));
-    let gpu_history = Rc::new(RefCell::new(VecDeque::from(vec![0.0; 30])));
+    let cpu_history = Rc::new(RefCell::new(VecDeque::from(vec![initial.cpu_percent; 30])));
+    let ram_history = Rc::new(RefCell::new(VecDeque::from(vec![initial.ram_percent; 30])));
+    let gpu_history = Rc::new(RefCell::new(VecDeque::from(vec![initial.gpu_percent; 30])));
 
     render::setup_chart_draw(&cpu_chart, cpu_history.clone(), "#3b82f6");
     render::setup_chart_draw(&ram_chart, ram_history.clone(), "#a855f7");
     render::setup_chart_draw(&gpu_chart, gpu_history.clone(), "#10b981");
 
-    let values = Rc::new(RefCell::new((0.0f64, 0.0f64)));
+    let values = Rc::new(RefCell::new((initial.cpu_percent, initial.ram_percent)));
     let draw_values = values.clone();
     icon.set_draw_func(move |_, cr, width, height| {
         let w = width as f64;
@@ -124,7 +124,6 @@ pub fn create_monitor_icon() -> gtk4::DrawingArea {
         }
     };
 
-    update();
     glib::timeout_add_seconds_local(1, move || {
         update();
         glib::ControlFlow::Continue

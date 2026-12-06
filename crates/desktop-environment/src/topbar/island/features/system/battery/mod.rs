@@ -38,24 +38,16 @@ struct BatteryState {
 }
 
 impl BatteryFeature {
-    pub fn new() -> Self {
-        let (icon, title, value) = presentation(service::read());
+    pub fn new(initial: Option<BatteryInfo>, ac_plugged: bool) -> Self {
+        let (icon, title, value) = presentation(initial);
         Self {
             widgets: NotchWidget::with_value(icon, &title, &value),
             state: Rc::new(RefCell::new(BatteryState {
-                powered: service::read()
-                    .is_some_and(|info| info.is_charging || service::is_ac_plugged()),
-                low_warned: service::read()
-                    .is_some_and(|info| info.percentage <= 20 && !info.is_charging),
+                powered: initial.is_some_and(|info| info.is_charging || ac_plugged),
+                low_warned: initial.is_some_and(|info| info.percentage <= 20 && !info.is_charging),
                 initialized: false,
             })),
         }
-    }
-}
-
-impl Default for BatteryFeature {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

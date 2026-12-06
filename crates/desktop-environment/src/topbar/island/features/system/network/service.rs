@@ -1,4 +1,6 @@
-pub use services::system::network::{get_active_network_info, ActiveNetworkType};
+pub use services::system::network::{
+    get_active_network_info, ActiveNetworkInfo, ActiveNetworkType,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NetworkSnapshot {
@@ -27,17 +29,22 @@ fn wifi_strength(interface: &str) -> u8 {
     ((i64::from(dbm) + 90) * 100 / 60).clamp(0, 100) as u8
 }
 
-pub fn read() -> NetworkSnapshot {
-    let info = get_active_network_info();
-    let strength = if info.network_type == ActiveNetworkType::Wifi {
-        wifi_strength(&info.name)
-    } else {
-        0
-    };
-    NetworkSnapshot {
-        connected: info.is_connected,
-        kind: info.network_type,
-        name: info.name,
-        strength,
+impl NetworkSnapshot {
+    pub fn from_info(info: &ActiveNetworkInfo) -> Self {
+        let strength = if info.network_type == ActiveNetworkType::Wifi {
+            wifi_strength(&info.name)
+        } else {
+            0
+        };
+        Self {
+            connected: info.is_connected,
+            kind: info.network_type,
+            name: info.name.clone(),
+            strength,
+        }
     }
+}
+
+pub fn read() -> NetworkSnapshot {
+    NetworkSnapshot::from_info(&get_active_network_info())
 }

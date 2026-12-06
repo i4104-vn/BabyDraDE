@@ -1,4 +1,5 @@
 use crate::topbar::island::engine::IslandEngine;
+use crate::topbar::preload::TopbarPreload;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -11,7 +12,7 @@ pub struct IslandCapsule {
 }
 
 impl IslandCapsule {
-    pub fn new() -> Self {
+    pub fn new(preload: &TopbarPreload) -> Self {
         let engine = Rc::new(RefCell::new(IslandEngine::new()));
         let weak = Rc::downgrade(&engine);
         engine.borrow_mut().set_self_weak(weak);
@@ -29,7 +30,7 @@ impl IslandCapsule {
 
         {
             let mut engine = engine.borrow_mut();
-            crate::topbar::island::registry::register_all(&mut engine);
+            crate::topbar::island::registry::register_all(&mut engine, preload);
         }
 
         let tick_engine = engine.clone();
@@ -52,11 +53,5 @@ impl IslandCapsule {
 
     pub fn is_open(&self) -> bool {
         self._engine.borrow().displayed.is_some()
-    }
-}
-
-impl Default for IslandCapsule {
-    fn default() -> Self {
-        Self::new()
     }
 }

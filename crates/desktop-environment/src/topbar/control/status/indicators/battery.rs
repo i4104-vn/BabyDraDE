@@ -1,14 +1,14 @@
 use gtk4::glib;
 use gtk4::prelude::*;
-use services::system::BatteryReader;
+use services::system::{BatteryInfo, BatteryReader};
 use std::cell::RefCell;
 use std::rc::Rc;
 use ui_kit::drawing::draw_cairo_battery;
 use ui_kit::icons::is_dark_mode;
 
-pub fn create_battery_w() -> Option<gtk4::DrawingArea> {
-    let mut reader = BatteryReader::new();
-    let initial_info = reader.read()?;
+pub fn create_battery_w(initial: Option<&BatteryInfo>) -> Option<gtk4::DrawingArea> {
+    let initial_info = initial.cloned()?;
+    let mut reader = None;
 
     let drawing_area = gtk4::DrawingArea::new();
     drawing_area.set_content_width(24);
@@ -36,6 +36,7 @@ pub fn create_battery_w() -> Option<gtk4::DrawingArea> {
     let poll_cache = info_cache;
     let poll_area = drawing_area.clone();
     glib::timeout_add_seconds_local(10, move || {
+        let reader = reader.get_or_insert_with(BatteryReader::new);
         if let Some(info) = reader.read() {
             let changed = *poll_cache.borrow() != info;
             if changed {

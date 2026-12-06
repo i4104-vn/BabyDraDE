@@ -1,3 +1,4 @@
+use crate::topbar::preload::TopbarPreload;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::RefCell;
@@ -54,7 +55,10 @@ pub(crate) fn build_panel_window(
     (window, blur_host, main_box)
 }
 
-pub(crate) fn create_status_section(window: &gtk4::ApplicationWindow) -> gtk4::Box {
+pub(crate) fn create_status_section(
+    window: &gtk4::ApplicationWindow,
+    preload: &TopbarPreload,
+) -> gtk4::Box {
     let container = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
         .spacing(12)
@@ -66,7 +70,7 @@ pub(crate) fn create_status_section(window: &gtk4::ApplicationWindow) -> gtk4::B
         .expect("Window must have an application");
     let cc_slot = Rc::new(RefCell::new(None));
     let cal_slot = Rc::new(RefCell::new(None));
-    let status = status::create_status_icons(&app, cc_slot, cal_slot);
+    let status = status::create_status_icons(&app, cc_slot, cal_slot, preload);
     container.append(&status.widget);
     container
 }

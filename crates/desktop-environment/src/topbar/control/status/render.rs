@@ -1,9 +1,11 @@
 use super::indicators::{create_battery_w, create_network_widget};
+use crate::topbar::preload::TopbarPreload;
 use gtk4::prelude::*;
-use services::system::{get_volume_state, is_vpn_active};
 use ui_kit::icons::get_icon;
 
-pub fn build_status_row() -> (
+pub fn build_status_row(
+    preload: &TopbarPreload,
+) -> (
     gtk4::Box,
     gtk4::Button,
     gtk4::Label,
@@ -22,13 +24,12 @@ pub fn build_status_row() -> (
 
     let vpn_icon = get_icon("shield", 14);
     vpn_icon.add_css_class("status-icon");
-    vpn_icon.set_visible(is_vpn_active());
+    vpn_icon.set_visible(preload.vpn_active);
 
-    let net_container = create_network_widget();
+    let net_container = create_network_widget(&preload.active_network);
     net_container.add_css_class("status-icon");
 
-    let (_vol, is_m) = get_volume_state();
-    let vol_icon = if is_m {
+    let vol_icon = if preload.volume.muted {
         get_icon("volume-mute", 14)
     } else {
         get_icon("volume", 14)
@@ -39,11 +40,12 @@ pub fn build_status_row() -> (
     inner_layout.append(&net_container);
     inner_layout.append(&vol_icon);
 
-    let monitor_icon = crate::topbar::control::system_monitor::create_monitor_icon();
+    let monitor_icon =
+        crate::topbar::control::system_monitor::create_monitor_icon(preload.monitor.clone());
     monitor_icon.add_css_class("status-icon");
     inner_layout.append(&monitor_icon);
 
-    let bat_widget = create_battery_w();
+    let bat_widget = create_battery_w(preload.battery.as_ref());
     if let Some(ref bat_area) = bat_widget {
         bat_area.add_css_class("status-icon");
         inner_layout.append(bat_area);

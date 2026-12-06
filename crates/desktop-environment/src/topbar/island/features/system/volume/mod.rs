@@ -36,8 +36,7 @@ pub struct VolumeFeature {
 }
 
 impl VolumeFeature {
-    pub fn new() -> Self {
-        let initial = service::read();
+    pub fn new(initial: VolumeState) -> Self {
         Self {
             widgets: NotchWidget::with_value(
                 icon_for(initial.volume, initial.muted),
@@ -47,12 +46,6 @@ impl VolumeFeature {
             last: Rc::new(RefCell::new(initial)),
             initialized: Rc::new(Cell::new(false)),
         }
-    }
-}
-
-impl Default for VolumeFeature {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

@@ -1,4 +1,5 @@
 use crate::topbar::control::control_center::{close_all_panels, create_cc_window, WindowSlot};
+use crate::topbar::preload::TopbarPreload;
 use gtk4::prelude::*;
 use popover::{setup_status_popover, StatusPopoverContext};
 pub mod indicators;
@@ -13,9 +14,10 @@ pub(super) fn create_status_icons(
     app: &gtk4::Application,
     cc_slot: WindowSlot,
     cal_slot: WindowSlot,
+    preload: &TopbarPreload,
 ) -> StatusSection {
     let (status_box, status_button, separator, vol_icon, net_container, vpn_icon, bat_widget) =
-        render::build_status_row();
+        render::build_status_row(preload);
     let popovers = setup_status_popover(StatusPopoverContext {
         volume_icon: &vol_icon,
         network_container: &net_container,

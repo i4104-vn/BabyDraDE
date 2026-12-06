@@ -22,13 +22,13 @@ pub struct ClipboardFeature {
 }
 
 impl ClipboardFeature {
-    pub fn new() -> Self {
+    pub fn new(revision: u64, enabled: bool) -> Self {
         Self {
             widgets: NotchWidget::new("paste", &services::i18n::trans("island.clipboard_notch")),
             popover: Rc::new(RefCell::new(None)),
             selected: Rc::new(Cell::new(0)),
-            last_revision: service::revision(),
-            enabled: service::is_enabled(),
+            last_revision: revision,
+            enabled,
             enabled_checked_at: Instant::now(),
         }
     }
@@ -44,12 +44,6 @@ impl ClipboardFeature {
         if let Some(popover) = self.popover.borrow().as_ref() {
             render_popover(popover, &entries, self.selected.get());
         }
-    }
-}
-
-impl Default for ClipboardFeature {
-    fn default() -> Self {
-        Self::new()
     }
 }
 
