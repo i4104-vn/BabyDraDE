@@ -1,12 +1,12 @@
 pub mod bridge;
 pub mod grid;
-mod preload;
 pub mod wallpaper;
 use crate::desktop::grid::DesktopGrid;
-use crate::desktop::wallpaper::{WallpaperApply, WallpaperFreeze};
+use crate::desktop::wallpaper::{load_wallpaper_data, WallpaperApply, WallpaperFreeze};
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, Overlay};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
+use services::desktop::fetch_desktop_entries;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
 fn build_desktop_window(
@@ -63,7 +63,7 @@ pub(crate) fn attach(app: &Application) {
 
     crate::startup::spawn_preload(
         "babydra-wallpaper-startup",
-        preload::load_wallpaper,
+        load_wallpaper_data,
         move |wallpaper| {
             wallpaper_apply.apply(wallpaper);
         },
@@ -71,7 +71,7 @@ pub(crate) fn attach(app: &Application) {
 
     crate::startup::spawn_preload(
         "babydra-desktop-entries-startup",
-        preload::load_entries,
+        fetch_desktop_entries,
         move |entries| {
             grid.apply_entries(entries);
         },

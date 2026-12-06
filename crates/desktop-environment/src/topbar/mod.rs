@@ -222,11 +222,28 @@ fn build_center_skeleton() -> gtk4::Box {
 }
 
 fn build_right_skeleton() -> gtk4::Box {
-    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
     cluster.set_valign(gtk4::Align::Center);
     cluster.set_halign(gtk4::Align::End);
     cluster.set_size_request(228, 28);
-    cluster.append(&build_skeleton_pill(228));
+
+    let tray = build_skeleton_pill(64);
+    tray.add_css_class("panel-tray-box");
+
+    let status = build_skeleton_pill(152);
+    status.add_css_class("status-indicators-box");
+
+    let spinner = gtk4::Spinner::new();
+    spinner.add_css_class("status-icon");
+    spinner.set_size_request(16, 16);
+    spinner.set_hexpand(true);
+    spinner.set_halign(gtk4::Align::Center);
+    spinner.set_valign(gtk4::Align::Center);
+    spinner.start();
+    status.append(&spinner);
+
+    cluster.append(&tray);
+    cluster.append(&status);
     cluster
 }
 
