@@ -69,10 +69,8 @@ pub(super) fn scan_desktop_apps() -> Vec<AppItem> {
                     "Name" => name = value.trim().to_string(),
                     "Exec" => exec = value.trim().to_string(),
                     "Icon" => icon = Some(value.trim().to_string()),
-                    "NoDisplay" | "Hidden" => {
-                        if value.trim().eq_ignore_ascii_case("true") {
-                            hidden = true;
-                        }
+                    "NoDisplay" | "Hidden" if value.trim().eq_ignore_ascii_case("true") => {
+                        hidden = true;
                     }
                     _ => {}
                 }
@@ -179,10 +177,8 @@ pub(super) fn run_pacman_action(
     let out_tx = tx.clone();
     let stdout_reader = std::thread::spawn(move || {
         if let Some(stdout) = stdout {
-            for line in BufReader::new(stdout).lines() {
-                if let Ok(line) = line {
-                    let _ = out_tx.send(line);
-                }
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                let _ = out_tx.send(line);
             }
         }
     });
@@ -190,10 +186,8 @@ pub(super) fn run_pacman_action(
     let err_tx = tx.clone();
     let stderr_reader = std::thread::spawn(move || {
         if let Some(stderr) = stderr {
-            for line in BufReader::new(stderr).lines() {
-                if let Ok(line) = line {
-                    let _ = err_tx.send(line);
-                }
+            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                let _ = err_tx.send(line);
             }
         }
     });

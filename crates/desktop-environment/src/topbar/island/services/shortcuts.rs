@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use services::system::shortcuts::{ShortcutClient, ShortcutTarget};
 
-use crate::bridge::OWNER;
+use crate::topbar::bridge::OWNER;
 const BUS_NAME: &str = "org.babydra.Island";
 const OBJECT_PATH: &str = "/org/babydra/Island";
 const INTERFACE: &str = "org.babydra.Island";

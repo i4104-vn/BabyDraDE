@@ -1,9 +1,9 @@
-pub mod ui;
+mod greeting;
 
 use std::time::Duration;
 
-use crate::island::{IslandCtx, IslandFeature};
-use ui::build_greeting;
+use crate::topbar::island::{IslandCtx, IslandFeature};
+use greeting::build_greeting;
 
 pub const PRIORITY: u32 = 100;
 const DISPLAY_DURATION: Duration = Duration::from_secs(5);
@@ -27,7 +27,7 @@ impl IslandFeature for WelcomeFeature {
     }
 
     fn size(&self) -> (i32, i32) {
-        (230, crate::island::CAPSULE_HEIGHT)
+        (230, crate::topbar::island::CAPSULE_HEIGHT)
     }
 
     fn build(&mut self, ctx: &IslandCtx) -> gtk4::Widget {

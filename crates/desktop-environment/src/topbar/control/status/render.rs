@@ -40,7 +40,7 @@ pub fn build_status_row() -> (
     inner_layout.append(&net_container);
     inner_layout.append(&vol_icon);
 
-    let monitor_icon = crate::control::system_monitor::create_monitor_icon();
+    let monitor_icon = crate::topbar::control::system_monitor::create_monitor_icon();
     monitor_icon.add_css_class("status-icon");
     inner_layout.append(&monitor_icon);
 

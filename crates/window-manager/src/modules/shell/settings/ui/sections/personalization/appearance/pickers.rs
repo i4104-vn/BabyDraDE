@@ -46,7 +46,7 @@ pub(super) fn connect_pick_button(
                     if lock_in.get() {
                         let mut cfg = load_lockscreen_config();
                         cfg.background = path.to_string_lossy().to_string();
-                        let _ = save_lockscreen_config(&cfg);
+                        save_lockscreen_config(&cfg);
                         set_picture_from_path(&preview_in, Some(&path));
                     } else if let Ok(applied) = set_wallpaper(&path) {
                         set_picture_from_path(&preview_in, Some(&applied));
@@ -88,7 +88,7 @@ pub(super) fn connect_avatar_button(btn: &gtk4::Button, avatar: &gtk4::Picture) 
                 if let Some(path) = dlg.file().and_then(|f| f.path()) {
                     let mut cfg = load_lockscreen_config();
                     cfg.avatar = path.to_string_lossy().to_string();
-                    let _ = save_lockscreen_config(&cfg);
+                    save_lockscreen_config(&cfg);
                     set_avatar_from_path(&avatar_in, &cfg.avatar);
                 }
             }

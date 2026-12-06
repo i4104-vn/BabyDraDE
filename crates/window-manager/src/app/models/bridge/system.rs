@@ -70,7 +70,12 @@ impl SystemActions for BabydraState {
     }
 
     fn lock_screen(&self) {
-        crate::modules::shell::lock::spawn();
+        if let Err(error) = self.bus.publish(
+            crate::protocol::LOCK_TOPIC,
+            &crate::protocol::Event::LockScreen,
+        ) {
+            tracing::warn!("failed to request lock screen: {error}");
+        }
     }
 
     fn trigger_screenshot(&self) {

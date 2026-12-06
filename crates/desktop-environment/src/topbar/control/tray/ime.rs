@@ -102,11 +102,11 @@ fn build_ime_menu(
     let mut menu = ContextMenu::new(button)
         .with_position(PositionType::Bottom)
         .item(english, "", move || {
-            crate::bridge::ime_set_language("en");
+            crate::topbar::bridge::ime_set_language("en");
             apply_local_state(&en_state, &en_label, "en", None, None);
         })
         .item(vietnamese_item, "", move || {
-            crate::bridge::ime_set_language("vi");
+            crate::topbar::bridge::ime_set_language("vi");
             apply_local_state(&vi_state, &vi_label, "vi", None, None);
         });
 
@@ -131,8 +131,8 @@ fn build_ime_menu(
                     let selected_state = method_state.clone();
                     let selected_label = method_label.clone();
                     menu = menu.item(&item, "", move || {
-                        crate::bridge::ime_set_language("vi");
-                        crate::bridge::ime_set_method(id);
+                        crate::topbar::bridge::ime_set_language("vi");
+                        crate::topbar::bridge::ime_set_method(id);
                         apply_local_state(&selected_state, &selected_label, "vi", Some(id), None);
                     });
                 }
@@ -149,8 +149,8 @@ fn build_ime_menu(
                     let selected_state = charset_state.clone();
                     let selected_label = charset_label.clone();
                     menu = menu.item(&item, "", move || {
-                        crate::bridge::ime_set_language("vi");
-                        crate::bridge::ime_set_charset(id);
+                        crate::topbar::bridge::ime_set_language("vi");
+                        crate::topbar::bridge::ime_set_charset(id);
                         apply_local_state(&selected_state, &selected_label, "vi", None, Some(id));
                     });
                 }
@@ -162,8 +162,6 @@ fn build_ime_menu(
 }
 
 pub(crate) fn create_ime_widget() -> gtk4::Button {
-    let _ = crate::bridge::subscribe_ime();
-
     let button = gtk4::Button::new();
     button.add_css_class("panel-tray-item-btn");
     button.set_cursor_from_name(Some("default"));
@@ -200,7 +198,7 @@ pub(crate) fn create_ime_widget() -> gtk4::Button {
 
     let event_label = label.clone();
     let event_state = state.clone();
-    crate::bridge::on_ime_event(move |event| {
+    crate::topbar::bridge::on_ime_event(move |event| {
         if let Event::ImeStateChanged {
             language,
             method,

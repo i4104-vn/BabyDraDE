@@ -1,10 +1,10 @@
 use gtk4::prelude::*;
 
-use crate::island::features::recording::controller::actions::{
+use crate::topbar::island::features::recording::controller::actions::{
     open_recordings_dir_action, select_recording_area_action, start_recording_action,
     stop_recording_action, toggle_audio_mute_action, toggle_mic_mute_action, toggle_pause_action,
 };
-use crate::island::features::recording::models::{PopoverActionsContext, RecordingMode};
+use crate::topbar::island::features::recording::models::{PopoverActionsContext, RecordingMode};
 
 pub fn connect_popover_actions(context: PopoverActionsContext) {
     {

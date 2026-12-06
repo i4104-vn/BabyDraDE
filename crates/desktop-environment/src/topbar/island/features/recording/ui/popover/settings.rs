@@ -38,7 +38,7 @@ pub fn create_settings_card() -> SettingsCardWidgets {
         &services::i18n::trans("recorder.mode_area"),
     ]);
 
-    let output_names = crate::island::features::recording::service::display_output_names();
+    let output_names = crate::topbar::island::features::recording::service::display_output_names();
     let output_refs: Vec<&str> = output_names.iter().map(String::as_str).collect();
     let output_dropdown = DropDown::from_strings(&output_refs);
 

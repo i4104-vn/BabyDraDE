@@ -35,7 +35,7 @@ fn is_shell_command(cmd: &str) -> bool {
         || lower.starts_with("bash ")
         || lower.contains(".sh")
         || lower.contains("babydra-switcher")
-        || lower.contains("babydra-desktop")
+        || lower.contains("babydra-desktop-environment")
         || lower.contains("babydra-settings")
 }
 

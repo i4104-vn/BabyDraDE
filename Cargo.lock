@@ -107,21 +107,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
-name = "babydra-desktop"
+name = "babydra-desktop-environment"
 version = "0.1.0"
 dependencies = [
  "animation",
  "cairo-rs",
+ "chrono",
+ "common",
  "dirs",
  "gdk-pixbuf",
  "gio",
  "glib",
  "gtk4",
  "gtk4-layer-shell",
- "libc",
- "serde",
  "services",
- "toml",
+ "threading",
+ "tokio",
  "tracing",
  "tracing-subscriber",
  "ui-kit",
@@ -145,31 +146,6 @@ dependencies = [
  "ui-kit",
  "wayland-client",
  "wayland-protocols-wlr",
-]
-
-[[package]]
-name = "babydra-topbar"
-version = "0.1.0"
-dependencies = [
- "animation",
- "cairo-rs",
- "chrono",
- "common",
- "dirs",
- "gdk-pixbuf",
- "gio",
- "glib",
- "gtk4",
- "gtk4-layer-shell",
- "libc",
- "serde",
- "services",
- "threading",
- "tokio",
- "toml",
- "tracing",
- "tracing-subscriber",
- "ui-kit",
 ]
 
 [[package]]
@@ -1599,17 +1575,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mio"
-version = "1.2.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1788edb87fdc09c7e26304471e2f5be8cdefb1b6930d6e3985fc02ff53bf86ee"
-dependencies = [
- "libc",
- "wasi",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "ndk"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1653,7 +1618,7 @@ dependencies = [
  "kqueue",
  "libc",
  "log",
- "mio 0.8.11",
+ "mio",
  "walkdir",
  "windows-sys 0.48.0",
 ]
@@ -2381,16 +2346,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
-name = "signal-hook-registry"
-version = "1.4.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
-dependencies = [
- "errno",
- "libc",
-]
-
-[[package]]
 name = "simd_cesu8"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2678,13 +2633,8 @@ version = "1.54.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
 dependencies = [
- "bytes",
- "libc",
- "mio 1.2.4",
  "pin-project-lite",
- "signal-hook-registry",
  "tokio-macros",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3167,7 +3117,6 @@ version = "0.1.0"
 dependencies = [
  "animation",
  "cairo-rs",
- "chrono",
  "common",
  "dirs",
  "gdk-pixbuf",
@@ -3177,7 +3126,6 @@ dependencies = [
  "gtk4",
  "gtk4-layer-shell",
  "ime",
- "libc",
  "serde",
  "serde_json",
  "services",

@@ -2,7 +2,7 @@ use gtk4::prelude::*;
 use gtk4::{Box, Label, Orientation};
 use ui_kit::icons::get_icon;
 
-use crate::island::{IslandCtx, IslandFeature};
+use crate::topbar::island::{IslandCtx, IslandFeature};
 
 pub struct DefaultFeature {
     container: Box,

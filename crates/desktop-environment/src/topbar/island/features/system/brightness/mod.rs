@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use gtk4::prelude::*;
 
-use crate::island::poller::spawn_poller;
-use crate::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use crate::topbar::island::poller::spawn_poller;
+use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
 
 pub const PRIORITY: u32 = 95;
 pub const SHOW_DURATION: Duration = Duration::from_millis(1500);

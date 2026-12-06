@@ -82,8 +82,8 @@ pub(super) fn attach_tray_click_gesture(
                 .translate_coordinates(&win_c, click_x, click_y)
                 .unwrap_or((click_x, click_y))
         };
-        let x = window_x as i32 + crate::PANEL_MARGIN_X;
-        let y = window_y as i32 + crate::PANEL_MARGIN_Y;
+        let x = window_x as i32 + crate::topbar::PANEL_MARGIN_X;
+        let y = window_y as i32 + crate::topbar::PANEL_MARGIN_Y;
 
         let click = ClickContext { x, y, button_num };
         if !item.menu_path.is_empty() && button_num != 2 {

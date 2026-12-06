@@ -3,7 +3,7 @@ use std::ops::Deref;
 use gtk4::prelude::*;
 use ui_kit::icons::get_icon;
 
-use crate::island::ui::IslandPopover;
+use crate::topbar::island::ui::IslandPopover;
 
 use super::super::service::playerctl;
 

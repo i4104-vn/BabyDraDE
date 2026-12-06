@@ -2,7 +2,7 @@ use gtk4::prelude::*;
 use gtk4::{Align, CenterBox, DrawingArea, Label, Orientation};
 use ui_kit::icons::get_icon;
 
-use crate::island::features::recording::service;
+use crate::topbar::island::features::recording::service;
 
 #[derive(Clone)]
 pub struct RecordingCapsuleWidget {

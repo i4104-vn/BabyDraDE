@@ -1,7 +1,7 @@
 use gtk4::glib;
 use gtk4::prelude::*;
 
-use crate::control::control_center::{close_all_panels, WindowSlot};
+use crate::topbar::control::control_center::{close_all_panels, WindowSlot};
 
 pub mod calendar;
 mod render;

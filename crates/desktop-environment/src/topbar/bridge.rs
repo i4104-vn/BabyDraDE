@@ -1,45 +1,17 @@
-use std::{
-    cell::RefCell,
-    io,
-    rc::Rc,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        OnceLock,
-    },
-};
+use std::{cell::RefCell, io, rc::Rc};
 
-use services::protocol::{Bus, Event, Incoming, PointerState, Request, WindowAction, IME_TOPIC};
+use services::protocol::{Bus, Event, PointerState, Request, WindowAction};
 
-pub const OWNER: &str = "org.babydrade.topbar";
+pub const OWNER: &str = crate::bus::OWNER;
 
 type ImeListener = Rc<dyn Fn(&Event)>;
 
-static IME_SUBSCRIBED: AtomicBool = AtomicBool::new(false);
-
 thread_local! {
-    static IME_EVENTS: RefCell<Vec<Event>> = const { RefCell::new(Vec::new()) };
     static IME_LISTENERS: RefCell<Vec<ImeListener>> = const { RefCell::new(Vec::new()) };
 }
 
 fn bus() -> io::Result<&'static Bus> {
-    static BUS: OnceLock<Bus> = OnceLock::new();
-    if let Some(bus) = BUS.get() {
-        return Ok(bus);
-    }
-    let bus = Bus::connect(OWNER)?;
-    let _ = BUS.set(bus);
-    BUS.get()
-        .ok_or_else(|| io::Error::other("protocol bus unavailable"))
-}
-
-fn decode_ime(incoming: Incoming) -> Option<Event> {
-    match incoming {
-        Incoming::Event(message) => match message.decode::<Event>().ok()? {
-            event @ Event::ImeStateChanged { .. } => Some(event),
-            _ => None,
-        },
-        _ => None,
-    }
+    crate::bus::bus()
 }
 
 pub fn window_action(action: WindowAction) {
@@ -65,51 +37,21 @@ pub fn set_pointer_state_at(state: PointerState, position: Option<(f64, f64)>) {
     }
 }
 
-pub fn poll_events() -> Vec<Event> {
-    let Ok(bus) = bus() else {
-        return Vec::new();
-    };
-    bus.drain()
-        .into_iter()
-        .filter_map(|incoming| match incoming {
-            Incoming::Event(message) => message.decode::<Event>().ok(),
-            _ => None,
-        })
-        .collect()
-}
-
-pub fn drain() {
-    let _ = subscribe_ime();
-    let Ok(bus) = bus() else {
+/// Dispatches a protocol event to the top bar listeners.
+pub(crate) fn dispatch_ime_event(event: &Event) {
+    if !matches!(event, Event::ImeStateChanged { .. }) {
         return;
-    };
-    for incoming in bus.drain() {
-        if let Some(event) = decode_ime(incoming) {
-            IME_EVENTS.with(|slot| slot.borrow_mut().push(event.clone()));
-            let listeners = IME_LISTENERS.with(|slot| slot.borrow().clone());
-            for listener in listeners {
-                listener(&event);
-            }
-        }
+    }
+
+    let listeners = IME_LISTENERS.with(|slot| slot.borrow().clone());
+    for listener in listeners {
+        listener(event);
     }
 }
 
 /// Registers a main-thread callback for every `ImeStateChanged` bus event.
 pub fn on_ime_event(callback: impl Fn(&Event) + 'static) {
     IME_LISTENERS.with(|slot| slot.borrow_mut().push(Rc::new(callback)));
-}
-
-pub fn subscribe_ime() -> io::Result<()> {
-    if IME_SUBSCRIBED.load(Ordering::Relaxed) {
-        return Ok(());
-    }
-    bus()?.subscribe(IME_TOPIC)?;
-    IME_SUBSCRIBED.store(true, Ordering::Relaxed);
-    Ok(())
-}
-
-pub fn poll_ime_events() -> Vec<Event> {
-    IME_EVENTS.with(|slot| std::mem::take(&mut *slot.borrow_mut()))
 }
 
 pub fn ime_set_language(language: &str) {

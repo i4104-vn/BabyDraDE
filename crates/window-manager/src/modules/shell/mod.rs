@@ -1,7 +1,6 @@
 pub(crate) mod edge_gesture;
 pub(crate) mod filedialog;
 pub(crate) mod launcher;
-pub(crate) mod lock;
 pub(crate) mod screenshot;
 pub(crate) mod settings;
 pub(crate) mod switcher;

@@ -2,8 +2,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-pub use crate::island::features::recording::models::IslandRecordingState;
-use crate::island::poller::spawn_cached_poller;
+pub use crate::topbar::island::features::recording::models::IslandRecordingState;
+use crate::topbar::island::poller::spawn_cached_poller;
 
 use super::recording;
 

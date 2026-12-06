@@ -14,6 +14,8 @@ pub const CONFIG_RELOAD_TOPIC: &str = "config/reload";
 
 pub const IME_TOPIC: &str = "ime/state";
 
+pub const LOCK_TOPIC: &str = "system/lock";
+
 pub use codec::{decode, encode, CodecError, LineBuffer};
 pub use envelope::{
     BusError, BusErrorCode, Control, Envelope, Incoming, Kind, Message, MessageId, PeerId,

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use gtk4::prelude::*;
 
-use crate::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
 use service::ImeSnapshot;
 
 pub const PRIORITY: u32 = 96;
@@ -51,7 +51,7 @@ impl IslandFeature for ImeFeature {
         let last = self.last.clone();
         let ctx = ctx.clone();
 
-        crate::bridge::on_ime_event(move |event| {
+        crate::topbar::bridge::on_ime_event(move |event| {
             let Some(snapshot) = ImeSnapshot::from_event(event) else {
                 return;
             };

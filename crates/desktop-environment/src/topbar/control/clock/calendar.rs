@@ -1,7 +1,7 @@
 use chrono::Local;
 use gtk4::prelude::*;
 
-use crate::control::control_center::{
+use crate::topbar::control::control_center::{
     register_panel, setup_click_outside_dismiss, unregister_panel, WindowSlot,
 };
 use services::i18n::trans;
@@ -10,7 +10,7 @@ pub mod render {
     use gtk4::prelude::*;
     use services::i18n::trans;
 
-    use crate::control::{build_panel_window, PanelWindowContext};
+    use crate::topbar::control::{build_panel_window, PanelWindowContext};
 
     pub fn build_calendar(
         app: &gtk4::Application,

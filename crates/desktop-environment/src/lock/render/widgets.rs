@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use super::wallpaper::build_avatar_widget;
 
-pub(crate) use crate::modules::shell::lock::models::PrimaryCard;
+pub(crate) use crate::lock::models::PrimaryCard;
 
 pub(crate) fn build_clock_labels() -> (gtk4::Label, gtk4::Label) {
     let clock_label = gtk4::Label::new(None);

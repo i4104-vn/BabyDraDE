@@ -136,7 +136,7 @@ pub fn create_monitor_icon() -> gtk4::DrawingArea {
         cpu_hover.queue_draw();
         ram_hover.queue_draw();
         gpu_hover.queue_draw();
-        crate::overlay::dismiss_all();
+        crate::topbar::overlay::dismiss_all();
         pop_enter.popup();
     });
     let pop_leave = popover.clone();

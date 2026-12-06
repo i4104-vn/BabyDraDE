@@ -4,9 +4,9 @@ use std::rc::Rc;
 use gtk4::gdk::Key;
 use gtk4::glib;
 
-use crate::island::features::clipboard::service;
-use crate::island::features::clipboard::ui::{render_popover, ClipboardPopover};
-use crate::island::IslandCtx;
+use crate::topbar::island::features::clipboard::service;
+use crate::topbar::island::features::clipboard::ui::{render_popover, ClipboardPopover};
+use crate::topbar::island::IslandCtx;
 
 pub fn create_keyboard_controller(
     selected: Rc<Cell<usize>>,

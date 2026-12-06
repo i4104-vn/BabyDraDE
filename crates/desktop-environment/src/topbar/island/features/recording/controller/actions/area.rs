@@ -3,9 +3,11 @@ use std::rc::Rc;
 
 use gtk4::Label;
 
-use crate::island::features::recording::models::{RecordingArea, RecordingConfig, RecordingMode};
-use crate::island::features::recording::service;
-use crate::island::ui::IslandPopover;
+use crate::topbar::island::features::recording::models::{
+    RecordingArea, RecordingConfig, RecordingMode,
+};
+use crate::topbar::island::features::recording::service;
+use crate::topbar::island::ui::IslandPopover;
 
 pub fn open_recordings_dir_action() {
     let _ =

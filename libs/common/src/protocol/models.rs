@@ -160,6 +160,7 @@ pub enum Event {
     CompositorReady,
     Shutdown,
     ConfigReloaded,
+    LockScreen,
     ImeStateChanged {
         language: String,
         method: String,
@@ -200,6 +201,14 @@ mod tests {
         ] {
             assert_eq!(WindowAction::parse(action.as_str()), Some(action));
         }
+    }
+
+    #[test]
+    fn lock_screen_event_round_trips() {
+        let encoded = serde_json::to_string(&Event::LockScreen).expect("lock event serializes");
+        assert_eq!(encoded, "\"lock_screen\"");
+        let decoded: Event = serde_json::from_str(&encoded).expect("lock event decodes");
+        assert_eq!(decoded, Event::LockScreen);
     }
 
     #[test]

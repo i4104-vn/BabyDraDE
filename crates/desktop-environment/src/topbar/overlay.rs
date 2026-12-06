@@ -4,6 +4,6 @@ pub(crate) fn dismiss_all() {
 }
 
 pub(crate) fn dismiss_panels_and_island_popovers() {
-    crate::control::control_center::close_all_panels();
-    crate::island::ui::popover::dismiss_all_popovers();
+    crate::topbar::control::control_center::close_all_panels();
+    crate::topbar::island::ui::popover::dismiss_all_popovers();
 }

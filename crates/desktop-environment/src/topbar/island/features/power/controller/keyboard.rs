@@ -4,8 +4,10 @@ use std::rc::Rc;
 use gtk4::gdk::Key;
 use gtk4::glib;
 
-use crate::island::features::power::ui::{execute_power_action, highlight_selection, PowerPopover};
-use crate::island::IslandCtx;
+use crate::topbar::island::features::power::ui::{
+    execute_power_action, highlight_selection, PowerPopover,
+};
+use crate::topbar::island::IslandCtx;
 
 pub fn create_keyboard_controller(
     selected: Rc<Cell<usize>>,

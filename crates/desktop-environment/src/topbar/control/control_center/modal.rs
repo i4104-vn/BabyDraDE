@@ -30,7 +30,7 @@ pub fn close_all_panels() {
 }
 
 pub fn register_panel(window: &gtk4::ApplicationWindow) {
-    crate::overlay::dismiss_all();
+    crate::topbar::overlay::dismiss_all();
     OPEN_PANELS.with(|panels| panels.borrow_mut().push(window.clone()));
 }
 

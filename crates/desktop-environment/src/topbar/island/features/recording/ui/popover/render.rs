@@ -1,7 +1,7 @@
 use gtk4::prelude::*;
 
 use super::RecordingPopover;
-use crate::island::features::recording::service::IslandRecordingState;
+use crate::topbar::island::features::recording::service::IslandRecordingState;
 
 impl RecordingPopover {
     pub(crate) fn reset_to_config(&self) {

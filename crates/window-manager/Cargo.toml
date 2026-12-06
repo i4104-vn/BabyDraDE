@@ -35,7 +35,6 @@ common = { path = "../../libs/common", features = ["serde"] }
 ime = { path = "../../libs/ime" }
 tracing.workspace = true
 tracing-subscriber.workspace = true
-libc = "0.2"
 cairo-rs = { version = "0.22", features = ["png", "use_glib"] }
 gdk-pixbuf = "0.22"
 glow = "0.16"
@@ -43,7 +42,6 @@ gtk4 = { version = "0.11" }
 gtk4-layer-shell = "0.8"
 glib = "0.22"
 gio = "0.22"
-chrono = "0.4"
 dirs = "5.0"
 ui-kit = { path = "../../libs/ui-kit" }
 serde = { version = "1.0", features = ["derive"] }

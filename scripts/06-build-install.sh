@@ -4,10 +4,40 @@ set -eu
 
 BINARIES=(
     BabyDra
-    babydra-desktop
-    babydra-topbar
+    babydra-desktop-environment
     babydra-greeter
 )
+
+OLD_BINARIES=(
+    babydra-desktop
+    babydra-topbar
+)
+
+remove_old_binary() {
+    local bin="$1"
+    local dir="$2"
+
+    if [ ! -e "$dir/$bin" ] && [ ! -L "$dir/$bin" ]; then
+        return
+    fi
+
+    if [ -w "$dir" ]; then
+        rm -f "$dir/$bin"
+    elif ! run_privileged rm -f "$dir/$bin"; then
+        echo "[!] Could not remove obsolete binary: $dir/$bin" >&2
+    fi
+}
+
+remove_old_binaries() {
+    for bin in "${OLD_BINARIES[@]}"; do
+        remove_old_binary "$bin" "$USER_BIN_DIR"
+        for sdir in "${SYSTEM_BIN_DIRS[@]}"; do
+            [ -d "$sdir" ] || continue
+            remove_old_binary "$bin" "$sdir"
+        done
+        rm -f "$BABYDRADE_ROOT/target/release/$bin" "$BABYDRADE_ROOT/target/debug/$bin"
+    done
+}
 
 step "Building BabyDraDE binaries (release)..."
 cargo build --release --workspace
@@ -39,6 +69,9 @@ for bin in "${BINARIES[@]}"; do
         echo "[*] $bin installed to $USER_BIN_DIR (no writable system bin directory)."
     fi
 done
+
+step "Removing obsolete BabyDraDE binaries..."
+remove_old_binaries
 
 for sdir in "${SYSTEM_BIN_DIRS[@]}"; do
     if [ -d "$sdir" ] && [ -x "$sdir/BabyDra" ]; then

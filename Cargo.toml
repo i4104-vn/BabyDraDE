@@ -2,9 +2,8 @@
 resolver = "2"
 members = [
     "crates/window-manager",
-    "crates/features/desktop",
-    "crates/features/greeter",
-    "crates/features/topbar",
+    "crates/desktop-environment",
+    "crates/greeter",
     "libs/animation",
     "libs/common",
     "libs/ime",
@@ -14,9 +13,8 @@ members = [
 ]
 default-members = [
     "crates/window-manager",
-    "crates/features/desktop",
-    "crates/features/greeter",
-    "crates/features/topbar",
+    "crates/desktop-environment",
+    "crates/greeter",
     "libs/animation",
     "libs/common",
 ]

@@ -25,11 +25,10 @@ pub(crate) fn create_lock_window(
     app: &gtk4::Application,
     monitor: Option<&gtk4::gdk::Monitor>,
     keyboard_role: KeyboardRole,
-    custom_wallpaper: Option<&str>,
     transition_image: Option<&Path>,
     transition_stacks: Rc<RefCell<Vec<LockTransition>>>,
     on_unlock: Rc<dyn Fn()>,
-) {
+) -> gtk4::ApplicationWindow {
     let window = gtk4::ApplicationWindow::new(app);
 
     let primary = matches!(keyboard_role, KeyboardRole::Primary);
@@ -66,7 +65,7 @@ pub(crate) fn create_lock_window(
 
     let overlay = gtk4::Overlay::new();
 
-    let bg_picture = build_wallpaper_img(custom_wallpaper);
+    let bg_picture = build_wallpaper_img(None);
     overlay.set_child(Some(&bg_picture));
 
     let tint_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
@@ -135,6 +134,8 @@ pub(crate) fn create_lock_window(
     if let Some((transition, image_path)) = transition {
         schedule_blur_transition(transition, image_path);
     }
+
+    window
 }
 
 mod auth_ui;

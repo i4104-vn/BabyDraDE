@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use gtk4::prelude::*;
 
-use crate::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
 use ui::{render_popover, ClipboardPopover};
 
 pub const PRIORITY: u32 = 95;

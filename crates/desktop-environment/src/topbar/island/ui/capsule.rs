@@ -3,7 +3,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use crate::island::engine::IslandEngine;
+use crate::topbar::island::engine::IslandEngine;
 
 #[derive(Clone)]
 pub struct IslandCapsule {
@@ -17,10 +17,10 @@ impl IslandCapsule {
         let weak = Rc::downgrade(&engine);
         engine.borrow_mut().set_self_weak(weak);
 
-        crate::island::ipc::init();
+        crate::topbar::island::ipc::init();
 
         let capsule = engine.borrow().capsule();
-        crate::island::services::shortcuts::init();
+        crate::topbar::island::services::shortcuts::init();
         let click_engine = engine.clone();
         let click = gtk4::GestureClick::new();
         click.connect_pressed(move |_, _, _, _| {
@@ -30,7 +30,7 @@ impl IslandCapsule {
 
         {
             let mut engine = engine.borrow_mut();
-            crate::island::registry::register_all(&mut engine);
+            crate::topbar::island::registry::register_all(&mut engine);
         }
 
         let tick_engine = engine.clone();

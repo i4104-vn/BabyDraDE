@@ -135,7 +135,7 @@ pub fn create_wallpaper_w() -> (gtk4::Overlay, WallpaperFreeze) {
 
     let reload_apply = apply_wallpaper.clone();
     glib::timeout_add_local(Duration::from_millis(100), move || {
-        if crate::bridge::take_reload() {
+        if crate::desktop::bridge::take_reload() {
             reload_apply();
         }
         glib::ControlFlow::Continue

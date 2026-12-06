@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use gtk4::prelude::*;
 
-use crate::island::engine::IslandEngine;
+use crate::topbar::island::engine::IslandEngine;
 use animation::gtk::{current_anim_gen, island_animate_size, island_zoom_in, island_zoom_out};
 
 const EXPAND_MS: u64 = 350;

@@ -4,7 +4,7 @@ use gtk4::prelude::*;
 use gtk4::{Align, Label, Orientation};
 
 use super::button::PowerButtonWidget;
-use crate::island::ui::IslandPopover;
+use crate::topbar::island::ui::IslandPopover;
 
 #[derive(Clone)]
 pub struct PowerPopover {

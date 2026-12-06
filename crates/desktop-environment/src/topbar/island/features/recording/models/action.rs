@@ -4,8 +4,8 @@ use std::rc::Rc;
 use gtk4::{Button, DropDown, Label, Switch};
 
 use super::config::RecordingConfig;
-use crate::island::features::recording::ui::RecordingButtonWidget;
-use crate::island::ui::IslandPopover;
+use crate::topbar::island::features::recording::ui::RecordingButtonWidget;
+use crate::topbar::island::ui::IslandPopover;
 
 pub struct PopoverActionsContext {
     pub popover: IslandPopover,

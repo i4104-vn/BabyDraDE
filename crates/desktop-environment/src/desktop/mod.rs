@@ -7,7 +7,7 @@ use gtk4::{Application, ApplicationWindow, Overlay};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
-use crate::wallpaper::WallpaperFreeze;
+use crate::desktop::wallpaper::WallpaperFreeze;
 
 pub fn build_desktop_window(app: &Application) -> (ApplicationWindow, WallpaperFreeze) {
     let window = ApplicationWindow::builder()
@@ -50,25 +50,7 @@ pub fn build_desktop_window(app: &Application) -> (ApplicationWindow, WallpaperF
     (window, freeze_wallpaper)
 }
 
-pub fn run() {
-    if std::env::var_os("GDK_BACKEND").is_none() {
-        std::env::set_var("GDK_BACKEND", "wayland");
-    }
-
-    let app = Application::builder()
-        .application_id("org.babydrade.desktop")
-        .flags(gtk4::gio::ApplicationFlags::NON_UNIQUE)
-        .build();
-
-    app.connect_startup(|_| {
-        services::config::ensure_babydra_dirs();
-        ui_kit::init_theme();
-    });
-
-    app.connect_activate(|app| {
-        let (window, _freeze) = build_desktop_window(app);
-        window.present();
-    });
-
-    app.run_with_args::<&str>(&[]);
+pub(crate) fn attach(app: &Application) {
+    let (window, _freeze) = build_desktop_window(app);
+    window.present();
 }

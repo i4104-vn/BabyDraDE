@@ -1,6 +1,6 @@
 use gtk4::prelude::*;
 
-use crate::control::control_center::{close_all_panels, create_cc_window, WindowSlot};
+use crate::topbar::control::control_center::{close_all_panels, create_cc_window, WindowSlot};
 
 use popover::{setup_status_popover, StatusPopoverContext};
 

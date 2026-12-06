@@ -107,7 +107,15 @@ pub fn save_gesture_config(gestures: &GestureConfig) {
 }
 
 pub fn load_autostart_config() -> AutostartConfig {
-    load_babydra_config().autostart
+    load_autostart_config_from(&get_conf_path())
+}
+
+fn load_autostart_config_from(path: &Path) -> AutostartConfig {
+    let mut config = load_babydra_config_from(path);
+    if config.autostart.migrate_legacy_commands() {
+        save_root_or_log(path, &config, "main");
+    }
+    config.autostart
 }
 
 pub fn save_autostart_config(autostart: &AutostartConfig) {
@@ -148,4 +156,43 @@ pub fn save_notification_config(notification: &NotificationConfig) {
 
 pub fn invalidate_cache() {
     store::invalidate_all();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn load_autostart_config_migrates_legacy_commands_and_persists() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("babydra.conf");
+        std::fs::write(
+            &path,
+            r#"
+custom = "kept"
+
+[autostart]
+commands = ["babydra-desktop &", "my-app --daemon", "babydra-topbar"]
+"#,
+        )
+        .expect("write config");
+
+        let config = load_autostart_config_from(&path);
+        assert_eq!(
+            config.commands,
+            vec![
+                "babydra-desktop-environment".to_string(),
+                "my-app --daemon".to_string(),
+            ]
+        );
+
+        let doc = store::read_doc(&path);
+        assert_eq!(
+            doc.get("custom").and_then(|value| value.as_str()),
+            Some("kept")
+        );
+
+        let reloaded = load_autostart_config_from(&path);
+        assert_eq!(reloaded, config);
+    }
 }

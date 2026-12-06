@@ -126,7 +126,7 @@ impl IslandPopover {
         if self.popover.parent().is_none() || self.popover.root().is_none() {
             return;
         }
-        crate::overlay::dismiss_all();
+        crate::topbar::overlay::dismiss_all();
         self.cancel_animation();
         self.popover.popup();
     }
@@ -140,7 +140,7 @@ impl IslandPopover {
 
     pub fn toggle(&self) {
         if !self.is_visible() {
-            crate::overlay::dismiss_all();
+            crate::topbar::overlay::dismiss_all();
         }
         animation::toggle(
             &self.popover,

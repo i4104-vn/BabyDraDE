@@ -1,5 +1,5 @@
-use crate::island::features::recording::service;
-use crate::island::features::recording::ui::RecordingButtonWidget;
+use crate::topbar::island::features::recording::service;
+use crate::topbar::island::features::recording::ui::RecordingButtonWidget;
 
 pub fn toggle_audio_mute_action(button: &RecordingButtonWidget) {
     let muted = service::toggle_recording_audio_mute();

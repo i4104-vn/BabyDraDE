@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use gtk4::prelude::*;
 
-use crate::island::{IslandCtx, IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use crate::topbar::island::{IslandCtx, IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH};
 use service::spawn_recording_polling;
 use ui::{RecordingCapsuleWidget, RecordingPopover};
 

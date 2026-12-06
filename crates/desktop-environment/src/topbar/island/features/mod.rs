@@ -16,4 +16,4 @@ pub use system::{
 };
 pub use welcome::WelcomeFeature;
 
-pub use crate::island::engine::IslandFeature;
+pub use crate::topbar::island::engine::IslandFeature;

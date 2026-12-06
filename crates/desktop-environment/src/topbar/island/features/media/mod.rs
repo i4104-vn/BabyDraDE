@@ -8,7 +8,7 @@ use std::time::Instant;
 
 use gtk4::prelude::*;
 
-use crate::island::{IslandCtx, IslandFeature, PLAYER_CAPSULE_WIDTH};
+use crate::topbar::island::{IslandCtx, IslandFeature, PLAYER_CAPSULE_WIDTH};
 use models::{merge_transient_metadata, parse_metadata, PlayerMeta};
 use ui::MediaPopover;
 
@@ -97,7 +97,7 @@ impl IslandFeature for MediaFeature {
     }
 
     fn size(&self) -> (i32, i32) {
-        (PLAYER_CAPSULE_WIDTH, crate::island::CAPSULE_HEIGHT)
+        (PLAYER_CAPSULE_WIDTH, crate::topbar::island::CAPSULE_HEIGHT)
     }
 
     fn capsule_class(&self) -> Option<&'static str> {

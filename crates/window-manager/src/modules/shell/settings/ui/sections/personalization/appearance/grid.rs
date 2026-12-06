@@ -60,7 +60,7 @@ pub(super) fn populate_static_grid(
             if lock_flag.get() {
                 let mut cfg = load_lockscreen_config();
                 cfg.background = path.to_string_lossy().to_string();
-                let _ = save_lockscreen_config(&cfg);
+                save_lockscreen_config(&cfg);
                 set_picture_from_path(&preview_c, Some(&path));
             } else if let Ok(applied) = set_wallpaper(&path) {
                 set_picture_from_path(&preview_c, Some(&applied));

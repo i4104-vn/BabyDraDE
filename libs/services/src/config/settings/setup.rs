@@ -43,6 +43,9 @@ pub fn ensure_babydra_dirs() {
     migrate_legacy_keymap();
     ensure_main_config(&default_wp);
     ensure_subsystem_files();
+
+    // Persist the legacy `babydra-desktop`/`babydra-topbar` autostart migration.
+    let _ = super::sections::load_autostart_config();
 }
 
 fn migration_targets(config_dir: &Path) -> Vec<(&'static str, PathBuf)> {

@@ -3,9 +3,11 @@ use std::rc::Rc;
 
 use gtk4::prelude::*;
 
-use crate::island::features::clipboard::service;
-use crate::island::features::clipboard::ui::{render_popover, ClipboardPopover, MAX_VISIBLE_ITEMS};
-use crate::island::IslandCtx;
+use crate::topbar::island::features::clipboard::service;
+use crate::topbar::island::features::clipboard::ui::{
+    render_popover, ClipboardPopover, MAX_VISIBLE_ITEMS,
+};
+use crate::topbar::island::IslandCtx;
 
 pub(crate) fn wire(
     popover: &ClipboardPopover,

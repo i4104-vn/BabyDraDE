@@ -78,7 +78,7 @@ impl IslandCtx {
     }
 
     pub fn dismiss_popovers(&self) {
-        crate::island::ui::popover::dismiss_all_popovers();
+        crate::topbar::island::ui::popover::dismiss_all_popovers();
     }
 
     pub fn attach_keyboard<F>(&self, popover: &gtk4::Popover, popover_box: &gtk4::Box, factory: F)
@@ -96,6 +96,6 @@ impl IslandCtx {
     }
 
     pub fn on_trigger<F: Fn() + 'static>(&self, callback: F) {
-        crate::island::ipc::register_trigger(self.feature_id, callback);
+        crate::topbar::island::ipc::register_trigger(self.feature_id, callback);
     }
 }

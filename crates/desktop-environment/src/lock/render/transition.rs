@@ -7,7 +7,7 @@ use std::time::Duration;
 
 const BLUR_DIVISORS: [i32; 3] = [8, 16, 28];
 
-pub(crate) use crate::modules::shell::lock::models::LockTransition;
+pub(crate) use crate::lock::models::LockTransition;
 
 pub(crate) fn reverse_lock_transition(stacks: Vec<LockTransition>, on_complete: Rc<dyn Fn()>) {
     if stacks.is_empty() {

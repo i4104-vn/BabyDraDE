@@ -1,5 +1,5 @@
-use crate::island::features::recording::models::RecordingConfig;
-use crate::island::features::recording::service;
+use crate::topbar::island::features::recording::models::RecordingConfig;
+use crate::topbar::island::features::recording::service;
 
 pub fn start_recording_action(config: &RecordingConfig) {
     let _ = service::start_recording(config);

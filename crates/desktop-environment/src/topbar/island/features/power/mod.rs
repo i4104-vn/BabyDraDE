@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use gtk4::prelude::*;
 
-use crate::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
+use crate::topbar::island::{IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH};
 use ui::{execute_power_action, highlight_selection, PowerPopover};
 
 pub const PRIORITY: u32 = 100;

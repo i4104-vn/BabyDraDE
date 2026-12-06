@@ -5,11 +5,11 @@ use std::rc::Rc;
 use gtk4::prelude::*;
 use gtk4::Label;
 
-use crate::island::features::recording::controller::{
+use crate::topbar::island::features::recording::controller::{
     connect_popover_actions, PopoverActionsContext,
 };
-use crate::island::features::recording::models::RecordingConfig;
-use crate::island::ui::IslandPopover;
+use crate::topbar::island::features::recording::models::RecordingConfig;
+use crate::topbar::island::ui::IslandPopover;
 
 pub mod header;
 pub mod live;
@@ -29,10 +29,10 @@ pub struct RecordingPopover {
     pub status_badge: Label,
     pub mode_label: Label,
     pub quality_label: Label,
-    pub btn_pause: crate::island::features::recording::ui::RecordingButtonWidget,
-    pub btn_stop: crate::island::features::recording::ui::RecordingButtonWidget,
-    pub btn_mute_audio: crate::island::features::recording::ui::RecordingButtonWidget,
-    pub btn_mute_mic: crate::island::features::recording::ui::RecordingButtonWidget,
+    pub btn_pause: crate::topbar::island::features::recording::ui::RecordingButtonWidget,
+    pub btn_stop: crate::topbar::island::features::recording::ui::RecordingButtonWidget,
+    pub btn_mute_audio: crate::topbar::island::features::recording::ui::RecordingButtonWidget,
+    pub btn_mute_mic: crate::topbar::island::features::recording::ui::RecordingButtonWidget,
     settings: gtk4::Box,
     action_row: gtk4::Box,
     live_row: gtk4::Box,

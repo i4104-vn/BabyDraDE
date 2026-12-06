@@ -5,7 +5,7 @@ use gtk4::{Align, Label, Orientation};
 use ui_kit::icons::get_icon;
 
 use super::row::ClipboardItemRow;
-use crate::island::ui::IslandPopover;
+use crate::topbar::island::ui::IslandPopover;
 
 pub const MAX_VISIBLE_ITEMS: usize = 10;
 

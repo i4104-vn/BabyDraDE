@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gtk4::prelude::*;
 use ui_kit::components::{create_color_btn, create_popover, ColorButtonContext};
 
-pub use crate::control::control_center::sections::{header, toggle_grid};
+pub use crate::topbar::control::control_center::sections::{header, toggle_grid};
 pub use device::{backlight, clean, storage, volume};
 pub use network::{bluetooth, vpn, wifi};
 
