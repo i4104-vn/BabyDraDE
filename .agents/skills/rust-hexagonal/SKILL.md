@@ -188,6 +188,7 @@ Every command and query file follows the exact same 4-part top-to-bottom order:
 - **Imports**: Place all `use` statements at the top of the file (except test-only imports inside `#[cfg(test)] mod tests`). Never place `use` statements inside functions, blocks, or mid-file. Import used modules and items with `use` rather than repeating long crate-qualified paths at call sites; call the imported module or item by its short name.
 - **Visibility**: Private by default (`private` -> `pub(super)` -> `pub(crate)` -> `pub` only at layer boundaries).
 - **No pass-through wrappers**: Do not add or keep a function whose only behavior is to forward its arguments to one other function and return the result. Call the target directly and remove the pass-through function. Keep a wrapper only when it performs meaningful validation, mapping, orchestration, error translation, or resource management.
+- **Threading (`libs/common/src/threading`)**: Never call raw `std::thread::spawn` in feature crates. Use `common::threading::spawn_named` for one-shot background tasks, `common::threading::spawn_registered` / `spawn_worker` (respecting `StopReceiver`) for long-running workers/pollers, and call `common::threading::shutdown_all()` on shutdown.
 - **Error flow**: Never skip layers. `DomainError` -> `ApplicationError` -> Transport error (mapped in `error_mapper.rs`).
 
 ---
@@ -333,6 +334,7 @@ Before finishing any hexagonal/DDD change, verify:
 - [ ] Are all `use` imports placed at the top of each file (no mid-file or function-scoped `use` statements outside `#[cfg(test)] mod tests`)?
 - [ ] Are there zero inline/block comments (`//`, `/* */`) in the implementation?
 - [ ] Are all `enum`s and `const`s placed in `libs/common/src/enums/` and `libs/common/src/constants/` rather than defined inline in feature code?
+- [ ] Do all background threads use `common::threading` (`spawn_named`, `spawn_registered`, `spawn_worker`, and `shutdown_all`) instead of raw `std::thread::spawn`?
 - [ ] Are domain and application logic covered by fast unit tests using in-memory port fakes?
 
 **Common traps to reject:**
