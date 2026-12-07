@@ -7,3 +7,5 @@ pub const DESKTOP_GRID_TOP_INSET: f64 = 48.0;
 pub const DESKTOP_GRID_BOTTOM_INSET: f64 = 20.0;
 pub const DESKTOP_GRID_MIN_WINDOW_HEIGHT: f64 = 600.0;
 pub const DESKTOP_GRID_MIN_ROWS: usize = 1;
+pub const WALLPAPER_REVEAL_DURATION_US: i64 = 500_000;
+pub const WALLPAPER_WIDGET_NAME: &str = "BabyDraWallpaperWidget";

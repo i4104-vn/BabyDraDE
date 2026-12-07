@@ -1,0 +1,11 @@
+use std::time::Duration;
+
+pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+pub const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
+pub const PROTOCOL_VERSION: u16 = 2;
+pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
+pub(crate) const MAX_FRAME_BYTES: usize = MAX_MESSAGE_BYTES + 1;
+pub const PEERS_TOPIC: &str = "bus/peers";
+pub const CONFIG_RELOAD_TOPIC: &str = "config/reload";
+pub const IME_TOPIC: &str = "ime/state";
+pub const LOCK_TOPIC: &str = "system/lock";

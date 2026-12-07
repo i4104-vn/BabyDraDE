@@ -1,4 +1,8 @@
+pub mod application;
 pub mod input;
+pub mod island;
+pub mod protocol;
+pub mod topbar;
 pub mod visual;
 pub use input::{clipboard, launcher, switcher};
 pub use input::{

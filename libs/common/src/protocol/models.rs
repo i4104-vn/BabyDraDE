@@ -94,15 +94,11 @@ pub enum Request {
     Ping,
 }
 
-/// Pointer modes that may only be requested by trusted shell components.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PointerState {
-    /// Hide the cursor and consume pointer input.
     HiddenLocked,
-    /// Show the compositor's loading cursor and accept pointer input.
     Loading,
-    /// Restore the normal cursor and accept pointer input.
     Normal,
 }
 

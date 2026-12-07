@@ -1,12 +1,11 @@
-pub mod action;
-pub mod dock;
-pub mod gesture;
-pub mod keyboard;
-pub mod lock;
-pub mod power;
-pub use action::Action;
-pub use dock::DockSide;
-pub use gesture::SwipeDirection;
-pub use keyboard::KeyboardAction;
-pub use lock::{LockAuthenticationOutcome, LockKeyboardRole, LockState};
-pub use power::PowerAction;
+mod interaction;
+mod system;
+
+pub use interaction::{action, dock, gesture, keyboard};
+pub use interaction::{Action, DockSide, KeyboardAction, SwipeDirection};
+pub use system::{island, lock, power};
+pub use system::{
+    ApplicationError, BatteryNotice, IslandIpcCommand, LockAuthenticationOutcome, LockError,
+    LockKeyboardRole, LockState, NetworkKind, PowerAction, RecordingArea, RecordingError,
+    RecordingMode, TraySyncMode,
+};

@@ -25,25 +25,6 @@ impl PowerAction {
             Self::Logout => None,
         }
     }
-
-    pub fn execute(self) -> std::io::Result<()> {
-        if let Some(arg) = self.systemctl_arg() {
-            std::process::Command::new("systemctl").arg(arg).spawn()?;
-            return Ok(());
-        }
-
-        let session = std::env::var("XDG_SESSION_ID").unwrap_or_default();
-        if session.is_empty() {
-            std::process::Command::new("pkill")
-                .args(["-f", "babydrade"])
-                .spawn()?;
-        } else {
-            std::process::Command::new("loginctl")
-                .args(["terminate-session", &session])
-                .spawn()?;
-        }
-        Ok(())
-    }
 }
 
 #[cfg(test)]
