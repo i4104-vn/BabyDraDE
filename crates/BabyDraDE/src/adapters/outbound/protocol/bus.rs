@@ -1,12 +1,7 @@
-//! Shared protocol bus connection for the desktop environment.
-
+use common::constants::application::BABYDRA_APPLICATION_ID;
 use services::protocol::{Bus, Event, Incoming, CONFIG_RELOAD_TOPIC, IME_TOPIC, LOCK_TOPIC};
 use std::{io, sync::OnceLock};
 
-/// Protocol peer name used by the desktop environment.
-pub(crate) const OWNER: &str = "org.babydrade.desktop-environment";
-
-/// Returns the shared bus connection, creating it on first use.
 pub(crate) fn bus() -> io::Result<&'static Bus> {
     static BUS: OnceLock<Bus> = OnceLock::new();
 
@@ -14,7 +9,7 @@ pub(crate) fn bus() -> io::Result<&'static Bus> {
         return Ok(bus);
     }
 
-    let bus = Bus::connect(OWNER)?;
+    let bus = Bus::connect(BABYDRA_APPLICATION_ID)?;
     for topic in [CONFIG_RELOAD_TOPIC, IME_TOPIC, LOCK_TOPIC] {
         bus.subscribe(topic)?;
     }
@@ -24,7 +19,6 @@ pub(crate) fn bus() -> io::Result<&'static Bus> {
         .ok_or_else(|| io::Error::other("protocol bus unavailable"))
 }
 
-/// Drains protocol events for the desktop environment.
 pub(crate) fn drain() -> Vec<Event> {
     let Ok(bus) = bus() else {
         return Vec::new();

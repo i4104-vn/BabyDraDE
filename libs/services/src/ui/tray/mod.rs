@@ -33,6 +33,28 @@ pub struct TrayItem {
     pub menu_path: String,
 }
 
+impl TrayItem {
+    pub fn new(
+        service: impl Into<String>,
+        path: impl Into<String>,
+        icon_name: impl Into<String>,
+        title: impl Into<String>,
+        status: impl Into<String>,
+        item_is_menu: bool,
+        menu_path: impl Into<String>,
+    ) -> Self {
+        Self {
+            service: service.into(),
+            path: path.into(),
+            icon_name: icon_name.into(),
+            title: title.into(),
+            status: status.into(),
+            item_is_menu,
+            menu_path: menu_path.into(),
+        }
+    }
+}
+
 const ITEM_ACTIVATION_TIMEOUT_MS: i32 = 1000;
 
 pub(super) type ItemKey = (String, String);

@@ -1,11 +1,35 @@
-use crate::adapters::inbound::gtk::{desktop, topbar};
+use crate::adapters::inbound::{desktop, topbar};
+use crate::adapters::outbound::capture::SystemCaptureAdapter;
+use crate::adapters::outbound::desktop::SystemDesktopAdapter;
+use crate::adapters::outbound::island::recording::SystemRecordingAdapter;
 use crate::adapters::outbound::protocol::bus;
+use crate::adapters::outbound::system::power::SystemPowerAdapter;
+use crate::adapters::outbound::system::topbar::SystemTopbarAdapter;
+use crate::application::commands::power::ExecutePowerActionHandler;
+use crate::application::ports::{
+    CapturePort, DesktopPort, RecordingPort, TopbarCommandPort, TopbarReadPort,
+};
+use crate::application::queries::{LeftPillQueryHandler, TopbarQueryHandler};
 use crate::bootstrap::lock;
+use common::constants::application::BABYDRA_APPLICATION_ID;
+use common::protocol::Event;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::Application;
-use services::protocol::Event;
+use std::sync::Arc;
 use std::time::Duration;
+
+#[derive(Clone)]
+struct AppRuntime {
+    left_pill_query: Arc<LeftPillQueryHandler>,
+    topbar_query: Arc<TopbarQueryHandler>,
+    topbar_reader: Arc<dyn TopbarReadPort>,
+    power_action: Arc<ExecutePowerActionHandler>,
+    topbar_commands: Arc<dyn TopbarCommandPort>,
+    desktop_port: Arc<dyn DesktopPort>,
+    capture_port: Arc<dyn CapturePort>,
+    recording_port: Arc<dyn RecordingPort>,
+}
 
 pub fn run() {
     if std::env::var_os("GDK_BACKEND").is_none() {
@@ -13,24 +37,46 @@ pub fn run() {
     }
 
     let app = Application::builder()
-        .application_id(bus::OWNER)
+        .application_id(BABYDRA_APPLICATION_ID)
         .flags(gtk4::gio::ApplicationFlags::NON_UNIQUE)
         .build();
 
     app.connect_startup(|_| {
-        services::config::ensure_babydra_dirs();
         ui_kit::init_theme();
-        glib::timeout_add_local_once(Duration::ZERO, services::tray::start_tray_host);
+        SystemTopbarAdapter::initialize_runtime();
     });
 
-    app.connect_activate(attach);
+    let system_adapter = Arc::new(SystemTopbarAdapter::default());
+    let reader: Arc<dyn TopbarReadPort> = system_adapter.clone();
+    let runtime = AppRuntime {
+        left_pill_query: Arc::new(LeftPillQueryHandler::new(reader.clone())),
+        topbar_query: Arc::new(TopbarQueryHandler::new(reader.clone())),
+        topbar_reader: reader,
+        power_action: Arc::new(ExecutePowerActionHandler::new(Arc::new(SystemPowerAdapter))),
+        topbar_commands: system_adapter,
+        desktop_port: Arc::new(SystemDesktopAdapter),
+        capture_port: Arc::new(SystemCaptureAdapter),
+        recording_port: Arc::new(SystemRecordingAdapter),
+    };
+    app.connect_activate(move |app| {
+        attach(app, runtime.clone());
+    });
 
     app.run_with_args::<&str>(&[]);
 }
 
-fn attach(app: &Application) {
-    desktop::attach(app);
-    topbar::attach(app);
+fn attach(app: &Application, runtime: AppRuntime) {
+    desktop::attach(app, runtime.desktop_port.clone());
+    topbar::attach(
+        app,
+        runtime.left_pill_query,
+        runtime.topbar_query,
+        runtime.topbar_reader,
+        runtime.power_action,
+        runtime.topbar_commands,
+        runtime.desktop_port.clone(),
+        runtime.recording_port,
+    );
 
     let app = app.clone();
     glib::timeout_add_local(Duration::from_millis(250), move || {
@@ -44,7 +90,11 @@ fn attach(app: &Application) {
         }
 
         if lock::take_request() {
-            lock::show(&app);
+            lock::show(
+                &app,
+                runtime.desktop_port.clone(),
+                runtime.capture_port.clone(),
+            );
         }
 
         glib::ControlFlow::Continue
