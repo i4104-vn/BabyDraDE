@@ -1,6 +1,6 @@
 use super::popover::PowerPopover;
-use crate::adapters::inbound::topbar::island::features::power::models::PowerAction;
 use crate::application::commands::power::{ExecutePowerActionCommand, ExecutePowerActionHandler};
+use common::PowerAction;
 use gtk4::prelude::*;
 use std::sync::Arc;
 

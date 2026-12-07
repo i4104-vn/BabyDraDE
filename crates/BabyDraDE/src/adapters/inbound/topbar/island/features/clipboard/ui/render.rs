@@ -2,6 +2,7 @@ use super::popover::{ClipboardPopover, MAX_VISIBLE_ITEMS};
 use crate::domain::island::ClipboardEntry;
 use gtk4::prelude::*;
 use services::i18n::trans;
+use ui_kit::icons::get_icon;
 
 fn load_thumbnail(bytes: &[u8], size: i32) -> Option<gdk_pixbuf::Pixbuf> {
     let loader = gdk_pixbuf::PixbufLoader::new();
@@ -81,7 +82,7 @@ pub fn render_popover(
                     image.set_valign(gtk4::Align::Center);
                     row.icon_holder.append(&image);
                 } else {
-                    let icon = ui_kit::icons::get_icon("camera", 13);
+                    let icon = get_icon("camera", 13);
                     icon.set_valign(gtk4::Align::Center);
                     row.icon_holder.append(&icon);
                 }
@@ -101,7 +102,7 @@ pub fn render_popover(
                     row.more_label.set_visible(false);
                 }
 
-                let icon = ui_kit::icons::get_icon("text", 13);
+                let icon = get_icon("text", 13);
                 icon.set_valign(gtk4::Align::Center);
                 row.icon_holder.append(&icon);
             }

@@ -1,4 +1,5 @@
 use super::{ime, menu, render, temperature};
+use crate::adapters::inbound::topbar::control::active_window_changed;
 use crate::adapters::inbound::topbar::trigger_icon_pop;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::TopbarPreload;
@@ -18,6 +19,9 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
+use ui_kit::overlay::context_menu::{
+    any_open as any_context_menu_open, dismiss_all as dismiss_context_menus,
+};
 
 fn natural_width<W: IsA<gtk4::Widget>>(widget: &W) -> i32 {
     widget.measure(gtk4::Orientation::Horizontal, -1).1
@@ -89,12 +93,10 @@ impl TrayController {
         controller.target_width.set(compact);
         let refresh = controller.clone();
         glib::timeout_add_local(Duration::from_millis(500), move || {
-            let changed = crate::adapters::inbound::topbar::control::active_window_changed(
-                &refresh.last_active_window,
-                refresh.reader.as_ref(),
-            );
-            if ui_kit::overlay::context_menu::any_open() && changed {
-                ui_kit::overlay::context_menu::dismiss_all();
+            let changed =
+                active_window_changed(&refresh.last_active_window, refresh.reader.as_ref());
+            if any_context_menu_open() && changed {
+                dismiss_context_menus();
             }
             let items = refresh.reader.tray_items();
             if *refresh.snapshot.borrow() != items {

@@ -1,12 +1,9 @@
-use crate::adapters::inbound::topbar::control::control_center::modules::bluetooth::create_bt_tile;
-use crate::adapters::inbound::topbar::control::control_center::modules::clean::create_clean_tile;
-use crate::adapters::inbound::topbar::control::control_center::modules::vpn::create_vpn_tile;
-use crate::adapters::inbound::topbar::control::control_center::modules::wifi::create_wifi_tile;
+use super::super::modules::{bluetooth, clean, vpn, wifi};
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use gtk4::prelude::*;
 use std::rc::Rc;
 use std::sync::Arc;
-use ui_kit::components::create_square_tile;
+use ui_kit::components::{create_square_tile, wrap_with_spotlight};
 
 pub fn create_night_tile(
     reader: Arc<dyn TopbarReadPort>,
@@ -38,11 +35,11 @@ pub fn create_cc_grid(
     left_box.set_valign(gtk4::Align::Fill);
     left_box.set_vexpand(true);
 
-    let wifi_tile = create_wifi_tile(on_popover_toggled.clone(), reader.clone());
-    let bt_btn = create_bt_tile(reader.clone(), commands.clone());
+    let wifi_tile = wifi::create_wifi_tile(on_popover_toggled.clone(), reader.clone());
+    let bt_btn = bluetooth::create_bt_tile(reader.clone(), commands.clone());
 
-    left_box.append(&ui_kit::components::wrap_with_spotlight(&wifi_tile, 16.0));
-    left_box.append(&ui_kit::components::wrap_with_spotlight(&bt_btn, 16.0));
+    left_box.append(&wrap_with_spotlight(&wifi_tile, 16.0));
+    left_box.append(&wrap_with_spotlight(&bt_btn, 16.0));
 
     let right_grid = gtk4::Grid::new();
     right_grid.set_column_spacing(10);
@@ -58,9 +55,9 @@ pub fn create_cc_grid(
     top_box.set_valign(gtk4::Align::Fill);
 
     let dnd_btn = create_dnd_tile();
-    let vpn_btn = create_vpn_tile(on_popover_toggled.clone(), reader.clone());
-    top_box.append(&ui_kit::components::wrap_with_spotlight(&dnd_btn, 16.0));
-    top_box.append(&ui_kit::components::wrap_with_spotlight(&vpn_btn, 16.0));
+    let vpn_btn = vpn::create_vpn_tile(on_popover_toggled.clone(), reader.clone());
+    top_box.append(&wrap_with_spotlight(&dnd_btn, 16.0));
+    top_box.append(&wrap_with_spotlight(&vpn_btn, 16.0));
     right_grid.attach(&top_box, 0, 0, 2, 1);
 
     let bottom_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
@@ -69,11 +66,11 @@ pub fn create_cc_grid(
     bottom_box.set_vexpand(true);
     bottom_box.set_valign(gtk4::Align::Fill);
 
-    let clean_btn = create_clean_tile(on_popover_toggled);
+    let clean_btn = clean::create_clean_tile(on_popover_toggled);
     let night_btn = create_night_tile(reader, commands);
 
-    bottom_box.append(&ui_kit::components::wrap_with_spotlight(&clean_btn, 16.0));
-    bottom_box.append(&ui_kit::components::wrap_with_spotlight(&night_btn, 16.0));
+    bottom_box.append(&wrap_with_spotlight(&clean_btn, 16.0));
+    bottom_box.append(&wrap_with_spotlight(&night_btn, 16.0));
     right_grid.attach(&bottom_box, 0, 1, 2, 1);
 
     main_layout.append(&left_box);

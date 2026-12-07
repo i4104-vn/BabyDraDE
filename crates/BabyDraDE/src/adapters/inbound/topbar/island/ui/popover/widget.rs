@@ -3,6 +3,7 @@ use crate::adapters::inbound::topbar::overlay::dismiss_all;
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
+use ui_kit::components::{create_popover, wrap_with_spotlight};
 
 pub struct PopoverStyle<'a> {
     pub css_class: &'a str,
@@ -56,11 +57,7 @@ impl IslandPopover {
     }
 
     fn new(capsule: &gtk4::Box, style: PopoverStyle<'_>) -> Self {
-        let popover = ui_kit::components::create_popover(
-            capsule,
-            gtk4::PositionType::Bottom,
-            style.css_class,
-        );
+        let popover = create_popover(capsule, gtk4::PositionType::Bottom, style.css_class);
         popover.set_has_arrow(false);
         popover.set_offset(0, 10);
         popover.set_autohide(true);
@@ -70,10 +67,7 @@ impl IslandPopover {
         }
 
         let popover_box = Self::content_box(style.box_css_class, style.modal);
-        popover.set_child(Some(&ui_kit::components::wrap_with_spotlight(
-            &popover_box,
-            24.0,
-        )));
+        popover.set_child(Some(&wrap_with_spotlight(&popover_box, 24.0)));
         popover.add_controller(registry::escape_controller(&popover));
         registry::track(&popover, capsule);
         lifecycle::configure(

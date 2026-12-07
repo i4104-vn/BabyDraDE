@@ -1,5 +1,5 @@
 use crate::application::commands::topbar::{DisplayCommandHandler, SetBrightnessCommand};
-use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
+use crate::application::ports::{BrightnessCommandPort, BrightnessReadPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
@@ -17,8 +17,8 @@ fn get_brightness_icon_name(val: f64) -> &'static str {
 }
 
 pub fn create_brightness(
-    reader: Arc<dyn TopbarReadPort>,
-    commands: Arc<dyn TopbarCommandPort>,
+    reader: Arc<dyn BrightnessReadPort>,
+    commands: Arc<dyn BrightnessCommandPort>,
 ) -> (gtk4::Box, Rc<dyn Fn(f64)>) {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
     main_box.add_css_class("control-slider-card");
@@ -63,7 +63,7 @@ pub fn create_brightness(
     slider.add_scroll_to(&row_box);
 
     let update_icon_debounced = update_icon.clone();
-    let display_handler = Arc::new(DisplayCommandHandler::new(commands.clone(), commands));
+    let display_handler = Arc::new(DisplayCommandHandler::new(commands));
     slider.connect_debounced(80, move |val| {
         display_handler.set_brightness(SetBrightnessCommand { brightness: val });
         update_icon_debounced(val);

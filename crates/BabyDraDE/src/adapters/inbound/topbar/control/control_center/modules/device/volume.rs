@@ -1,8 +1,8 @@
-pub use self::topbar::update_topbar_volume_state;
+use super::topbar::update_topbar_volume_state;
 use crate::application::commands::topbar::{
     AudioCommandHandler, SetMutedCommand, SetVolumeCommand,
 };
-use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
+use crate::application::ports::{AudioCommandPort, AudioReadPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::Cell;
@@ -12,14 +12,11 @@ use ui_kit::components::overlay::{max_popover_height, max_popover_width, EDGE_MA
 use ui_kit::components::{create_popover, create_slider_header, PillSlider};
 use ui_kit::icons::{get_icon, get_icon_colored};
 
-#[path = "topbar.rs"]
-mod topbar;
-
 pub fn create_volume_row(
     on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>,
     vol_icon: gtk4::Image,
-    reader: Arc<dyn TopbarReadPort>,
-    commands: Arc<dyn TopbarCommandPort>,
+    reader: Arc<dyn AudioReadPort>,
+    commands: Arc<dyn AudioCommandPort>,
 ) -> (gtk4::Box, Rc<dyn Fn(f64, bool)>) {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
     main_box.add_css_class("control-slider-card");

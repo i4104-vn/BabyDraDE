@@ -7,6 +7,7 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
+use ui_kit::components::wrap_with_spotlight;
 
 pub(crate) struct PanelWindowContext {
     pub title: &'static str,
@@ -48,7 +49,7 @@ pub(crate) fn build_panel_window(
     main_box.add_css_class(context.box_css_class);
     main_box.set_vexpand(true);
     main_box.set_hexpand(true);
-    blur_host.append(&ui_kit::components::wrap_with_spotlight(&main_box, 20.0));
+    blur_host.append(&wrap_with_spotlight(&main_box, 20.0));
     window.set_child(Some(&blur_host));
     (window, blur_host, main_box)
 }

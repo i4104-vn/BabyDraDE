@@ -2,6 +2,7 @@ use super::wallpaper::build_avatar_widget;
 use crate::application::ports::DesktopPort;
 use common::constants::lock::{LOCK_AVATAR_SIZE, LOCK_CLOCK_INTERVAL_SECONDS, LOCK_FOCUS_DELAY};
 use gtk4::prelude::*;
+use services::i18n::trans;
 
 pub(super) struct PrimaryCard {
     pub(super) card_box: gtk4::Box,
@@ -36,11 +37,11 @@ pub(super) fn build_primary_card(
     user_label.add_css_class("lock-username");
 
     let entry = gtk4::PasswordEntry::new();
-    entry.set_placeholder_text(Some(&services::i18n::trans("lock.placeholder")));
+    entry.set_placeholder_text(Some(&trans("lock.placeholder")));
     entry.add_css_class("lock-input");
     entry.set_halign(gtk4::Align::Center);
 
-    let status_label = gtk4::Label::new(Some(&services::i18n::trans("lock.status")));
+    let status_label = gtk4::Label::new(Some(&trans("lock.status")));
     status_label.add_css_class("lock-status");
 
     card_box.append(clock_label);

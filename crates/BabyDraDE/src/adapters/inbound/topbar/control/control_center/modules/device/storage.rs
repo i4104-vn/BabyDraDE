@@ -1,4 +1,4 @@
-use crate::application::ports::TopbarReadPort;
+use crate::application::ports::MetricsReadPort;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::sync::Arc;
@@ -14,7 +14,7 @@ fn format_size(bytes: u64) -> String {
     }
 }
 
-pub fn create_disk_list_box(reader: Arc<dyn TopbarReadPort>) -> gtk4::Box {
+pub fn create_disk_list_box(reader: Arc<dyn MetricsReadPort>) -> gtk4::Box {
     let card = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     card.add_css_class("control-disk-card");
 

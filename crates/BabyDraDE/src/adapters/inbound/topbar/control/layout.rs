@@ -9,6 +9,9 @@ use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
+use ui_kit::overlay::context_menu::{
+    any_open as any_context_menu_open, dismiss_all as dismiss_context_menus,
+};
 
 fn projected_left_edge(current_x: f64, current_width: i32, target_width: i32) -> f64 {
     current_x - (target_width - current_width) as f64
@@ -111,7 +114,7 @@ impl LayoutCoordinator {
         glib::timeout_add_local_once(HOVER_GRACE, move || {
             if coordinator.inner.generation.get() == generation
                 && !coordinator.inner.pointer_in_tray.get()
-                && !ui_kit::overlay::context_menu::any_open()
+                && !any_context_menu_open()
             {
                 coordinator.set_expanded(false);
             }
@@ -119,7 +122,7 @@ impl LayoutCoordinator {
     }
 
     fn poll(&self) {
-        let menu_open = ui_kit::overlay::context_menu::any_open();
+        let menu_open = any_context_menu_open();
         let needs_tracking = menu_open || self.inner.expanded.get();
         if needs_tracking {
             let changed = super::active_window_changed(
@@ -127,7 +130,7 @@ impl LayoutCoordinator {
                 self.inner.reader.as_ref(),
             );
             if self.inner.tracking_active_window.get() && changed {
-                ui_kit::overlay::context_menu::dismiss_all();
+                dismiss_context_menus();
                 self.inner.pointer_in_tray.set(false);
                 self.bump_generation();
                 self.set_expanded(false);
@@ -136,7 +139,7 @@ impl LayoutCoordinator {
         } else {
             self.inner.tracking_active_window.set(false);
         }
-        let menu_open = ui_kit::overlay::context_menu::any_open();
+        let menu_open = any_context_menu_open();
         if menu_open != self.inner.was_menu_open.get() {
             self.inner.was_menu_open.set(menu_open);
             if menu_open {

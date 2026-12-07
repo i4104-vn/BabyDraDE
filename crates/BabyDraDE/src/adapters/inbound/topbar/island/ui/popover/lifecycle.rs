@@ -1,4 +1,5 @@
-use animation::gtk::slide_in;
+use animation::gtk::{slide_in, SlideDirection};
+use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{KeyboardMode, LayerShell};
 use std::time::Duration;
@@ -44,7 +45,7 @@ pub(super) fn configure(
             set_layer_keyboard_mode(focus_popover, KeyboardMode::OnDemand);
             let focus_box = content_map.clone();
             let focus_popover_c = focus_popover.clone();
-            gtk4::glib::timeout_add_local_once(Duration::from_millis(40), move || {
+            glib::timeout_add_local_once(Duration::from_millis(40), move || {
                 if !focus_popover_c.is_visible() {
                     return;
                 }
@@ -52,12 +53,7 @@ pub(super) fn configure(
                 focus_box.grab_focus();
             });
         }
-        slide_in(
-            content_map.upcast_ref(),
-            animation::gtk::SlideDirection::Down,
-            15,
-            ms,
-        );
+        slide_in(content_map.upcast_ref(), SlideDirection::Down, 15, ms);
     });
 
     let capsule_unmap = capsule.clone();

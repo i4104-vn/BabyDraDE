@@ -4,6 +4,7 @@ use gtk4::prelude::*;
 use services::i18n::trans;
 use std::rc::Rc;
 use std::sync::Arc;
+use ui_kit::icons::get_icon_colored;
 
 fn setup_vpn_popover(popover: &gtk4::Popover, reader: &dyn TopbarReadPort) {
     let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
@@ -21,7 +22,7 @@ fn setup_vpn_popover(popover: &gtk4::Popover, reader: &dyn TopbarReadPort) {
     } else {
         "rgba(255, 255, 255, 0.6)"
     };
-    let icon = ui_kit::icons::get_icon_colored("shield", 14, icon_color);
+    let icon = get_icon_colored("shield", 14, icon_color);
     let title = gtk4::Label::new(Some(&trans("vpn.title")));
     title.add_css_class("media-popover-app-name");
 

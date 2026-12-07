@@ -8,6 +8,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
+use ui_kit::drawing::crop_circle;
 
 impl MediaFeature {
     pub(crate) fn build_widgets(
@@ -96,7 +97,7 @@ impl MediaFeature {
                 let Some(pixbuf) = loader.pixbuf() else {
                     continue;
                 };
-                if let Some(circle) = ui_kit::drawing::crop_circle(&bytes, 18) {
+                if let Some(circle) = crop_circle(&bytes, 18) {
                     capsule_art.set_pixbuf(Some(&circle));
                 } else {
                     capsule_art.set_pixbuf(Some(&pixbuf));

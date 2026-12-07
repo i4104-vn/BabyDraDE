@@ -1,12 +1,14 @@
+use super::skeleton::{
+    build_center_skeleton, build_left_skeleton, build_right_skeleton, make_slot_stack,
+    reveal_icons_left_to_right,
+};
 use super::{control, island, overlay, system};
 use crate::adapters::inbound::preload as preload_worker;
 use crate::application::commands::power::ExecutePowerActionHandler;
 use crate::application::ports::{DesktopPort, RecordingPort, TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::{LeftPillQueryHandler, TopbarPreload, TopbarQueryHandler};
 use common::constants::topbar::{
-    DISMISS_NAMESPACE, ICON_REVEAL_ANIMATION_MS, ICON_REVEAL_BASE_DELAY_MS, ICON_REVEAL_CLASS,
-    ICON_REVEAL_STAGGER_MS, PANEL_MARGIN_X, PANEL_MARGIN_Y, TOPBAR_EXCLUSIVE_ZONE,
-    TOPBAR_NAMESPACE,
+    DISMISS_NAMESPACE, PANEL_MARGIN_X, PANEL_MARGIN_Y, TOPBAR_EXCLUSIVE_ZONE, TOPBAR_NAMESPACE,
 };
 use control::{attach_tray, create_status_section};
 use gtk4::prelude::*;
@@ -16,8 +18,11 @@ use island::DynamicIsland;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
 use system::LeftPill;
+use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
+use ui_kit::overlay::context_menu::{
+    dismiss_all as dismiss_context_menus, set_before_open_hook, set_visibility_hook,
+};
 
 thread_local! {
     static DISMISS_LAYER: RefCell<Option<ApplicationWindow>> = const { RefCell::new(None) };
@@ -130,7 +135,7 @@ pub(crate) fn attach(
     let outside_click = gtk4::GestureClick::new();
     outside_click.connect_pressed(move |_, _, x, y| {
         island::ui::popover::dismiss_outside(dismiss_window.upcast_ref(), x, y);
-        ui_kit::overlay::context_menu::dismiss_all();
+        dismiss_context_menus();
     });
     window.add_controller(outside_click);
 
@@ -235,126 +240,14 @@ pub(crate) fn attach(
     );
 
     DISMISS_LAYER.with(|slot| *slot.borrow_mut() = Some(create_dismiss_layer(app)));
-    ui_kit::overlay::context_menu::set_visibility_hook(|open| {
+    set_visibility_hook(|open| {
         DISMISS_LAYER.with(|slot| {
             if let Some(window) = slot.borrow().as_ref() {
                 window.set_visible(open);
             }
         });
     });
-    ui_kit::overlay::context_menu::set_before_open_hook(
-        overlay::dismiss_panels_and_island_popovers,
-    );
-}
-
-fn build_skeleton_pill(width: i32) -> gtk4::Box {
-    let pill = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    pill.add_css_class("topbar-skeleton");
-    pill.set_size_request(width, 28);
-    pill.set_valign(gtk4::Align::Center);
-    pill
-}
-
-fn build_left_skeleton() -> gtk4::Box {
-    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-    cluster.set_valign(gtk4::Align::Center);
-    cluster.append(&build_skeleton_pill(34));
-    cluster.append(&build_skeleton_pill(88));
-    cluster
-}
-
-fn build_center_skeleton() -> gtk4::Box {
-    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    cluster.set_valign(gtk4::Align::Center);
-    cluster.set_halign(gtk4::Align::Center);
-    cluster.set_size_request(180, 28);
-
-    let pill = build_skeleton_pill(180);
-    pill.set_halign(gtk4::Align::Center);
-    cluster.append(&pill);
-    cluster
-}
-
-fn build_right_skeleton(clock: &gtk4::Button) -> gtk4::Box {
-    let cluster = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    cluster.set_valign(gtk4::Align::Center);
-    cluster.set_halign(gtk4::Align::End);
-    cluster.set_size_request(228, 28);
-
-    let tray = build_skeleton_pill(64);
-    tray.add_css_class("panel-tray-box");
-
-    let status = build_skeleton_pill(152);
-    status.add_css_class("status-indicators-box");
-
-    let spinner = gtk4::Spinner::new();
-    spinner.add_css_class("status-icon");
-    spinner.set_size_request(16, 16);
-    spinner.set_hexpand(true);
-    spinner.set_halign(gtk4::Align::Center);
-    spinner.set_valign(gtk4::Align::Center);
-    spinner.start();
-    status.append(&spinner);
-    status.append(clock);
-
-    cluster.append(&tray);
-    cluster.append(&status);
-    cluster
-}
-
-fn is_reveal_icon(widget: &gtk4::Widget) -> bool {
-    widget
-        .css_classes()
-        .iter()
-        .any(|class| matches!(class.as_str(), "status-icon" | "panel-tray-item-btn"))
-}
-
-fn collect_reveal_icons(widget: &gtk4::Widget, icons: &mut Vec<gtk4::Widget>) {
-    if is_reveal_icon(widget) {
-        if widget.is_visible() {
-            icons.push(widget.clone());
-        }
-        return;
-    }
-    let mut child = widget.first_child();
-    while let Some(current) = child {
-        collect_reveal_icons(&current, icons);
-        child = current.next_sibling();
-    }
-}
-
-pub(crate) fn trigger_icon_pop(icon: &gtk4::Widget) {
-    icon.remove_css_class(ICON_REVEAL_CLASS);
-    icon.set_opacity(1.0);
-    icon.add_css_class(ICON_REVEAL_CLASS);
-    let cleanup_icon = icon.clone();
-    gtk4::glib::timeout_add_local_once(
-        Duration::from_millis(ICON_REVEAL_ANIMATION_MS + 20),
-        move || cleanup_icon.remove_css_class(ICON_REVEAL_CLASS),
-    );
-}
-
-fn reveal_icons_left_to_right(container: &gtk4::Widget) {
-    let mut icons = Vec::new();
-    collect_reveal_icons(container, &mut icons);
-    for (index, icon) in icons.into_iter().enumerate() {
-        icon.set_opacity(0.0);
-        let delay = Duration::from_millis(
-            ICON_REVEAL_BASE_DELAY_MS + index as u64 * ICON_REVEAL_STAGGER_MS,
-        );
-        gtk4::glib::timeout_add_local_once(delay, move || trigger_icon_pop(&icon));
-    }
-}
-
-fn make_slot_stack(skeleton: &impl IsA<gtk4::Widget>) -> gtk4::Stack {
-    let stack = gtk4::Stack::new();
-    stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
-    stack.set_transition_duration(80);
-    stack.set_hhomogeneous(false);
-    stack.set_vhomogeneous(false);
-    stack.add_named(skeleton, Some("skeleton"));
-    stack.set_visible_child_name("skeleton");
-    stack
+    set_before_open_hook(overlay::dismiss_panels_and_island_popovers);
 }
 
 fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
@@ -365,21 +258,28 @@ fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
         .build();
     window.add_css_class("dismiss-layer");
 
-    window.init_layer_shell();
-    window.set_layer(Layer::Bottom);
-    window.set_namespace(Some(DISMISS_NAMESPACE));
-    for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
-        window.set_anchor(edge, true);
-        window.set_margin(edge, 0);
-    }
-    window.set_exclusive_zone(0);
-    window.set_keyboard_mode(KeyboardMode::None);
+    init_layer_window(
+        &window,
+        &LayerWindowConfig {
+            layer: Layer::Bottom,
+            keyboard_mode: KeyboardMode::None,
+            exclusive_zone: 0,
+            anchors: &[
+                (Edge::Top, true),
+                (Edge::Bottom, true),
+                (Edge::Left, true),
+                (Edge::Right, true),
+            ],
+            margin_bottom: 0,
+            namespace: Some(DISMISS_NAMESPACE),
+        },
+    );
 
     let gesture = gtk4::GestureClick::new();
     let catcher = window.clone();
     gesture.connect_pressed(move |_, _, _, _| {
         catcher.set_visible(false);
-        ui_kit::overlay::context_menu::dismiss_all();
+        dismiss_context_menus();
         island::ui::popover::dismiss_all_popovers();
     });
     window.add_controller(gesture);

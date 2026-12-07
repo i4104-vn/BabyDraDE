@@ -1,6 +1,7 @@
 use crate::application::ports::{CapturePort, DesktopPort};
 use gtk4::prelude::*;
 use std::path::PathBuf;
+use ui_kit::icons::get_icon;
 
 pub(super) fn build_wallpaper_img(
     custom_path: Option<&str>,
@@ -33,7 +34,7 @@ pub(super) fn build_avatar_widget(size: i32, desktop: &dyn DesktopPort) -> gtk4:
         return pic.upcast();
     }
 
-    let avatar_icon = ui_kit::icons::get_icon("avatar-default", size);
+    let avatar_icon = get_icon("avatar-default", size);
     avatar_icon.add_css_class("lock-avatar");
     avatar_icon.set_halign(gtk4::Align::Center);
     avatar_icon.set_valign(gtk4::Align::Center);

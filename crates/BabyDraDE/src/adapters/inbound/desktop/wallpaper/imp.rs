@@ -1,0 +1,102 @@
+use super::render::WallpaperWidget as OuterWallpaperWidget;
+use common::constants::visual::desktop::WALLPAPER_WIDGET_NAME;
+use gtk4::gdk;
+use gtk4::glib;
+use gtk4::graphene;
+use gtk4::gsk;
+use gtk4::prelude::*;
+use gtk4::subclass::prelude::*;
+use std::cell::{Cell, RefCell};
+
+#[derive(Default)]
+pub struct WallpaperWidget {
+    pub(super) texture: RefCell<Option<gdk::Texture>>,
+    pub(super) progress: Cell<f64>,
+    pub(super) center: Cell<Option<(f64, f64)>>,
+    pub(super) frozen: Cell<bool>,
+}
+
+#[glib::object_subclass]
+impl ObjectSubclass for WallpaperWidget {
+    const NAME: &'static str = WALLPAPER_WIDGET_NAME;
+    type Type = OuterWallpaperWidget;
+    type ParentType = gtk4::Widget;
+}
+
+impl ObjectImpl for WallpaperWidget {}
+
+impl WidgetImpl for WallpaperWidget {
+    fn snapshot(&self, snapshot: &gtk4::Snapshot) {
+        if self.frozen.get() {
+            return;
+        }
+
+        let widget = self.obj();
+        let width = widget.width() as f32;
+        let height = widget.height() as f32;
+        if width <= 0.0 || height <= 0.0 {
+            return;
+        }
+
+        let full_rect = graphene::Rect::new(0.0, 0.0, width, height);
+        let bg_color = gdk::RGBA::new(0.02, 0.025, 0.04, 1.0);
+
+        let texture_guard = self.texture.borrow();
+        let Some(texture) = texture_guard.as_ref() else {
+            snapshot.append_color(&bg_color, &full_rect);
+            return;
+        };
+
+        let progress = self.progress.get();
+
+        let tex_w = texture.width() as f32;
+        let tex_h = texture.height() as f32;
+        let (target_w, target_h, offset_x, offset_y) = if tex_w > 0.0 && tex_h > 0.0 {
+            let scale = (width / tex_w).max(height / tex_h);
+            let tw = tex_w * scale;
+            let th = tex_h * scale;
+            let ox = (width - tw) * 0.5;
+            let oy = (height - th) * 0.5;
+            (tw, th, ox, oy)
+        } else {
+            (width, height, 0.0, 0.0)
+        };
+        let image_rect = graphene::Rect::new(offset_x, offset_y, target_w, target_h);
+
+        if progress >= 1.0 {
+            snapshot.append_texture(texture, &image_rect);
+            return;
+        }
+
+        snapshot.append_color(&bg_color, &full_rect);
+
+        if progress <= 0.0 {
+            return;
+        }
+
+        let (cx, cy) = self
+            .center
+            .get()
+            .unwrap_or((width as f64 * 0.5, height as f64 * 0.5));
+        let cx = cx as f32;
+        let cy = cy as f32;
+
+        let max_dx = cx.max(width - cx);
+        let max_dy = cy.max(height - cy);
+        let max_dist = max_dx.hypot(max_dy) * 1.05;
+        let current_radius = (max_dist * progress as f32).max(1.0);
+
+        let circle_rect = graphene::Rect::new(
+            cx - current_radius,
+            cy - current_radius,
+            current_radius * 2.0,
+            current_radius * 2.0,
+        );
+        let corner = graphene::Size::new(current_radius, current_radius);
+        let rounded_clip = gsk::RoundedRect::new(circle_rect, corner, corner, corner, corner);
+
+        snapshot.push_rounded_clip(&rounded_clip);
+        snapshot.append_texture(texture, &image_rect);
+        snapshot.pop();
+    }
+}

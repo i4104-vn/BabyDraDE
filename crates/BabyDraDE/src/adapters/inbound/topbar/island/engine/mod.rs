@@ -1,22 +1,19 @@
 use crate::domain::island::{current_seq, ViewState};
-pub use common::constants::island::{CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
-pub use context::IslandCtx;
-pub use feature::IslandFeature;
 use gtk4::prelude::*;
-pub use handle::IslandViewHandle;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Instant;
-#[path = "engine/arbitration.rs"]
+
 mod arbitration;
-#[path = "engine/builder.rs"]
 mod builder;
-#[path = "engine/context.rs"]
 mod context;
-#[path = "engine/feature.rs"]
 mod feature;
-#[path = "engine/handle.rs"]
 mod handle;
+
+pub use common::constants::island::{CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
+pub use context::IslandCtx;
+pub use feature::IslandFeature;
+pub use handle::IslandViewHandle;
 
 pub(crate) struct ViewRecord {
     pub(crate) feature: Rc<RefCell<dyn IslandFeature>>,

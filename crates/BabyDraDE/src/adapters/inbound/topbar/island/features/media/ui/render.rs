@@ -1,6 +1,7 @@
 use super::super::MediaFeature;
 use crate::domain::island::format_time;
 use common::threading;
+use ui_kit::icons::set_image_from_icon;
 
 impl MediaFeature {
     pub(crate) fn update_view(&mut self) {
@@ -62,7 +63,7 @@ impl MediaFeature {
         if self.play_state.get() != Some(meta.playing) {
             if let Some(popover) = self.popover.borrow().as_ref() {
                 let icon = if meta.playing { "pause" } else { "play" };
-                ui_kit::icons::set_image_from_icon(&popover.play_btn_icon, icon, 22);
+                set_image_from_icon(&popover.play_btn_icon, icon, 22);
                 self.play_state.set(Some(meta.playing));
             }
         }

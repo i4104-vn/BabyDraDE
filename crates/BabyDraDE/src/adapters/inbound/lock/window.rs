@@ -10,6 +10,7 @@ use common::constants::lock::{LOCK_NAMESPACE, LOCK_STACK_TRANSITION, LOCK_STATUS
 use common::enums::{LockAuthenticationOutcome, LockKeyboardRole};
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use services::i18n::trans;
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::rc::Rc;
@@ -40,14 +41,14 @@ fn setup_auth_handler<V: PasswordVerifier + 'static>(
         match outcome {
             LockAuthenticationOutcome::Granted => on_unlock(),
             LockAuthenticationOutcome::Denied => {
-                status_label_clone.set_text(&services::i18n::trans("lock.status_incorrect"));
+                status_label_clone.set_text(&trans("lock.status_incorrect"));
                 status_label_clone.add_css_class("error");
                 card_clone.add_css_class("shake-error");
 
                 let status_lbl = status_label_clone.clone();
                 let card_box_ref = card_clone.clone();
                 glib::timeout_add_local_once(LOCK_STATUS_RESET, move || {
-                    status_lbl.set_text(&services::i18n::trans("lock.status"));
+                    status_lbl.set_text(&trans("lock.status"));
                     status_lbl.remove_css_class("error");
                     card_box_ref.remove_css_class("shake-error");
                 });

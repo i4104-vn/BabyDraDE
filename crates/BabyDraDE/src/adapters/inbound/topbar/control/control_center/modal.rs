@@ -1,8 +1,6 @@
-use self::panel::build_control_center;
-pub use self::panel::setup_click_outside_dismiss;
-use super::modules::backlight;
-use super::modules::storage;
-use super::modules::volume;
+use super::modules::{backlight, storage, volume};
+use super::panel::build_control_center;
+pub use super::panel::setup_click_outside_dismiss;
 use super::sections::header::create_header_row;
 use super::sections::toggle_grid::create_cc_grid;
 use crate::adapters::inbound::topbar::overlay::dismiss_all;
@@ -11,9 +9,7 @@ use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
-
-#[path = "panel.rs"]
-mod panel;
+use ui_kit::components::wrap_with_spotlight;
 
 pub type WindowSlot = Rc<RefCell<Option<gtk4::ApplicationWindow>>>;
 
@@ -99,13 +95,10 @@ fn rebuild_cc_contents(
         reader.clone(),
         commands.clone(),
     );
-    main_box.append(&ui_kit::components::wrap_with_spotlight(&volume_row, 16.0));
+    main_box.append(&wrap_with_spotlight(&volume_row, 16.0));
 
     let (brightness_row, bright_sync) = backlight::create_brightness(reader.clone(), commands);
-    main_box.append(&ui_kit::components::wrap_with_spotlight(
-        &brightness_row,
-        16.0,
-    ));
+    main_box.append(&wrap_with_spotlight(&brightness_row, 16.0));
 
     register_cc_sync(vol_sync, bright_sync);
 
