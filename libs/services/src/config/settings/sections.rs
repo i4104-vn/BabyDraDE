@@ -178,10 +178,7 @@ commands = ["babydra-desktop &", "my-app --daemon", "babydra-topbar"]
         let config = load_autostart_config_from(&path);
         assert_eq!(
             config.commands,
-            vec![
-                "babydra-desktop-environment".to_string(),
-                "my-app --daemon".to_string(),
-            ]
+            vec!["BabyDraDE".to_string(), "my-app --daemon".to_string(),]
         );
 
         let doc = store::read_doc(&path);

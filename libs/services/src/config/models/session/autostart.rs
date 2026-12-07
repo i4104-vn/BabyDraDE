@@ -1,8 +1,12 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-const UNIFIED_AUTOSTART_COMMAND: &str = "babydra-desktop-environment";
-const LEGACY_AUTOSTART_COMMANDS: [&str; 2] = ["babydra-desktop", "babydra-topbar"];
+const UNIFIED_AUTOSTART_COMMAND: &str = "BabyDraDE";
+const LEGACY_AUTOSTART_COMMANDS: [&str; 3] = [
+    "babydra-desktop",
+    "babydra-topbar",
+    "babydra-desktop-environment",
+];
 
 fn default_autostart_commands() -> Vec<String> {
     vec![UNIFIED_AUTOSTART_COMMAND.to_string()]
@@ -28,8 +32,8 @@ pub struct AutostartConfig {
 }
 
 impl AutostartConfig {
-    /// Replaces legacy `babydra-desktop`/`babydra-topbar` autostart entries
-    /// with the unified `babydra-desktop-environment` command.
+    /// Replaces legacy `babydra-desktop`/`babydra-topbar`/`babydra-desktop-environment`
+    /// autostart entries with the unified `BabyDraDE` command.
     ///
     /// Custom commands are preserved, and only one unified entry is kept.
     /// Returns `true` when the commands changed and the config should be saved.
@@ -78,10 +82,7 @@ mod tests {
     #[test]
     fn test_autostart_config_defaults() {
         let config = AutostartConfig::default();
-        assert_eq!(
-            config.commands,
-            vec!["babydra-desktop-environment".to_string(),]
-        );
+        assert_eq!(config.commands, vec!["BabyDraDE".to_string(),]);
     }
 
     #[test]
@@ -112,10 +113,7 @@ mod tests {
         assert!(config.migrate_legacy_commands());
         assert_eq!(
             config.commands,
-            vec![
-                "babydra-desktop-environment".to_string(),
-                "my-app --daemon".to_string(),
-            ]
+            vec!["BabyDraDE".to_string(), "my-app --daemon".to_string(),]
         );
     }
 
@@ -135,16 +133,13 @@ mod tests {
         let mut config = AutostartConfig {
             commands: vec![
                 "babydra-topbar".to_string(),
-                "babydra-desktop-environment".to_string(),
+                "BabyDraDE".to_string(),
                 "babydra-desktop --flag".to_string(),
             ],
         };
 
         assert!(config.migrate_legacy_commands());
-        assert_eq!(
-            config.commands,
-            vec!["babydra-desktop-environment".to_string()]
-        );
+        assert_eq!(config.commands, vec!["BabyDraDE".to_string()]);
     }
 
     #[test]
@@ -154,10 +149,7 @@ mod tests {
         };
 
         assert!(config.migrate_legacy_commands());
-        assert_eq!(
-            config.commands,
-            vec!["babydra-desktop-environment".to_string()]
-        );
+        assert_eq!(config.commands, vec!["BabyDraDE".to_string()]);
     }
 
     #[test]
