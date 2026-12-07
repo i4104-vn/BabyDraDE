@@ -2,9 +2,8 @@ use crate::adapters::inbound::topbar::island::features::recording::controller::a
     open_recordings_dir_action, select_recording_area_action, start_recording_action,
     stop_recording_action, toggle_audio_mute_action, toggle_mic_mute_action, toggle_pause_action,
 };
-use crate::adapters::inbound::topbar::island::features::recording::models::{
-    PopoverActionsContext, RecordingMode,
-};
+use crate::adapters::inbound::topbar::island::features::recording::models::PopoverActionsContext;
+use crate::domain::island::RecordingMode;
 use gtk4::prelude::*;
 use services::i18n::trans;
 

@@ -1,4 +1,4 @@
-use crate::domain::topbar::ActiveWindow;
+use common::protocol::ActiveWindowInfo as ActiveWindow;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct AppIdentity {

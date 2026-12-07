@@ -2,7 +2,7 @@ use crate::adapters::inbound::{desktop, topbar};
 use crate::adapters::outbound::capture::SystemCaptureAdapter;
 use crate::adapters::outbound::desktop::SystemDesktopAdapter;
 use crate::adapters::outbound::island::recording::SystemRecordingAdapter;
-use crate::adapters::outbound::protocol::bus;
+use crate::adapters::outbound::protocol;
 use crate::adapters::outbound::system::power::SystemPowerAdapter;
 use crate::adapters::outbound::system::topbar::SystemTopbarAdapter;
 use crate::application::commands::power::ExecutePowerActionHandler;
@@ -83,7 +83,7 @@ fn attach(app: &Application, runtime: AppRuntime) {
 
     let app = app.clone();
     glib::timeout_add_local(Duration::from_millis(250), move || {
-        for event in bus::drain() {
+        for event in protocol::drain() {
             match event {
                 Event::ConfigReloaded => desktop::bridge::mark_reload(),
                 Event::LockScreen => lock::request(),

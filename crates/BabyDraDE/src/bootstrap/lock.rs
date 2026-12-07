@@ -4,9 +4,9 @@ use crate::application::commands::lock::{
     AuthenticateHandler, RequestLockCommand, RequestLockHandler, ShowLockScreenCommand,
     ShowLockScreenHandler, TakeLockRequestCommand, TakeLockRequestHandler,
 };
-use crate::application::error::ApplicationError;
 use crate::application::ports::{CapturePort, DesktopPort};
-use crate::domain::lock::{LockError, LockSession};
+use crate::domain::lock::LockSession;
+use common::enums::{ApplicationError, LockError};
 use std::sync::{Arc, Mutex, OnceLock};
 
 fn session() -> &'static Arc<Mutex<LockSession>> {

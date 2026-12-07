@@ -1,10 +1,10 @@
-use super::{controller, models, service, ui};
+use super::{controller, service, ui};
 use crate::adapters::inbound::topbar::island::{
     IslandCtx, IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH,
 };
 use crate::application::ports::{DesktopPort, RecordingPort};
+use crate::domain::island::RecordingState as IslandRecordingState;
 use gtk4::prelude::*;
-use models::IslandRecordingState;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;

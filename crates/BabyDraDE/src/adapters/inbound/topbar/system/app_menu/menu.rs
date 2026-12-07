@@ -1,5 +1,5 @@
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
-use crate::domain::topbar::ActiveWindow;
+use common::protocol::ActiveWindowInfo as ActiveWindow;
 use common::protocol::WindowAction;
 use gtk4::Button;
 use std::sync::Arc;

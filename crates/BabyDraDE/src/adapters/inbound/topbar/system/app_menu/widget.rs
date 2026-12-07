@@ -2,8 +2,8 @@ use super::dbus::{clear_menubar, load_and_render_dbus_menu, trigger_dbus_menu_di
 use super::identity::{app_identity, has_stable_identity};
 use super::menu::show_window_action_menu;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
-use crate::domain::topbar::ActiveWindow;
 use common::constants::topbar::APP_MENU_MAX_DISCOVERY_RETRIES;
+use common::protocol::ActiveWindowInfo as ActiveWindow;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, GestureClick, Label, Orientation};

@@ -1,5 +1,5 @@
-use crate::adapters::inbound::topbar::island::features::recording::models::RecordingConfig;
 use crate::application::ports::RecordingPort;
+use crate::domain::island::RecordingConfig;
 use common::threading;
 use std::sync::Arc;
 

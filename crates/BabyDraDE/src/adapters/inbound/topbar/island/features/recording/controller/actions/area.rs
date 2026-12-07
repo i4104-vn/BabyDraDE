@@ -1,8 +1,6 @@
-use crate::adapters::inbound::topbar::island::features::recording::models::{
-    RecordingArea, RecordingConfig, RecordingMode,
-};
 use crate::adapters::inbound::topbar::island::ui::IslandPopover;
 use crate::application::ports::{DesktopPort, RecordingPort};
+use crate::domain::island::{RecordingArea, RecordingConfig, RecordingMode};
 use common::threading;
 use gtk4::Label;
 use std::cell::RefCell;

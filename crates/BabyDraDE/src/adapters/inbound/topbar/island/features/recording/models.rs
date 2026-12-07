@@ -1,7 +1,7 @@
-use super::config::RecordingConfig;
 use crate::adapters::inbound::topbar::island::features::recording::ui::RecordingButtonWidget;
 use crate::adapters::inbound::topbar::island::ui::IslandPopover;
 use crate::application::ports::{DesktopPort, RecordingPort};
+use crate::domain::island::RecordingConfig;
 use gtk4::{Button, DropDown, Label, Switch};
 use std::cell::RefCell;
 use std::rc::Rc;

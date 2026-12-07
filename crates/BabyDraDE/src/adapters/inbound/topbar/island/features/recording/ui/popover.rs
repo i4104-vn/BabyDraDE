@@ -1,18 +1,18 @@
+use super::RecordingButtonWidget;
+use crate::adapters::inbound::topbar::island::features::recording::controller::{
+    connect_popover_actions, PopoverActionsContext,
+};
+use crate::adapters::inbound::topbar::island::ui::IslandPopover;
+use crate::application::ports::{DesktopPort, RecordingPort};
+use crate::domain::island::RecordingConfig;
+use gtk4::prelude::*;
+use gtk4::Label;
+
 pub mod header;
 pub mod live;
 pub mod render;
 pub mod row;
 pub mod settings;
-
-use super::RecordingButtonWidget;
-use crate::adapters::inbound::topbar::island::features::recording::controller::{
-    connect_popover_actions, PopoverActionsContext,
-};
-use crate::adapters::inbound::topbar::island::features::recording::models::RecordingConfig;
-use crate::adapters::inbound::topbar::island::ui::IslandPopover;
-use crate::application::ports::{DesktopPort, RecordingPort};
-use gtk4::prelude::*;
-use gtk4::Label;
 use std::cell::RefCell;
 use std::ops::Deref;
 use std::rc::Rc;

@@ -1,5 +1,5 @@
 use super::RecordingPopover;
-use crate::adapters::inbound::topbar::island::features::recording::models::IslandRecordingState;
+use crate::domain::island::RecordingState as IslandRecordingState;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
