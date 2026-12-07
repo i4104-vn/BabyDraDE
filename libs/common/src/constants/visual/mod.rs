@@ -1,4 +1,6 @@
 pub mod animation;
+pub mod desktop;
+pub mod lock;
 pub mod rendering;
 pub mod window;
 pub use animation::{

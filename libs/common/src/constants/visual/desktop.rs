@@ -1,0 +1,9 @@
+pub const DESKTOP_GRID_ICON_WIDTH: f64 = 90.0;
+pub const DESKTOP_GRID_ICON_HEIGHT: f64 = 100.0;
+pub const DESKTOP_GRID_ICON_GAP: f64 = 12.0;
+pub const DESKTOP_GRID_PAD_X: f64 = 16.0;
+pub const DESKTOP_GRID_PAD_Y: f64 = 48.0;
+pub const DESKTOP_GRID_TOP_INSET: f64 = 48.0;
+pub const DESKTOP_GRID_BOTTOM_INSET: f64 = 20.0;
+pub const DESKTOP_GRID_MIN_WINDOW_HEIGHT: f64 = 600.0;
+pub const DESKTOP_GRID_MIN_ROWS: usize = 1;

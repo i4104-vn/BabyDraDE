@@ -20,7 +20,7 @@ pub use input::{
     STAGE_SIDE_GAP, STAGE_SLIDE_DISTANCE, SWIPE_FOUR_FINGERS, SWIPE_THREE_FINGERS,
     TEXT_MIME_ALIASES, TOUCH_EDGE_SWIPE_ZONE, VISIBLE_SLOTS,
 };
-pub use visual::{animation, rendering, window};
+pub use visual::{animation, desktop, lock, rendering, window};
 pub use visual::{
     SpringConfig, BLUR_CACHE_LIFETIME, BORDER_MARGIN, CORNER_RADIUS, CORNER_RADIUS_F32,
     CURSOR_HEIGHT, CURSOR_WIDTH, DEFAULT_DURATION, DOCK_TARGET_ANIM_DURATION, FADE_IN_DURATION,
