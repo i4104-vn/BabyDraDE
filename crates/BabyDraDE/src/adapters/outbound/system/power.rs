@@ -18,7 +18,7 @@ impl PowerActionPort for SystemPowerAdapter {
 
         let session = std::env::var("XDG_SESSION_ID").unwrap_or_default();
         let result = if session.is_empty() {
-            Command::new("pkill").args(["-f", "babydrade"]).spawn()
+            Command::new("pkill").args(["-fi", "babydrade"]).spawn()
         } else {
             Command::new("loginctl")
                 .args(["terminate-session", &session])

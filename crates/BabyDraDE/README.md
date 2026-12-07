@@ -5,9 +5,7 @@ home for the former `crates/desktop-environment` code: the desktop shell, the
 top bar, the lock screen and the shared GTK bootstrap. There is no dependency on
 the removed `desktop-environment` package.
 
-The package is named `babydra` and installs the binary
-`babydra-desktop-environment`, so existing autostart entries and scripts keep
-working.
+The package is named `BabyDraDE` and installs the binary `BabyDraDE`.
 
 ## Layers
 

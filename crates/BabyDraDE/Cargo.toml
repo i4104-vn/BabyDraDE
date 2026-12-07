@@ -1,5 +1,5 @@
 [package]
-name = "babydra"
+name = "BabyDraDE"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -7,8 +7,12 @@ authors.workspace = true
 description = "BabyDraDE desktop, top bar and lock screen environment"
 
 [[bin]]
-name = "babydra-desktop-environment"
+name = "BabyDraDE"
 path = "src/main.rs"
+
+[lib]
+name = "babydrade"
+path = "src/lib.rs"
 
 [dependencies]
 gtk4 = { version = "0.11" }
