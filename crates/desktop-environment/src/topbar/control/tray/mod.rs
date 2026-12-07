@@ -19,7 +19,7 @@ const EXPAND_DURATION_MS: u64 = 180;
 
 const COLLAPSE_DURATION_MS: u64 = 150;
 
-const EXPAND_STAGGER_MS: u64 = 35;
+const EXPAND_STAGGER_MS: u64 = 65;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SyncMode {

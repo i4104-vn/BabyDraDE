@@ -276,8 +276,8 @@ fn collect_reveal_icons(widget: &gtk4::Widget, icons: &mut Vec<gtk4::Widget>) {
 }
 
 const ICON_REVEAL_BASE_DELAY_MS: u64 = 90;
-const ICON_REVEAL_STAGGER_MS: u64 = 55;
-const ICON_REVEAL_ANIMATION_MS: u64 = 280;
+const ICON_REVEAL_STAGGER_MS: u64 = 85;
+const ICON_REVEAL_ANIMATION_MS: u64 = 420;
 const ICON_REVEAL_CLASS: &str = "topbar-icon-reveal";
 
 pub(crate) fn trigger_icon_pop(icon: &gtk4::Widget) {
