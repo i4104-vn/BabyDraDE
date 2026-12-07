@@ -1,0 +1,41 @@
+use crate::adapters::inbound::compositor::app::state::CalloopData;
+use crate::adapters::inbound::compositor::modules::window::cursor_impl::Cursor;
+use crate::adapters::outbound::platform::udev::{
+    scan_and_init_gpu, setup_render_loop, UdevSession, UdevState,
+};
+use services::theme::DesktopTheme;
+use smithay::reexports::calloop::EventLoop;
+use std::{cell::RefCell, error::Error, rc::Rc};
+use tracing::info;
+
+pub(crate) fn init(
+    event_loop: &mut EventLoop<'_, CalloopData>,
+    data: &mut CalloopData,
+) -> Result<(), Box<dyn Error>> {
+    info!("Initializing BabyDraDE Udev/DRM backend for bare TTY/hardware scanout...");
+
+    let mut udev_session = UdevSession::new(event_loop)?;
+    let gpu_result = scan_and_init_gpu(&mut udev_session.session, &udev_session.seat_name, data)?;
+    let theme = DesktopTheme::default();
+    let state = Rc::new(RefCell::new(UdevState {
+        surfaces: gpu_result.surfaces,
+        renderer: gpu_result.renderer,
+        theme,
+        cursor: Cursor::new(),
+        active: true,
+        _drm_device: gpu_result.drm_device,
+        _gbm_device: gpu_result.gbm_device,
+        _session: udev_session.session,
+    }));
+
+    setup_render_loop(
+        event_loop,
+        state,
+        udev_session.notifier,
+        gpu_result.drm_notifier,
+        gpu_result.udev_backend,
+    )?;
+
+    info!("BabyDraDE Udev/DRM backend initialized successfully. Hardware scanout active.");
+    Ok(())
+}
