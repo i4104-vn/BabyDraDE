@@ -4,13 +4,14 @@ set -eu
 
 BINARIES=(
     BabyDra
-    babydra-desktop-environment
+    BabyDraDE
     babydra-greeter
 )
 
 OLD_BINARIES=(
     babydra-desktop
     babydra-topbar
+    babydra-desktop-environment
 )
 
 remove_old_binary() {
