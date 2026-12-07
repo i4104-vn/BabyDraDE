@@ -107,7 +107,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
-name = "babydra-desktop-environment"
+name = "babydra"
 version = "0.1.0"
 dependencies = [
  "animation",
@@ -121,7 +121,6 @@ dependencies = [
  "gtk4",
  "gtk4-layer-shell",
  "services",
- "threading",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -140,7 +139,6 @@ dependencies = [
  "gtk4-layer-shell",
  "serde_json",
  "services",
- "threading",
  "tracing",
  "tracing-subscriber",
  "ui-kit",
@@ -2313,7 +2311,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
- "threading",
  "toml",
  "tracing",
  "url",
@@ -2612,10 +2609,6 @@ checksum = "1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070"
 dependencies = [
  "cfg-if",
 ]
-
-[[package]]
-name = "threading"
-version = "0.1.0"
 
 [[package]]
 name = "tinystr"
@@ -3131,7 +3124,6 @@ dependencies = [
  "services",
  "smithay",
  "smithay-drm-extras",
- "threading",
  "toml",
  "tracing",
  "tracing-subscriber",

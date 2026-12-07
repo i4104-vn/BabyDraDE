@@ -1,4 +1,9 @@
-# Kế hoạch tái cấu trúc `crates/features` -> `crates/greeter` & `crates/desktop-environment`
+# Kế hoạch tái cấu trúc `crates/features` -> `crates/greeter` & `crates/BabyDraDE`
+
+> Trạng thái: kế hoạch đã hoàn tất. Toàn bộ nội dung của `crates/desktop-environment`
+> đã được chuyển sang `crates/BabyDraDE` (package `babydra`, binary
+> `babydra-desktop-environment`) và crate cũ đã được xóa. Tài liệu này chỉ còn
+> giá trị lịch sử.
 
 ## 1. Mục tiêu & Kiến trúc đích
 
