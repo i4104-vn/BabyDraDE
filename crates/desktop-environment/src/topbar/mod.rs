@@ -275,13 +275,28 @@ fn collect_reveal_icons(widget: &gtk4::Widget, icons: &mut Vec<gtk4::Widget>) {
     }
 }
 
+const ICON_REVEAL_BASE_DELAY_MS: u64 = 90;
+const ICON_REVEAL_STAGGER_MS: u64 = 55;
+const ICON_REVEAL_ANIMATION_MS: u64 = 280;
+const ICON_REVEAL_CLASS: &str = "topbar-icon-reveal";
+
 fn reveal_icons_left_to_right(container: &gtk4::Widget) {
     let mut icons = Vec::new();
     collect_reveal_icons(container, &mut icons);
     for (index, icon) in icons.into_iter().enumerate() {
         icon.set_opacity(0.0);
-        let delay = Duration::from_millis(90 + index as u64 * 28);
-        gtk4::glib::timeout_add_local_once(delay, move || icon.set_opacity(1.0));
+        let delay = Duration::from_millis(
+            ICON_REVEAL_BASE_DELAY_MS + index as u64 * ICON_REVEAL_STAGGER_MS,
+        );
+        gtk4::glib::timeout_add_local_once(delay, move || {
+            icon.set_opacity(1.0);
+            icon.add_css_class(ICON_REVEAL_CLASS);
+            let cleanup_icon = icon.clone();
+            gtk4::glib::timeout_add_local_once(
+                Duration::from_millis(ICON_REVEAL_ANIMATION_MS + 20),
+                move || cleanup_icon.remove_css_class(ICON_REVEAL_CLASS),
+            );
+        });
     }
 }
 
