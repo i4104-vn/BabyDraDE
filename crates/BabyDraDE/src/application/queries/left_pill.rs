@@ -1,5 +1,6 @@
 use crate::application::ports::{MetricsReadPort, WindowReadPort};
-use crate::domain::topbar::{ActiveWindow, HostDetails};
+use crate::domain::topbar::HostDetails;
+use common::protocol::ActiveWindowInfo as ActiveWindow;
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Default)]

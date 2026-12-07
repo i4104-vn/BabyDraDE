@@ -1,6 +1,6 @@
 use super::session::lock_session;
-use crate::application::error::ApplicationError;
 use crate::domain::lock::LockSession;
+use common::enums::ApplicationError;
 use std::sync::{Arc, Mutex};
 
 pub struct RequestLockCommand;
@@ -22,7 +22,7 @@ impl RequestLockHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::lock::LockError;
+    use common::enums::LockError;
     use common::enums::LockState;
 
     fn session() -> Arc<Mutex<LockSession>> {

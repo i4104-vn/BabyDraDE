@@ -1,7 +1,7 @@
 use super::session::lock_session;
-use crate::application::error::ApplicationError;
 use crate::application::ports::LockScreenPresenter;
 use crate::domain::lock::LockSession;
+use common::enums::ApplicationError;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
@@ -39,8 +39,7 @@ impl<P: LockScreenPresenter> ShowLockScreenHandler<P> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::lock::LockError;
-    use common::enums::LockState;
+    use common::enums::{LockError, LockState};
     use std::cell::RefCell;
 
     struct FakeInner {
