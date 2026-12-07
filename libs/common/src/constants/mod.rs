@@ -5,6 +5,7 @@ pub mod island;
 pub mod protocol;
 pub mod topbar;
 pub mod visual;
+pub use application::{BABYDRA_APPLICATION_ID, BABYDRA_WM_DISPLAY_NAME, BABYDRA_WM_ID};
 pub use input::{clipboard, launcher, switcher};
 pub use input::{
     is_text_mime, BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT,
