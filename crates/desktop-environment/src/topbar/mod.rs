@@ -280,6 +280,17 @@ const ICON_REVEAL_STAGGER_MS: u64 = 55;
 const ICON_REVEAL_ANIMATION_MS: u64 = 280;
 const ICON_REVEAL_CLASS: &str = "topbar-icon-reveal";
 
+pub(crate) fn trigger_icon_pop(icon: &gtk4::Widget) {
+    icon.remove_css_class(ICON_REVEAL_CLASS);
+    icon.set_opacity(1.0);
+    icon.add_css_class(ICON_REVEAL_CLASS);
+    let cleanup_icon = icon.clone();
+    gtk4::glib::timeout_add_local_once(
+        Duration::from_millis(ICON_REVEAL_ANIMATION_MS + 20),
+        move || cleanup_icon.remove_css_class(ICON_REVEAL_CLASS),
+    );
+}
+
 fn reveal_icons_left_to_right(container: &gtk4::Widget) {
     let mut icons = Vec::new();
     collect_reveal_icons(container, &mut icons);
@@ -288,15 +299,7 @@ fn reveal_icons_left_to_right(container: &gtk4::Widget) {
         let delay = Duration::from_millis(
             ICON_REVEAL_BASE_DELAY_MS + index as u64 * ICON_REVEAL_STAGGER_MS,
         );
-        gtk4::glib::timeout_add_local_once(delay, move || {
-            icon.set_opacity(1.0);
-            icon.add_css_class(ICON_REVEAL_CLASS);
-            let cleanup_icon = icon.clone();
-            gtk4::glib::timeout_add_local_once(
-                Duration::from_millis(ICON_REVEAL_ANIMATION_MS + 20),
-                move || cleanup_icon.remove_css_class(ICON_REVEAL_CLASS),
-            );
-        });
+        gtk4::glib::timeout_add_local_once(delay, move || trigger_icon_pop(&icon));
     }
 }
 

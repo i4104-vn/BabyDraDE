@@ -21,6 +21,12 @@ const COLLAPSE_DURATION_MS: u64 = 150;
 
 const EXPAND_STAGGER_MS: u64 = 35;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SyncMode {
+    Initial,
+    Live,
+}
+
 thread_local! {
     static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
 }
@@ -86,7 +92,7 @@ impl TrayController {
             generation: Rc::new(Cell::new(0)),
         };
         let initial_items = get_tray_items();
-        controller.sync_items(&initial_items);
+        controller.sync_items(&initial_items, SyncMode::Initial);
         let compact = controller.compact_width();
         controller.target_width.set(compact);
         let refresh = controller.clone();
@@ -96,7 +102,7 @@ impl TrayController {
             }
             let items = get_tray_items();
             if *refresh.snapshot.borrow() != items {
-                refresh.sync_items(&items);
+                refresh.sync_items(&items, SyncMode::Live);
             }
             glib::ControlFlow::Continue
         });
@@ -150,6 +156,7 @@ impl TrayController {
                         }
                         button.set_visible(true);
                         button.set_width_request(0);
+                        crate::topbar::trigger_icon_pop(button.upcast_ref::<gtk4::Widget>());
                         animation::gtk::animate_width(
                             button.upcast_ref::<gtk4::Widget>(),
                             0,
@@ -219,7 +226,7 @@ impl TrayController {
             btn.set_visible(index >= start);
         }
     }
-    fn sync_items(&self, items: &[TrayItem]) {
+    fn sync_items(&self, items: &[TrayItem], mode: SyncMode) {
         let old_items = self.snapshot.borrow();
         let mut buttons = self.buttons.borrow_mut();
         let mut widths = self.icon_widths.borrow_mut();
@@ -236,6 +243,7 @@ impl TrayController {
 
         let mut next_buttons = Vec::with_capacity(items.len());
         let mut next_widths = Vec::with_capacity(items.len());
+        let mut new_buttons = Vec::new();
 
         for item in items {
             let key = (item.service.clone(), item.path.clone());
@@ -256,8 +264,11 @@ impl TrayController {
                 } else {
                     widths[index]
                 };
-                next_buttons.push(btn);
+                next_buttons.push(btn.clone());
                 next_widths.push(width);
+                if mode == SyncMode::Live {
+                    new_buttons.push(btn);
+                }
             } else {
                 let btn = build_tray_button(item);
                 menu::attach_tray_click_gesture(&btn, item, &self.window);
@@ -268,8 +279,11 @@ impl TrayController {
                 } else {
                     render::FALLBACK_CELL_WIDTH
                 };
-                next_buttons.push(btn);
+                next_buttons.push(btn.clone());
                 next_widths.push(width);
+                if mode == SyncMode::Live {
+                    new_buttons.push(btn);
+                }
             }
         }
 
@@ -352,5 +366,10 @@ impl TrayController {
         };
         self.visible_count.set(visible);
         self.apply_visible_count(visible);
+        for btn in new_buttons {
+            if btn.is_visible() {
+                crate::topbar::trigger_icon_pop(btn.upcast_ref::<gtk4::Widget>());
+            }
+        }
     }
 }
