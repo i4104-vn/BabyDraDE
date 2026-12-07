@@ -123,7 +123,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
                 render_c();
             }
             let (tx, rx) = channel::<Vec<BtDevice>>();
-            let _ = threading::spawn_named("babydra-bt-scan", move || {
+            let _ = common::threading::spawn_named("babydra-bt-scan", move || {
                 let _ = tx.send(get_bt_devices());
             });
             let list_in = list_c.clone();
@@ -195,7 +195,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
     let initial_tx = tx_status.clone();
     let initial_guard = Rc::clone(&status_in_flight);
     initial_guard.set(true);
-    let _ = threading::spawn_named("babydra-bt-status-initial", move || {
+    let _ = common::threading::spawn_named("babydra-bt-status-initial", move || {
         let _ = initial_tx.send(is_bluetooth_enabled());
     });
 
@@ -228,7 +228,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
         if poll_list.is_mapped() && !poll_guard.get() {
             poll_guard.set(true);
             let tx = poll_tx.clone();
-            let _ = threading::spawn_named("babydra-bt-status", move || {
+            let _ = common::threading::spawn_named("babydra-bt-status", move || {
                 let _ = tx.send(is_bluetooth_enabled());
             });
         }
@@ -255,7 +255,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
         } else {
             "settings.off"
         }));
-        let _ = threading::spawn_named("babydra-bt-power", move || {
+        let _ = common::threading::spawn_named("babydra-bt-power", move || {
             set_bluetooth_enabled(active);
         });
         {

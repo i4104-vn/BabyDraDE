@@ -138,7 +138,7 @@ where
 
     let save_path = get_screenshot_path();
     let worker_path = save_path.clone();
-    let result = threading::spawn_named("babydra-screenshot-save", move || {
+    let result = common::threading::spawn_named("babydra-screenshot-save", move || {
         let save_path = worker_path;
 
         let raw_path = if transform == Transform::Normal {

@@ -91,7 +91,7 @@ fn collect_probe_result(state: &mut ActiveState, now: Instant) {
 
 fn start_probe(state: &mut ActiveState, now: Instant) {
     let (tx, rx) = mpsc::channel();
-    let spawned = threading::spawn_named("babydra-wlrctl-active", move || {
+    let spawned = common::threading::spawn_named("babydra-wlrctl-active", move || {
         let result = match probe_wlrctl() {
             Ok(info) => ProbeResult::Snapshot(info),
             Err(_) => ProbeResult::Unavailable,

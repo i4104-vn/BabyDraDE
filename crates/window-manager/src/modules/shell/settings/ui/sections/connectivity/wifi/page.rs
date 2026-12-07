@@ -94,7 +94,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
         let weak_slot = Rc::clone(&weak_self);
         let f: Rc<dyn Fn()> = Rc::new(move || {
             let (tx, rx) = std::sync::mpsc::channel::<(bool, Vec<WifiNetwork>)>();
-            let _ = threading::spawn_named("babydra-wifi-scan", move || {
+            let _ = common::threading::spawn_named("babydra-wifi-scan", move || {
                 let enabled = get_wifi_enabled();
                 let nets = if enabled {
                     scan_wifi_networks()
@@ -155,7 +155,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
         status_lbl_c.set_text(if active { "On" } else { "Off" });
         let scan_c = Rc::clone(&scan_toggle);
         let (tx, rx) = std::sync::mpsc::channel::<()>();
-        let _ = threading::spawn_named("babydra-wifi-toggle", move || {
+        let _ = common::threading::spawn_named("babydra-wifi-toggle", move || {
             let _ = set_wifi_enabled(active);
             let _ = tx.send(());
         });
@@ -207,7 +207,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
         let password = pw_entry_conn.text().to_string();
         pw_bar_conn.set_visible(false);
         let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = threading::spawn_named("babydra-wifi-pw-connect", move || {
+        let _ = common::threading::spawn_named("babydra-wifi-pw-connect", move || {
             let _ = tx.send(connect_wifi(&ssid, Some(&password)));
         });
         let scan_c = Rc::clone(&scan_conn);

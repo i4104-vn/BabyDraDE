@@ -1,7 +1,7 @@
 use super::{DriverManager, Gravity, RotationDriver};
+use common::threading::WorkerHandle;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
-use threading::WorkerHandle;
 
 const DRAIN_INTERVAL: Duration = Duration::from_millis(100);
 
@@ -17,7 +17,7 @@ impl RotationWorker {
         let name = driver.name().to_owned();
         let interval = driver.poll_interval();
         let (sender, samples) = mpsc::channel();
-        let thread = threading::spawn_worker("babydra-rotation", move |stop| loop {
+        let thread = common::threading::spawn_worker("babydra-rotation", move |stop| loop {
             if let Some(gravity) = driver.read() {
                 if sender.send(gravity).is_err() {
                     break;

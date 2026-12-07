@@ -117,7 +117,7 @@ pub fn watch_locale_changes() -> mpsc::Receiver<String> {
         let _ = std::fs::write(&path, "LANG=en_US.UTF-8\nLANGUAGE=en_US.UTF-8\nLOCALE=en\n");
     }
 
-    let _ = threading::spawn_registered("babydra-locale-watcher", move |stop| {
+    let _ = common::threading::spawn_registered("babydra-locale-watcher", move |stop| {
         let (event_tx, event_rx) = mpsc::channel();
         let Ok(mut watcher): Result<RecommendedWatcher, _> =
             notify::recommended_watcher(move |_| {

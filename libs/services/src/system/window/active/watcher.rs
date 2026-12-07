@@ -21,7 +21,7 @@ pub(super) fn ensure_active_watcher(state: &mut ActiveState, now: Instant) {
         return;
     }
     state.watcher_at = Some(now);
-    let spawned = threading::spawn_named("babydra-active-watcher", watcher_loop);
+    let spawned = common::threading::spawn_named("babydra-active-watcher", watcher_loop);
     match spawned {
         Ok(_) => state.watcher_pending = true,
         Err(_) => {

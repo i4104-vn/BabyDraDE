@@ -45,7 +45,7 @@ impl SelectionHandler for BabydraState {
         };
 
         tracing::info!("Writing {} clipboard bytes to paste request", data.len());
-        if let Err(err) = threading::spawn_named("babydrade-clipboard-paste", move || {
+        if let Err(err) = common::threading::spawn_named("babydrade-clipboard-paste", move || {
             let mut file = std::fs::File::from(fd);
             if let Err(err) = file.write_all(&data) {
                 tracing::warn!("Failed to serve clipboard selection: {err}");

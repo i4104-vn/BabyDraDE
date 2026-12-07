@@ -77,7 +77,7 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
     toggle.connect_state_set(move |_, active| {
         let uuid_c = uuid_t.clone();
         let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = threading::spawn_named("babydra-vpn-toggle", move || {
+        let _ = common::threading::spawn_named("babydra-vpn-toggle", move || {
             let _ = tx.send(set_vpn_active(&uuid_c, active));
         });
         let reload_c = reload_t.clone();
@@ -98,7 +98,7 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
         btn.set_sensitive(false);
         let uuid_c = uuid_d.clone();
         let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = threading::spawn_named("babydra-vpn-delete", move || {
+        let _ = common::threading::spawn_named("babydra-vpn-delete", move || {
             let _ = tx.send(delete_vpn(&uuid_c));
         });
         let reload_c = reload_d.clone();
@@ -117,7 +117,7 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
 
 fn reload_vpn_list(flow: &gtk4::FlowBox, stack: &gtk4::Stack) {
     let (tx, rx) = std::sync::mpsc::channel::<Vec<VpnConnection>>();
-    let _ = threading::spawn_named("babydra-vpn-list", move || {
+    let _ = common::threading::spawn_named("babydra-vpn-list", move || {
         let _ = tx.send(list_vpn_connections());
     });
 
@@ -238,7 +238,7 @@ pub(crate) fn build_vpn() -> gtk4::Widget {
             if resp == gtk4::ResponseType::Accept {
                 if let Some(path) = dlg.file().and_then(|f| f.path()) {
                     let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-                    let _ = threading::spawn_named("babydra-vpn-import", move || {
+                    let _ = common::threading::spawn_named("babydra-vpn-import", move || {
                         let _ = tx.send(import_vpn_profile(&path));
                     });
                     let flow_r = flow_in.clone();

@@ -127,7 +127,7 @@ pub(super) fn render_device_list(
             btn.connect_clicked(move |_| {
                 let (tx, rx) = channel::<bool>();
                 let mac_c = mac.clone();
-                let _ = threading::spawn_named("babydra-bt-disconnect", move || {
+                let _ = common::threading::spawn_named("babydra-bt-disconnect", move || {
                     let _ = tx.send(disconnect_device(&mac_c));
                 });
                 let reload_cb = Rc::clone(&reload_c);
@@ -150,7 +150,7 @@ pub(super) fn render_device_list(
             btn.connect_clicked(move |_| {
                 let (tx, rx) = channel::<bool>();
                 let mac_c = mac.clone();
-                let _ = threading::spawn_named("babydra-bt-connect", move || {
+                let _ = common::threading::spawn_named("babydra-bt-connect", move || {
                     let _ = tx.send(connect_device(&mac_c));
                 });
                 let reload_cb = Rc::clone(&reload_c);

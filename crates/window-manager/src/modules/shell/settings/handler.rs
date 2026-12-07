@@ -21,7 +21,7 @@ pub(crate) fn spawn() {
 
     match std::process::Command::new(exe).arg("--settings").spawn() {
         Ok(mut child) => {
-            if let Err(error) = threading::spawn_named("babydra-settings-wait", move || {
+            if let Err(error) = common::threading::spawn_named("babydra-settings-wait", move || {
                 let _ = child.wait();
                 SETTINGS_RUNNING.store(false, Ordering::Release);
             }) {

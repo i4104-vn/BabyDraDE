@@ -129,7 +129,7 @@ pub(crate) fn build_hosts() -> gtk4::Widget {
         btn.set_sensitive(false);
 
         let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = threading::spawn_named("babydra-hosts-save", move || {
+        let _ = common::threading::spawn_named("babydra-hosts-save", move || {
             let _ = tx.send(save_hosts_file(&content));
         });
 

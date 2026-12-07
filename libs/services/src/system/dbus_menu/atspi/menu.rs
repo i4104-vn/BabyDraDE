@@ -98,7 +98,7 @@ fn build_menu_items(
 }
 
 pub(in crate::system::dbus_menu) fn activate_atspi_action(action: MenuActionRef) {
-    let _ = threading::spawn_named("babydra-atspi-activate", move || {
+    let _ = common::threading::spawn_named("babydra-atspi-activate", move || {
         let Some(conn) = connect_atspi() else {
             return;
         };

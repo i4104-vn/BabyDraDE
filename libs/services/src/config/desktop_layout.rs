@@ -102,18 +102,16 @@ pub fn flush_if_dirty() {
             let _ = std::fs::create_dir_all(parent);
         }
 
-        let _ =
-            threading::spawn_named(
-                "babydra-layout-save",
-                move || match serde_json::to_string_pretty(&data) {
-                    Ok(json) => {
-                        if let Err(err) = std::fs::write(&path, json) {
-                            tracing::warn!("failed to save desktop layout: {err}");
-                        }
+        let _ = common::threading::spawn_named("babydra-layout-save", move || {
+            match serde_json::to_string_pretty(&data) {
+                Ok(json) => {
+                    if let Err(err) = std::fs::write(&path, json) {
+                        tracing::warn!("failed to save desktop layout: {err}");
                     }
-                    Err(err) => tracing::warn!("failed to serialize desktop layout: {err}"),
-                },
-            );
+                }
+                Err(err) => tracing::warn!("failed to serialize desktop layout: {err}"),
+            }
+        });
     }
 }
 

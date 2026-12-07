@@ -10,6 +10,7 @@ pub mod filedialog;
 pub mod protocol;
 #[cfg(feature = "serde")]
 pub mod shortcuts;
+pub mod threading;
 pub use constants::{
     animation, clipboard, input, is_text_mime, launcher, rendering, switcher, visual, window,
     SpringConfig, BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO, BLUR_CACHE_LIFETIME, BORDER_MARGIN,

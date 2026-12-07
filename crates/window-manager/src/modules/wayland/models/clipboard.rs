@@ -60,7 +60,7 @@ impl ClipboardState {
         let capture_mime = mime.clone();
         let capture_mimes = mimes.clone();
         let has_completion = sender.is_some();
-        let spawned = threading::spawn_named("babydrade-clipboard", move || {
+        let spawned = common::threading::spawn_named("babydrade-clipboard", move || {
             let _ = reader.set_read_timeout(Some(Duration::from_secs(2)));
             let mut data = Vec::new();
             let mut buf = [0u8; 8192];

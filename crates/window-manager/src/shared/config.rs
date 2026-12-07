@@ -110,7 +110,7 @@ pub(crate) mod keymap {
             return;
         }
 
-        if let Err(e) = threading::spawn_registered("babydra-keymap-watch", move |stop| {
+        if let Err(e) = common::threading::spawn_registered("babydra-keymap-watch", move |stop| {
             let path = services::config::get_keymap_path();
             let mut last_mtime = file_mtime(&path);
 

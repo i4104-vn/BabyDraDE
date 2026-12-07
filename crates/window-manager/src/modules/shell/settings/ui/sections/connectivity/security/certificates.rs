@@ -82,7 +82,7 @@ fn build_cert_card(
         btn.set_sensitive(false);
         let path_c = path.clone();
         let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = threading::spawn_named("babydra-cert-remove", move || {
+        let _ = common::threading::spawn_named("babydra-cert-remove", move || {
             let _ = tx.send(remove_ca_certificate(&path_c));
         });
         let btn_c = btn.clone();
@@ -213,7 +213,7 @@ pub(crate) fn build_certificates() -> gtk4::Widget {
             if resp == gtk4::ResponseType::Accept {
                 if let Some(path) = dlg.file().and_then(|f| f.path()) {
                     let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-                    let _ = threading::spawn_named("babydra-cert-install", move || {
+                    let _ = common::threading::spawn_named("babydra-cert-install", move || {
                         let _ = tx.send(install_ca_certificate(&path));
                     });
                     let flow_r = flow_in.clone();

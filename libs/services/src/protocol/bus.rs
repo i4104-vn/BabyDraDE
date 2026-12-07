@@ -64,7 +64,7 @@ impl Bus {
             stop: AtomicBool::new(false),
         });
         let reader_state = Arc::clone(&state);
-        let reader = threading::spawn_named(format!("bus-reader-{name}"), move || {
+        let reader = common::threading::spawn_named(format!("bus-reader-{name}"), move || {
             reader_loop(reader_stream, reader_state)
         })?;
         Ok(Self {

@@ -61,7 +61,7 @@ pub(crate) fn build_display() -> gtk4::Widget {
     let state_c = state.clone();
     let reload = Rc::new(move || {
         let (tx, rx) = std::sync::mpsc::channel::<Vec<MonitorInfo>>();
-        let _ = threading::spawn_named("babydra-display-list", move || {
+        let _ = common::threading::spawn_named("babydra-display-list", move || {
             let _ = tx.send(get_monitors());
         });
         let flow_r = flow_c.clone();
@@ -123,7 +123,7 @@ pub(crate) fn build_display() -> gtk4::Widget {
 
         btn.set_sensitive(false);
         let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = threading::spawn_named("babydra-display-apply", move || {
+        let _ = common::threading::spawn_named("babydra-display-apply", move || {
             let _ = tx.send(apply_monitors(&updated));
         });
         let btn_c = btn.clone();

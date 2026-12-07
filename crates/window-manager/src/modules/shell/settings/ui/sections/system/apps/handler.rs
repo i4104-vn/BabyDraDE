@@ -70,7 +70,7 @@ pub(super) fn fetch_apps_and_pkgs_async(
     on_action: Rc<dyn Fn(AppAction, String, gtk4::Box, gtk4::ListBox)>,
 ) {
     let (tx, rx) = std::sync::mpsc::channel::<(Vec<AppItem>, Vec<PkgItem>)>();
-    let _ = threading::spawn_named("babydra-apps-scan", move || {
+    let _ = common::threading::spawn_named("babydra-apps-scan", move || {
         let apps = service::scan_desktop_apps()
             .into_iter()
             .map(|mut app| {
@@ -237,7 +237,7 @@ pub(super) fn wire_actions(
         let thread_pkg = pkg_name.clone();
         let thread_password = password;
         let progress_tx = tx.clone();
-        let _ = threading::spawn_named("babydra-apps-action", move || {
+        let _ = common::threading::spawn_named("babydra-apps-action", move || {
             let result = service::run_pacman_action(
                 thread_action,
                 &thread_pkg,

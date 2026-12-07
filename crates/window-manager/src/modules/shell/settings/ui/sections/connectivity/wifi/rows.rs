@@ -127,7 +127,7 @@ pub(super) fn build_network_row(
             btn.set_sensitive(false);
             let ssid_c = ssid.clone();
             let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-            let _ = threading::spawn_named("babydra-wifi-disconnect", move || {
+            let _ = common::threading::spawn_named("babydra-wifi-disconnect", move || {
                 let _ = tx.send(disconnect_wifi(&ssid_c));
             });
             let reload_c = reload.clone();
@@ -159,7 +159,7 @@ pub(super) fn build_network_row(
             }
             let ssid_c = ssid.clone();
             let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-            let _ = threading::spawn_named("babydra-wifi-connect", move || {
+            let _ = common::threading::spawn_named("babydra-wifi-connect", move || {
                 let _ = tx.send(connect_wifi(&ssid_c, None));
             });
             let reload_c = reload.clone();
@@ -188,7 +188,7 @@ pub(super) fn build_network_row(
                 btn.set_sensitive(false);
                 let ssid_c = ssid_f.clone();
                 let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-                let _ = threading::spawn_named("babydra-wifi-forget", move || {
+                let _ = common::threading::spawn_named("babydra-wifi-forget", move || {
                     let _ = tx.send(forget_wifi(&ssid_c));
                 });
                 let reload_c = reload_f.clone();
