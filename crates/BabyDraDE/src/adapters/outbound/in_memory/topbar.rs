@@ -13,7 +13,13 @@ use crate::domain::topbar::{
     TrayItem,
 };
 use common::protocol::WindowAction;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 #[derive(Default)]
 pub struct InMemoryTopbarAdapter {
@@ -38,10 +44,7 @@ pub struct InMemoryTopbarAdapter {
 
 impl WindowReadPort for InMemoryTopbarAdapter {
     fn active_window(&self) -> Option<ActiveWindow> {
-        self.active_window
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        lock(&self.active_window).clone()
     }
 
     fn app_display_name(&self, window: &ActiveWindow) -> String {
@@ -130,17 +133,11 @@ impl NetworkReadPort for InMemoryTopbarAdapter {
     }
 
     fn active_network(&self) -> NetworkStatus {
-        self.active_network
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        lock(&self.active_network).clone()
     }
 
     fn network_snapshot(&self) -> NetworkSnapshot {
-        self.network_snapshot
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        lock(&self.network_snapshot).clone()
     }
 
     fn network_speed(&self) -> (f32, f32) {
@@ -240,17 +237,11 @@ impl MetricsReadPort for InMemoryTopbarAdapter {
     }
 
     fn temperatures(&self) -> Vec<Temperature> {
-        self.temperatures
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        lock(&self.temperatures).clone()
     }
 
     fn host_details(&self) -> HostDetails {
-        self.host_details
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        lock(&self.host_details).clone()
     }
 
     fn root_usage(&self) -> Option<StorageUsage> {
@@ -260,10 +251,7 @@ impl MetricsReadPort for InMemoryTopbarAdapter {
 
 impl BatteryReadPort for InMemoryTopbarAdapter {
     fn battery(&self) -> Option<BatteryReading> {
-        self.battery
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        lock(&self.battery).clone()
     }
 
     fn ac_online(&self) -> bool {

@@ -1,7 +1,13 @@
 use crate::application::error::ApplicationError;
 use crate::application::ports::PowerActionPort;
 use common::PowerAction;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 #[derive(Default)]
 pub struct InMemoryPowerActionPort {
@@ -18,10 +24,7 @@ impl InMemoryPowerActionPort {
     }
 
     pub fn recorded(&self) -> Vec<PowerAction> {
-        self.executed
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        lock(&self.executed).clone()
     }
 }
 
@@ -35,10 +38,7 @@ impl PowerActionPort for InMemoryPowerActionPort {
         {
             return Err(ApplicationError::PowerActionFailed(reason));
         }
-        self.executed
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .push(action);
+        lock(&self.executed).push(action);
         Ok(())
     }
 }

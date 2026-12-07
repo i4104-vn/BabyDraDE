@@ -2,6 +2,10 @@ use crate::application::ports::DesktopPort;
 use crate::domain::desktop::DesktopEntry;
 use gtk4::gio;
 use gtk4::gio::prelude::*;
+use services::config::{desktop_layout, get_babydra_dir};
+use services::desktop::{desktop_dir, fetch_desktop_entries};
+use services::filedialog::open::open_target;
+use services::wallpaper::{get_default_wallpaper_bytes, get_wallpaper, set_wallpaper};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -11,24 +15,24 @@ pub struct SystemDesktopAdapter;
 
 impl DesktopPort for SystemDesktopAdapter {
     fn entries(&self) -> Vec<DesktopEntry> {
-        services::desktop::fetch_desktop_entries()
+        fetch_desktop_entries()
             .into_iter()
             .map(|entry| DesktopEntry::new(entry.name, entry.path, entry.icon_name, entry.is_dir))
             .collect()
     }
 
     fn positions(&self) -> HashMap<String, (i32, i32)> {
-        services::config::desktop_layout::get_all_positions()
+        desktop_layout::get_all_positions()
     }
 
     fn cleanup_stale(&self, names: &[String]) {
         let names = names.iter().map(String::as_str).collect::<Vec<_>>();
-        services::config::desktop_layout::cleanup_stale(&names);
+        desktop_layout::cleanup_stale(&names);
     }
 
     fn clear_positions(&self) {
-        services::config::desktop_layout::clear();
-        services::config::desktop_layout::flush_if_dirty();
+        desktop_layout::clear();
+        desktop_layout::flush_if_dirty();
     }
 
     fn create_folder(&self) {
@@ -54,11 +58,11 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 
     fn open_terminal_on_desktop(&self) {
-        let _ = self.open_terminal(&services::desktop::desktop_dir());
+        let _ = self.open_terminal(&desktop_dir());
     }
 
     fn open_target(&self, path: &Path) {
-        let _ = services::filedialog::open::open_target(&path.to_string_lossy());
+        let _ = open_target(&path.to_string_lossy());
     }
 
     fn move_to_trash(&self, path: &Path) {
@@ -67,26 +71,26 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 
     fn wallpaper_path(&self) -> Option<PathBuf> {
-        services::wallpaper::get_wallpaper()
+        get_wallpaper()
     }
 
     fn wallpaper_bytes(&self, path: Option<&Path>) -> Vec<u8> {
         path.and_then(|path| std::fs::read(path).ok())
-            .unwrap_or_else(|| services::wallpaper::get_default_wallpaper_bytes().to_vec())
+            .unwrap_or_else(|| get_default_wallpaper_bytes().to_vec())
     }
 
     fn set_wallpaper(&self, path: &Path) -> Result<(), std::io::Error> {
-        services::wallpaper::set_wallpaper(path).map(|_| ())
+        set_wallpaper(path).map(|_| ())
     }
 
     fn avatar_path(&self) -> Option<PathBuf> {
-        let path = services::config::get_babydra_dir().join("avatar.png");
+        let path = get_babydra_dir().join("avatar.png");
         path.exists().then_some(path)
     }
 }
 
 fn unique_path(stem: &str, suffix: &str) -> PathBuf {
-    let desktop = services::desktop::desktop_dir();
+    let desktop = desktop_dir();
     let mut target = desktop.join(format!("{stem}{suffix}"));
     let mut counter = 1;
     while target.exists() {

@@ -1,6 +1,9 @@
 use crate::domain::topbar::{MenuAction, MenuItem, TrayItem};
-use services::system::dbus_menu::{activate_app_menu_item, fetch_app_menu, DbusMenuItem};
+use services::system::dbus_menu::{
+    activate_app_menu_item, fetch_app_menu, DbusMenuItem, MenuActionRef,
+};
 use services::system::fetch_dbus_menu_with_prepared_submenus;
+use services::tray::{activate_item, get_tray_items, TrayItem as ServiceTrayItem};
 
 fn map_menu_item(item: &DbusMenuItem) -> MenuItem {
     MenuItem {
@@ -23,7 +26,7 @@ fn map_menu(items: Vec<DbusMenuItem>) -> Vec<MenuItem> {
 }
 
 pub fn items() -> Vec<TrayItem> {
-    services::tray::get_tray_items()
+    get_tray_items()
         .into_iter()
         .map(|item| TrayItem {
             service: item.service,
@@ -38,7 +41,7 @@ pub fn items() -> Vec<TrayItem> {
 }
 
 pub fn activate(item: &TrayItem, x: i32, y: i32, button: u32) {
-    let item = services::tray::TrayItem::new(
+    let item = ServiceTrayItem::new(
         item.service.clone(),
         item.path.clone(),
         item.icon_name.clone(),
@@ -47,7 +50,7 @@ pub fn activate(item: &TrayItem, x: i32, y: i32, button: u32) {
         item.item_is_menu,
         item.menu_path.clone(),
     );
-    services::tray::activate_item(&item, x, y, button);
+    activate_item(&item, x, y, button);
 }
 
 pub fn menu(service: &str, path: &str) -> Option<Vec<MenuItem>> {
@@ -61,7 +64,7 @@ pub fn app_menu(service: &str, path: &str) -> Option<Vec<MenuItem>> {
 }
 
 pub fn activate_app_menu(service: &str, path: &str, id: i32, action: Option<&MenuAction>) {
-    let action = action.map(|action| services::system::dbus_menu::MenuActionRef {
+    let action = action.map(|action| MenuActionRef {
         bus_name: action.bus_name.clone(),
         object_path: action.object_path.clone(),
     });
