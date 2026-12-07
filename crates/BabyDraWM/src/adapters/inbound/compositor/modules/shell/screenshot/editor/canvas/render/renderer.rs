@@ -1,0 +1,58 @@
+use super::super::SharedCache;
+use super::annotations::render_annotations;
+use super::cache::{blit_cache, refresh_cache};
+use super::overlays::{draw_crop_border, draw_dimming};
+use super::preview::render_preview;
+use crate::adapters::inbound::compositor::modules::shell::screenshot::models::EditorState;
+
+pub(crate) fn draw_editor_canvas(
+    cr: &cairo::Context,
+    s: &EditorState,
+    width: f64,
+    height: f64,
+    cache: &SharedCache,
+    scale_factor: i32,
+) {
+    refresh_cache(
+        s,
+        width.max(1.0) as i32,
+        height.max(1.0) as i32,
+        scale_factor,
+        cache,
+    );
+    blit_cache(cr, cache);
+
+    let has_clip = s.has_selection && s.crop_w > 5.0 && s.crop_h > 5.0;
+
+    draw_dimming(cr, s, width, height, has_clip);
+    draw_crop_border(cr, s);
+
+    cr.set_antialias(cairo::Antialias::Best);
+    if has_clip {
+        if let Err(err) = cr.save() {
+            tracing::warn!("cannot save canvas context for annotations: {err}");
+            return;
+        }
+        cr.rectangle(s.crop_x, s.crop_y, s.crop_w, s.crop_h);
+        cr.clip();
+    }
+    render_annotations(cr, s);
+    if has_clip && cr.restore().is_err() {
+        tracing::warn!("cannot restore canvas context after annotations");
+        return;
+    }
+
+    cr.set_antialias(cairo::Antialias::None);
+    if has_clip {
+        if let Err(err) = cr.save() {
+            tracing::warn!("cannot save canvas context for preview: {err}");
+            return;
+        }
+        cr.rectangle(s.crop_x, s.crop_y, s.crop_w, s.crop_h);
+        cr.clip();
+    }
+    render_preview(cr, s);
+    if has_clip && cr.restore().is_err() {
+        tracing::warn!("cannot restore canvas context after preview");
+    }
+}

@@ -4,6 +4,7 @@ members = [
     "crates/BabyDraDE",
     "crates/window-manager",
     "crates/BabyDraLogin",
+    "crates/BabyDraWM",
     "libs/animation",
     "libs/common",
     "libs/ime",
