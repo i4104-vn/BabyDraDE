@@ -12,6 +12,7 @@ use common::threading;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::time::Duration;
 
 type Callback = Box<dyn Fn()>;
 
@@ -79,9 +80,20 @@ pub fn init() {
         }
     });
 
-    if let Err(error) = threading::spawn_named("babydra-island-ipc", move || {
+    if let Err(error) = threading::spawn_registered("babydra-island-ipc", move |stop| {
         let context = glib::MainContext::new();
         let main_loop = glib::MainLoop::new(Some(&context), false);
+        let loop_for_stop = main_loop.clone();
+        let stop_watch = context.with_thread_default(|| {
+            glib::timeout_add_local(Duration::from_millis(200), move || {
+                if stop.is_stopped() {
+                    loop_for_stop.quit();
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            });
+        });
+        let _ = stop_watch;
 
         let services = context
             .with_thread_default(move || {

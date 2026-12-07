@@ -4,6 +4,7 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
+use tokio::sync::mpsc::{channel, Receiver};
 
 static SPAWNED: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
 
@@ -25,6 +26,22 @@ impl Drop for PollerName {
     }
 }
 
+fn spawn_latest_receiver<T, F>(mut receiver: Receiver<T>, on_change: F)
+where
+    T: Send + 'static,
+    F: Fn(T) + 'static,
+{
+    glib::MainContext::default().spawn_local(async move {
+        while let Some(value) = receiver.recv().await {
+            let mut latest = value;
+            while let Ok(newer) = receiver.try_recv() {
+                latest = newer;
+            }
+            on_change(latest);
+        }
+    });
+}
+
 pub fn spawn_poller<T, R, F>(name: &'static str, interval: Duration, read: R, on_change: F)
 where
     T: Send + 'static,
@@ -35,17 +52,8 @@ where
         return;
     };
 
-    let (sender, mut receiver) = tokio::sync::mpsc::channel::<T>(1);
-
-    glib::MainContext::default().spawn_local(async move {
-        while let Some(value) = receiver.recv().await {
-            let mut latest = value;
-            while let Ok(newer) = receiver.try_recv() {
-                latest = newer;
-            }
-            on_change(latest);
-        }
-    });
+    let (sender, receiver) = channel::<T>(1);
+    spawn_latest_receiver(receiver, on_change);
 
     if let Err(err) = threading::spawn_registered(name, move |stop| {
         let _guard = name_guard;
@@ -70,26 +78,22 @@ where
     R: Fn() -> T + Send + 'static,
 {
     let cache = Rc::new(RefCell::new(initial));
-    let (sender, mut receiver) = tokio::sync::mpsc::channel::<T>(1);
+    let (sender, receiver) = channel::<T>(1);
 
-    let _ = threading::spawn_registered(name, move |stop| loop {
+    if let Err(err) = threading::spawn_registered(name, move |stop| loop {
         if sender.try_send(read()).is_err() && sender.is_closed() {
             break;
         }
         if stop.sleep_or_stop(interval) {
             break;
         }
-    });
+    }) {
+        tracing::warn!("failed to spawn cached poller {name}: {err}");
+    }
 
     let main_cache = cache.clone();
-    glib::MainContext::default().spawn_local(async move {
-        while let Some(value) = receiver.recv().await {
-            let mut latest = value;
-            while let Ok(newer) = receiver.try_recv() {
-                latest = newer;
-            }
-            *main_cache.borrow_mut() = latest;
-        }
+    spawn_latest_receiver(receiver, move |latest| {
+        *main_cache.borrow_mut() = latest;
     });
 
     cache
