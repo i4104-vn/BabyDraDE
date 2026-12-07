@@ -1,7 +1,10 @@
-use super::create_avatar_img;
+use super::{create_avatar_img, AVATAR_SIZE};
 use crate::config::get_last_user;
 use gtk4::prelude::*;
 use gtk4::{Align, Button, DropDown, Image, Label, Orientation, PasswordEntry, Spinner};
+
+const LOGIN_FIELDS_WIDTH: i32 = 360;
+const LOGIN_FIELD_HEIGHT: i32 = 52;
 
 pub(crate) struct LoginWidget {
     pub(crate) container: gtk4::Box,
@@ -22,13 +25,9 @@ pub(crate) fn get_system_users() -> Vec<String> {
 
     if let Ok(content) = std::fs::read_to_string("/etc/passwd") {
         for line in content.lines() {
-            let parts: Vec<&str> = line.trim().split(':').collect();
-            if parts.len() < 7 {
+            let Some((username, uid, shell)) = parse_passwd_entry(line) else {
                 continue;
-            }
-            let username = parts[0];
-            let uid: u32 = parts[2].parse().unwrap_or(0);
-            let shell = parts[6];
+            };
             if username == "root" || username == "greeter" {
                 continue;
             }
@@ -53,6 +52,18 @@ pub(crate) fn get_system_users() -> Vec<String> {
     users.sort();
     users.dedup();
     users
+}
+
+fn parse_passwd_entry(line: &str) -> Option<(&str, u32, &str)> {
+    let mut fields = line.trim().split(':');
+    let username = fields.next()?;
+    fields.next()?;
+    let uid = fields.next()?.parse().unwrap_or(0);
+    fields.next()?;
+    fields.next()?;
+    fields.next()?;
+    let shell = fields.next()?;
+    Some((username, uid, shell))
 }
 
 pub(crate) fn build() -> LoginWidget {
@@ -85,15 +96,21 @@ pub(crate) fn build() -> LoginWidget {
     avatar_inner.add_css_class("avatar-inner");
     avatar_inner.set_halign(Align::Center);
     avatar_inner.set_valign(Align::Center);
-    avatar_inner.append(&create_avatar_img(110, Some(&target_user)));
+    avatar_inner.append(&create_avatar_img(AVATAR_SIZE, Some(&target_user)));
     avatar_ring.append(&avatar_inner);
 
     let username_label = Label::new(Some(&services::trans("greeter.user")));
     username_label.add_css_class("login-username-label");
     username_label.set_halign(Align::Center);
 
+    let login_fields = gtk4::Box::new(Orientation::Vertical, 8);
+    login_fields.set_halign(Align::Center);
+    login_fields.set_size_request(LOGIN_FIELDS_WIDTH, -1);
+
     let user_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
     user_capsule.add_css_class("input-capsule");
+    user_capsule.set_halign(Align::Fill);
+    user_capsule.set_size_request(-1, LOGIN_FIELD_HEIGHT);
     let user_icon = Image::from_icon_name("avatar-default-symbolic");
     user_icon.set_pixel_size(18);
     user_icon.set_valign(Align::Center);
@@ -108,6 +125,8 @@ pub(crate) fn build() -> LoginWidget {
 
     let pass_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
     pass_capsule.add_css_class("input-capsule");
+    pass_capsule.set_halign(Align::Fill);
+    pass_capsule.set_size_request(-1, LOGIN_FIELD_HEIGHT);
     let pass_icon = Image::from_icon_name("dialog-password-symbolic");
     pass_icon.set_pixel_size(18);
     pass_icon.set_valign(Align::Center);
@@ -143,10 +162,12 @@ pub(crate) fn build() -> LoginWidget {
     error_box.append(&error_icon);
     error_box.append(&error_label);
 
+    login_fields.append(&user_capsule);
+    login_fields.append(&pass_capsule);
+
     login_panel.append(&avatar_ring);
     login_panel.append(&username_label);
-    login_panel.append(&user_capsule);
-    login_panel.append(&pass_capsule);
+    login_panel.append(&login_fields);
     login_panel.append(&error_box);
     container.append(&login_panel);
 
