@@ -96,3 +96,26 @@ impl TopbarQueryHandler {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::adapters::outbound::in_memory::InMemoryTopbarAdapter;
+
+    #[test]
+    fn collects_topbar_preload_snapshot() {
+        let adapter = Arc::new(InMemoryTopbarAdapter::default());
+        *adapter.volume.lock().unwrap() = VolumeState::new(65.0, false);
+        *adapter.vpn_active.lock().unwrap() = true;
+        *adapter.brightness.lock().unwrap() = 80.0;
+        *adapter.clipboard_enabled.lock().unwrap() = true;
+
+        let handler = TopbarQueryHandler::new(adapter);
+        let preload = handler.execute();
+
+        assert_eq!(preload.volume.volume(), 65.0);
+        assert!(preload.vpn_active);
+        assert_eq!(preload.brightness, 80.0);
+        assert!(preload.clipboard_enabled);
+    }
+}

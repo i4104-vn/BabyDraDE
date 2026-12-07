@@ -14,7 +14,7 @@ pub struct BatteryReading {
 impl BatteryReading {
     pub fn new(percentage: u8, charging: bool) -> Self {
         Self {
-            percentage,
+            percentage: percentage.min(100),
             charging,
             status: if charging { "Charging" } else { "Discharging" }.to_string(),
             power_watts: None,
@@ -32,7 +32,7 @@ impl BatteryReading {
         energy_full_wh: Option<f32>,
     ) -> Self {
         Self {
-            percentage,
+            percentage: percentage.min(100),
             charging,
             status: status.into(),
             power_watts,

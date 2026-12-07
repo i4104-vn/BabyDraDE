@@ -2,10 +2,11 @@ use super::lock::LockError;
 use std::error::Error;
 use std::fmt;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum ApplicationError {
     Lock(LockError),
     LockScreenUnavailable,
+    PowerActionFailed(String),
 }
 
 impl fmt::Display for ApplicationError {
@@ -15,6 +16,7 @@ impl fmt::Display for ApplicationError {
             Self::LockScreenUnavailable => {
                 formatter.write_str("lock screen surface is unavailable")
             }
+            Self::PowerActionFailed(reason) => write!(formatter, "power action failed: {reason}"),
         }
     }
 }
@@ -23,7 +25,7 @@ impl Error for ApplicationError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Lock(error) => Some(error),
-            Self::LockScreenUnavailable => None,
+            Self::LockScreenUnavailable | Self::PowerActionFailed(_) => None,
         }
     }
 }

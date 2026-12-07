@@ -19,10 +19,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-thread_local! {
-    static LAST_ACTIVE_WINDOW: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
-}
-
 fn natural_width<W: IsA<gtk4::Widget>>(widget: &W) -> i32 {
     widget.measure(gtk4::Orientation::Horizontal, -1).1
 }
@@ -47,6 +43,7 @@ pub(in crate::adapters::inbound::topbar::control) struct TrayController {
     generation: Rc<Cell<u64>>,
     reader: Arc<dyn TopbarReadPort>,
     commands: Arc<dyn TopbarCommandPort>,
+    last_active_window: Rc<RefCell<Option<(String, String)>>>,
 }
 
 impl TrayController {
@@ -84,6 +81,7 @@ impl TrayController {
             generation: Rc::new(Cell::new(0)),
             reader: reader.clone(),
             commands: commands.clone(),
+            last_active_window: Rc::new(RefCell::new(None)),
         };
         let initial_items = reader.tray_items();
         controller.sync_items(&initial_items, TraySyncMode::Initial);
@@ -91,16 +89,10 @@ impl TrayController {
         controller.target_width.set(compact);
         let refresh = controller.clone();
         glib::timeout_add_local(Duration::from_millis(500), move || {
-            let current = refresh
-                .reader
-                .active_window()
-                .map(|window| (window.app_id, window.title));
-            let changed = LAST_ACTIVE_WINDOW.with(|last| {
-                let mut last = last.borrow_mut();
-                let changed = last.as_ref() != current.as_ref();
-                *last = current;
-                changed
-            });
+            let changed = crate::adapters::inbound::topbar::control::active_window_changed(
+                &refresh.last_active_window,
+                refresh.reader.as_ref(),
+            );
             if ui_kit::overlay::context_menu::any_open() && changed {
                 ui_kit::overlay::context_menu::dismiss_all();
             }

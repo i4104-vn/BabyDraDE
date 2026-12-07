@@ -1,4 +1,5 @@
-use super::super::{ipc, registry};
+use super::super::registry;
+use super::super::services::ipc;
 use crate::adapters::inbound::topbar::island::engine::IslandEngine;
 use crate::application::commands::power::ExecutePowerActionHandler;
 use crate::application::ports::{DesktopPort, RecordingPort, TopbarCommandPort, TopbarReadPort};

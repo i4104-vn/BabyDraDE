@@ -1,4 +1,4 @@
-use crate::adapters::inbound::topbar::island::poller::spawn_poller;
+use crate::adapters::inbound::topbar::island::services::poller::spawn_poller;
 use crate::application::ports::TopbarReadPort;
 use crate::domain::topbar::Temperature;
 use gtk4::prelude::*;

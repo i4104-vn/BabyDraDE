@@ -1,4 +1,7 @@
 pub use self::topbar::update_topbar_volume_state;
+use crate::application::commands::topbar::{
+    AudioCommandHandler, SetMutedCommand, SetVolumeCommand,
+};
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -58,16 +61,17 @@ pub fn create_volume_row(
     mute_btn.set_can_focus(false);
     mute_btn.set_focus_on_click(false);
 
+    let audio_handler = Arc::new(AudioCommandHandler::new(commands.clone()));
     {
         let update_mute_icon_clone = update_mute_icon.clone();
         let muted_state_clone = muted_state.clone();
         let vol_icon_c = vol_icon.clone();
         let current_val_c = current_val.clone();
-        let commands = commands.clone();
+        let audio_handler = audio_handler.clone();
         mute_btn.connect_clicked(move |_| {
             let new_mute = !muted_state_clone.get();
             muted_state_clone.set(new_mute);
-            commands.set_muted(new_mute);
+            audio_handler.set_muted(SetMutedCommand { muted: new_mute });
             update_mute_icon_clone(new_mute);
             update_topbar_volume_state(&vol_icon_c, current_val_c.get(), new_mute);
         });
@@ -82,12 +86,11 @@ pub fn create_volume_row(
     let update_mute_icon_c = update_mute_icon.clone();
     let muted_state_c = muted_state.clone();
     let current_val_c2 = current_val.clone();
-    let slider_commands = commands.clone();
     slider.connect_debounced(80, move |val| {
         current_val_c2.set(val);
-        slider_commands.set_volume(val);
+        audio_handler.set_volume(SetVolumeCommand { volume: val });
         if val > 0.0 && muted_state_c.get() {
-            slider_commands.set_muted(false);
+            audio_handler.set_muted(SetMutedCommand { muted: false });
             muted_state_c.set(false);
             update_mute_icon_c(false);
         }

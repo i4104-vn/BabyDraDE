@@ -7,7 +7,8 @@ use crate::adapters::outbound::system::power::SystemPowerAdapter;
 use crate::adapters::outbound::system::topbar::SystemTopbarAdapter;
 use crate::application::commands::power::ExecutePowerActionHandler;
 use crate::application::ports::{
-    CapturePort, DesktopPort, RecordingPort, TopbarCommandPort, TopbarReadPort,
+    CapturePort, DesktopPort, MetricsReadPort, RecordingPort, TopbarCommandPort, TopbarReadPort,
+    WindowReadPort,
 };
 use crate::application::queries::{LeftPillQueryHandler, TopbarQueryHandler};
 use crate::bootstrap::lock;
@@ -47,9 +48,11 @@ pub fn run() {
     });
 
     let system_adapter = Arc::new(SystemTopbarAdapter::default());
+    let windows: Arc<dyn WindowReadPort> = system_adapter.clone();
+    let metrics: Arc<dyn MetricsReadPort> = system_adapter.clone();
     let reader: Arc<dyn TopbarReadPort> = system_adapter.clone();
     let runtime = AppRuntime {
-        left_pill_query: Arc::new(LeftPillQueryHandler::new(reader.clone())),
+        left_pill_query: Arc::new(LeftPillQueryHandler::new(windows, metrics)),
         topbar_query: Arc::new(TopbarQueryHandler::new(reader.clone())),
         topbar_reader: reader,
         power_action: Arc::new(ExecutePowerActionHandler::new(Arc::new(SystemPowerAdapter))),

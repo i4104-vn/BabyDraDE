@@ -1,5 +1,6 @@
 mod feature;
-pub mod polling;
+pub mod service;
 pub mod ui;
 
 pub use feature::MediaFeature;
+pub use service::polling;

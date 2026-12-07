@@ -54,7 +54,7 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 
     fn open_terminal_on_desktop(&self) {
-        let _ = self.open_terminal(&desktop_directory());
+        let _ = self.open_terminal(&services::desktop::desktop_dir());
     }
 
     fn open_target(&self, path: &Path) {
@@ -85,16 +85,8 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 }
 
-fn desktop_directory() -> PathBuf {
-    let directory = std::env::var("HOME")
-        .map(|home| PathBuf::from(home).join("Desktop"))
-        .unwrap_or_else(|_| PathBuf::from("."));
-    let _ = std::fs::create_dir_all(&directory);
-    directory
-}
-
 fn unique_path(stem: &str, suffix: &str) -> PathBuf {
-    let desktop = desktop_directory();
+    let desktop = services::desktop::desktop_dir();
     let mut target = desktop.join(format!("{stem}{suffix}"));
     let mut counter = 1;
     while target.exists() {

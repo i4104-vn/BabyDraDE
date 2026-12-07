@@ -36,11 +36,11 @@ pub(super) fn build_primary_card(
     user_label.add_css_class("lock-username");
 
     let entry = gtk4::PasswordEntry::new();
-    entry.set_placeholder_text(Some(&services::trans("lock.placeholder")));
+    entry.set_placeholder_text(Some(&services::i18n::trans("lock.placeholder")));
     entry.add_css_class("lock-input");
     entry.set_halign(gtk4::Align::Center);
 
-    let status_label = gtk4::Label::new(Some(&services::trans("lock.status")));
+    let status_label = gtk4::Label::new(Some(&services::i18n::trans("lock.status")));
     status_label.add_css_class("lock-status");
 
     card_box.append(clock_label);

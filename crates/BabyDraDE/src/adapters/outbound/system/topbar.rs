@@ -1,8 +1,13 @@
 use super::device::night_light;
-use super::monitor::{host, metrics};
-use super::{battery, bluetooth, brightness, network, volume};
+use super::{battery, bluetooth, network};
 use crate::adapters::outbound::{clipboard, media, protocol::bus, tray};
-use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
+use crate::application::ports::{
+    AppMenuCommandPort, AppMenuReadPort, AudioCommandPort, AudioReadPort, BatteryReadPort,
+    BluetoothCommandPort, BluetoothReadPort, BrightnessCommandPort, BrightnessReadPort,
+    ClipboardCommandPort, ClipboardReadPort, ImeCommandPort, MediaCommandPort, MediaReadPort,
+    MetricsReadPort, NetworkReadPort, NightLightCommandPort, NightLightReadPort,
+    SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort, WindowReadPort,
+};
 use crate::domain::island::{
     BatteryReading, ClipboardEntry, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
 };
@@ -19,13 +24,15 @@ use gtk4::glib;
 use services::config;
 use services::config::load_clipboard_config;
 use services::system::dbus_menu::find_app_menu_service;
+use services::system::hardware::BacklightReader;
 use services::system::network::NetworkReader;
+use services::system::resources::disk::DiskReader;
 use services::system::shortcuts::{ShortcutClient, ShortcutTarget};
 use services::system::volume as system_volume;
 use services::system::volume::get_active_output_name;
 use services::system::{
     activate_dbus_menu_item, close_window_by_app, get_active_window, get_app_display_name_with_pid,
-    get_cpu_temperature, is_vpn_active, MonitorReader,
+    get_cpu_temperature, get_important_temperatures, is_vpn_active, HostInfoReader, MonitorReader,
 };
 use services::tray::start_tray_host;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -74,7 +81,7 @@ impl SystemTopbarAdapter {
     }
 }
 
-impl TopbarReadPort for SystemTopbarAdapter {
+impl WindowReadPort for SystemTopbarAdapter {
     fn active_window(&self) -> Option<ActiveWindow> {
         get_active_window().map(|window| ActiveWindow {
             app_id: window.app_id,
@@ -86,11 +93,20 @@ impl TopbarReadPort for SystemTopbarAdapter {
     fn app_display_name(&self, window: &ActiveWindow) -> String {
         get_app_display_name_with_pid(&window.app_id, &window.title, window.process_id)
     }
+}
 
+impl AudioReadPort for SystemTopbarAdapter {
     fn volume_state(&self) -> VolumeState {
-        volume::state()
+        let (volume, muted) = system_volume::get_volume_state();
+        VolumeState::new(volume, muted)
     }
 
+    fn volume_output_name(&self) -> Option<String> {
+        get_active_output_name()
+    }
+}
+
+impl NetworkReadPort for SystemTopbarAdapter {
     fn vpn_active(&self) -> bool {
         is_vpn_active()
     }
@@ -103,6 +119,17 @@ impl TopbarReadPort for SystemTopbarAdapter {
         network::snapshot()
     }
 
+    fn network_speed(&self) -> (f32, f32) {
+        let snapshot = self
+            .network_reader
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .read();
+        (snapshot.rx_speed_bps, snapshot.tx_speed_bps)
+    }
+}
+
+impl BluetoothReadPort for SystemTopbarAdapter {
     fn connected_devices(&self) -> Vec<ConnectedDevice> {
         bluetooth::connected_devices()
     }
@@ -110,11 +137,15 @@ impl TopbarReadPort for SystemTopbarAdapter {
     fn bluetooth_enabled(&self) -> bool {
         bluetooth::enabled()
     }
+}
 
+impl NightLightReadPort for SystemTopbarAdapter {
     fn night_light_active(&self) -> bool {
         night_light::active()
     }
+}
 
+impl BatteryReadPort for SystemTopbarAdapter {
     fn battery(&self) -> Option<BatteryReading> {
         battery::read()
     }
@@ -122,11 +153,18 @@ impl TopbarReadPort for SystemTopbarAdapter {
     fn ac_online(&self) -> bool {
         battery::ac_online()
     }
+}
 
+impl BrightnessReadPort for SystemTopbarAdapter {
     fn brightness(&self) -> f64 {
-        brightness::read()
+        BacklightReader::new()
+            .read()
+            .map(|info| f64::from(info.percent))
+            .unwrap_or(80.0)
     }
+}
 
+impl ClipboardReadPort for SystemTopbarAdapter {
     fn clipboard_revision(&self) -> u64 {
         clipboard::revision()
     }
@@ -142,7 +180,9 @@ impl TopbarReadPort for SystemTopbarAdapter {
     fn clipboard_max_items(&self) -> usize {
         load_clipboard_config().max_items.max(1)
     }
+}
 
+impl MediaReadPort for SystemTopbarAdapter {
     fn media_metadata(&self) -> Option<String> {
         media::metadata()
     }
@@ -150,7 +190,9 @@ impl TopbarReadPort for SystemTopbarAdapter {
     fn media_artwork(&self, url: &str) -> Option<Vec<u8>> {
         media::artwork(url)
     }
+}
 
+impl MetricsReadPort for SystemTopbarAdapter {
     fn system_metrics(&self) -> SystemMetrics {
         let mut reader = MonitorReader::new();
         let snapshot = reader.read();
@@ -168,34 +210,47 @@ impl TopbarReadPort for SystemTopbarAdapter {
     }
 
     fn temperatures(&self) -> Vec<Temperature> {
-        metrics::important()
+        get_important_temperatures()
+            .into_iter()
+            .map(|reading| Temperature {
+                label: reading.label,
+                celsius: reading.celsius,
+            })
+            .collect()
     }
 
     fn host_details(&self) -> HostDetails {
-        host::read()
+        let info = HostInfoReader::new().read();
+        HostDetails {
+            hostname: info.uptime.hostname,
+            os_name: info.os_name,
+            kernel: info.kernel,
+            uptime: info.uptime.formatted,
+            desktop: info.desktop,
+        }
     }
 
     fn root_usage(&self) -> Option<StorageUsage> {
-        metrics::root_usage()
+        DiskReader::new("/").read().map(|disk| StorageUsage {
+            mount_point: disk.mount_point,
+            used_bytes: disk.used_bytes,
+            total_bytes: disk.total_bytes,
+            used_percent: disk.used_percent,
+        })
     }
+}
 
-    fn network_speed(&self) -> (f32, f32) {
-        let snapshot = self
-            .network_reader
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .read();
-        (snapshot.rx_speed_bps, snapshot.tx_speed_bps)
-    }
-
-    fn volume_output_name(&self) -> Option<String> {
-        get_active_output_name()
-    }
-
+impl TrayReadPort for SystemTopbarAdapter {
     fn tray_items(&self) -> Vec<TrayItem> {
         tray::items()
     }
 
+    fn tray_menu_items(&self, service: &str, path: &str) -> Option<Vec<MenuItem>> {
+        tray::menu(service, path)
+    }
+}
+
+impl AppMenuReadPort for SystemTopbarAdapter {
     fn find_app_menu_service(
         &self,
         app_id: &str,
@@ -207,13 +262,9 @@ impl TopbarReadPort for SystemTopbarAdapter {
     fn app_menu_items(&self, service: &str, path: &str) -> Option<Vec<MenuItem>> {
         tray::app_menu(service, path)
     }
-
-    fn tray_menu_items(&self, service: &str, path: &str) -> Option<Vec<MenuItem>> {
-        tray::menu(service, path)
-    }
 }
 
-impl TopbarCommandPort for SystemTopbarAdapter {
+impl AppMenuCommandPort for SystemTopbarAdapter {
     fn activate_app_menu_item(
         &self,
         service: &str,
@@ -223,7 +274,9 @@ impl TopbarCommandPort for SystemTopbarAdapter {
     ) {
         tray::activate_app_menu(service, path, item_id, action);
     }
+}
 
+impl TrayCommandPort for SystemTopbarAdapter {
     fn activate_tray_item(&self, item: &TrayItem, x: i32, y: i32, button: u32) {
         tray::activate(item, x, y, button);
     }
@@ -231,48 +284,47 @@ impl TopbarCommandPort for SystemTopbarAdapter {
     fn activate_tray_menu_item(&self, service: &str, path: &str, item_id: i32) {
         activate_dbus_menu_item(service, path, item_id);
     }
+}
 
+fn send_wm_request(request: &Request) {
+    if let Ok(bus) = bus::bus() {
+        let _ = bus.request("wm", request);
+    }
+}
+
+impl ImeCommandPort for SystemTopbarAdapter {
     fn set_ime_language(&self, language: &str) {
-        if let Ok(bus) = bus::bus() {
-            let _ = bus.request(
-                "wm",
-                &Request::ImeSetLanguage {
-                    language: language.to_string(),
-                },
-            );
-        }
+        send_wm_request(&Request::ImeSetLanguage {
+            language: language.to_string(),
+        });
     }
 
     fn set_ime_method(&self, method: &str) {
-        if let Ok(bus) = bus::bus() {
-            let _ = bus.request(
-                "wm",
-                &Request::ImeSetMethod {
-                    method: method.to_string(),
-                },
-            );
-        }
+        send_wm_request(&Request::ImeSetMethod {
+            method: method.to_string(),
+        });
     }
 
     fn set_ime_charset(&self, charset: &str) {
-        if let Ok(bus) = bus::bus() {
-            let _ = bus.request(
-                "wm",
-                &Request::ImeSetCharset {
-                    charset: charset.to_string(),
-                },
-            );
-        }
+        send_wm_request(&Request::ImeSetCharset {
+            charset: charset.to_string(),
+        });
     }
+}
 
+impl BluetoothCommandPort for SystemTopbarAdapter {
     fn set_bluetooth_enabled(&self, enabled: bool) {
         bluetooth::set_enabled(enabled);
     }
+}
 
+impl NightLightCommandPort for SystemTopbarAdapter {
     fn set_night_light_active(&self, enabled: bool) {
         night_light::set(enabled);
     }
+}
 
+impl AudioCommandPort for SystemTopbarAdapter {
     fn set_volume(&self, value: f64) {
         system_volume::set_volume(value);
     }
@@ -280,11 +332,16 @@ impl TopbarCommandPort for SystemTopbarAdapter {
     fn set_muted(&self, muted: bool) {
         system_volume::set_muted(muted);
     }
+}
 
+impl BrightnessCommandPort for SystemTopbarAdapter {
     fn set_brightness(&self, brightness: f64) {
-        super::brightness::set(brightness);
+        let mut reader = BacklightReader::new();
+        let _ = reader.set_brightness_percent(brightness.clamp(1.0, 100.0).round() as u8);
     }
+}
 
+impl SettingsCommandPort for SystemTopbarAdapter {
     fn launch_settings_app(&self) {
         let _ = threading::spawn_named("babydra-settings-launch", || {
             if Command::new("babydra-settings").spawn().is_ok() {
@@ -304,22 +361,26 @@ impl TopbarCommandPort for SystemTopbarAdapter {
             }
         });
     }
+}
 
+impl ClipboardCommandPort for SystemTopbarAdapter {
     fn copy_clipboard(&self, entry: &ClipboardEntry) {
         clipboard::copy_to_system(entry);
     }
+}
 
+impl MediaCommandPort for SystemTopbarAdapter {
     fn control_media(&self, command: &str) {
         let _ = Command::new("playerctl").arg(command).spawn();
     }
+}
 
+impl WindowCommandPort for SystemTopbarAdapter {
     fn close_window(&self, app_id: &str, title: &str) {
         close_window_by_app(app_id, title);
     }
 
     fn request_window_action(&self, action: WindowAction) {
-        if let Ok(bus) = bus::bus() {
-            let _ = bus.request("wm", &Request::WindowAction { action });
-        }
+        send_wm_request(&Request::WindowAction { action });
     }
 }

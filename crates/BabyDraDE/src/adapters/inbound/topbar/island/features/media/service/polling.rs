@@ -1,4 +1,4 @@
-use crate::adapters::inbound::topbar::island::poller::spawn_cached_poller;
+use crate::adapters::inbound::topbar::island::services::poller::spawn_cached_poller;
 use crate::application::ports::TopbarReadPort;
 use common::constants::island::MEDIA_POLL_INTERVAL;
 use std::cell::RefCell;

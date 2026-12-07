@@ -1,5 +1,7 @@
 pub mod capture;
 pub mod desktop;
+#[cfg(test)]
+pub mod in_memory;
 pub mod island;
 pub mod pam;
 pub mod protocol;

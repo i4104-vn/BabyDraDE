@@ -122,17 +122,10 @@ impl LayoutCoordinator {
         let menu_open = ui_kit::overlay::context_menu::any_open();
         let needs_tracking = menu_open || self.inner.expanded.get();
         if needs_tracking {
-            let current = self
-                .inner
-                .reader
-                .active_window()
-                .map(|window| (window.app_id, window.title));
-            let changed = {
-                let mut last = self.inner.last_active_window.borrow_mut();
-                let changed = last.as_ref() != current.as_ref();
-                *last = current;
-                changed
-            };
+            let changed = super::active_window_changed(
+                &self.inner.last_active_window,
+                self.inner.reader.as_ref(),
+            );
             if self.inner.tracking_active_window.get() && changed {
                 ui_kit::overlay::context_menu::dismiss_all();
                 self.inner.pointer_in_tray.set(false);

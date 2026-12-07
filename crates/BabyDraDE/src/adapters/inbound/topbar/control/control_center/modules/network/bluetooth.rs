@@ -1,4 +1,4 @@
-use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
+use crate::application::ports::{BluetoothCommandPort, BluetoothReadPort};
 use common::threading;
 use gtk4::glib;
 use services::i18n::trans;
@@ -7,8 +7,8 @@ use std::sync::Arc;
 use ui_kit::components::{create_toggle_tile, update_toggle_state, ToggleTileContext};
 
 pub fn create_bt_tile(
-    reader: Arc<dyn TopbarReadPort>,
-    commands: Arc<dyn TopbarCommandPort>,
+    reader: Arc<dyn BluetoothReadPort>,
+    commands: Arc<dyn BluetoothCommandPort>,
 ) -> gtk4::Button {
     let title = trans("control.bluetooth");
     let initial_on = Arc::new(AtomicBool::new(false));
