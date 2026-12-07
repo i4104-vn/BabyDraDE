@@ -1,6 +1,4 @@
-use common::enums::LockState;
-
-use super::error::LockError;
+use common::enums::{LockError, LockState};
 
 #[derive(Debug, Default)]
 pub struct LockSession {
