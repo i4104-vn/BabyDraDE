@@ -1,5 +1,5 @@
-use crate::application::error::ApplicationError;
 use crate::application::ports::PowerActionPort;
+use common::enums::ApplicationError;
 use common::PowerAction;
 use std::sync::{Mutex, MutexGuard};
 

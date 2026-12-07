@@ -1,6 +1,6 @@
 use super::device::night_light;
 use super::{battery, bluetooth, network};
-use crate::adapters::outbound::{clipboard, media, protocol::bus, tray};
+use crate::adapters::outbound::{clipboard, media, protocol, tray};
 use crate::application::ports::{
     AppMenuCommandPort, AppMenuReadPort, AudioCommandPort, AudioReadPort, BatteryReadPort,
     BluetoothCommandPort, BluetoothReadPort, BrightnessCommandPort, BrightnessReadPort,
@@ -12,13 +12,12 @@ use crate::domain::island::{
     BatteryReading, ClipboardEntry, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
 };
 use crate::domain::topbar::{
-    ActiveWindow, HostDetails, MenuAction, MenuItem, StorageUsage, SystemMetrics, Temperature,
-    TrayItem,
+    HostDetails, MenuAction, MenuItem, StorageUsage, SystemMetrics, Temperature, TrayItem,
 };
 use common::constants::application::BABYDRA_APPLICATION_ID;
 use common::constants::island::ISLAND_SHORTCUTS;
 use common::constants::topbar::{ISLAND_BUS_NAME, ISLAND_INTERFACE, ISLAND_OBJECT_PATH};
-use common::protocol::{Request, WindowAction};
+use common::protocol::{ActiveWindowInfo as ActiveWindow, Request, WindowAction};
 use common::threading;
 use gtk4::glib;
 use services::config;
@@ -287,7 +286,7 @@ impl TrayCommandPort for SystemTopbarAdapter {
 }
 
 fn send_wm_request(request: &Request) {
-    if let Ok(bus) = bus::bus() {
+    if let Ok(bus) = protocol::bus() {
         let _ = bus.request("wm", request);
     }
 }

@@ -8,5 +8,7 @@ pub mod protocol;
 pub mod system;
 pub mod tray;
 
-pub use capture::screenshot;
+pub use capture::SystemCaptureAdapter;
+pub use desktop::SystemDesktopAdapter;
 pub use island::{clipboard, media, recording};
+pub use pam::PamPasswordVerifier;

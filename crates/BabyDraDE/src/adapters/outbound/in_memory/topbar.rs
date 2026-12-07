@@ -9,10 +9,9 @@ use crate::domain::island::{
     BatteryReading, ClipboardEntry, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
 };
 use crate::domain::topbar::{
-    ActiveWindow, HostDetails, MenuAction, MenuItem, StorageUsage, SystemMetrics, Temperature,
-    TrayItem,
+    HostDetails, MenuAction, MenuItem, StorageUsage, SystemMetrics, Temperature, TrayItem,
 };
-use common::protocol::WindowAction;
+use common::protocol::{ActiveWindowInfo as ActiveWindow, WindowAction};
 use std::sync::{Mutex, MutexGuard};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
