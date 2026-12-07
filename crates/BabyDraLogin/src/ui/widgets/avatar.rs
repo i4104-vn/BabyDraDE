@@ -1,9 +1,5 @@
-pub(crate) mod login;
-pub(crate) mod splash;
-pub(crate) mod top_bar;
+use common::constants::greeter::GREETER_AVATAR_SIZE;
 use gtk4::prelude::*;
-
-const AVATAR_SIZE: i32 = 110;
 
 pub(crate) fn create_avatar_img(size: i32, user: Option<&str>) -> gtk4::Widget {
     if let Some(avatar_path) = user.and_then(crate::config::avatar_for_user) {
@@ -23,5 +19,5 @@ pub(crate) fn set_avatar_for_user(holder: &gtk4::Box, user: &str) {
     while let Some(child) = holder.first_child() {
         holder.remove(&child);
     }
-    holder.append(&create_avatar_img(AVATAR_SIZE, Some(user)));
+    holder.append(&create_avatar_img(GREETER_AVATAR_SIZE, Some(user)));
 }

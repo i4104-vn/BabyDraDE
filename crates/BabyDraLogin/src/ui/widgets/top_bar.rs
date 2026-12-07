@@ -1,3 +1,4 @@
+use common::constants::greeter::{GREETER_TOPBAR_ACTION_SPACING, GREETER_TOPBAR_ICON_SIZE};
 use gtk4::prelude::*;
 use gtk4::{Align, Button, Label, Orientation};
 
@@ -18,7 +19,7 @@ fn power_button(icon_name: &str, extra_class: Option<&str>, tooltip_key: &str) -
     }
     button.set_tooltip_text(Some(&services::trans(tooltip_key)));
     button.set_cursor_from_name(Some("pointer"));
-    let icon = ui_kit::icons::get_icon_colored(icon_name, 18, "#ffffff");
+    let icon = ui_kit::icons::get_icon_colored(icon_name, GREETER_TOPBAR_ICON_SIZE, "#ffffff");
     button.set_child(Some(&icon));
     button
 }
@@ -38,7 +39,7 @@ pub(crate) fn build() -> TopBarWidget {
     time_box.append(&clock_label);
     time_box.append(&date_label);
 
-    let actions = gtk4::Box::new(Orientation::Horizontal, 10);
+    let actions = gtk4::Box::new(Orientation::Horizontal, GREETER_TOPBAR_ACTION_SPACING);
     actions.set_halign(Align::End);
     actions.set_hexpand(true);
     actions.set_valign(Align::Center);

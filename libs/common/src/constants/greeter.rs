@@ -1,0 +1,26 @@
+use std::time::Duration;
+
+pub const GREETER_MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+pub const GREETER_MAX_AUTH_STEPS: usize = 8;
+pub const GREETER_TOO_MANY_PROMPTS: &str = "Too many authentication prompts from greetd";
+pub const GREETER_PASSWD_PATH: &str = "/etc/passwd";
+pub const GREETER_AVATAR_SIZE: i32 = 110;
+pub const GREETER_LOGIN_FIELDS_WIDTH: i32 = 360;
+pub const GREETER_LOGIN_FIELD_HEIGHT: i32 = 52;
+pub const GREETER_LOGIN_FIELD_SPACING: i32 = 8;
+pub const GREETER_LOGIN_PANEL_SPACING: i32 = 12;
+pub const GREETER_LOGIN_BOTTOM_MARGIN: i32 = 80;
+pub const GREETER_LOGIN_ICON_SIZE: i32 = 18;
+pub const GREETER_LOGIN_INDICATOR_SIZE: i32 = 16;
+pub const GREETER_SPLASH_OUTER_SPACING: i32 = 16;
+pub const GREETER_SPLASH_CONTENT_SPACING: i32 = 12;
+pub const GREETER_SPLASH_SPINNER_SIZE: i32 = 32;
+pub const GREETER_SPLASH_DELAY_SECONDS: u32 = 2;
+pub const GREETER_CLOCK_INTERVAL_SECONDS: u32 = 1;
+pub const GREETER_ERROR_SHAKE_DURATION_MS: u64 = 400;
+pub const GREETER_AUTH_POLL_INTERVAL_MS: u64 = 50;
+pub const GREETER_TOPBAR_ACTION_SPACING: i32 = 10;
+pub const GREETER_TOPBAR_ICON_SIZE: i32 = 18;
+pub const GREETER_REGULAR_UID_MIN: u32 = 1000;
+pub const GREETER_NOBODY_UID: u32 = 65534;
+pub const GREETER_ORIENTATION_PROTOCOL_TIMEOUT: Duration = Duration::from_secs(2);

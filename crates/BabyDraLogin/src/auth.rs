@@ -1,3 +1,7 @@
+use common::constants::greeter::{
+    GREETER_MAX_AUTH_STEPS, GREETER_MAX_RESPONSE_BYTES, GREETER_TOO_MANY_PROMPTS,
+};
+use common::enums::greeter::GreeterAuthStep;
 use greetd_ipc::{AuthMessageType, Request, Response};
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
@@ -11,15 +15,13 @@ fn write_req(stream: &mut UnixStream, req: &Request) -> Result<(), String> {
         .map_err(|err| err.to_string())
 }
 
-const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
-
 fn read_res(stream: &mut UnixStream) -> Result<Response, String> {
     let mut len_bytes = [0u8; 4];
     stream
         .read_exact(&mut len_bytes)
         .map_err(|err| err.to_string())?;
     let len = u32::from_ne_bytes(len_bytes) as usize;
-    if len > MAX_RESPONSE_BYTES {
+    if len > GREETER_MAX_RESPONSE_BYTES {
         return Err(format!("greetd response too large: {len} bytes"));
     }
     let mut body = vec![0u8; len];
@@ -53,33 +55,26 @@ fn status_error(stage: &str, response: Response) -> String {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
-enum AuthStep {
-    Answer(String),
-    Acknowledge(String),
-    Ready,
-    Failed(String),
-}
-
-fn auth_step(stage: &str, response: Response) -> AuthStep {
+fn auth_step(stage: &str, response: Response) -> GreeterAuthStep {
     match response {
-        Response::Success => AuthStep::Ready,
+        Response::Success => GreeterAuthStep::Ready,
         Response::AuthMessage {
             auth_message_type,
             auth_message,
         } => match auth_message_type {
-            AuthMessageType::Visible | AuthMessageType::Secret => AuthStep::Answer(auth_message),
-            AuthMessageType::Info | AuthMessageType::Error => AuthStep::Acknowledge(auth_message),
+            AuthMessageType::Visible | AuthMessageType::Secret => {
+                GreeterAuthStep::Answer(auth_message)
+            }
+            AuthMessageType::Info | AuthMessageType::Error => {
+                GreeterAuthStep::Acknowledge(auth_message)
+            }
         },
         Response::Error {
             error_type,
             description,
-        } => AuthStep::Failed(error_message(stage, error_type, &description)),
+        } => GreeterAuthStep::Failed(error_message(stage, error_type, &description)),
     }
 }
-
-const MAX_AUTH_STEPS: usize = 8;
-const TOO_MANY_PROMPTS: &str = "Too many authentication prompts from greetd";
 
 fn cancel_session(stream: &mut UnixStream) {
     if let Err(err) = write_req(stream, &Request::CancelSession) {
@@ -117,12 +112,12 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
 
     loop {
         match auth_step(stage, response) {
-            AuthStep::Ready => break,
-            AuthStep::Answer(message) => {
+            GreeterAuthStep::Ready => break,
+            GreeterAuthStep::Answer(message) => {
                 tracing::debug!("greetd asks for a secret: {message}");
                 steps += 1;
-                if steps > MAX_AUTH_STEPS {
-                    return Err(TOO_MANY_PROMPTS.to_string());
+                if steps > GREETER_MAX_AUTH_STEPS {
+                    return Err(GREETER_TOO_MANY_PROMPTS.to_string());
                 }
                 write_req(
                     stream,
@@ -131,15 +126,15 @@ fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(
                     },
                 )?;
             }
-            AuthStep::Acknowledge(message) => {
+            GreeterAuthStep::Acknowledge(message) => {
                 tracing::debug!("greetd message: {message}");
                 steps += 1;
-                if steps > MAX_AUTH_STEPS {
-                    return Err(TOO_MANY_PROMPTS.to_string());
+                if steps > GREETER_MAX_AUTH_STEPS {
+                    return Err(GREETER_TOO_MANY_PROMPTS.to_string());
                 }
                 write_req(stream, &Request::PostAuthMessageResponse { response: None })?;
             }
-            AuthStep::Failed(message) => return Err(message),
+            GreeterAuthStep::Failed(message) => return Err(message),
         }
         stage = "Authentication";
         response = read_res(stream)?;
@@ -183,14 +178,15 @@ pub(crate) fn do_login(user: String, password: String) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{auth_step, AuthStep};
+    use super::auth_step;
+    use common::enums::greeter::GreeterAuthStep;
     use greetd_ipc::{AuthMessageType, ErrorType, Response};
 
     #[test]
     fn success_means_ready_to_start_session() {
         assert_eq!(
             auth_step("Authentication", Response::Success),
-            AuthStep::Ready
+            GreeterAuthStep::Ready
         );
     }
 
@@ -204,7 +200,7 @@ mod tests {
                     auth_message: "Password:".to_string(),
                 },
             );
-            assert_eq!(step, AuthStep::Answer("Password:".to_string()));
+            assert_eq!(step, GreeterAuthStep::Answer("Password:".to_string()));
         }
     }
 
@@ -218,7 +214,10 @@ mod tests {
                     auth_message: "Login incorrect".to_string(),
                 },
             );
-            assert_eq!(step, AuthStep::Acknowledge("Login incorrect".to_string()));
+            assert_eq!(
+                step,
+                GreeterAuthStep::Acknowledge("Login incorrect".to_string())
+            );
         }
     }
 
@@ -233,7 +232,7 @@ mod tests {
         );
         assert_eq!(
             step,
-            AuthStep::Failed(
+            GreeterAuthStep::Failed(
                 "Authentication failed: AuthError: authenticate: AUTH_ERR".to_string()
             )
         );
@@ -250,7 +249,7 @@ mod tests {
         );
         assert_eq!(
             step,
-            AuthStep::Failed(
+            GreeterAuthStep::Failed(
                 "CreateSession failed: Error: a session is already being configured".to_string()
             )
         );

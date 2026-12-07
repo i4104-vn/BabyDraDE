@@ -1,11 +1,10 @@
+use common::constants::greeter::GREETER_PASSWD_PATH;
 use services::config::{
     get_babydra_dir, get_conf_path_for_home, get_display_config_path_for_home,
     get_lockscreen_config_path_for_home, load_babydra_config_from, load_lockscreen_config_from,
     models::LockscreenConfig,
 };
 use std::path::PathBuf;
-
-const PASSWD_PATH: &str = "/etc/passwd";
 
 pub(crate) fn get_last_user() -> Option<String> {
     let path = get_babydra_dir().join("last_user");
@@ -26,7 +25,7 @@ pub(crate) fn home_for_user(user: &str) -> Option<PathBuf> {
     if !valid_username(user) {
         return None;
     }
-    let passwd = std::fs::read_to_string(PASSWD_PATH).ok()?;
+    let passwd = std::fs::read_to_string(GREETER_PASSWD_PATH).ok()?;
     user_home(user, &passwd)
 }
 

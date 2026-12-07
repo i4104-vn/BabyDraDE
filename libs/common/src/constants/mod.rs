@@ -1,4 +1,5 @@
 pub mod application;
+pub mod greeter;
 pub mod input;
 pub mod island;
 pub mod protocol;

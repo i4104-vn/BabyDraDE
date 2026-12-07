@@ -1,7 +1,11 @@
-use super::auth;
 use super::render::{self, GreeterWidgets};
-use super::widgets::{self, top_bar::TopBarWidget};
+use crate::auth;
 use crate::config::save_last_user;
+use crate::ui::widgets::{self, top_bar::TopBarWidget};
+use common::constants::greeter::{
+    GREETER_AUTH_POLL_INTERVAL_MS, GREETER_CLOCK_INTERVAL_SECONDS, GREETER_ERROR_SHAKE_DURATION_MS,
+    GREETER_SPLASH_DELAY_SECONDS,
+};
 use common::PowerAction;
 use gtk4::prelude::*;
 use std::sync::mpsc;
@@ -48,7 +52,7 @@ fn setup_clock(top_bar: &TopBarWidget) {
 
     let clock_label = top_bar.clock_label.clone();
     let date_label = top_bar.date_label.clone();
-    glib::timeout_add_seconds_local(1, move || {
+    glib::timeout_add_seconds_local(GREETER_CLOCK_INTERVAL_SECONDS, move || {
         update_clock_labels(&clock_label, &date_label, &date_format);
         glib::ControlFlow::Continue
     });
@@ -63,7 +67,7 @@ fn setup_splash_transition(greeter: &GreeterWidgets) {
     let splash = greeter.splash.container.clone();
     let login = greeter.login.container.clone();
     let pass_entry = greeter.login.pass_entry.clone();
-    glib::timeout_add_seconds_local(2, move || {
+    glib::timeout_add_seconds_local(GREETER_SPLASH_DELAY_SECONDS, move || {
         splash.set_opacity(0.0);
         splash.set_visible(false);
         login.set_visible(true);
@@ -147,9 +151,12 @@ fn show_login_error(refs: &LoginRefs, message: &str) {
     refs.pass_entry.grab_focus();
     refs.login_panel.add_css_class("shake-error");
     let panel = refs.login_panel.clone();
-    glib::timeout_add_local_once(Duration::from_millis(400), move || {
-        panel.remove_css_class("shake-error");
-    });
+    glib::timeout_add_local_once(
+        Duration::from_millis(GREETER_ERROR_SHAKE_DURATION_MS),
+        move || {
+            panel.remove_css_class("shake-error");
+        },
+    );
 }
 
 fn setup_login_flow(greeter: &GreeterWidgets) {
@@ -183,21 +190,24 @@ fn setup_login_flow(greeter: &GreeterWidgets) {
             });
 
             let completed = refs.clone();
-            glib::timeout_add_local(Duration::from_millis(50), move || match rx.try_recv() {
-                Ok(Ok(())) => {
-                    completed.error_box.set_visible(false);
-                    glib::ControlFlow::Break
-                }
-                Ok(Err(err)) => {
-                    show_login_error(&completed, &err);
-                    glib::ControlFlow::Break
-                }
-                Err(mpsc::TryRecvError::Empty) => glib::ControlFlow::Continue,
-                Err(mpsc::TryRecvError::Disconnected) => {
-                    show_login_error(&completed, "Authentication thread stopped unexpectedly");
-                    glib::ControlFlow::Break
-                }
-            });
+            glib::timeout_add_local(
+                Duration::from_millis(GREETER_AUTH_POLL_INTERVAL_MS),
+                move || match rx.try_recv() {
+                    Ok(Ok(())) => {
+                        completed.error_box.set_visible(false);
+                        glib::ControlFlow::Break
+                    }
+                    Ok(Err(err)) => {
+                        show_login_error(&completed, &err);
+                        glib::ControlFlow::Break
+                    }
+                    Err(mpsc::TryRecvError::Empty) => glib::ControlFlow::Continue,
+                    Err(mpsc::TryRecvError::Disconnected) => {
+                        show_login_error(&completed, "Authentication thread stopped unexpectedly");
+                        glib::ControlFlow::Break
+                    }
+                },
+            );
         }
     };
 

@@ -1,10 +1,13 @@
-use super::{create_avatar_img, AVATAR_SIZE};
+use super::avatar::create_avatar_img;
 use crate::config::get_last_user;
+use common::constants::greeter::{
+    GREETER_AVATAR_SIZE, GREETER_LOGIN_BOTTOM_MARGIN, GREETER_LOGIN_FIELDS_WIDTH,
+    GREETER_LOGIN_FIELD_HEIGHT, GREETER_LOGIN_FIELD_SPACING, GREETER_LOGIN_ICON_SIZE,
+    GREETER_LOGIN_INDICATOR_SIZE, GREETER_LOGIN_PANEL_SPACING, GREETER_NOBODY_UID,
+    GREETER_REGULAR_UID_MIN,
+};
 use gtk4::prelude::*;
 use gtk4::{Align, Button, DropDown, Image, Label, Orientation, PasswordEntry, Spinner};
-
-const LOGIN_FIELDS_WIDTH: i32 = 360;
-const LOGIN_FIELD_HEIGHT: i32 = 52;
 
 pub(crate) struct LoginWidget {
     pub(crate) container: gtk4::Box,
@@ -34,7 +37,7 @@ pub(crate) fn get_system_users() -> Vec<String> {
             let is_nologin = shell.ends_with("nologin")
                 || shell.ends_with("false")
                 || shell.ends_with("git-shell");
-            if uid >= 1000 && uid != 65534 && !is_nologin {
+            if uid >= GREETER_REGULAR_UID_MIN && uid != GREETER_NOBODY_UID && !is_nologin {
                 normal_users.push(username.to_string());
             } else if !is_nologin {
                 fallback_users.push(username.to_string());
@@ -70,10 +73,10 @@ pub(crate) fn build() -> LoginWidget {
     let container = gtk4::Box::new(Orientation::Vertical, 0);
     container.set_valign(Align::End);
     container.set_halign(Align::Center);
-    container.set_margin_bottom(80);
+    container.set_margin_bottom(GREETER_LOGIN_BOTTOM_MARGIN);
     container.add_css_class("login-box");
 
-    let login_panel = gtk4::Box::new(Orientation::Vertical, 12);
+    let login_panel = gtk4::Box::new(Orientation::Vertical, GREETER_LOGIN_PANEL_SPACING);
     login_panel.add_css_class("login-panel");
     login_panel.set_halign(Align::Center);
     login_panel.set_valign(Align::Center);
@@ -96,23 +99,23 @@ pub(crate) fn build() -> LoginWidget {
     avatar_inner.add_css_class("avatar-inner");
     avatar_inner.set_halign(Align::Center);
     avatar_inner.set_valign(Align::Center);
-    avatar_inner.append(&create_avatar_img(AVATAR_SIZE, Some(&target_user)));
+    avatar_inner.append(&create_avatar_img(GREETER_AVATAR_SIZE, Some(&target_user)));
     avatar_ring.append(&avatar_inner);
 
     let username_label = Label::new(Some(&services::trans("greeter.user")));
     username_label.add_css_class("login-username-label");
     username_label.set_halign(Align::Center);
 
-    let login_fields = gtk4::Box::new(Orientation::Vertical, 8);
+    let login_fields = gtk4::Box::new(Orientation::Vertical, GREETER_LOGIN_FIELD_SPACING);
     login_fields.set_halign(Align::Center);
-    login_fields.set_size_request(LOGIN_FIELDS_WIDTH, -1);
+    login_fields.set_size_request(GREETER_LOGIN_FIELDS_WIDTH, -1);
 
-    let user_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
+    let user_capsule = gtk4::Box::new(Orientation::Horizontal, GREETER_LOGIN_FIELD_SPACING);
     user_capsule.add_css_class("input-capsule");
     user_capsule.set_halign(Align::Fill);
-    user_capsule.set_size_request(-1, LOGIN_FIELD_HEIGHT);
+    user_capsule.set_size_request(-1, GREETER_LOGIN_FIELD_HEIGHT);
     let user_icon = Image::from_icon_name("avatar-default-symbolic");
-    user_icon.set_pixel_size(18);
+    user_icon.set_pixel_size(GREETER_LOGIN_ICON_SIZE);
     user_icon.set_valign(Align::Center);
     user_icon.add_css_class("input-icon");
     let user_dropdown = DropDown::from_strings(&str_refs);
@@ -123,12 +126,12 @@ pub(crate) fn build() -> LoginWidget {
     user_capsule.append(&user_icon);
     user_capsule.append(&user_dropdown);
 
-    let pass_capsule = gtk4::Box::new(Orientation::Horizontal, 8);
+    let pass_capsule = gtk4::Box::new(Orientation::Horizontal, GREETER_LOGIN_FIELD_SPACING);
     pass_capsule.add_css_class("input-capsule");
     pass_capsule.set_halign(Align::Fill);
-    pass_capsule.set_size_request(-1, LOGIN_FIELD_HEIGHT);
+    pass_capsule.set_size_request(-1, GREETER_LOGIN_FIELD_HEIGHT);
     let pass_icon = Image::from_icon_name("dialog-password-symbolic");
-    pass_icon.set_pixel_size(18);
+    pass_icon.set_pixel_size(GREETER_LOGIN_ICON_SIZE);
     pass_icon.set_valign(Align::Center);
     pass_icon.add_css_class("input-icon");
     let pass_entry = PasswordEntry::new();
@@ -143,7 +146,7 @@ pub(crate) fn build() -> LoginWidget {
     login_btn.set_valign(Align::Center);
 
     let btn_spinner = Spinner::new();
-    btn_spinner.set_size_request(16, 16);
+    btn_spinner.set_size_request(GREETER_LOGIN_INDICATOR_SIZE, GREETER_LOGIN_INDICATOR_SIZE);
     btn_spinner.set_halign(Align::Center);
     btn_spinner.set_valign(Align::Center);
 
@@ -151,12 +154,12 @@ pub(crate) fn build() -> LoginWidget {
     pass_capsule.append(&pass_entry);
     pass_capsule.append(&login_btn);
 
-    let error_box = gtk4::Box::new(Orientation::Horizontal, 8);
+    let error_box = gtk4::Box::new(Orientation::Horizontal, GREETER_LOGIN_FIELD_SPACING);
     error_box.add_css_class("error-badge");
     error_box.set_halign(Align::Center);
     error_box.set_visible(false);
     let error_icon = Image::from_icon_name("dialog-error-symbolic");
-    error_icon.set_pixel_size(16);
+    error_icon.set_pixel_size(GREETER_LOGIN_INDICATOR_SIZE);
     let error_label = Label::new(None);
     error_label.add_css_class("error-msg");
     error_box.append(&error_icon);

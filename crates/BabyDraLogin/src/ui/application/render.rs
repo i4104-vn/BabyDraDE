@@ -1,5 +1,5 @@
-use super::widgets::{login, splash, top_bar};
-use super::widgets::{login::LoginWidget, splash::SplashWidget, top_bar::TopBarWidget};
+use crate::ui::widgets::{login, splash, top_bar};
+use crate::ui::widgets::{login::LoginWidget, splash::SplashWidget, top_bar::TopBarWidget};
 use gtk4::prelude::*;
 use gtk4::{Align, ApplicationWindow, Orientation, Overlay, Picture};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
@@ -15,7 +15,7 @@ pub(crate) struct GreeterWidgets {
 
 fn load_css() {
     let provider = gtk4::CssProvider::new();
-    provider.load_from_data(include_str!("../resources/greeter.css"));
+    provider.load_from_data(include_str!("../../../resources/greeter.css"));
     if let Some(display) = gtk4::gdk::Display::default() {
         gtk4::style_context_add_provider_for_display(
             &display,

@@ -1,4 +1,4 @@
-use super::PROTOCOL_TIMEOUT;
+use common::constants::greeter::GREETER_ORIENTATION_PROTOCOL_TIMEOUT;
 use services::config::models::{DisplayConfig, MonitorOrientation};
 use std::{collections::HashMap, error::Error, time::Instant};
 use wayland_client::{
@@ -151,7 +151,7 @@ pub(super) fn connect_outputs() -> Result<OutputConnection, Box<dyn Error>> {
     let manager: ZwlrOutputManagerV1 = globals.bind(&qh, 1..=2, ())?;
 
     let mut state = OutputState::default();
-    let deadline = Instant::now() + PROTOCOL_TIMEOUT;
+    let deadline = Instant::now() + GREETER_ORIENTATION_PROTOCOL_TIMEOUT;
     while !state.done && Instant::now() < deadline {
         dispatch(&connection, &mut queue, &mut state)?;
     }
@@ -188,7 +188,7 @@ pub(super) fn apply_protocol(config: &DisplayConfig) -> Result<usize, Box<dyn Er
     }
     configuration.apply();
 
-    let deadline = Instant::now() + PROTOCOL_TIMEOUT;
+    let deadline = Instant::now() + GREETER_ORIENTATION_PROTOCOL_TIMEOUT;
     while outputs.state.result.is_none() && Instant::now() < deadline {
         dispatch(&outputs.connection, &mut outputs.queue, &mut outputs.state)?;
     }
