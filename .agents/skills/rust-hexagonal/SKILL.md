@@ -185,7 +185,9 @@ Every command and query file follows the exact same 4-part top-to-bottom order:
   - Never leave `const`s, `enum`s, or magic numbers/strings inline inside feature crates (`domain/`, `application/`, `adapters/`); import them from `common::enums::*` and `common::constants::*`.
   - Keep `libs/common` free of framework/I/O dependencies so `domain` can depend on `common` without breaking the Dependency Rule.
 - **Naming**: Commands `<Verb><Noun>Command` + `Handler`; Queries `<Name>Query` + `View` + `Handler`; Adapters `<Tech><Port>` (`PgOrderRepo`, `InMemoryOrderRepo`, `StripePaymentGateway`).
+- **Imports**: Import used modules and items with `use` statements. Do not repeat long crate-qualified paths at call sites; call the imported module or item by its short name.
 - **Visibility**: Private by default (`private` -> `pub(super)` -> `pub(crate)` -> `pub` only at layer boundaries).
+- **No pass-through wrappers**: Do not add or keep a function whose only behavior is to forward its arguments to one other function and return the result. Call the target directly and remove the pass-through function. Keep a wrapper only when it performs meaningful validation, mapping, orchestration, error translation, or resource management.
 - **Error flow**: Never skip layers. `DomainError` -> `ApplicationError` -> Transport error (mapped in `error_mapper.rs`).
 
 ---
