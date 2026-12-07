@@ -343,13 +343,14 @@ impl TrayController {
             }
         };
         let fixed_width = temperature_width + render::TRAY_CELL_SPACING + ime_width;
+        let was_compact = self.target_width.get() <= self.compact_width.get();
+        let compact = compact_row_width(items.len(), icon_width, fixed_width);
+        let full = full_row_width(items.len(), icon_width, fixed_width);
         self.icon_width.set(icon_width);
         self.temperature_width.set(temperature_width);
         self.ime_width.set(ime_width);
-        self.compact_width
-            .set(compact_row_width(items.len(), icon_width, fixed_width));
-        self.full_width
-            .set(full_row_width(items.len(), icon_width, fixed_width));
+        self.compact_width.set(compact);
+        self.full_width.set(full);
         self.item_count.set(items.len());
 
         drop(old_items);
@@ -359,15 +360,18 @@ impl TrayController {
         drop(buttons);
         drop(widths);
 
-        let visible = if self.target_width.get() == 0 {
+        let visible = if was_compact {
+            self.target_width.set(compact);
             items.len().min(COMPACT_ICON_COUNT)
         } else {
-            self.visible_count.get().min(items.len())
+            self.target_width.set(full);
+            items.len()
         };
         self.visible_count.set(visible);
         self.apply_visible_count(visible);
         for btn in new_buttons {
             if btn.is_visible() {
+                btn.set_width_request(-1);
                 crate::topbar::trigger_icon_pop(btn.upcast_ref::<gtk4::Widget>());
             }
         }
