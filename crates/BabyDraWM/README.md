@@ -2,8 +2,8 @@
 
 `BabyDraWM` là crate Wayland compositor và window manager chính của BabyDraDE xây dựng trên Smithay (tái cấu trúc theo kiến trúc Hexagonal từ `crates/window-manager`), đảm nhiệm quản lý cửa sổ, dựng khung hình DRM/udev/Winit, hiệu ứng blur OpenGL, xử lý đầu vào & bộ gõ, IPC router và các thành phần shell nội bộ (`launcher`, `switcher`, `screenshot`, `settings`, `filedialog`).
 
-- **Package name**: `babydra-wm`
-- **Binary name**: `babydra-wm` (`src/main.rs`)
+- **Package name**: `BabyDraWM`
+- **Binary name**: `BabyDraWM` (`src/main.rs`)
 - **Library target**: `babydra_wm` (`src/lib.rs`)
 
 ---
@@ -12,7 +12,7 @@
 
 ```text
 crates/BabyDraWM/
-├── Cargo.toml                             # Khai báo package `babydra-wm`, bin `babydra-wm`, lib `babydra_wm`
+├── Cargo.toml                             # Khai báo package `BabyDraWM`, bin `BabyDraWM`, lib `babydra_wm`
 ├── README.md                              # Tài liệu kiến trúc và cấu trúc thư mục của crate
 ├── resources/
 │   └── keymap.toml                        # Cấu hình phím tắt mặc định (được export ra thư mục config khi chưa có)
@@ -128,7 +128,7 @@ crates/BabyDraWM/
 
 ```sh
 cargo fmt --all -- --check
-cargo clippy -p babydra-wm --all-targets -- -D warnings
-cargo test -p babydra-wm
-cargo build -p babydra-wm --bin babydra-wm
+cargo clippy -p BabyDraWM --all-targets -- -D warnings
+cargo test -p BabyDraWM
+cargo build -p BabyDraWM --bin BabyDraWM
 ```

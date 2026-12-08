@@ -2,9 +2,8 @@
 resolver = "2"
 members = [
     "crates/BabyDraDE",
-    "crates/window-manager",
-    "crates/BabyDraLogin",
     "crates/BabyDraWM",
+    "crates/BabyDraLogin",
     "libs/animation",
     "libs/common",
     "libs/ime",
@@ -13,7 +12,7 @@ members = [
 ]
 default-members = [
     "crates/BabyDraDE",
-    "crates/window-manager",
+    "crates/BabyDraWM",
     "crates/BabyDraLogin",
     "libs/animation",
     "libs/common",
