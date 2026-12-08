@@ -1,81 +1,100 @@
-use animation::{Easing, Tween};
+use animation::Easing;
 use common::constants::lock::{
-    LOCK_BLUR_DIVISORS, LOCK_BLUR_FADE_DURATION, LOCK_BLUR_FIRST_DELAY, LOCK_BLUR_REVERSE_DELAY,
-    LOCK_BLUR_STEP_DELAY, LOCK_REVERSE_FADE_DURATION,
+    LOCK_BLUR_DIVISORS, LOCK_BLUR_FADE_DURATION, LOCK_BLUR_FIRST_DELAY, LOCK_BLUR_STEP_DELAY,
+    LOCK_REVERSE_FADE_DURATION,
 };
 use gtk4::prelude::*;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::time::Duration;
 
 #[derive(Clone)]
 pub(super) struct LockTransition {
     pub(super) stack: gtk4::Stack,
-    pub(super) window: gtk4::ApplicationWindow,
     pub(super) cancelled: Rc<Cell<bool>>,
     pub(super) last_blur_frame: Rc<Cell<usize>>,
 }
 
-pub(super) fn reverse_lock_transition(stacks: Vec<LockTransition>, on_complete: Rc<dyn Fn()>) {
-    if stacks.is_empty() {
+pub(super) fn fade_in_lock(window: &gtk4::ApplicationWindow) {
+    fade_opacity(
+        window.upcast_ref(),
+        window.opacity(),
+        1.0,
+        LOCK_BLUR_FADE_DURATION,
+        None,
+        None,
+    );
+}
+
+pub(super) fn reverse_lock_transition(
+    stacks: Vec<LockTransition>,
+    windows: Vec<gtk4::ApplicationWindow>,
+    on_complete: Rc<dyn Fn()>,
+) {
+    for transition in &stacks {
+        transition.cancelled.set(true);
+    }
+
+    if windows.is_empty() {
         on_complete();
         return;
     }
 
-    let remaining = Rc::new(Cell::new(stacks.len()));
-    for transition in stacks {
+    let remaining = Rc::new(Cell::new(windows.len()));
+    for window in windows {
         let remaining = remaining.clone();
         let on_complete = on_complete.clone();
-        transition.cancelled.set(true);
-        transition.window.set_opacity(1.0);
-        transition.stack.set_opacity(1.0);
-        transition.stack.set_visible(true);
-        transition
-            .stack
-            .set_visible_child_name(&format!("blur-{}", transition.last_blur_frame.get()));
-        schedule_reverse_blur_step(
-            transition,
-            Rc::new(move || {
-                let count = remaining.get().saturating_sub(1);
-                remaining.set(count);
-                if count == 0 {
-                    on_complete();
-                }
-            }),
+        let done = Rc::new(move || {
+            let left = remaining.get().saturating_sub(1);
+            remaining.set(left);
+            if left == 0 {
+                on_complete();
+            }
+        });
+        let from = window.opacity();
+        fade_opacity(
+            window.upcast_ref(),
+            from,
+            0.0,
+            LOCK_REVERSE_FADE_DURATION,
+            None,
+            Some(done),
         );
     }
 }
 
-fn schedule_reverse_blur_step(transition: LockTransition, on_complete: Rc<dyn Fn()>) {
-    let current = transition.last_blur_frame.get();
-    if current == 0 {
-        fade_out_reverse_transition(transition, on_complete);
-        return;
-    }
+fn fade_opacity(
+    widget: &gtk4::Widget,
+    from: f64,
+    to: f64,
+    duration: Duration,
+    cancelled: Option<&Rc<Cell<bool>>>,
+    on_complete: Option<Rc<dyn Fn()>>,
+) {
+    let widget = widget.clone();
+    let cancelled = cancelled.cloned();
+    let on_complete = RefCell::new(on_complete);
+    let started_at = Cell::new(0i64);
+    let duration_us = duration.as_micros().max(1) as i64;
 
-    glib::timeout_add_local_once(LOCK_BLUR_REVERSE_DELAY, move || {
-        let next = current.saturating_sub(1);
-        transition
-            .stack
-            .set_visible_child_name(&format!("blur-{next}"));
-        transition.last_blur_frame.set(next);
-        if next == 0 {
-            fade_out_reverse_transition(transition, on_complete);
-        } else {
-            schedule_reverse_blur_step(transition, on_complete);
+    widget.add_tick_callback(move |widget, clock| {
+        if cancelled.as_ref().map_or(false, |flag| flag.get()) {
+            return glib::ControlFlow::Break;
         }
-    });
-}
 
-fn fade_out_reverse_transition(transition: LockTransition, on_complete: Rc<dyn Fn()>) {
-    let fade = Tween::new(1.0, 0.0, LOCK_REVERSE_FADE_DURATION, Easing::EaseInOutCubic);
-    transition.window.clone().add_tick_callback(move |_, _| {
-        transition.window.set_opacity(fade.value());
+        let now = clock.frame_time();
+        if started_at.get() == 0 {
+            started_at.set(now);
+        }
+        let progress = ((now - started_at.get()) as f64 / duration_us as f64).clamp(0.0, 1.0);
+        widget.set_opacity(from + (to - from) * Easing::EaseInOutCubic.apply(progress));
 
-        if !fade.is_animating() {
-            transition.window.set_opacity(0.0);
-            transition.window.set_visible(false);
-            on_complete();
+        if progress >= 1.0 {
+            widget.set_opacity(to);
+            if let Some(callback) = on_complete.borrow_mut().take() {
+                callback();
+            }
             glib::ControlFlow::Break
         } else {
             glib::ControlFlow::Continue
@@ -146,20 +165,15 @@ fn blur_transition_frame(
 }
 
 fn fade_out_transition(transition: LockTransition) {
-    let fade = Tween::new(1.0, 0.0, LOCK_BLUR_FADE_DURATION, Easing::EaseInOutCubic);
-    transition.stack.clone().add_tick_callback(move |_, _| {
-        if transition.cancelled.get() {
-            return glib::ControlFlow::Break;
-        }
-
-        transition.stack.set_opacity(fade.value());
-
-        if !fade.is_animating() {
-            transition.stack.set_opacity(0.0);
-            transition.stack.set_visible(false);
-            glib::ControlFlow::Break
-        } else {
-            glib::ControlFlow::Continue
-        }
-    });
+    let cancelled = transition.cancelled.clone();
+    let stack = transition.stack.clone();
+    let stack_on_complete = stack.clone();
+    fade_opacity(
+        stack.upcast_ref(),
+        1.0,
+        0.0,
+        LOCK_BLUR_FADE_DURATION,
+        Some(&cancelled),
+        Some(Rc::new(move || stack_on_complete.set_visible(false))),
+    );
 }

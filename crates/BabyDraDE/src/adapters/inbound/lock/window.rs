@@ -1,4 +1,4 @@
-use super::transition::{schedule_blur_transition, LockTransition};
+use super::transition::{fade_in_lock, schedule_blur_transition, LockTransition};
 use super::wallpaper::build_wallpaper_img;
 use super::widgets::{
     build_clock_labels, build_primary_card, setup_clock_timer, setup_focus_management,
@@ -92,7 +92,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
             namespace: Some(LOCK_NAMESPACE),
         },
     );
-    window.set_opacity(1.0);
+    window.set_opacity(0.0);
 
     if let Some(m) = monitor {
         window.set_monitor(Some(m));
@@ -158,7 +158,6 @@ pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
         overlay.add_overlay(&stack);
         let transition = LockTransition {
             stack,
-            window: window.clone(),
             cancelled: Rc::new(Cell::new(false)),
             last_blur_frame: Rc::new(Cell::new(0)),
         };
@@ -170,6 +169,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
 
     window.set_child(Some(&overlay));
     window.present();
+    fade_in_lock(&window);
 
     if let Some((transition, image_path)) = transition {
         schedule_blur_transition(transition, image_path);

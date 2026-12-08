@@ -60,19 +60,20 @@ impl<V: PasswordVerifier + 'static> LockScreenPresenter for GtkLockPresenter<V> 
                 return;
             }
 
-            let windows = windows_on_unlock.clone();
+            let windows = windows_on_unlock.borrow().clone();
+            let windows_to_destroy = windows.clone();
             let paths = paths_on_unlock.clone();
             let on_unlocked_done = on_unlocked.clone();
             let capture = capture_on_unlock.clone();
             reverse_lock_transition(
                 stacks_on_unlock.borrow().clone(),
+                windows,
                 Rc::new(move || {
-                    let windows = windows.clone();
+                    let windows = windows_to_destroy.clone();
                     let paths = paths.clone();
                     let on_unlocked_done = on_unlocked_done.clone();
                     let capture = capture.clone();
                     gtk4::glib::idle_add_local_once(move || {
-                        let windows = windows.borrow().clone();
                         for window in &windows {
                             window.destroy();
                         }
