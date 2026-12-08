@@ -19,6 +19,8 @@ pub(crate) struct LayerBlurId(pub(crate) Id);
 pub(crate) type ConstrainedSurface = CropRenderElement<
     RelocateRenderElement<RescaleRenderElement<WaylandSurfaceRenderElement<GlowRenderer>>>,
 >;
+pub(crate) type LayerRescaledSurface =
+    CropRenderElement<RescaleRenderElement<WaylandSurfaceRenderElement<GlowRenderer>>>;
 pub(crate) type DockClippedSurface = CropRenderElement<ConstrainedSurface>;
 
 render_elements! {
@@ -27,5 +29,6 @@ render_elements! {
     Memory=MemoryRenderBufferRenderElement<GlowRenderer>,
     Blur=BlurRenderElement,
     Constrained=ConstrainedSurface,
+    LayerRescaled=LayerRescaledSurface,
     DockClipped=DockClippedSurface,
 }

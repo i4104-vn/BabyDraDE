@@ -1,24 +1,24 @@
-use super::transition::{fade_in_lock, schedule_blur_transition, LockTransition};
-use super::wallpaper::build_wallpaper_img;
+use super::transition::{animate_lock_enter, LockBackdropWidget, LockMotionBox, LockTransition};
+use super::wallpaper::load_or_cached_wallpaper;
 use super::widgets::{
     build_clock_labels, build_primary_card, setup_clock_timer, setup_focus_management,
 };
+use crate::adapters::inbound::preload;
 use crate::application::commands::lock::{AuthenticateCommand, AuthenticateHandler};
 use crate::application::ports::DesktopPort;
 use crate::domain::ports::PasswordVerifier;
-use common::constants::lock::{LOCK_NAMESPACE, LOCK_STACK_TRANSITION, LOCK_STATUS_RESET};
+use common::constants::lock::{LOCK_NAMESPACE, LOCK_STATUS_RESET};
 use common::enums::{LockAuthenticationOutcome, LockKeyboardRole};
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use services::i18n::trans;
-use std::cell::{Cell, RefCell};
-use std::path::Path;
+use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
-fn setup_auth_handler<V: PasswordVerifier + 'static>(
-    auth: Rc<AuthenticateHandler<V>>,
+fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
+    auth: Arc<AuthenticateHandler<V>>,
     on_unlock: Rc<dyn Fn()>,
     entry: &gtk4::PasswordEntry,
     status_label: &gtk4::Label,
@@ -28,42 +28,64 @@ fn setup_auth_handler<V: PasswordVerifier + 'static>(
     let entry_clone = entry.clone();
     let status_label_clone = status_label.clone();
     let card_clone = card_box.clone();
+    let verifying = Rc::new(Cell::new(false));
 
     entry.connect_activate(move |_| {
+        if verifying.get() {
+            return;
+        }
         let password = entry_clone.text().to_string();
         entry_clone.set_text("");
+        verifying.set(true);
+        entry_clone.set_sensitive(false);
 
-        let outcome = auth.execute(AuthenticateCommand {
-            username: username.clone(),
-            password,
-        });
+        let auth = auth.clone();
+        let username = username.clone();
+        let verifying = verifying.clone();
+        let entry = entry_clone.clone();
+        let status_label = status_label_clone.clone();
+        let card_box = card_clone.clone();
+        let on_unlock = on_unlock.clone();
 
-        match outcome {
-            LockAuthenticationOutcome::Granted => on_unlock(),
-            LockAuthenticationOutcome::Denied => {
-                status_label_clone.set_text(&trans("lock.status_incorrect"));
-                status_label_clone.add_css_class("error");
-                card_clone.add_css_class("shake-error");
+        preload::spawn_preload(
+            "babydra-lock-auth",
+            move || {
+                auth.execute(AuthenticateCommand {
+                    username,
+                    password,
+                })
+            },
+            move |outcome| {
+                verifying.set(false);
+                match outcome {
+                    LockAuthenticationOutcome::Granted => on_unlock(),
+                    LockAuthenticationOutcome::Denied => {
+                        entry.set_sensitive(true);
+                        entry.grab_focus();
+                        status_label.set_text(&trans("lock.status_incorrect"));
+                        status_label.add_css_class("error");
+                        card_box.add_css_class("shake-error");
 
-                let status_lbl = status_label_clone.clone();
-                let card_box_ref = card_clone.clone();
-                glib::timeout_add_local_once(LOCK_STATUS_RESET, move || {
-                    status_lbl.set_text(&trans("lock.status"));
-                    status_lbl.remove_css_class("error");
-                    card_box_ref.remove_css_class("shake-error");
-                });
-            }
-        }
+                        let status_lbl = status_label.clone();
+                        let card_box_ref = card_box.clone();
+                        glib::timeout_add_local_once(LOCK_STATUS_RESET, move || {
+                            status_lbl.set_text(&trans("lock.status"));
+                            status_lbl.remove_css_class("error");
+                            card_box_ref.remove_css_class("shake-error");
+                        });
+                    }
+                }
+            },
+        );
     });
 }
 
-pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
+pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
     app: &gtk4::Application,
     monitor: Option<&gtk4::gdk::Monitor>,
     keyboard_role: LockKeyboardRole,
-    transition_image: Option<&Path>,
-    transition_stacks: Rc<RefCell<Vec<LockTransition>>>,
-    auth: Rc<AuthenticateHandler<V>>,
+    transitions: &mut Vec<LockTransition>,
+    auth: Arc<AuthenticateHandler<V>>,
     on_unlock: Rc<dyn Fn()>,
     desktop: Arc<dyn DesktopPort>,
 ) -> gtk4::ApplicationWindow {
@@ -92,7 +114,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
             namespace: Some(LOCK_NAMESPACE),
         },
     );
-    window.set_opacity(0.0);
+    window.set_opacity(1.0);
 
     if let Some(m) = monitor {
         window.set_monitor(Some(m));
@@ -101,16 +123,13 @@ pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
     window.add_css_class("lock-window");
     window.connect_close_request(|_| glib::Propagation::Stop);
 
-    let overlay = gtk4::Overlay::new();
-
-    let bg_picture = build_wallpaper_img(None, desktop.as_ref());
-    overlay.set_child(Some(&bg_picture));
-
-    let tint_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    tint_box.add_css_class("lock-tint");
-    tint_box.set_hexpand(true);
-    tint_box.set_vexpand(true);
-    overlay.add_overlay(&tint_box);
+    let backdrop = LockBackdropWidget::new();
+    let backdrop_for_async = backdrop.clone();
+    if let Some(texture) = load_or_cached_wallpaper(desktop.clone(), move |texture| {
+        backdrop_for_async.set_texture(Some(texture));
+    }) {
+        backdrop.set_texture(Some(texture));
+    }
 
     let center_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     center_box.set_valign(gtk4::Align::Center);
@@ -139,40 +158,25 @@ pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
         center_box.append(&date_label);
     }
 
-    overlay.add_overlay(&center_box);
+    let motion_box = LockMotionBox::new(&center_box);
 
-    let transition = transition_image.map(|path| {
-        let stack = gtk4::Stack::new();
-        stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
-        stack.set_transition_duration(LOCK_STACK_TRANSITION.as_millis() as u32);
-        stack.set_hexpand(true);
-        stack.set_vexpand(true);
-        stack.add_css_class("lock-transition-image");
+    let overlay = gtk4::Overlay::new();
+    overlay.set_hexpand(true);
+    overlay.set_vexpand(true);
+    overlay.set_child(Some(&backdrop));
+    overlay.add_overlay(&motion_box);
 
-        let picture = gtk4::Picture::for_filename(path);
-        picture.set_can_shrink(true);
-        picture.set_content_fit(gtk4::ContentFit::Cover);
-        picture.set_hexpand(true);
-        picture.set_vexpand(true);
-        stack.add_named(&picture, Some("blur-0"));
-        overlay.add_overlay(&stack);
-        let transition = LockTransition {
-            stack,
-            cancelled: Rc::new(Cell::new(false)),
-            last_blur_frame: Rc::new(Cell::new(0)),
-        };
-        (transition, path.to_path_buf())
-    });
-    if let Some((transition, _)) = transition.as_ref() {
-        transition_stacks.borrow_mut().push(transition.clone());
+    let transition = LockTransition::new(backdrop, motion_box);
+    let compositor_driven = crate::adapters::outbound::protocol::is_compositor_connected();
+    if compositor_driven {
+        transition.show_immediately();
     }
+    transitions.push(transition.clone());
 
     window.set_child(Some(&overlay));
     window.present();
-    fade_in_lock(&window);
-
-    if let Some((transition, image_path)) = transition {
-        schedule_blur_transition(transition, image_path);
+    if !compositor_driven {
+        animate_lock_enter(transition);
     }
 
     window

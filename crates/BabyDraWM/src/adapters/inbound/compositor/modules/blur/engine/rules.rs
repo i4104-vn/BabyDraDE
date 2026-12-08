@@ -73,6 +73,7 @@ impl BlurEngine {
         if ns_lower.contains("topbar")
             || ns_lower.contains("desktop")
             || ns_lower.contains("wallpaper")
+            || ns_lower.contains("lock")
         {
             return false;
         }

@@ -1,6 +1,7 @@
 use super::{ime, shortcuts, window};
 use crate::adapters::inbound::compositor::app::state::BabydraState;
 use crate::adapters::inbound::compositor::modules::input::keyboard::shortcuts::execute_action;
+use crate::adapters::inbound::compositor::modules::wayland::protocols::layer_shell;
 use crate::adapters::inbound::compositor::ports::SystemActions;
 use crate::adapters::inbound::ipc::{
     Message, MessageId, PointerState, ProtocolError, Request, Response,
@@ -47,6 +48,12 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
         Request::ImeSetLanguage { language } => ime::handle_ime_set_language(id, language, state),
         Request::ImeSetMethod { method } => ime::handle_ime_set_method(id, method, state),
         Request::ImeSetCharset { charset } => ime::handle_ime_set_charset(id, charset, state),
+        Request::LockTransition { exiting } => {
+            if exiting {
+                layer_shell::trigger_lock_exit(state);
+            }
+            Response::Ok { request_id: id }
+        }
         Request::Ping => Response::Ok { request_id: id },
     }
 }

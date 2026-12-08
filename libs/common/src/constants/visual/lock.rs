@@ -12,3 +12,5 @@ pub const LOCK_BLUR_STEP_DELAY: Duration = Duration::from_millis(70);
 pub const LOCK_BLUR_REVERSE_DELAY: Duration = Duration::from_millis(35);
 pub const LOCK_BLUR_FADE_DURATION: Duration = Duration::from_millis(240);
 pub const LOCK_REVERSE_FADE_DURATION: Duration = Duration::from_millis(200);
+pub const LOCK_FADE_IN_DURATION: Duration = Duration::from_millis(420);
+pub const LOCK_FADE_OUT_DURATION: Duration = Duration::from_millis(360);

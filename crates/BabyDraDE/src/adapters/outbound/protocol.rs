@@ -19,6 +19,21 @@ pub(crate) fn bus() -> io::Result<&'static Bus> {
         .ok_or_else(|| io::Error::other("protocol bus unavailable"))
 }
 
+pub(crate) fn is_compositor_connected() -> bool {
+    bus().is_ok()
+}
+
+pub(crate) fn notify_lock_exiting() -> bool {
+    let Ok(bus) = bus() else {
+        return false;
+    };
+    bus.request(
+        "wm",
+        &common::protocol::Request::LockTransition { exiting: true },
+    )
+    .is_ok()
+}
+
 pub(crate) fn drain() -> Vec<Event> {
     let Ok(bus) = bus() else {
         return Vec::new();

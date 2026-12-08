@@ -1,4 +1,15 @@
+//! Frame-rate independent animation primitives shared by BabyDraDE UI and compositor.
+//!
+//! The reusable GPU-only animation engine lives in [`engine`]. It intentionally
+//! exposes only compositor-level channels (opacity, affine transform, corner
+//! radius, and blur radius). Every frame it produces is consumed by a GPU
+//! renderer: GTK's GSK renderer for shell widgets, and Smithay's Glow renderer
+//! for the compositor. Layout properties such as width, height, margins, and size
+//! requests are not representable by the engine, which prevents CPU
+//! relayout-driven animation from entering the render path.
+
 pub mod curves;
+pub mod engine;
 #[cfg(feature = "gtk")]
 pub mod gtk;
 pub mod spring;
@@ -7,6 +18,14 @@ pub mod tick;
 pub mod time;
 pub mod tween;
 pub use curves::Easing;
+#[cfg(feature = "gtk")]
+pub use engine::gtk as gtk_gpu;
+#[cfg(feature = "gtk")]
+pub use engine::GtkGpuTarget;
+pub use engine::{
+    GpuAnimationEngine, GpuAnimationId, GpuAnimationSink, GpuAnimator, GpuFrame, GpuProperty,
+    GpuTick, GpuTransform,
+};
 pub use spring::{Spring, SpringConfig};
 pub use stagger::Stagger;
 pub use tick::{animation_tick, SETTLED_TICK};

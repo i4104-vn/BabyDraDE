@@ -1,66 +1,320 @@
-use crate::application::ports::{CapturePort, DesktopPort};
+use crate::adapters::inbound::preload;
+use crate::application::ports::DesktopPort;
+use gtk4::gdk;
+use gtk4::gdk_pixbuf::{InterpType, Pixbuf, PixbufLoader};
+use gtk4::glib;
 use gtk4::prelude::*;
+use std::cell::RefCell;
 use std::path::PathBuf;
+use std::sync::Arc;
 use ui_kit::icons::get_icon;
 
-pub(super) fn build_wallpaper_img(
-    custom_path: Option<&str>,
-    desktop: &dyn DesktopPort,
-) -> gtk4::Picture {
-    let bg_picture = gtk4::Picture::new();
-    bg_picture.set_can_shrink(true);
-    bg_picture.set_content_fit(gtk4::ContentFit::Cover);
-    bg_picture.set_hexpand(true);
-    bg_picture.set_vexpand(true);
+const MAX_WALLPAPER_DIMENSION: i32 = 960;
+const BLUR_RADIUS: usize = 10;
 
-    if let Some(path) = custom_path {
-        bg_picture.set_filename(Some(path));
-        return bg_picture;
+#[derive(Clone)]
+struct CachedWallpaper {
+    path: Option<PathBuf>,
+    texture: gdk::Texture,
+}
+
+#[derive(Clone)]
+struct CachedAvatar {
+    path: PathBuf,
+    size: i32,
+    texture: gdk::Texture,
+}
+
+struct DecodedRgba {
+    path: Option<PathBuf>,
+    rgba: Vec<u8>,
+    width: i32,
+    height: i32,
+}
+
+thread_local! {
+    static WALLPAPER_CACHE: RefCell<Option<CachedWallpaper>> = const { RefCell::new(None) };
+    static WALLPAPER_LOADING: RefCell<bool> = const { RefCell::new(false) };
+    static AVATAR_CACHE: RefCell<Option<CachedAvatar>> = const { RefCell::new(None) };
+}
+
+pub fn preload_wallpaper(desktop: Arc<dyn DesktopPort>) {
+    let target_path = desktop.wallpaper_path();
+    let is_cached = WALLPAPER_CACHE.with(|cache| {
+        cache
+            .borrow()
+            .as_ref()
+            .is_some_and(|entry| entry.path == target_path)
+    });
+    if is_cached {
+        return;
     }
 
-    if let Some(path) = desktop.wallpaper_path() {
-        bg_picture.set_filename(Some(&path));
-        return bg_picture;
+    let already_loading = WALLPAPER_LOADING.with(|flag| {
+        let mut loading = flag.borrow_mut();
+        if *loading {
+            true
+        } else {
+            *loading = true;
+            false
+        }
+    });
+    if already_loading {
+        return;
     }
 
-    bg_picture
+    preload::spawn_preload(
+        "babydra-lock-wallpaper",
+        move || decode_and_blur_wallpaper(desktop.as_ref(), target_path),
+        move |decoded| {
+            WALLPAPER_LOADING.with(|flag| *flag.borrow_mut() = false);
+            let Some(decoded) = decoded else {
+                return;
+            };
+            let texture = rgba_to_texture(decoded.rgba, decoded.width, decoded.height);
+            WALLPAPER_CACHE.with(|cache| {
+                *cache.borrow_mut() = Some(CachedWallpaper {
+                    path: decoded.path,
+                    texture,
+                });
+            });
+        },
+    );
+}
+
+pub(super) fn load_or_cached_wallpaper(
+    desktop: Arc<dyn DesktopPort>,
+    on_ready: impl FnOnce(gdk::Texture) + 'static,
+) -> Option<gdk::Texture> {
+    let target_path = desktop.wallpaper_path();
+    if let Some(texture) = WALLPAPER_CACHE.with(|cache| {
+        cache
+            .borrow()
+            .as_ref()
+            .filter(|entry| entry.path == target_path)
+            .map(|entry| entry.texture.clone())
+    }) {
+        return Some(texture);
+    }
+
+    preload::spawn_preload(
+        "babydra-lock-wallpaper",
+        move || decode_and_blur_wallpaper(desktop.as_ref(), target_path),
+        move |decoded| {
+            let Some(decoded) = decoded else {
+                return;
+            };
+            let texture = rgba_to_texture(decoded.rgba, decoded.width, decoded.height);
+            WALLPAPER_CACHE.with(|cache| {
+                *cache.borrow_mut() = Some(CachedWallpaper {
+                    path: decoded.path,
+                    texture: texture.clone(),
+                });
+            });
+            on_ready(texture);
+        },
+    );
+    None
 }
 
 pub(super) fn build_avatar_widget(size: i32, desktop: &dyn DesktopPort) -> gtk4::Widget {
-    if let Some(avatar_path) = desktop.avatar_path() {
-        let pic = gtk4::Picture::for_filename(&avatar_path);
-        pic.set_size_request(size, size);
-        pic.set_can_shrink(true);
-        pic.add_css_class("lock-avatar");
+    let Some(avatar_path) = desktop.avatar_path() else {
+        let avatar_icon = get_icon("avatar-default", size);
+        avatar_icon.add_css_class("lock-avatar");
+        avatar_icon.set_halign(gtk4::Align::Center);
+        avatar_icon.set_valign(gtk4::Align::Center);
+        return avatar_icon.upcast();
+    };
+
+    let pic = gtk4::Picture::new();
+    pic.set_size_request(size, size);
+    pic.set_can_shrink(true);
+    pic.add_css_class("lock-avatar");
+
+    if let Some(texture) = AVATAR_CACHE.with(|cache| {
+        cache
+            .borrow()
+            .as_ref()
+            .filter(|entry| entry.path == avatar_path && entry.size == size)
+            .map(|entry| entry.texture.clone())
+    }) {
+        pic.set_paintable(Some(&texture));
         return pic.upcast();
     }
 
-    let avatar_icon = get_icon("avatar-default", size);
-    avatar_icon.add_css_class("lock-avatar");
-    avatar_icon.set_halign(gtk4::Align::Center);
-    avatar_icon.set_valign(gtk4::Align::Center);
-    avatar_icon.upcast()
+    let pic_target = pic.clone();
+    preload::spawn_preload(
+        "babydra-lock-avatar",
+        move || decode_scaled_avatar(&avatar_path, size).map(|data| (avatar_path, data)),
+        move |result| {
+            let Some((path, (rgba, width, height))) = result else {
+                return;
+            };
+            let texture = rgba_to_texture(rgba, width, height);
+            AVATAR_CACHE.with(|cache| {
+                *cache.borrow_mut() = Some(CachedAvatar {
+                    path,
+                    size,
+                    texture: texture.clone(),
+                });
+            });
+            pic_target.set_paintable(Some(&texture));
+        },
+    );
+
+    pic.upcast()
 }
 
-pub(super) fn capture_transition_images(capture: &dyn CapturePort) -> Vec<Option<PathBuf>> {
-    let Some(display) = gtk4::gdk::Display::default() else {
-        return Vec::new();
+fn decode_scaled_avatar(path: &PathBuf, size: i32) -> Option<(Vec<u8>, i32, i32)> {
+    let pixbuf = Pixbuf::from_file_at_scale(path, size, size, true).ok()?;
+    pixbuf_to_rgba(&pixbuf)
+}
+
+fn decode_and_blur_wallpaper(
+    desktop: &dyn DesktopPort,
+    path: Option<PathBuf>,
+) -> Option<DecodedRgba> {
+    let bytes = desktop.wallpaper_bytes(path.as_deref());
+    let loader = PixbufLoader::new();
+    loader.write(&bytes).ok()?;
+    loader.close().ok()?;
+    let source = loader.pixbuf()?;
+
+    let src_w = source.width().max(1);
+    let src_h = source.height().max(1);
+    let scale = (MAX_WALLPAPER_DIMENSION as f64 / src_w.max(src_h) as f64).min(1.0);
+    let dst_w = ((src_w as f64 * scale).round() as i32).max(1);
+    let dst_h = ((src_h as f64 * scale).round() as i32).max(1);
+
+    let scaled = if dst_w != src_w || dst_h != src_h {
+        source.scale_simple(dst_w, dst_h, InterpType::Bilinear)?
+    } else {
+        source
     };
 
-    let monitors = display.monitors();
-    let count = monitors.n_items();
-    if count == 0 {
-        return vec![capture.capture(None, 0)];
+    let (mut rgba, width, height) = pixbuf_to_rgba(&scaled)?;
+    box_blur_rgba(&mut rgba, width as usize, height as usize, BLUR_RADIUS);
+    box_blur_rgba(&mut rgba, width as usize, height as usize, BLUR_RADIUS);
+
+    Some(DecodedRgba {
+        path,
+        rgba,
+        width,
+        height,
+    })
+}
+
+fn pixbuf_to_rgba(pixbuf: &Pixbuf) -> Option<(Vec<u8>, i32, i32)> {
+    let rgba_pixbuf = if pixbuf.has_alpha() && pixbuf.n_channels() == 4 {
+        pixbuf.clone()
+    } else {
+        pixbuf.add_alpha(false, 0, 0, 0).ok()?
+    };
+    let width = rgba_pixbuf.width();
+    let height = rgba_pixbuf.height();
+    let rowstride = rgba_pixbuf.rowstride() as usize;
+    let tight_stride = (width as usize) * 4;
+    let raw = rgba_pixbuf.read_pixel_bytes();
+    let src = raw.as_ref();
+
+    if rowstride == tight_stride {
+        return Some((src.to_vec(), width, height));
     }
 
-    (0..count)
-        .map(|index| {
-            let monitor = monitors
-                .item(index)
-                .and_then(|obj| obj.downcast::<gtk4::gdk::Monitor>().ok());
-            monitor
-                .as_ref()
-                .and_then(|monitor| capture.capture(monitor.connector().as_deref(), index))
-        })
-        .collect()
+    let mut tight = Vec::with_capacity(tight_stride * height as usize);
+    for y in 0..height as usize {
+        let start = y * rowstride;
+        let end = start + tight_stride;
+        if end > src.len() {
+            return None;
+        }
+        tight.extend_from_slice(&src[start..end]);
+    }
+    Some((tight, width, height))
+}
+
+fn rgba_to_texture(rgba: Vec<u8>, width: i32, height: i32) -> gdk::Texture {
+    let stride = (width as usize) * 4;
+    let bytes = glib::Bytes::from_owned(rgba);
+    gdk::MemoryTexture::new(width, height, gdk::MemoryFormat::R8g8b8a8, &bytes, stride).upcast()
+}
+
+fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius: usize) {
+    if width == 0 || height == 0 || radius == 0 || buf.len() < width * height * 4 {
+        return;
+    }
+
+    let mut temp = vec![0u8; buf.len()];
+    let window = (radius * 2 + 1) as u32;
+
+    // Horizontal pass
+    for y in 0..height {
+        let row_offset = y * width * 4;
+        let mut r_sum: u32 = 0;
+        let mut g_sum: u32 = 0;
+        let mut b_sum: u32 = 0;
+        let mut a_sum: u32 = 0;
+
+        for dx in -(radius as isize)..=(radius as isize) {
+            let x = dx.clamp(0, width as isize - 1) as usize;
+            let idx = row_offset + x * 4;
+            r_sum += buf[idx] as u32;
+            g_sum += buf[idx + 1] as u32;
+            b_sum += buf[idx + 2] as u32;
+            a_sum += buf[idx + 3] as u32;
+        }
+
+        for x in 0..width {
+            let out = row_offset + x * 4;
+            temp[out] = (r_sum / window) as u8;
+            temp[out + 1] = (g_sum / window) as u8;
+            temp[out + 2] = (b_sum / window) as u8;
+            temp[out + 3] = (a_sum / window) as u8;
+
+            let left_x = (x as isize - radius as isize).clamp(0, width as isize - 1) as usize;
+            let right_x = (x as isize + radius as isize + 1).clamp(0, width as isize - 1) as usize;
+            let left_idx = row_offset + left_x * 4;
+            let right_idx = row_offset + right_x * 4;
+
+            r_sum = r_sum + buf[right_idx] as u32 - buf[left_idx] as u32;
+            g_sum = g_sum + buf[right_idx + 1] as u32 - buf[left_idx + 1] as u32;
+            b_sum = b_sum + buf[right_idx + 2] as u32 - buf[left_idx + 2] as u32;
+            a_sum = a_sum + buf[right_idx + 3] as u32 - buf[left_idx + 3] as u32;
+        }
+    }
+
+    // Vertical pass
+    for x in 0..width {
+        let mut r_sum: u32 = 0;
+        let mut g_sum: u32 = 0;
+        let mut b_sum: u32 = 0;
+        let mut a_sum: u32 = 0;
+
+        for dy in -(radius as isize)..=(radius as isize) {
+            let y = dy.clamp(0, height as isize - 1) as usize;
+            let idx = (y * width + x) * 4;
+            r_sum += temp[idx] as u32;
+            g_sum += temp[idx + 1] as u32;
+            b_sum += temp[idx + 2] as u32;
+            a_sum += temp[idx + 3] as u32;
+        }
+
+        for y in 0..height {
+            let out = (y * width + x) * 4;
+            buf[out] = (r_sum / window) as u8;
+            buf[out + 1] = (g_sum / window) as u8;
+            buf[out + 2] = (b_sum / window) as u8;
+            buf[out + 3] = (a_sum / window) as u8;
+
+            let top_y = (y as isize - radius as isize).clamp(0, height as isize - 1) as usize;
+            let bot_y = (y as isize + radius as isize + 1).clamp(0, height as isize - 1) as usize;
+            let top_idx = (top_y * width + x) * 4;
+            let bot_idx = (bot_y * width + x) * 4;
+
+            r_sum = r_sum + temp[bot_idx] as u32 - temp[top_idx] as u32;
+            g_sum = g_sum + temp[bot_idx + 1] as u32 - temp[top_idx + 1] as u32;
+            b_sum = b_sum + temp[bot_idx + 2] as u32 - temp[top_idx + 2] as u32;
+            a_sum = a_sum + temp[bot_idx + 3] as u32 - temp[top_idx + 3] as u32;
+        }
+    }
 }

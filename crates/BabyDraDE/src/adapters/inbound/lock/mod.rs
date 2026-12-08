@@ -5,3 +5,4 @@ mod widgets;
 mod window;
 
 pub use presenter::GtkLockPresenter;
+pub use wallpaper::preload_wallpaper;

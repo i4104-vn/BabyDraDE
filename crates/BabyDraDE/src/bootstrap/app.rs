@@ -81,11 +81,17 @@ fn attach(app: &Application, runtime: AppRuntime) {
         runtime.recording_port,
     );
 
+    crate::adapters::inbound::lock::preload_wallpaper(runtime.desktop_port.clone());
+
     let app = app.clone();
-    glib::timeout_add_local(Duration::from_millis(250), move || {
+    let preload_desktop = runtime.desktop_port.clone();
+    glib::timeout_add_local(Duration::from_millis(50), move || {
         for event in protocol::drain() {
             match event {
-                Event::ConfigReloaded => desktop::bridge::mark_reload(),
+                Event::ConfigReloaded => {
+                    desktop::bridge::mark_reload();
+                    crate::adapters::inbound::lock::preload_wallpaper(preload_desktop.clone());
+                }
                 Event::LockScreen => lock::request(),
                 event @ Event::ImeStateChanged { .. } => topbar::bridge::dispatch_ime_event(&event),
                 _ => {}
