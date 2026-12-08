@@ -53,13 +53,9 @@ impl BlurEngine {
         self.sync_rules();
     }
 
-    pub(crate) fn matches_window(&mut self, window: &Window) -> bool {
+    pub(crate) fn matches_window(&self, window: &Window) -> bool {
         if !self.params.enabled {
             return false;
-        }
-
-        if !self.rules_current() {
-            self.sync_rules();
         }
 
         let app_id = self.get_window_app_id(window);
@@ -68,7 +64,7 @@ impl BlurEngine {
         self.matches_app_or_title(app_id.as_deref(), title.as_deref())
     }
 
-    pub(crate) fn matches_layer(&mut self, namespace: &str) -> bool {
+    pub(crate) fn matches_layer(&self, namespace: &str) -> bool {
         if !self.params.enabled {
             return false;
         }
@@ -81,13 +77,24 @@ impl BlurEngine {
             return false;
         }
 
-        if !self.rules_current() {
-            self.sync_rules();
+        if self.rules_current() {
+            return Self::layer_rules_match(&ns_lower, &self.rules_lower);
         }
 
-        self.rules_lower.iter().any(|rule_lower| {
-            rule_lower == "*" || ns_lower == *rule_lower || ns_lower.contains(rule_lower)
-        })
+        let expected: Vec<String> = self
+            .params
+            .app_rules
+            .iter()
+            .map(|rule| rule.trim().to_lowercase())
+            .filter(|rule| !rule.is_empty())
+            .collect();
+        Self::layer_rules_match(&ns_lower, &expected)
+    }
+
+    fn layer_rules_match(ns_lower: &str, rules: &[String]) -> bool {
+        rules
+            .iter()
+            .any(|rule| rule == "*" || ns_lower == rule || ns_lower.contains(rule))
     }
 
     pub(crate) fn matches_app_or_title(&self, app_id: Option<&str>, title: Option<&str>) -> bool {

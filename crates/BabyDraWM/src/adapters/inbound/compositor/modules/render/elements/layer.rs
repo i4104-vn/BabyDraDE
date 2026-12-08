@@ -17,6 +17,7 @@ pub(crate) fn render_layer_surfaces(
     output: &Output,
     scale: Scale<f64>,
     layers_filter: &[Layer],
+    blur: Option<&BlurEngine>,
     blur_engine: Option<&Arc<Mutex<BlurEngine>>>,
 ) -> Vec<CustomRenderElements> {
     let layer_map = layer_map_for_output(output);
@@ -26,17 +27,12 @@ pub(crate) fn render_layer_surfaces(
             if let Some(geo) = layer_map.layer_geometry(layer) {
                 let render_loc = geo.loc.to_physical_precise_round(scale);
 
-                let should_blur = match (
-                    layer.layer() == Layer::Background || layer.namespace().contains("topbar"),
-                    blur_engine,
-                ) {
-                    (true, _) => false,
-                    (false, Some(engine_lock)) => {
-                        let mut engine = super::blur_engine(engine_lock);
-                        engine.matches_layer(layer.namespace())
-                    }
-                    (false, None) => false,
-                };
+                let should_blur =
+                    if layer.layer() == Layer::Background || layer.namespace().contains("topbar") {
+                        false
+                    } else {
+                        blur.is_some_and(|engine| engine.matches_layer(layer.namespace()))
+                    };
 
                 let layer_surfaces: Vec<CustomRenderElements> = layer
                     .render_elements::<WaylandSurfaceRenderElement<GlowRenderer>>(
@@ -49,8 +45,8 @@ pub(crate) fn render_layer_surfaces(
                 elements.extend(layer_surfaces);
 
                 if should_blur {
-                    if let Some(engine_lock) = blur_engine {
-                        let corner_radius = super::blur_engine(engine_lock).params.corner_radius;
+                    if let (Some(engine), Some(engine_lock)) = (blur, blur_engine) {
+                        let corner_radius = engine.params.corner_radius;
                         let blur_area = Rectangle::new(geo.loc, geo.size);
 
                         layer

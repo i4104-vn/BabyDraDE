@@ -1,4 +1,6 @@
-use super::elements::{render_layer_surfaces, render_window, CustomRenderElements};
+use super::elements::{
+    blur_engine as lock_blur_engine, render_layer_surfaces, render_window, CustomRenderElements,
+};
 pub(crate) use crate::adapters::inbound::compositor::modules::render::models::FrameContext;
 use smithay::{backend::renderer::glow::GlowRenderer, wayland::shell::wlr_layer::Layer};
 
@@ -18,6 +20,8 @@ pub(crate) fn compose_frame(
         visuals,
     } = ctx;
     let mut elements: Vec<CustomRenderElements> = Vec::new();
+    let blur = blur_engine.map(|engine| lock_blur_engine(engine));
+    let blur = blur.as_deref();
 
     if let Some(cursor) = cursor {
         elements.push(cursor);
@@ -28,6 +32,7 @@ pub(crate) fn compose_frame(
         output,
         scale,
         &[Layer::Overlay, Layer::Top],
+        blur,
         blur_engine,
     ));
 
@@ -41,6 +46,7 @@ pub(crate) fn compose_frame(
                 window,
                 location,
                 scale,
+                blur,
                 blur_engine,
                 pointer,
                 visuals,
@@ -53,6 +59,7 @@ pub(crate) fn compose_frame(
         output,
         scale,
         &[Layer::Bottom, Layer::Background],
+        blur,
         blur_engine,
     ));
 

@@ -102,9 +102,9 @@ impl BlurEngine {
 
         self.evict_candidates.clear();
         self.evict_candidates.extend(
-            self.backdrops
-                .iter()
-                .filter_map(|(id, cache)| cache.as_ref().map(|cache| (cache.last_used, id.clone()))),
+            self.backdrops.iter().filter_map(|(id, cache)| {
+                cache.as_ref().map(|cache| (cache.last_used, id.clone()))
+            }),
         );
         self.evict_candidates
             .sort_by_key(|(last_used, _)| *last_used);

@@ -45,12 +45,12 @@ pub(crate) fn render_window(
     window: &Window,
     location: Point<i32, Logical>,
     scale: Scale<f64>,
+    blur: Option<&BlurEngine>,
     blur_engine: Option<&Arc<Mutex<BlurEngine>>>,
     pointer_location: Point<f64, Logical>,
     visuals: &dyn Fn(&Window) -> WindowVisualState,
 ) -> Vec<CustomRenderElements> {
-    let (should_blur, opacity, configured_corner_radius) = if let Some(engine_lock) = blur_engine {
-        let mut engine = super::blur_engine(engine_lock);
+    let (should_blur, opacity, configured_corner_radius) = if let Some(engine) = blur {
         let matched = engine.matches_window(window);
         (
             matched,

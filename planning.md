@@ -197,7 +197,7 @@ crates/BabyDraWM/
 ### Phase 1: Sửa lỗi & Tối ưu Hiệu năng Hot Path
 - [x] Sửa lỗi `BlurEngine::prune_caches` (`blur/engine/render.rs`): gọi `cache.release(gl)` khi xóa cache hết hạn thay vì `retain` làm rơi mất `BlurCache` trước khi `remove`.
 - [x] Tái sử dụng `Vec` buffer trong `BlurEngine` để tránh cấp phát `expired`/`entries` mỗi frame.
-- [ ] Tách `BlurParams` snapshot khỏi `Mutex<BlurEngine>` để `render/elements/{layer, window}.rs` và `window/animation/implementation.rs` không phải lock engine khi chỉ đọc `corner_radius`.
+- [x] Lock `BlurEngine` một lần mỗi frame trong `compose_frame`, truyền `&BlurEngine` xuống `render/elements/{layer,window}.rs`; `matches_window`/`matches_layer` chuyển sang `&self` để chỉ đọc params, bỏ lock lặp lại khi lấy `corner_radius`.
 - [ ] Thay thế `.user_data().get::<LayerBlurId/WindowBlurId>().unwrap()` bằng helper `ensure_blur_id` an toàn không panic.
 - [ ] Tối ưu `launcher/search/index/handler.rs`: lưu sẵn `name_lower` trong `LauncherApp`, viết lại `subsequence_score` thành $O(|haystack|)$, và dùng `select_nth_unstable_by_key` cho top-K.
 - [ ] Chạy `cargo test -p BabyDraWM` & `cargo clippy -p BabyDraWM --all-targets -- -D warnings`.
@@ -227,6 +227,7 @@ crates/BabyDraWM/
 - [ ] Kiểm tra quy tắc folder cap trên toàn crate (≤ 6 file `.rs` / folder, không có lone subfolder, không có single-file folder, `mod.rs` thuần khai báo).
 
 ### Phase 5: Chuẩn hóa `libs/common`, Tài liệu & Nghiệm thu
+- [x] Dùng `use` thay cho các lời gọi inline `crate::...`/`super::...` trên toàn crate (đã rà soát: 0 chỗ còn lại).
 - [ ] Di chuyển các `enum` và `const` dùng chung/cấu hình từ `BabyDraWM/src` vào `libs/common/src/enums/` và `libs/common/src/constants/`.
 - [ ] Rà soát và xóa các comment `//` / `/* */` còn sót trong code Rust theo chuẩn `rust-hexagonal`.
 - [ ] Cập nhật lại sơ đồ cấu trúc trong [crates/BabyDraWM/README.md](file:///home/i4104/repos/BabyDraDE/crates/BabyDraWM/README.md) khớp với cấu trúc mới.
