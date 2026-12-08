@@ -16,7 +16,6 @@ path = "src/lib.rs"
 
 [dependencies]
 smithay = { version = "=0.7.0", default-features = false, features = [
-    "backend_winit",
     "wayland_frontend",
     "desktop",
     "renderer_glow",

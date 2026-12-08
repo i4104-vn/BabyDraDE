@@ -9,7 +9,7 @@ use crate::{
         SwitcherOverlay,
     },
     adapters::inbound::compositor::platform::{
-        backend::frame_pacing,
+        render,
         udev::models::{FrameRenderContext, UdevState},
     },
 };
@@ -63,7 +63,7 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
     }
 
     let state = &mut data.state;
-    frame_pacing::begin_frame(state);
+    render::begin_frame(state);
     let display_handle = &mut data.display_handle;
     let scale = Scale::from(1.0);
 
@@ -157,10 +157,10 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
             screenshot_requested = false;
         }
 
-        frame_pacing::send_frames(state, output);
+        render::send_frames(state, output);
     }
 
-    frame_pacing::end_frame(state, display_handle);
+    render::end_frame(state, display_handle);
 }
 
 pub(crate) fn setup_render_loop(

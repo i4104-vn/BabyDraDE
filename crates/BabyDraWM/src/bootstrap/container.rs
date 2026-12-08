@@ -15,7 +15,6 @@ use std::sync::Arc;
 pub(crate) struct Wiring<'a> {
     pub(crate) event_loop: EventLoop<'a, CalloopData>,
     pub(crate) data: CalloopData,
-    pub(crate) host_has_display: bool,
 }
 
 pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
@@ -26,10 +25,6 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
     keymap::spawn_watcher(shortcuts.shared().clone());
 
     let registry = Arc::new(ShortcutRegistry::new());
-
-    let host_has_display = std::env::var_os("WAYLAND_DISPLAY").is_some()
-        || std::env::var_os("WAYLAND_SOCKET").is_some()
-        || std::env::var_os("DISPLAY").is_some();
 
     let mut event_loop: EventLoop<'a, CalloopData> = EventLoop::try_new()?;
     let display: Display<BabydraState> = Display::new()?;
@@ -56,9 +51,5 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
     };
     bus::init(&mut event_loop, &mut data)?;
 
-    Ok(Wiring {
-        event_loop,
-        data,
-        host_has_display,
-    })
+    Ok(Wiring { event_loop, data })
 }

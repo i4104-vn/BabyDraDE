@@ -13,7 +13,7 @@ ranh giới chính:
 
 ```text
                     external systems
-      Wayland / libinput / DRM / udev / Winit / Unix IPC
+      Wayland / libinput / DRM / udev / Unix IPC
                               │
                               ▼
                  adapters::inbound (driving side)
@@ -181,12 +181,9 @@ crates/BabyDraWM/
         │       │   ├── launcher/         # App launcher, search và drag state
         │       │   └── switcher/         # Alt-tab preview và scrub gesture
         │       │
-        │       ├── platform/             # Backend event drivers
+        │       ├── platform/             # Native DRM/udev event drivers
         │       │   ├── mod.rs
-        │       │   ├── backend/          # Winit và frame pacing
-        │       │   │   ├── mod.rs
-        │       │   │   ├── winit.rs
-        │       │   │   └── frame_pacing.rs
+        │       │   ├── render.rs         # Frame pacing và frame lifecycle
         │       │   └── udev/             # DRM/udev session
         │       │       ├── mod.rs
         │       │       ├── gpu/           # GPU init và surface
@@ -244,7 +241,7 @@ application/domain hoặc compositor state.
 
 - `ipc` nhận message từ Unix socket, route request/response và quản lý peer.
 - `tools` là các entry point cho Settings, file dialog và screenshot editor.
-- `compositor::platform` nhận event từ Winit hoặc udev/DRM và khởi tạo backend.
+- `compositor::platform` nhận event từ udev/DRM và khởi tạo native backend.
 - `compositor::modules::input` chuyển input event thành window/system intent.
 - `compositor::modules::wayland` đăng ký Wayland globals và xử lý protocol.
 - `compositor::modules::window` quản lý lifecycle, focus, hit-test, resize,
@@ -278,7 +275,7 @@ integration, thêm abstraction ở application trước, sau đó đặt impleme
 2. Xử lý CLI command cho các tool chạy độc lập.
 3. Tạo repository, launcher, shortcut service và `BabydraState` trong
    `container.rs`.
-4. Chọn Winit hoặc udev/DRM trong `runtime.rs`.
+4. Khởi tạo udev/DRM backend trong `runtime.rs`.
 5. Chạy calloop event loop và kết nối các event source.
 
 Runtime state như `SettingsLauncher`, `CaptureState`, `WaylandRuntime` và các
@@ -295,7 +292,6 @@ main.rs
           │   └─ settings / file dialog / screenshot editor
           └─ container::build_state()
               └─ runtime::run_loop()
-                  ├─ platform::backend::winit::init()
                   └─ platform::udev::init()
                       └─ CalloopData { state, display_handle, bus }
 
@@ -323,8 +319,8 @@ external event
 - Khi một module có nhiều trách nhiệm, tách thành các nhóm `models`,
   `handler`, `runtime`, `render`, `protocol` hoặc `tests` thay vì tiếp tục
   phình một file.
-- `platform` thuộc `adapters::inbound::compositor` vì Winit/udev/DRM là event
-  driver trực tiếp làm sống compositor runtime. `outbound` chỉ giữ các thao
+- `platform` thuộc `adapters::inbound::compositor` vì udev/DRM là event driver
+  trực tiếp làm sống compositor runtime. `outbound` chỉ giữ các thao
   tác mà hệ thống gọi ra ngoài như config, display service và process launch.
 - Không dùng import alias (`use ... as ...`, `pub use ... as ...`). Dùng tên
   gốc và module path rõ ràng để tránh che giấu boundary.

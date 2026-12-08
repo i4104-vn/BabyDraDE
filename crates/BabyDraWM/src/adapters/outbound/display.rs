@@ -18,10 +18,6 @@ pub(crate) fn to_transform(orientation: Option<MonitorOrientation>) -> Option<Tr
     })
 }
 
-pub(crate) fn primary_transform() -> Option<Transform> {
-    to_transform(load_display_config().primary_orientation())
-}
-
 pub(crate) fn landscape_fallback(size: Size<i32, Physical>) -> Transform {
     if size.w < size.h {
         Transform::_90

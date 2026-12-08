@@ -17,7 +17,7 @@ BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese
 
 ## Features
 
-- Winit backend for nested sessions and udev/DRM backend for physical sessions; Glow renderer.
+- Native udev/DRM backend for physical sessions with Glow renderer and hardware scanout.
 - In-process input engine: nine Vietnamese typing methods, seventeen output charsets; English passes through unchanged.
 - Any non-composing key, including punctuation, commits the preedit and is then forwarded to the client.
 - GTK4 layer-shell shell: topbar, desktop, greetd greeter, launcher, switcher, screenshot.
@@ -26,7 +26,7 @@ BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese
 
 ## Requirements
 
-- Linux with a running graphical session, Wayland or X11 for nested mode.
+- Linux running a native TTY/session with libseat access to the DRM device.
 - Stable Rust as specified in `rust-toolchain.toml`.
 - System libraries: Wayland, XKB common, EGL, GLES, DRM, GBM, libinput, libseat, GTK4, cairo, Pango, and PipeWire.
 - greetd for the login screen; wl-clipboard for clipboard support.
@@ -40,7 +40,7 @@ BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese
 
 ## Status
 
-Version 0.1.0, suitable for evaluation. XWayland, custom decorations, and a standalone DRM/TTY backend are not enabled by default. Qt5 uses text-input v2 and therefore cannot receive text from this engine.
+Version 0.1.0, suitable for evaluation. XWayland and custom decorations are not enabled by default. The compositor runs through its native DRM/TTY backend. Qt5 uses text-input v2 and therefore cannot receive text from this engine.
 
 ## License
 

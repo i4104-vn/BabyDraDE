@@ -1,10 +1,7 @@
 use super::{autostart, container::Wiring, env};
 use crate::adapters::{
     inbound::{
-        compositor::{
-            modules::auto_rotate,
-            platform::{backend::winit, udev},
-        },
+        compositor::{modules::auto_rotate, platform::udev},
         ipc,
     },
     outbound::process::ProcessLauncher,
@@ -30,11 +27,7 @@ impl Error for ClipboardChannelError {
 }
 
 pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
-    let Wiring {
-        event_loop,
-        data,
-        host_has_display,
-    } = &mut wiring;
+    let Wiring { event_loop, data } = &mut wiring;
 
     let (clipboard_tx, clipboard_rx) = channel::channel::<Option<String>>();
     data.state.clipboard.sender = Some(clipboard_tx);
@@ -47,11 +40,7 @@ pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
         })
         .map_err(|err| ClipboardChannelError(err.error))?;
 
-    if *host_has_display {
-        winit::init(event_loop, data)?;
-    } else {
-        udev::init(event_loop, data)?;
-    }
+    udev::init(event_loop, data)?;
 
     let _ = data
         .state
