@@ -1,7 +1,9 @@
-use super::bootstrap;
-use super::bus;
+use super::env;
 use crate::{
-    adapters::inbound::compositor::app::state::{BabydraState, CalloopData},
+    adapters::inbound::compositor::app::{
+        bus,
+        state::{BabydraState, CalloopData},
+    },
     adapters::outbound::configuration::{gesture_policy, keymap},
     adapters::outbound::platform::process::ShortcutCommandLauncher,
     application::shortcuts::{ShortcutRegistry, ShortcutService},
@@ -43,8 +45,8 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
         bus_sender,
     )?;
 
-    bootstrap::export_toolkit_env();
-    bootstrap::init_gtk();
+    env::export_toolkit_env();
+    env::init_gtk();
     services::config::ensure_babydra_dirs();
 
     let mut data = CalloopData {

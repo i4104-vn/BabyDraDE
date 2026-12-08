@@ -1,9 +1,6 @@
-use super::{bootstrap, wiring::Wiring};
+use super::{autostart, container::Wiring, env};
 use crate::adapters::{
-    inbound::{
-        compositor::{app::bootstrap::autostart, modules::auto_rotate},
-        ipc,
-    },
+    inbound::{compositor::modules::auto_rotate, ipc},
     outbound::platform::{init, process::ProcessLauncher},
 };
 use smithay::reexports::calloop::channel;
@@ -53,7 +50,7 @@ pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
 
     auto_rotate::spawn(event_loop);
 
-    bootstrap::export_wayland_display(&data.state.resources.socket_name);
+    env::export_wayland_display(&data.state.resources.socket_name);
 
     info!(
         "BabyDraDE is running. Wayland socket: {}",
