@@ -6,7 +6,9 @@ use crate::adapters::inbound::compositor::modules::{
     wayland::{clipboard::ClipboardState, WaylandRuntime},
     window::WindowRegistry,
 };
+use crate::adapters::inbound::compositor::overlays::capture::CaptureState;
 use crate::adapters::inbound::ipc::BusSender;
+use crate::adapters::inbound::tools::settings::SettingsLauncher;
 use smithay::{
     desktop::{PopupManager, Window},
     reexports::{
@@ -37,6 +39,8 @@ pub(crate) struct RuntimeResources {
     pub(crate) loop_signal: LoopSignal,
     pub(crate) popups: PopupManager,
     pub(crate) render: RenderState,
+    pub(crate) settings: SettingsLauncher,
+    pub(crate) capture: CaptureState,
 }
 
 pub(crate) struct CalloopData {

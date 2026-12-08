@@ -4,7 +4,6 @@ use crate::adapters::inbound::compositor::ports::{
     CaretSelection, CaretUnit, QueryText, SystemActions,
 };
 use crate::adapters::inbound::ipc::{Event, LOCK_TOPIC};
-use crate::adapters::inbound::tools::settings;
 use crate::domain::shortcuts::Mods;
 use crate::domain::GesturePolicy;
 use common::ShortcutTarget;
@@ -80,10 +79,10 @@ impl SystemActions for BabydraState {
     }
 
     fn trigger_screenshot(&self) {
-        capture::trigger();
+        capture::trigger(&self.resources.capture);
     }
 
-    fn open_settings(&self) {
-        settings::spawn();
+    fn open_settings(&mut self) {
+        self.resources.settings.spawn();
     }
 }

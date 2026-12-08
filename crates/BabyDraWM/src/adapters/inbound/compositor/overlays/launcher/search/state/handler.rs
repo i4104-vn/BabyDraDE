@@ -4,15 +4,7 @@ use super::super::{SearchAction, SearchPanelKey, SearchRegion};
 use super::models::SearchState;
 use crate::adapters::inbound::compositor::overlays::launcher::LauncherApp;
 use animation::{FADE_OUT_DURATION, SEARCH_REVEAL_DURATION};
-use common::constants::launcher::SEARCH_CARET_BLINK_MS;
 use smithay::utils::{Logical, Point};
-use std::time::Instant;
-
-pub(super) fn caret_phase() -> u64 {
-    static EPOCH: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
-    let epoch = *EPOCH.get_or_init(Instant::now);
-    (epoch.elapsed().as_millis() / SEARCH_CARET_BLINK_MS as u128) as u64
-}
 
 impl SearchState {
     pub(crate) fn sync(&mut self, apps: &[LauncherApp]) {
@@ -41,7 +33,7 @@ impl SearchState {
             self.selection(),
             self.selected,
             self.animation_tick(),
-            caret_phase(),
+            self.caret_phase(),
             region,
         )
     }

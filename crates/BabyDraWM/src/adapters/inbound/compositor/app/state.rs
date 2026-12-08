@@ -8,7 +8,9 @@ use crate::adapters::inbound::compositor::modules::window::hit_test::titlebar::h
 pub(crate) use crate::adapters::inbound::compositor::modules::window::ops::{
     is_window_exiting, start_window_opening,
 };
+use crate::adapters::inbound::compositor::overlays::capture::CaptureState;
 use crate::adapters::inbound::ipc::{BusSender, Event, CONFIG_RELOAD_TOPIC};
+use crate::adapters::inbound::tools::settings::SettingsLauncher;
 use crate::application::{
     ports::LoadGesturePolicy,
     shortcuts::{ShortcutRegistry, ShortcutService},
@@ -63,6 +65,8 @@ impl BabydraState {
                 loop_signal: event_loop.get_signal(),
                 popups: PopupManager::default(),
                 render: RenderState::new(),
+                settings: SettingsLauncher::new(),
+                capture: CaptureState::new(),
             },
         })
     }

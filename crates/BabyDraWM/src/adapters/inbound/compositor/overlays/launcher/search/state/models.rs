@@ -2,13 +2,14 @@ use super::super::index::FileIndex;
 use super::super::layout::SearchLayout;
 use super::super::SearchItem;
 use super::super::SearchText;
-use super::handler::caret_phase;
 use animation::{Easing, Stagger};
 use common::constants::launcher::{
-    SEARCH_HEADER_HEIGHT, SEARCH_INPUT_HEIGHT, SEARCH_INPUT_SPAN, SEARCH_PAD_Y, SEARCH_ROW_HEIGHT,
-    SEARCH_ROW_SPAN, SEARCH_ROW_START, SEARCH_ROW_STEP, SEARCH_SECTION_GAP,
+    SEARCH_CARET_BLINK_MS, SEARCH_HEADER_HEIGHT, SEARCH_INPUT_HEIGHT, SEARCH_INPUT_SPAN,
+    SEARCH_PAD_Y, SEARCH_ROW_HEIGHT, SEARCH_ROW_SPAN, SEARCH_ROW_START, SEARCH_ROW_STEP,
+    SEARCH_SECTION_GAP,
 };
 use std::cell::RefCell;
+use std::time::Instant;
 
 pub(crate) struct SearchState {
     pub(super) text: SearchText,
@@ -19,6 +20,7 @@ pub(crate) struct SearchState {
     pub(super) files: FileIndex,
     pub(super) layout: Option<SearchLayout>,
     pub(super) caret_offsets: RefCell<Vec<(f64, usize)>>,
+    pub(super) caret_epoch: Instant,
 }
 
 impl Default for SearchState {
@@ -43,6 +45,7 @@ impl SearchState {
             files: FileIndex::new(),
             layout: None,
             caret_offsets: RefCell::new(Vec::new()),
+            caret_epoch: Instant::now(),
         }
     }
 
@@ -83,7 +86,11 @@ impl SearchState {
     }
 
     pub(crate) fn caret_visible(&self) -> bool {
-        caret_phase().is_multiple_of(2)
+        self.caret_phase().is_multiple_of(2)
+    }
+
+    pub(crate) fn caret_phase(&self) -> u64 {
+        (self.caret_epoch.elapsed().as_millis() / SEARCH_CARET_BLINK_MS as u128) as u64
     }
 
     pub(crate) fn items(&self) -> &[SearchItem] {

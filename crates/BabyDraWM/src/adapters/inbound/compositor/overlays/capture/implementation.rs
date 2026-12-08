@@ -1,19 +1,17 @@
 use super::state::CaptureState;
 
-static CAPTURE_REQUESTED: CaptureState = CaptureState::new();
-
 pub(super) fn rgba_to_argb32(rgba: &mut [u8]) {
     for pixel in rgba.as_chunks_mut::<4>().0.iter_mut() {
         pixel.swap(0, 2);
     }
 }
 
-pub(crate) fn trigger() {
-    CAPTURE_REQUESTED.request();
+pub(crate) fn trigger(state: &CaptureState) {
+    state.request();
 }
 
-pub(crate) fn take_requested() -> bool {
-    CAPTURE_REQUESTED.take()
+pub(crate) fn take_requested(state: &CaptureState) -> bool {
+    state.take()
 }
 
 #[cfg(test)]

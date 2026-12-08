@@ -20,7 +20,7 @@ pub(crate) trait SystemActions {
     fn launch_command(&self, command: String);
     fn lock_screen(&self);
     fn trigger_screenshot(&self);
-    fn open_settings(&self);
+    fn open_settings(&mut self);
 }
 
 pub(crate) trait OverlayBridge {
