@@ -1,4 +1,4 @@
-use super::data::{CURSOR_HEIGHT, CURSOR_PIXELS, CURSOR_WIDTH};
+use super::models::{CURSOR_HEIGHT, CURSOR_PIXELS, CURSOR_WIDTH};
 use super::models::{Cursor, CursorFrameBuffer, LoadedCursor, PRELOADED_ICONS};
 use services::theme::cursor::{load_cursor_frames, CursorFrame, CursorImage};
 use smithay::{

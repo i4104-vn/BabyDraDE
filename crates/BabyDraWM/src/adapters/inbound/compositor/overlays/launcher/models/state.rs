@@ -1,12 +1,23 @@
 use crate::adapters::inbound::compositor::overlays::launcher::search::{
     SearchBackdropKey, SearchPanelKey, SearchRegion, SearchState,
 };
-use crate::adapters::inbound::compositor::overlays::launcher::{
-    BackdropKey, BufferRegion, CacheKey, LauncherApp,
+use gtk4::{
+    gdk_pixbuf::Pixbuf,
+    gio::{prelude::*, AppInfo},
 };
-use gtk4::gio::{prelude::*, AppInfo};
 use smithay::backend::renderer::element::memory::MemoryRenderBuffer;
 use ui_kit::components::dock::{DockLayout, DockSide, DockState};
+
+pub(crate) type BufferRegion = (i32, i32, i32, i32);
+pub(crate) type CacheKey = (usize, Option<usize>, u64, u64, BufferRegion, u64);
+pub(crate) type BackdropKey = ((i32, i32), u64, u64, u64);
+
+pub(crate) struct LauncherApp {
+    pub(crate) name: String,
+    pub(crate) name_lower: String,
+    pub(crate) info: AppInfo,
+    pub(crate) icon: Option<Pixbuf>,
+}
 
 pub(crate) struct LauncherState {
     pub(crate) apps: Vec<LauncherApp>,

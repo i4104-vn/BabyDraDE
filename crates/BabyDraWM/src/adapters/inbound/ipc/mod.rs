@@ -1,7 +1,6 @@
 pub mod connection;
 pub mod router;
 pub mod sender;
-pub mod socket;
 
 #[cfg(test)]
 mod tests;

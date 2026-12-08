@@ -2,8 +2,22 @@ use animation::{
     Easing, Tween, HOVER_DURATION, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION,
 };
 use gtk4::gdk_pixbuf::Pixbuf;
-use smithay::desktop::Window;
+use smithay::{
+    backend::renderer::element::memory::MemoryRenderBuffer, desktop::Window,
+};
 use std::time::{Duration, Instant};
+
+pub(crate) type RenderKey = (Instant, usize, Option<usize>, usize, u64, u64, u64, u64);
+
+#[derive(Default)]
+pub(crate) struct SwitcherOverlay {
+    pub(crate) fg_buffer: Option<MemoryRenderBuffer>,
+    pub(crate) fg_region: Option<(i32, i32, i32, i32)>,
+    pub(crate) last_rendered: Option<RenderKey>,
+    pub(crate) backdrop_buffer: Option<MemoryRenderBuffer>,
+    pub(crate) backdrop_size: Option<(i32, i32)>,
+    pub(crate) backdrop_tick: Option<u64>,
+}
 
 pub(crate) struct AltTabEntry {
     pub(crate) window: Window,

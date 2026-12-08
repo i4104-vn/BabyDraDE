@@ -1,7 +1,7 @@
 use super::{clients::accept_clients, flush::flush_peers, wm::wm_callback};
 use crate::{
     adapters::inbound::compositor::app::state::CalloopData,
-    adapters::inbound::ipc::{connection::Connection, socket::bind, BusSender, PeerId, Router},
+    adapters::inbound::ipc::{connection::bind, connection::Connection, BusSender, PeerId, Router},
 };
 use smithay::reexports::calloop::{
     generic::Generic,

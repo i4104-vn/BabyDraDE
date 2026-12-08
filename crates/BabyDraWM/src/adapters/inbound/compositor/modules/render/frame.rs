@@ -1,8 +1,15 @@
-use super::elements::{
-    blur_engine as lock_blur_engine, render_layer_surfaces, render_window, CustomRenderElements,
-};
+use super::elements::{render_layer_surfaces, render_window, CustomRenderElements};
+use crate::adapters::inbound::compositor::modules::blur::BlurEngine;
 pub(crate) use crate::adapters::inbound::compositor::modules::render::models::FrameContext;
 use smithay::{backend::renderer::glow::GlowRenderer, wayland::shell::wlr_layer::Layer};
+use std::sync::{Arc, Mutex, MutexGuard};
+
+pub(crate) fn lock_blur_engine(lock: &Arc<Mutex<BlurEngine>>) -> MutexGuard<'_, BlurEngine> {
+    lock.lock().unwrap_or_else(|poisoned| {
+        tracing::warn!("recovering poisoned blur engine lock");
+        poisoned.into_inner()
+    })
+}
 
 pub(crate) fn compose_frame(
     renderer: &mut GlowRenderer,

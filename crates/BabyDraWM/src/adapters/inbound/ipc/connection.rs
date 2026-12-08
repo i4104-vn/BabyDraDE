@@ -1,6 +1,12 @@
-use common::protocol::{decode, encode, CodecError, Envelope, LineBuffer};
+use common::protocol::{abstract_addr, decode, encode, CodecError, Envelope, LineBuffer};
 use std::io::{self, ErrorKind, Read, Write};
-use std::os::unix::net::UnixStream;
+use std::os::unix::net::{UnixListener, UnixStream};
+
+pub fn bind() -> io::Result<UnixListener> {
+    let listener = UnixListener::bind_addr(&abstract_addr()?)?;
+    listener.set_nonblocking(true)?;
+    Ok(listener)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReadResult {
