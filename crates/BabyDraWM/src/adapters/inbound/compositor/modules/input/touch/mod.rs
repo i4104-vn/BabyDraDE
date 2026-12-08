@@ -4,4 +4,4 @@ pub(crate) use dispatch::{
 };
 pub(crate) mod dispatch;
 pub(crate) mod gesture;
-pub(crate) use gesture::{drag, gestures};
+pub(crate) use gesture::drag;

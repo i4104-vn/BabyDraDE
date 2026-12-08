@@ -1,10 +1,12 @@
 pub(crate) use crate::{
     adapters::inbound::compositor::modules::window::models::interaction::{
-        MoveState, OverlayTouchState, ResizeState, TouchEdge, TouchSlotData, TrackpadSwipeBuffer,
+        MoveState, ResizeState, TrackpadSwipeBuffer,
     },
     adapters::inbound::compositor::ports::InputContext,
 };
 pub(crate) use dispatch::{execute_window_intent, process_input_event};
+pub(crate) use models::ImeChordState;
+pub(crate) use models::{OverlayTouchState, TouchEdge, TouchGestureBuffer, TouchSlotData};
 pub(crate) use transform::transform_absolute_position;
 pub(crate) mod dispatch;
 pub(crate) mod gestures;

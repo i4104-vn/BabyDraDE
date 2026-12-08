@@ -40,8 +40,8 @@ pub use constants::{
     WINDOW_RESTORE_DURATION,
 };
 pub use enums::{
-    action, dock, gesture, keyboard, power, Action, DockSide, GreeterAuthStep, KeyboardAction,
-    PowerAction, SwipeDirection,
+    action, dock, gesture, keyboard, power, Action, CaretSelection, CaretUnit, DockSide,
+    GreeterAuthStep, KeyboardAction, PowerAction, SwipeDirection, TouchEdge, WindowIntent,
 };
 pub use filedialog::{
     FileDialogMode, FileDialogOptions, FileDialogResult, FileFilter, QuickAccessPlace,

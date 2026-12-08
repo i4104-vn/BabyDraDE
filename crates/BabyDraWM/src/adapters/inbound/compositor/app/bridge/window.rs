@@ -1,6 +1,8 @@
 use crate::adapters::inbound::compositor::app::state::BabydraState;
 use crate::adapters::inbound::compositor::modules::window::metadata;
-use crate::adapters::inbound::ipc::{MessageId, ProtocolError, Response, WindowAction, WindowTarget};
+use crate::adapters::inbound::ipc::{
+    MessageId, ProtocolError, Response, WindowAction, WindowTarget,
+};
 use smithay::desktop::Window;
 
 pub(super) fn handle_window(

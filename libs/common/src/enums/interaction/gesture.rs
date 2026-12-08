@@ -7,6 +7,20 @@ pub enum SwipeDirection {
     Down,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowIntent {
+    Consumed,
+    CycleFocus { forward: bool },
+    Maximize,
+    Minimize,
+    Fullscreen,
+    Close,
+    MiddleClick,
+    ShowDesktop,
+    OpenLauncher,
+    Back,
+}
+
 impl SwipeDirection {
     pub fn from_delta(dx: f64, dy: f64, threshold: f64) -> Option<Self> {
         let abs_x = dx.abs();

@@ -1,9 +1,12 @@
 use super::system::{OverlayBridge, SystemActions};
-use crate::adapters::inbound::compositor::modules::input::models::ImeChordState;
+use crate::adapters::inbound::compositor::modules::input::{
+    ImeChordState, OverlayTouchState, TouchGestureBuffer,
+};
 use crate::adapters::inbound::compositor::modules::window::models::interaction::{
-    MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
+    MoveState, ResizeState, TrackpadSwipeBuffer,
 };
 use common::Action;
+pub(crate) use common::{CaretSelection, CaretUnit};
 use ime::{EngineRegistry, EngineUpdate};
 use smithay::{
     backend::input::{KeyState, TouchSlot},
@@ -25,18 +28,6 @@ use smithay::{
     wayland::shell::wlr_layer::Layer,
 };
 use std::{collections::HashSet, time::Instant};
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum CaretUnit {
-    Character,
-    Word,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum CaretSelection {
-    Move,
-    Extend,
-}
 
 pub(crate) trait QueryText {
     fn insert(&mut self, text: &str);

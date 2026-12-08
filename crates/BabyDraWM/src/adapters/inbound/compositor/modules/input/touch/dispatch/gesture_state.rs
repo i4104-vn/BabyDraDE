@@ -1,4 +1,4 @@
-use crate::adapters::inbound::compositor::modules::input::touch::gestures::{
+use crate::adapters::inbound::compositor::modules::input::touch::gesture::{
     on_touch_down, on_touch_motion, on_touch_up,
 };
 use crate::adapters::inbound::compositor::modules::input::InputContext;
