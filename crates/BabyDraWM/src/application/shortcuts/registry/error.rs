@@ -4,7 +4,6 @@ use std::fmt;
 pub enum RegistrationError {
     InvalidCombo(String),
     InvalidTarget(String),
-    NotReady,
 }
 
 impl fmt::Display for RegistrationError {
@@ -12,7 +11,6 @@ impl fmt::Display for RegistrationError {
         match self {
             Self::InvalidCombo(combo) => write!(f, "invalid shortcut combo: {combo:?}"),
             Self::InvalidTarget(message) => write!(f, "invalid shortcut target: {message}"),
-            Self::NotReady => f.write_str("shortcut registry is not ready"),
         }
     }
 }

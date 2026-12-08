@@ -8,7 +8,6 @@ use crate::{
         input::keyboard::shortcuts::execute_action, window::metadata,
     },
     adapters::inbound::compositor::ports::SystemActions,
-    application::shortcuts::api,
 };
 use ime::{Charset, EngineId, MethodId};
 use smithay::{desktop::Window, input::pointer::CursorIcon, utils::SERIAL_COUNTER};
@@ -25,12 +24,14 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
         }
         Request::WindowAction { action } => handle_window(id, action, state),
         Request::CloseTargeted { target } => handle_close_targeted(id, target, state),
-        Request::ShortcutRegister { owner, binding } => register_shortcut(id, owner, binding),
+        Request::ShortcutRegister { owner, binding } => {
+            register_shortcut(id, owner, binding, state)
+        }
         Request::ShortcutUnregister {
             owner,
             id: binding_id,
-        } => unregister_shortcut(id, owner, binding_id),
-        Request::ShortcutList => list_shortcuts(id),
+        } => unregister_shortcut(id, owner, binding_id, state),
+        Request::ShortcutList => list_shortcuts(id, state),
         Request::RunCommand { command } => handle_command(id, command, state),
         Request::SystemAction { target } => handle_system(id, target, state),
         Request::ImeSetLanguage { language } => handle_ime_set_language(id, language, state),
@@ -127,8 +128,13 @@ fn find_target(state: &BabydraState, target: WindowTarget) -> Option<Window> {
     }
 }
 
-fn register_shortcut(id: MessageId, owner: String, binding: common::ShortcutBinding) -> Response {
-    match api::register(&owner, binding) {
+fn register_shortcut(
+    id: MessageId,
+    owner: String,
+    binding: common::ShortcutBinding,
+    state: &BabydraState,
+) -> Response {
+    match state.config.registry().register(&owner, binding) {
         Ok(()) => Response::Ok { request_id: id },
         Err(error) => Response::Error {
             request_id: id,
@@ -137,30 +143,26 @@ fn register_shortcut(id: MessageId, owner: String, binding: common::ShortcutBind
     }
 }
 
-fn unregister_shortcut(id: MessageId, owner: String, binding_id: String) -> Response {
-    match api::unregister(&owner, &binding_id) {
-        Ok(true) => Response::Ok { request_id: id },
-        Ok(false) => Response::Error {
+fn unregister_shortcut(
+    id: MessageId,
+    owner: String,
+    binding_id: String,
+    state: &BabydraState,
+) -> Response {
+    if state.config.registry().unregister(&owner, &binding_id) {
+        Response::Ok { request_id: id }
+    } else {
+        Response::Error {
             request_id: id,
             error: ProtocolError::NotFound,
-        },
-        Err(error) => Response::Error {
-            request_id: id,
-            error: ProtocolError::Failed(error.to_string()),
-        },
+        }
     }
 }
 
-fn list_shortcuts(id: MessageId) -> Response {
-    match api::bindings() {
-        Ok(entries) => Response::Shortcuts {
-            request_id: id,
-            entries,
-        },
-        Err(error) => Response::Error {
-            request_id: id,
-            error: ProtocolError::Failed(error.to_string()),
-        },
+fn list_shortcuts(id: MessageId, state: &BabydraState) -> Response {
+    Response::Shortcuts {
+        request_id: id,
+        entries: state.config.registry().bindings(),
     }
 }
 

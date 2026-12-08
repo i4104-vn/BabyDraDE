@@ -4,7 +4,7 @@ use crate::{
     adapters::inbound::compositor::app::state::{BabydraState, CalloopData},
     adapters::outbound::configuration::{gesture_policy, keymap},
     adapters::outbound::platform::process::ShortcutCommandLauncher,
-    application::shortcuts::{api, ShortcutRegistry, ShortcutService},
+    application::shortcuts::{ShortcutRegistry, ShortcutService},
 };
 use smithay::reexports::{calloop::EventLoop, wayland_server::Display};
 use std::error::Error;
@@ -24,7 +24,6 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
     keymap::spawn_watcher(shortcuts.shared().clone());
 
     let registry = Arc::new(ShortcutRegistry::new());
-    api::publish(registry.clone());
 
     let host_has_display = std::env::var_os("WAYLAND_DISPLAY").is_some()
         || std::env::var_os("WAYLAND_SOCKET").is_some()

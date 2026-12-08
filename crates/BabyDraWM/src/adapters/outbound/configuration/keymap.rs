@@ -4,12 +4,11 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
-use std::sync::{Arc, OnceLock, RwLock};
+use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime};
 
 const DEFAULT_KEYMAP: &str = include_str!("../../../../resources/keymap.toml");
 const WATCH_INTERVAL: Duration = Duration::from_secs(2);
-static WATCHER_STARTED: OnceLock<()> = OnceLock::new();
 
 pub(crate) type SharedShortcuts = Arc<RwLock<Vec<Shortcut>>>;
 
@@ -73,10 +72,6 @@ impl ShortcutRepository for KeymapRepository {
 }
 
 pub(crate) fn spawn_watcher(shared: SharedShortcuts) {
-    if WATCHER_STARTED.set(()).is_err() {
-        return;
-    }
-
     if let Err(e) = common::threading::spawn_registered("babydra-keymap-watch", move |stop| {
         let path = services::config::get_keymap_path();
         let mut last_mtime = file_mtime(&path);

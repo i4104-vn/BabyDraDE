@@ -157,6 +157,10 @@ impl ConfigSnapshot {
         self.registry.target_for(mods, keysym)
     }
 
+    pub(crate) fn registry(&self) -> &ShortcutRegistry {
+        &self.registry
+    }
+
     pub(crate) fn reload_shortcuts(&self) {
         self.shortcuts.reload();
     }
