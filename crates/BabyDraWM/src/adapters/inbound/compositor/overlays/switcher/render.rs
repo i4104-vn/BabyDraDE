@@ -2,16 +2,13 @@ use super::draw::{draw_app_badge, Rect};
 pub(crate) use crate::adapters::inbound::compositor::overlays::switcher::models::SwitcherLayout;
 use crate::adapters::inbound::compositor::overlays::switcher::AltTabSwitcher;
 use cairo::{Context, Operator};
+use common::constants::input::{
+    SWITCHER_PREVIEW_GAP, SWITCHER_PREVIEW_HEIGHT, SWITCHER_PREVIEW_WIDTH,
+    SWITCHER_TITLE_FONT_SIZE, SWITCHER_TITLE_HEIGHT, SWITCHER_TITLE_PAD,
+};
 use common::constants::launcher::{SLOT, VISIBLE_SLOTS};
 use ui_kit::components::dock::{draw_dock, visual_center, DockLayout, DockSide};
 use ui_kit::drawing::{draw_text, fit_text, set_bold_font};
-
-const PREVIEW_W: f64 = 300.0;
-const PREVIEW_H: f64 = 176.0;
-const PREVIEW_GAP: f64 = 14.0;
-const TITLE_H: f64 = 34.0;
-const TITLE_FONT: f64 = 13.5;
-const TITLE_PAD: f64 = 12.0;
 
 pub(crate) fn compute_layout(
     switcher: &AltTabSwitcher,
@@ -58,12 +55,12 @@ fn compute_layout_metrics(
     let active_y = panel.center_y + dock_active_rel(count, highlight_position) * SLOT;
 
     let top = 8.0f64;
-    let bottom = (screen_h - PREVIEW_H - 8.0).max(top);
+    let bottom = (screen_h - SWITCHER_PREVIEW_HEIGHT - 8.0).max(top);
     let preview = Rect::new(
-        (panel.x - PREVIEW_GAP - PREVIEW_W).max(8.0),
-        (active_y - PREVIEW_H / 2.0).clamp(top, bottom),
-        PREVIEW_W,
-        PREVIEW_H,
+        (panel.x - SWITCHER_PREVIEW_GAP - SWITCHER_PREVIEW_WIDTH).max(8.0),
+        (active_y - SWITCHER_PREVIEW_HEIGHT / 2.0).clamp(top, bottom),
+        SWITCHER_PREVIEW_WIDTH,
+        SWITCHER_PREVIEW_HEIGHT,
     );
 
     SwitcherLayout {
@@ -109,23 +106,33 @@ pub(crate) fn draw_switcher_foreground(
         let mut p = layout.preview;
         p.x += slide_x;
         context.save()?;
-        context.rectangle(p.x, p.y + p.height - TITLE_H, p.width, TITLE_H);
+        context.rectangle(
+            p.x,
+            p.y + p.height - SWITCHER_TITLE_HEIGHT,
+            p.width,
+            SWITCHER_TITLE_HEIGHT,
+        );
         context.clip();
 
-        let gradient =
-            cairo::LinearGradient::new(0.0, p.y + p.height - TITLE_H, 0.0, p.y + p.height);
+        let gradient = cairo::LinearGradient::new(
+            0.0,
+            p.y + p.height - SWITCHER_TITLE_HEIGHT,
+            0.0,
+            p.y + p.height,
+        );
         gradient.add_color_stop_rgba(0.0, 0.0, 0.0, 0.0, 0.0);
         gradient.add_color_stop_rgba(0.45, 0.0, 0.0, 0.0, 0.62);
         gradient.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.88);
         context.set_source(&gradient).ok();
         context.paint()?;
 
-        set_bold_font(context, TITLE_FONT);
-        let title = fit_text(context, &entry.app_name, p.width - TITLE_PAD * 2.0)?;
+        set_bold_font(context, SWITCHER_TITLE_FONT_SIZE);
+        let title = fit_text(context, &entry.app_name, p.width - SWITCHER_TITLE_PAD * 2.0)?;
         let extents = context.text_extents(&title)?;
         let tx = p.x + (p.width - extents.x_advance()) / 2.0 - extents.x_bearing();
-        let ty =
-            p.y + p.height - TITLE_H + (TITLE_H - extents.height()) / 2.0 - extents.y_bearing();
+        let ty = p.y + p.height - SWITCHER_TITLE_HEIGHT
+            + (SWITCHER_TITLE_HEIGHT - extents.height()) / 2.0
+            - extents.y_bearing();
         draw_text(context, &title, tx, ty, (1.0, 1.0, 1.0, 0.96))?;
         context.restore()?;
     }

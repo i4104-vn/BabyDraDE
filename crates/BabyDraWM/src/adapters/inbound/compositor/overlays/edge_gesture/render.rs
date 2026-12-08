@@ -1,8 +1,11 @@
 use super::geometry::{extract_edge_shape, overlay_region, smooth_center};
 use super::EdgeGestureOverlay;
+use crate::adapters::inbound::compositor::modules::input::TouchGestureBuffer;
 use crate::adapters::inbound::compositor::modules::render::buffer::render_pixels;
 use crate::adapters::inbound::compositor::modules::render::CustomRenderElements;
-use crate::adapters::inbound::compositor::modules::window::models::interaction::TouchGestureBuffer;
+use common::constants::input::{
+    EDGE_GESTURE_CENTER_SMOOTHING_TAU, EDGE_GESTURE_MAX_DEPTH, EDGE_GESTURE_MAX_FRAME_DELTA,
+};
 use smithay::{
     backend::allocator::Fourcc,
     backend::renderer::{
@@ -16,10 +19,6 @@ use smithay::{
 };
 use std::time::Instant;
 use ui_kit::components::edge_gesture::{draw_edge_gesture, EdgeGestureSide};
-
-const OVERLAY_MAX_DEPTH: f64 = 40.0;
-const CENTER_SMOOTHING_TAU: f64 = 1.0;
-const MAX_FRAME_DELTA: f64 = 5.0;
 
 impl EdgeGestureOverlay {
     pub(crate) fn render(
@@ -42,7 +41,7 @@ impl EdgeGestureOverlay {
             return Vec::new();
         };
 
-        shape.depth = shape.depth.min(OVERLAY_MAX_DEPTH);
+        shape.depth = shape.depth.min(EDGE_GESTURE_MAX_DEPTH);
         shape.length = match shape.side {
             EdgeGestureSide::Left | EdgeGestureSide::Right => logical_h,
             EdgeGestureSide::Top | EdgeGestureSide::Bottom => logical_w,
@@ -54,10 +53,10 @@ impl EdgeGestureOverlay {
             .map_or(1.0 / 60.0, |previous| {
                 now.duration_since(previous).as_secs_f64()
             })
-            .clamp(0.0, MAX_FRAME_DELTA);
+            .clamp(0.0, EDGE_GESTURE_MAX_FRAME_DELTA);
         self.last_frame = Some(now);
 
-        let alpha = 1.0 - (-dt / CENTER_SMOOTHING_TAU).exp();
+        let alpha = 1.0 - (-dt / EDGE_GESTURE_CENTER_SMOOTHING_TAU).exp();
         shape.center = smooth_center(self.smoothed_center, shape.center, alpha, shape.length);
         self.smoothed_center = Some(shape.center);
 

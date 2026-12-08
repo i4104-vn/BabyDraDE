@@ -1,10 +1,10 @@
-const SLOT_WIDTH: f64 = 60.0;
+use common::constants::input::SWITCHER_SLOT_WIDTH;
 
 pub(crate) fn scrub_index(start_x: f64, current_x: f64, base_index: usize, count: usize) -> usize {
     if count == 0 {
         return 0;
     }
-    let steps = ((current_x - start_x) / SLOT_WIDTH).round() as i64;
+    let steps = ((current_x - start_x) / SWITCHER_SLOT_WIDTH).round() as i64;
     (base_index as i64 + steps).rem_euclid(count as i64) as usize
 }
 

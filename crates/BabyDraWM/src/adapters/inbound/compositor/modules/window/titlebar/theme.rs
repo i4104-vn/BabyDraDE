@@ -1,16 +1,14 @@
+use common::constants::visual::{TITLEBAR_FALLBACK_COLOR, TITLEBAR_SAMPLE_DISTANCE_SQUARED};
 use smithay::{
     backend::allocator::{Buffer, Fourcc},
     desktop::Window,
     wayland::compositor::with_states,
 };
 
-const FALLBACK_COLOR: [f64; 3] = [0.0, 0.0, 0.0];
-const SAMPLE_DISTANCE_SQUARED: f64 = 0.008;
-
 pub(crate) fn current_color(window: &Window) -> [f64; 3] {
     sample_dmabuf_color(window)
         .or_else(|| sample_shm_color(window))
-        .unwrap_or(FALLBACK_COLOR)
+        .unwrap_or(TITLEBAR_FALLBACK_COLOR)
 }
 
 fn sample_dmabuf_color(window: &Window) -> Option<[f64; 3]> {
@@ -113,7 +111,7 @@ fn dominant_color(samples: &[[f64; 3]]) -> Option<[f64; 3]> {
     samples.iter().copied().max_by_key(|candidate| {
         samples
             .iter()
-            .filter(|sample| squared_distance(candidate, sample) < SAMPLE_DISTANCE_SQUARED)
+            .filter(|sample| squared_distance(candidate, sample) < TITLEBAR_SAMPLE_DISTANCE_SQUARED)
             .count()
     })
 }

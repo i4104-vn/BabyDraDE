@@ -1,8 +1,7 @@
-pub(crate) use crate::adapters::inbound::compositor::modules::input::models::WindowIntent;
 use crate::domain::GesturePolicy;
+use common::constants::input::SCRUB_START_DISTANCE;
 use common::SwipeDirection;
-
-const SCRUB_START_DISTANCE: f64 = 40.0;
+pub(crate) use common::WindowIntent;
 
 pub(crate) fn is_compositor_swipe(fingers: u32) -> bool {
     fingers == 3 || fingers == 4

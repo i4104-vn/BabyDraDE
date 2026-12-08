@@ -1,10 +1,9 @@
 use crate::adapters::inbound::compositor::modules::input::TouchEdge;
-use crate::adapters::inbound::compositor::modules::window::models::interaction::TouchGestureBuffer;
+use crate::adapters::inbound::compositor::modules::input::TouchGestureBuffer;
+use common::constants::input::{
+    EDGE_GESTURE_MIN_ACTIVE_DEPTH, EDGE_GESTURE_PAD, EDGE_GESTURE_START_PULL,
+};
 use ui_kit::components::edge_gesture::{EdgeGestureShape, EdgeGestureSide};
-
-const OVERLAY_START_PULL: f64 = 14.0;
-const MIN_ACTIVE_DEPTH: f64 = 3.0;
-const OVERLAY_PAD: f64 = 6.0;
 
 pub(super) fn smooth_center(previous: Option<f64>, target: f64, alpha: f64, length: f64) -> f64 {
     match previous {
@@ -20,7 +19,7 @@ pub(super) fn overlay_region(
     screen_w: i32,
     screen_h: i32,
 ) -> (i32, i32, i32, i32) {
-    let thickness = shape.depth + OVERLAY_PAD;
+    let thickness = shape.depth + EDGE_GESTURE_PAD;
     match shape.side {
         EdgeGestureSide::Left => {
             let width = (thickness * scale.0).ceil().max(1.0) as i32;
@@ -64,40 +63,40 @@ pub(super) fn extract_edge_shape(
         TouchEdge::Left => {
             let dx = slot_data.current.x - slot_data.start.x;
             let dy = slot_data.current.y - slot_data.start.y;
-            if !active && (dx <= OVERLAY_START_PULL || dy.abs() * 1.5 > dx.abs()) {
+            if !active && (dx <= EDGE_GESTURE_START_PULL || dy.abs() * 1.5 > dx.abs()) {
                 return None;
             }
             (
                 EdgeGestureSide::Left,
                 0.0,
                 slot_data.current.y.clamp(0.0, screen_h),
-                dx.max(MIN_ACTIVE_DEPTH),
+                dx.max(EDGE_GESTURE_MIN_ACTIVE_DEPTH),
             )
         }
         TouchEdge::Right => {
             let dx = slot_data.start.x - slot_data.current.x;
             let dy = slot_data.current.y - slot_data.start.y;
-            if !active && (dx <= OVERLAY_START_PULL || dy.abs() * 1.5 > dx.abs()) {
+            if !active && (dx <= EDGE_GESTURE_START_PULL || dy.abs() * 1.5 > dx.abs()) {
                 return None;
             }
             (
                 EdgeGestureSide::Right,
                 screen_w,
                 slot_data.current.y.clamp(0.0, screen_h),
-                dx.max(MIN_ACTIVE_DEPTH),
+                dx.max(EDGE_GESTURE_MIN_ACTIVE_DEPTH),
             )
         }
         TouchEdge::Bottom => {
             let dx = slot_data.current.x - slot_data.start.x;
             let dy = slot_data.start.y - slot_data.current.y;
-            if !active && (dy <= OVERLAY_START_PULL || dx.abs() * 1.5 > dy.abs()) {
+            if !active && (dy <= EDGE_GESTURE_START_PULL || dx.abs() * 1.5 > dy.abs()) {
                 return None;
             }
             (
                 EdgeGestureSide::Bottom,
                 screen_h,
                 slot_data.current.x.clamp(0.0, screen_w),
-                dy.max(MIN_ACTIVE_DEPTH),
+                dy.max(EDGE_GESTURE_MIN_ACTIVE_DEPTH),
             )
         }
     };
@@ -114,7 +113,8 @@ pub(super) fn extract_edge_shape(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::adapters::inbound::compositor::modules::window::models::interaction::TouchSlotData;
+    use crate::adapters::inbound::compositor::modules::input::TouchSlotData;
+    use common::constants::input::EDGE_GESTURE_MIN_ACTIVE_DEPTH;
     use smithay::backend::input::TouchSlot;
     use smithay::utils::Point;
 
@@ -229,7 +229,7 @@ mod tests {
             },
         );
         let shape = extract_edge_shape(&buffer, 120.0, 1920.0, 1080.0, true).expect("shape");
-        assert!(shape.depth > 0.0 && shape.depth < MIN_ACTIVE_DEPTH);
+        assert!(shape.depth > 0.0 && shape.depth < EDGE_GESTURE_MIN_ACTIVE_DEPTH);
     }
 
     #[test]

@@ -9,3 +9,7 @@ pub const BORDER_MARGIN: f64 = 8.0;
 
 pub const WINDOW_MIN_WIDTH: i32 = 150;
 pub const WINDOW_MIN_HEIGHT: i32 = 100;
+
+pub const TITLEBAR_FALLBACK_COLOR: [f64; 3] = [0.0, 0.0, 0.0];
+
+pub const TITLEBAR_SAMPLE_DISTANCE_SQUARED: f64 = 0.008;
