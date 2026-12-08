@@ -15,7 +15,7 @@ name = "babydrade"
 path = "src/lib.rs"
 
 [dependencies]
-gtk4 = { version = "0.11" }
+gtk4 = { version = "0.11", features = ["v4_8"] }
 gtk4-layer-shell = "0.8"
 cairo-rs = { version = "0.22", features = ["png", "use_glib"] }
 gdk-pixbuf = "0.22"

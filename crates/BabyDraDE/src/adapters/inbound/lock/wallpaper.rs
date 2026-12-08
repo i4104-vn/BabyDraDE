@@ -9,6 +9,7 @@ pub(super) fn build_wallpaper_img(
 ) -> gtk4::Picture {
     let bg_picture = gtk4::Picture::new();
     bg_picture.set_can_shrink(true);
+    bg_picture.set_content_fit(gtk4::ContentFit::Cover);
     bg_picture.set_hexpand(true);
     bg_picture.set_vexpand(true);
 

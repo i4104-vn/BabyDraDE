@@ -109,6 +109,7 @@ fn schedule_blur_step(transition: LockTransition, source: gtk4::gdk_pixbuf::Pixb
             let picture = gtk4::Picture::new();
             picture.set_paintable(Some(&texture));
             picture.set_can_shrink(true);
+            picture.set_content_fit(gtk4::ContentFit::Cover);
             picture.set_hexpand(true);
             picture.set_vexpand(true);
             transition

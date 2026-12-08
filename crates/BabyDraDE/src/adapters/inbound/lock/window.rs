@@ -151,6 +151,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + 'static>(
 
         let picture = gtk4::Picture::for_filename(path);
         picture.set_can_shrink(true);
+        picture.set_content_fit(gtk4::ContentFit::Cover);
         picture.set_hexpand(true);
         picture.set_vexpand(true);
         stack.add_named(&picture, Some("blur-0"));
