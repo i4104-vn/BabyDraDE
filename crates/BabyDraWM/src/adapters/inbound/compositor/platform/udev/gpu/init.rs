@@ -1,6 +1,8 @@
 use super::surfaces::build_surfaces;
 use crate::adapters::inbound::compositor::app::state::CalloopData;
-use crate::adapters::outbound::platform::models::{GpuActivation, GpuContext, GpuInitResult};
+use crate::adapters::inbound::compositor::platform::udev::models::{
+    GpuActivation, GpuContext, GpuInitResult,
+};
 use smithay::{
     backend::{
         allocator::{
@@ -50,11 +52,10 @@ pub(crate) fn open_gpu(path: &Path, session: &mut LibSeatSession) -> Option<GpuC
     };
 
     let allocator = GbmAllocator::new(gbm_device.clone(), GbmBufferFlags::RENDERING);
-    let exporter = smithay::backend::drm::exporter::gbm::GbmFramebufferExporter::new(
-        gbm_device.clone(),
-        None,
-    );
+    let exporter =
+        smithay::backend::drm::exporter::gbm::GbmFramebufferExporter::new(gbm_device.clone(), None);
 
+    // SAFETY: `gbm_device` was created from the live DRM device above and remains owned here.
     let egl_display = match unsafe { EGLDisplay::new(gbm_device.clone()) } {
         Ok(disp) => disp,
         Err(err) => {
@@ -73,6 +74,7 @@ pub(crate) fn open_gpu(path: &Path, session: &mut LibSeatSession) -> Option<GpuC
         }
     };
 
+    // SAFETY: `egl_context` was created from the live EGL display and is consumed exactly once.
     let renderer = match unsafe { GlowRenderer::new(egl_context) } {
         Ok(ren) => ren,
         Err(err) => {

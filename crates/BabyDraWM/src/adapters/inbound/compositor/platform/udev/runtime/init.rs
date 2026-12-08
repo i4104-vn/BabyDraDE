@@ -1,6 +1,6 @@
 use crate::adapters::inbound::compositor::app::state::CalloopData;
 use crate::adapters::inbound::compositor::modules::window::cursor_impl::Cursor;
-use crate::adapters::outbound::platform::udev::{
+use crate::adapters::inbound::compositor::platform::udev::{
     scan_and_init_gpu, setup_render_loop, UdevSession, UdevState,
 };
 use services::theme::DesktopTheme;

@@ -1,4 +1,3 @@
-use crate::adapters::outbound::platform::models::{FrameRenderContext, UdevState};
 use crate::{
     adapters::inbound::compositor::app::state::CalloopData,
     adapters::inbound::compositor::modules::{
@@ -9,9 +8,9 @@ use crate::{
         capture::{capture_screen, take_requested},
         SwitcherOverlay,
     },
-    adapters::outbound::platform::{
-        frame_pacing,
-        udev::handler::{register_drm_notifier, register_session_notifier, register_udev_monitor},
+    adapters::inbound::compositor::platform::{
+        backend::frame_pacing,
+        udev::models::{FrameRenderContext, UdevState},
     },
 };
 use animation::FRAME_INTERVAL;
@@ -27,6 +26,8 @@ use std::cell::RefCell;
 use std::error::Error;
 use std::rc::Rc;
 use tracing::warn;
+
+use super::handler::{register_drm_notifier, register_session_notifier, register_udev_monitor};
 
 pub(crate) fn insert_frame_timer(
     event_loop: &mut EventLoop<'_, CalloopData>,
@@ -74,7 +75,7 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
         ..
     } = *udev;
 
-    let mut screenshot_requested = take_requested();
+    let mut screenshot_requested = take_requested(&state.resources.capture);
 
     for surface_data in surfaces.iter_mut() {
         let output = &surface_data.output;

@@ -1,7 +1,13 @@
 use super::{autostart, container::Wiring, env};
 use crate::adapters::{
-    inbound::{compositor::modules::auto_rotate, ipc},
-    outbound::platform::{init, process::ProcessLauncher},
+    inbound::{
+        compositor::{
+            modules::auto_rotate,
+            platform::{backend::winit, udev},
+        },
+        ipc,
+    },
+    outbound::process::ProcessLauncher,
 };
 use smithay::reexports::calloop::channel;
 use std::error::Error;
@@ -41,7 +47,11 @@ pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
         })
         .map_err(|err| ClipboardChannelError(err.error))?;
 
-    init::init(event_loop, data, *host_has_display)?;
+    if *host_has_display {
+        winit::init(event_loop, data)?;
+    } else {
+        udev::init(event_loop, data)?;
+    }
 
     let _ = data
         .state

@@ -1,15 +1,10 @@
-use super::device::{SurfaceData, UdevState};
-use crate::{
-    adapters::inbound::compositor::app::state::CalloopData,
-    adapters::inbound::compositor::overlays::SwitcherOverlay,
-};
+use super::device::SurfaceData;
 use smithay::backend::{
     allocator::gbm::GbmDevice,
     drm::{DrmDevice, DrmDeviceFd, DrmDeviceNotifier},
     renderer::glow::GlowRenderer,
     udev::UdevBackend,
 };
-use std::cell::RefMut;
 
 pub(crate) struct GpuInitResult {
     pub(crate) drm_device: DrmDevice,
@@ -27,9 +22,3 @@ pub(crate) type GpuActivation = (
     GlowRenderer,
     GbmDevice<DrmDeviceFd>,
 );
-
-pub(crate) struct FrameRenderContext<'a> {
-    pub(crate) data: &'a mut CalloopData,
-    pub(crate) udev: RefMut<'a, UdevState>,
-    pub(crate) switcher: &'a mut SwitcherOverlay,
-}

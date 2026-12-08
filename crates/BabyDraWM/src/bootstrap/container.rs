@@ -5,7 +5,7 @@ use crate::{
         state::{BabydraState, CalloopData},
     },
     adapters::outbound::configuration::{gesture_policy, keymap},
-    adapters::outbound::platform::process::ShortcutCommandLauncher,
+    adapters::outbound::process::ShortcutCommandLauncher,
     application::shortcuts::{ShortcutRegistry, ShortcutService},
 };
 use smithay::reexports::{calloop::EventLoop, wayland_server::Display};

@@ -1,7 +1,7 @@
 use crate::adapters::inbound::compositor::app::state::{BabydraState, CalloopData};
-use crate::adapters::outbound::platform::{
-    models::{GpuContext, SurfaceData},
-    orientation,
+use crate::adapters::{
+    inbound::compositor::platform::udev::models::{GpuContext, SurfaceData},
+    outbound::display,
 };
 use smithay::{
     backend::{allocator::Fourcc, drm::compositor::DrmCompositor},
@@ -55,8 +55,8 @@ pub(crate) fn build_surfaces(gpu: &mut GpuContext, data: &mut CalloopData) -> Ve
                     gpu.path
                 );
 
-                let transform = orientation::configured_transform(&conn_name)
-                    .unwrap_or_else(|| orientation::landscape_fallback(smithay_mode.size));
+                let transform = display::configured_transform(&conn_name)
+                    .unwrap_or_else(|| display::landscape_fallback(smithay_mode.size));
                 info!("Display '{}' initial transform: {transform:?}", conn_name);
 
                 let output = Output::new(

@@ -8,7 +8,7 @@ use crate::{
         capture::{capture_screen, take_requested},
         SwitcherOverlay,
     },
-    adapters::outbound::platform::{frame_pacing, orientation},
+    adapters::{inbound::compositor::platform::backend::frame_pacing, outbound::display},
 };
 use services::theme::DesktopTheme;
 use smithay::{
@@ -53,7 +53,7 @@ pub(crate) fn init(
         refresh: OUTPUT_REFRESH_MHZ,
     };
     let _output_global = output.create_global::<BabydraState>(&data.display_handle);
-    let transform = orientation::primary_transform().unwrap_or(Transform::Normal);
+    let transform = display::primary_transform().unwrap_or(Transform::Normal);
     output.change_current_state(Some(mode), Some(transform), None, Some((0, 0).into()));
     output.set_preferred(mode);
 
@@ -163,10 +163,12 @@ pub(crate) fn init(
                         render_result.damage.cloned()
                     };
 
-                    if take_requested() {
+                    if take_requested(&state.resources.capture) {
                         let surface = backend.egl_surface() as *const _;
                         let _ = capture_screen(backend.renderer(), &render_elements, &output);
                         let renderer = backend.renderer();
+                        // SAFETY: `surface` belongs to the live Winit backend and remains valid
+                        // until the backend is dropped after this event source is removed.
                         unsafe {
                             let _ = renderer.egl_context().make_current_with_surface(&*surface);
                         }
