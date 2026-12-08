@@ -39,7 +39,7 @@ impl ResolvedShortcut {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::window::keysyms;
+    use common::constants::keyboard::KEY_S;
 
     #[test]
     fn resolves_modifiers_and_key() {
@@ -50,7 +50,7 @@ mod tests {
             enabled: true,
         };
         let resolved = ResolvedShortcut::resolve(&shortcut).unwrap();
-        assert_eq!(resolved.keysym, keysyms::KEY_s);
+        assert_eq!(resolved.keysym, KEY_S);
         assert_eq!(
             resolved.mods,
             Mods {

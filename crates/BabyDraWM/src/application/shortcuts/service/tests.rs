@@ -1,7 +1,7 @@
 use super::ShortcutService;
 use crate::application::ports::{CommandLauncher, ConfigError, LaunchError, ShortcutRepository};
 use crate::domain::shortcuts::{Mods, Shortcut};
-use crate::domain::window::keysyms::KEY_e;
+use common::constants::keyboard::KEY_E;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -106,7 +106,7 @@ fn loads_initial_shortcuts_through_repository() {
     let service = service_with(repository.clone(), Arc::new(FakeLauncher::default()));
 
     assert_eq!(repository.load_count(), 1);
-    assert_eq!(service.command_for(mods(), KEY_e).as_deref(), Some("kitty"));
+    assert_eq!(service.command_for(mods(), KEY_E).as_deref(), Some("kitty"));
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn initial_load_error_starts_with_an_empty_table() {
     let service = service_with(repository.clone(), Arc::new(FakeLauncher::default()));
 
     assert_eq!(repository.load_count(), 1);
-    assert_eq!(service.command_for(mods(), KEY_e), None);
+    assert_eq!(service.command_for(mods(), KEY_E), None);
 }
 
 #[test]
@@ -128,7 +128,7 @@ fn reload_replaces_the_table() {
 
     assert_eq!(repository.load_count(), 2);
     assert_eq!(
-        service.command_for(mods(), KEY_e).as_deref(),
+        service.command_for(mods(), KEY_E).as_deref(),
         Some("alacritty")
     );
 }
@@ -144,7 +144,7 @@ fn reload_error_keeps_previous_table() {
     service.reload();
 
     assert_eq!(repository.load_count(), 2);
-    assert_eq!(service.command_for(mods(), KEY_e).as_deref(), Some("kitty"));
+    assert_eq!(service.command_for(mods(), KEY_E).as_deref(), Some("kitty"));
 }
 
 #[test]
@@ -154,8 +154,8 @@ fn command_for_matches_only_the_configured_combo() {
         Arc::new(FakeLauncher::default()),
     );
 
-    assert_eq!(service.command_for(mods(), KEY_e).as_deref(), Some("kitty"));
-    assert_eq!(service.command_for(Mods::default(), KEY_e), None);
+    assert_eq!(service.command_for(mods(), KEY_E).as_deref(), Some("kitty"));
+    assert_eq!(service.command_for(Mods::default(), KEY_E), None);
 }
 
 #[test]
@@ -166,7 +166,7 @@ fn launch_error_is_reported_without_panicking() {
         launcher.clone(),
     );
 
-    let command = service.command_for(mods(), KEY_e).unwrap();
+    let command = service.command_for(mods(), KEY_E).unwrap();
     service.launch(command);
 
     assert_eq!(launcher.commands(), vec!["kitty".to_string()]);

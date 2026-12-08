@@ -1,5 +1,12 @@
 use super::Mods;
-use crate::domain::window::keysyms;
+use common::constants::keyboard::{
+    KEY_A, KEY_APOSTROPHE, KEY_BACKSLASH, KEY_BACKSPACE, KEY_BRACKET_LEFT, KEY_BRACKET_RIGHT,
+    KEY_COMMA, KEY_DELETE, KEY_DOWN, KEY_END, KEY_EQUAL, KEY_ESCAPE, KEY_F1, KEY_GRAVE, KEY_HOME,
+    KEY_INSERT, KEY_LEFT, KEY_MINUS, KEY_NEXT, KEY_PAUSE, KEY_PERIOD, KEY_PRINT, KEY_PRIOR,
+    KEY_RETURN, KEY_RIGHT, KEY_SEMICOLON, KEY_SLASH, KEY_SPACE, KEY_TAB, KEY_UP,
+    KEY_XF86_AUDIO_LOWER_VOLUME, KEY_XF86_AUDIO_MUTE, KEY_XF86_AUDIO_NEXT, KEY_XF86_AUDIO_PLAY,
+    KEY_XF86_AUDIO_PREVIOUS, KEY_XF86_AUDIO_RAISE_VOLUME,
+};
 
 pub(crate) fn parse_modifiers(spec: &str) -> Option<Mods> {
     let mut mods = Mods::default();
@@ -30,7 +37,7 @@ pub(crate) fn to_keysym(name: &str) -> Option<u32> {
     if up.len() == 1 {
         let c = up.chars().next()?;
         if c.is_ascii_alphabetic() {
-            return Some(keysyms::KEY_a + (c as u32 - 'A' as u32));
+            return Some(KEY_A + (c as u32 - 'A' as u32));
         }
         if c.is_ascii_digit() {
             return Some(c as u32);
@@ -46,52 +53,52 @@ pub(crate) fn to_keysym(name: &str) -> Option<u32> {
     }
 
     Some(match up.as_str() {
-        "TAB" => keysyms::KEY_Tab,
-        "SPACE" => keysyms::KEY_space,
-        "ENTER" | "RETURN" => keysyms::KEY_Return,
-        "ESC" | "ESCAPE" => keysyms::KEY_Escape,
-        "BACKSPACE" | "BKSP" => keysyms::KEY_BackSpace,
-        "DELETE" | "DEL" => keysyms::KEY_Delete,
-        "INSERT" => keysyms::KEY_Insert,
-        "HOME" => keysyms::KEY_Home,
-        "END" => keysyms::KEY_End,
-        "PAGEUP" | "PRIOR" => keysyms::KEY_Prior,
-        "PAGEDOWN" | "NEXT" => keysyms::KEY_Next,
-        "UP" => keysyms::KEY_Up,
-        "DOWN" => keysyms::KEY_Down,
-        "LEFT" => keysyms::KEY_Left,
-        "RIGHT" => keysyms::KEY_Right,
-        "MINUS" => keysyms::KEY_minus,
-        "EQUAL" => keysyms::KEY_equal,
-        "COMMA" => keysyms::KEY_comma,
-        "DOT" | "PERIOD" => keysyms::KEY_period,
-        "SLASH" => keysyms::KEY_slash,
-        "SEMICOLON" => keysyms::KEY_semicolon,
-        "APOSTROPHE" => keysyms::KEY_apostrophe,
-        "GRAVE" | "BACKQUOTE" => keysyms::KEY_grave,
-        "BACKSLASH" => keysyms::KEY_backslash,
-        "LEFTBRACKET" | "BRACKETLEFT" => keysyms::KEY_bracketleft,
-        "RIGHTBRACKET" | "BRACKETRIGHT" => keysyms::KEY_bracketright,
-        "PRINT" | "PRINTSCREEN" => keysyms::KEY_Print,
-        "PAUSE" => keysyms::KEY_Pause,
-        "MUTE" => keysyms::KEY_XF86AudioMute,
-        "VOLUMEUP" => keysyms::KEY_XF86AudioRaiseVolume,
-        "VOLUMEDOWN" => keysyms::KEY_XF86AudioLowerVolume,
-        "PLAYPAUSE" => keysyms::KEY_XF86AudioPlay,
-        "PREVIOUSSONG" => keysyms::KEY_XF86AudioPrev,
-        "NEXTSONG" => keysyms::KEY_XF86AudioNext,
+        "TAB" => KEY_TAB,
+        "SPACE" => KEY_SPACE,
+        "ENTER" | "RETURN" => KEY_RETURN,
+        "ESC" | "ESCAPE" => KEY_ESCAPE,
+        "BACKSPACE" | "BKSP" => KEY_BACKSPACE,
+        "DELETE" | "DEL" => KEY_DELETE,
+        "INSERT" => KEY_INSERT,
+        "HOME" => KEY_HOME,
+        "END" => KEY_END,
+        "PAGEUP" | "PRIOR" => KEY_PRIOR,
+        "PAGEDOWN" | "NEXT" => KEY_NEXT,
+        "UP" => KEY_UP,
+        "DOWN" => KEY_DOWN,
+        "LEFT" => KEY_LEFT,
+        "RIGHT" => KEY_RIGHT,
+        "MINUS" => KEY_MINUS,
+        "EQUAL" => KEY_EQUAL,
+        "COMMA" => KEY_COMMA,
+        "DOT" | "PERIOD" => KEY_PERIOD,
+        "SLASH" => KEY_SLASH,
+        "SEMICOLON" => KEY_SEMICOLON,
+        "APOSTROPHE" => KEY_APOSTROPHE,
+        "GRAVE" | "BACKQUOTE" => KEY_GRAVE,
+        "BACKSLASH" => KEY_BACKSLASH,
+        "LEFTBRACKET" | "BRACKETLEFT" => KEY_BRACKET_LEFT,
+        "RIGHTBRACKET" | "BRACKETRIGHT" => KEY_BRACKET_RIGHT,
+        "PRINT" | "PRINTSCREEN" => KEY_PRINT,
+        "PAUSE" => KEY_PAUSE,
+        "MUTE" => KEY_XF86_AUDIO_MUTE,
+        "VOLUMEUP" => KEY_XF86_AUDIO_RAISE_VOLUME,
+        "VOLUMEDOWN" => KEY_XF86_AUDIO_LOWER_VOLUME,
+        "PLAYPAUSE" => KEY_XF86_AUDIO_PLAY,
+        "PREVIOUSSONG" => KEY_XF86_AUDIO_PREVIOUS,
+        "NEXTSONG" => KEY_XF86_AUDIO_NEXT,
         _ => return None,
     })
 }
 
 fn f_key(n: u8) -> u32 {
-    keysyms::KEY_F1 + (n as u32 - 1)
+    KEY_F1 + (n as u32 - 1)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::window::keysyms;
+    use common::constants::keyboard::{KEY_A, KEY_F12, KEY_S, KEY_TAB};
 
     #[test]
     fn splits_combos_into_modifiers_and_key() {
@@ -110,10 +117,10 @@ mod tests {
 
     #[test]
     fn maps_letters_to_lowercase_keysyms() {
-        assert_eq!(to_keysym("s"), Some(keysyms::KEY_s));
-        assert_eq!(to_keysym("A"), Some(keysyms::KEY_a));
-        assert_eq!(to_keysym("f12"), Some(keysyms::KEY_F12));
-        assert_eq!(to_keysym("Tab"), Some(keysyms::KEY_Tab));
+        assert_eq!(to_keysym("s"), Some(KEY_S));
+        assert_eq!(to_keysym("A"), Some(KEY_A));
+        assert_eq!(to_keysym("f12"), Some(KEY_F12));
+        assert_eq!(to_keysym("Tab"), Some(KEY_TAB));
         assert_eq!(to_keysym("nope"), None);
     }
 }

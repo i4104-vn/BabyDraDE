@@ -1,6 +1,6 @@
 use super::{RegistrationError, ShortcutRegistry};
 use crate::domain::shortcuts::Mods;
-use crate::domain::window::keysyms::{KEY_e, KEY_t, KEY_F1};
+use common::constants::keyboard::{KEY_E, KEY_F1, KEY_T};
 use common::{KeyboardAction, ShortcutBinding, ShortcutManifest, ShortcutTarget};
 
 const KEY_F4: u32 = KEY_F1 + 3;
@@ -47,16 +47,16 @@ fn registered_command_matches_only_its_exact_combo() {
         .unwrap();
 
     assert_eq!(
-        registry.target_for(win_shift(), KEY_t),
+        registry.target_for(win_shift(), KEY_T),
         Some(ShortcutTarget::Command("kitty".into()))
     );
     assert_eq!(
-        registry.target_for(win(), KEY_t),
+        registry.target_for(win(), KEY_T),
         None,
         "modifier mismatch must not match"
     );
     assert_eq!(
-        registry.target_for(win_shift(), KEY_e),
+        registry.target_for(win_shift(), KEY_E),
         None,
         "key mismatch must not match"
     );
@@ -83,7 +83,7 @@ fn register_accepts_both_command_and_action_targets() {
         .unwrap();
 
     assert_eq!(
-        registry.target_for(win(), KEY_e),
+        registry.target_for(win(), KEY_E),
         Some(ShortcutTarget::Command("kitty".into()))
     );
     assert_eq!(
@@ -99,7 +99,7 @@ fn disabled_binding_never_matches() {
     disabled.enabled = false;
     registry.register("app", disabled).unwrap();
 
-    assert_eq!(registry.target_for(win(), KEY_e), None);
+    assert_eq!(registry.target_for(win(), KEY_E), None);
     assert_eq!(registry.bindings().len(), 1);
 }
 
@@ -125,7 +125,7 @@ fn registering_same_owner_and_id_replaces_binding() {
 
     assert_eq!(registry.bindings().len(), 1);
     assert_eq!(
-        registry.target_for(win(), KEY_e),
+        registry.target_for(win(), KEY_E),
         Some(ShortcutTarget::Action(KeyboardAction::Screenshot))
     );
 }
@@ -182,7 +182,7 @@ fn sync_owner_replaces_snapshot_and_skips_bad_entries() {
 
     assert_eq!(applied, 1);
     assert_eq!(registry.bindings().len(), 1);
-    assert_eq!(registry.target_for(win(), KEY_e), None);
+    assert_eq!(registry.target_for(win(), KEY_E), None);
     assert_eq!(
         registry.target_for(alt(), KEY_F4),
         Some(ShortcutTarget::Action(KeyboardAction::Screenshot))
@@ -204,7 +204,7 @@ fn unregister_owner_and_retain_owners_remove_only_targeted_bindings() {
     assert_eq!(registry.unregister_owner("topbar"), 1);
     assert_eq!(registry.bindings().len(), 1);
     assert_eq!(
-        registry.target_for(win(), KEY_e),
+        registry.target_for(win(), KEY_E),
         Some(ShortcutTarget::Command("desktop".into()))
     );
 

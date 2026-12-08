@@ -1,7 +1,7 @@
 use super::{keyboard, pointer, touch, touchpad};
 use crate::adapters::inbound::compositor::modules::input::gestures::WindowIntent;
 use crate::adapters::inbound::compositor::ports::{InputContext, WindowControl};
-use crate::domain::window::keysyms::KEY_XF86Back;
+use common::constants::keyboard::KEY_XF86_BACK;
 use smithay::{
     backend::input::{InputBackend, InputEvent, KeyState},
     desktop::{layer_map_for_output, PopupManager, Window},
@@ -84,7 +84,7 @@ fn synthesize_back_key<C: InputContext>(state: &mut C) -> bool {
         let keycode = Keycode::from(raw);
         let matched =
             state.keyboard_input(keycode, KeyState::Released, serial, time, |_, _, handle| {
-                FilterResult::Intercept(u32::from(handle.modified_sym()) == KEY_XF86Back)
+                FilterResult::Intercept(u32::from(handle.modified_sym()) == KEY_XF86_BACK)
             });
         matched.filter(|matched| *matched).map(|_| keycode)
     });

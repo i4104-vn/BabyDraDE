@@ -11,7 +11,7 @@ pub(crate) fn command_for(mods: Mods, keysym: u32, shortcuts: &[Shortcut]) -> Op
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::window::keysyms;
+    use common::constants::keyboard::{KEY_E, KEY_T};
 
     #[test]
     fn matches_exact_modifiers_and_keysym() {
@@ -27,9 +27,9 @@ mod tests {
             ..Mods::default()
         };
         assert_eq!(
-            command_for(mods, keysyms::KEY_e, &shortcuts).as_deref(),
+            command_for(mods, KEY_E, &shortcuts).as_deref(),
             Some("emacs")
         );
-        assert_eq!(command_for(mods, keysyms::KEY_t, &shortcuts), None);
+        assert_eq!(command_for(mods, KEY_T, &shortcuts), None);
     }
 }
