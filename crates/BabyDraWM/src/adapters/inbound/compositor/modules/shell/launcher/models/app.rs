@@ -6,6 +6,7 @@ pub(crate) type BackdropKey = ((i32, i32), u64, u64, u64);
 
 pub(crate) struct LauncherApp {
     pub(crate) name: String,
+    pub(crate) name_lower: String,
     pub(crate) info: AppInfo,
     pub(crate) icon: Option<Pixbuf>,
 }

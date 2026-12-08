@@ -41,14 +41,17 @@ impl LauncherState {
             .filter(|info| info.should_show())
             .map(|info| {
                 let id = info.id().map(|id| id.to_string()).unwrap_or_default();
+                let name = info.display_name().to_string();
+                let name_lower = name.to_lowercase();
                 LauncherApp {
-                    name: info.display_name().to_string(),
+                    name,
+                    name_lower,
                     icon: ui_kit::get_app_icon_pixbuf_any(&id, 96),
                     info,
                 }
             })
             .collect();
-        apps.sort_by_key(|app| app.name.to_lowercase());
+        apps.sort_by(|left, right| left.name_lower.cmp(&right.name_lower));
 
         Self {
             apps,

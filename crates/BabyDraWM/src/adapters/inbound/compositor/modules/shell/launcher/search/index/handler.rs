@@ -14,21 +14,24 @@ pub(super) fn score(haystack: &str, needle: &str) -> Option<usize> {
 }
 
 fn subsequence_score(haystack: &str, needle: &str) -> Option<usize> {
+    let mut wanted = needle.chars();
+    let mut current = wanted.next()?;
     let mut previous: Option<usize> = None;
     let mut gaps = 0usize;
-    for wanted in needle.chars() {
-        let start = previous.map_or(0, |p| p + 1);
-        let found = haystack
-            .chars()
-            .enumerate()
-            .find(|(index, ch)| *index >= start && *ch == wanted)
-            .map(|(index, _)| index)?;
-        if let Some(prev) = previous {
-            gaps += found - prev - 1;
+    for (index, ch) in haystack.chars().enumerate() {
+        if ch != current {
+            if previous.is_some() {
+                gaps += 1;
+            }
+            continue;
         }
-        previous = Some(found);
+        previous = Some(index);
+        match wanted.next() {
+            Some(next) => current = next,
+            None => return Some(500 + gaps),
+        }
     }
-    Some(500 + gaps)
+    None
 }
 
 pub(crate) fn build_results(
@@ -41,24 +44,23 @@ pub(crate) fn build_results(
     }
     let needle = query.trim().to_lowercase();
 
-    let mut apps_out: Vec<(usize, SearchItem)> = apps
+    let mut scored: Vec<(usize, usize)> = apps
         .iter()
         .enumerate()
-        .filter_map(|(index, app)| {
-            score(&app.name.to_lowercase(), &needle).map(|value| {
-                (
-                    value,
-                    SearchItem::app(index, app.name.clone(), app.icon.clone()),
-                )
-            })
-        })
+        .filter_map(|(index, app)| score(&app.name_lower, &needle).map(|value| (value, index)))
         .collect();
-    apps_out.sort_by_key(|(score, _)| *score);
+    if scored.len() > SEARCH_ROWS_PER_CATEGORY {
+        scored.select_nth_unstable_by_key(SEARCH_ROWS_PER_CATEGORY, |entry| *entry);
+        scored.truncate(SEARCH_ROWS_PER_CATEGORY);
+    }
+    scored.sort_by_key(|entry| *entry);
 
-    let mut results: Vec<SearchItem> = apps_out
+    let mut results: Vec<SearchItem> = scored
         .into_iter()
-        .take(SEARCH_ROWS_PER_CATEGORY)
-        .map(|(_, item)| item)
+        .map(|(_, index)| {
+            let app = &apps[index];
+            SearchItem::app(index, app.name.clone(), app.icon.clone())
+        })
         .collect();
     results.extend(files.matches(&needle, SEARCH_ROWS_PER_CATEGORY));
     results.push(SearchItem::web(query.trim()));
@@ -88,6 +90,13 @@ mod tests {
         let subsequence = score("file manager", "fr").unwrap();
         assert!(contiguous < subsequence);
         assert!(score("notes", "xyz").is_none());
+    }
+
+    #[test]
+    fn subsequence_score_matches_leftmost_greedy_gaps() {
+        assert_eq!(score("file manager", "fr"), Some(510));
+        assert_eq!(score("axb", "ab"), Some(501));
+        assert_eq!(score("notes", "nts"), Some(502));
     }
 
     #[test]

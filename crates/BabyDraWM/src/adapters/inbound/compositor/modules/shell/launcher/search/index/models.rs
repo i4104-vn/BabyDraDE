@@ -25,10 +25,18 @@ impl FileIndex {
             .iter()
             .filter_map(|entry| score(&entry.lower, query).map(|score| (score, entry)))
             .collect();
+        if scored.len() > limit {
+            scored.select_nth_unstable_by(
+                limit,
+                |(a, left): &(usize, &FileEntry), (b, right): &(usize, &FileEntry)| {
+                    a.cmp(b).then_with(|| left.lower.cmp(&right.lower))
+                },
+            );
+            scored.truncate(limit);
+        }
         scored.sort_by(|(a, left), (b, right)| a.cmp(b).then_with(|| left.lower.cmp(&right.lower)));
         scored
             .into_iter()
-            .take(limit)
             .map(|(_, entry)| {
                 SearchItem::file(entry.path.clone(), entry.name.clone(), entry.is_dir)
             })
