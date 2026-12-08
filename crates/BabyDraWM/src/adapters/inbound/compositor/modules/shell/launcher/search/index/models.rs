@@ -1,4 +1,5 @@
 use super::super::SearchItem;
+use super::handler::score;
 use services::files::index::{scan_home, FileEntry, MAX_DEPTH, MAX_ENTRIES, SKIP_DIRS};
 
 pub(crate) struct FileIndex {
@@ -22,9 +23,7 @@ impl FileIndex {
         let mut scored: Vec<(usize, &FileEntry)> = self
             .entries
             .iter()
-            .filter_map(|entry| {
-                super::handler::score(&entry.lower, query).map(|score| (score, entry))
-            })
+            .filter_map(|entry| score(&entry.lower, query).map(|score| (score, entry)))
             .collect();
         scored.sort_by(|(a, left), (b, right)| a.cmp(b).then_with(|| left.lower.cmp(&right.lower)));
         scored

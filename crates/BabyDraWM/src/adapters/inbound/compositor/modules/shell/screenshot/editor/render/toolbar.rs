@@ -1,4 +1,5 @@
 use super::buttons::{append_separator, toolbar_button};
+use super::{color, tools};
 use super::{ToolbarContext, ToolbarParts};
 use crate::adapters::inbound::compositor::modules::shell::screenshot::editor::handle::clipboard::copy_to_clipboard;
 use crate::adapters::inbound::compositor::modules::shell::screenshot::editor::handle::drawing_handler::trigger_save;
@@ -84,7 +85,7 @@ pub(super) fn build(ctx: &ToolbarContext) -> ToolbarParts {
     let btn_blur = toolbar_button("blur", &services::trans("screenshot.blur_tooltip"));
     let btn_eraser = toolbar_button("eraser", &services::trans("screenshot.eraser_tooltip"));
 
-    let (color_btn, color_popover) = super::color::build(&ctx.state, &ctx.canvas);
+    let (color_btn, color_popover) = color::build(&ctx.state, &ctx.canvas);
     let tool_buttons = vec![
         btn_pen.clone(),
         btn_shape.clone(),
@@ -93,7 +94,7 @@ pub(super) fn build(ctx: &ToolbarContext) -> ToolbarParts {
     ];
 
     wire_reset(ctx, &btn_reset);
-    super::tools::wire(
+    tools::wire(
         &ctx.state,
         &btn_pen,
         &btn_shape,

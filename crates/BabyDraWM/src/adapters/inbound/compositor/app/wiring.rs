@@ -1,4 +1,5 @@
 use super::bootstrap;
+use super::bus;
 use crate::{
     adapters::inbound::compositor::app::state::{BabydraState, CalloopData},
     adapters::outbound::configuration::{gesture_policy, keymap},
@@ -33,7 +34,7 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
     let display: Display<BabydraState> = Display::new()?;
     let display_handle = display.handle();
 
-    let (bus_host, bus_sender) = super::bus::build()?;
+    let (bus_host, bus_sender) = bus::build()?;
     let state = BabydraState::new(
         &mut event_loop,
         display,
@@ -52,7 +53,7 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
         display_handle,
         bus: bus_host,
     };
-    super::bus::init(&mut event_loop, &mut data)?;
+    bus::init(&mut event_loop, &mut data)?;
 
     Ok(Wiring {
         event_loop,

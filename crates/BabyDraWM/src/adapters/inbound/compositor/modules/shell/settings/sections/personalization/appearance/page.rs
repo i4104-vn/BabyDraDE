@@ -1,4 +1,5 @@
 use super::grid::{build_dropdown_field, populate_static_grid};
+use super::pickers::{connect_avatar_button, connect_pick_button};
 use super::pictures::{set_avatar_from_path, set_picture_from_path};
 use gtk4::prelude::*;
 use services::config::load_lockscreen_config;
@@ -241,9 +242,9 @@ pub(crate) fn build_appearance() -> gtk4::Widget {
         )));
     });
 
-    super::pickers::connect_pick_button(&pick_btn, &preview_pic, &flow, &target_is_lock);
+    connect_pick_button(&pick_btn, &preview_pic, &flow, &target_is_lock);
 
-    super::pickers::connect_avatar_button(&avatar_btn, &avatar_pic);
+    connect_avatar_button(&avatar_btn, &avatar_pic);
 
     main_box.upcast()
 }

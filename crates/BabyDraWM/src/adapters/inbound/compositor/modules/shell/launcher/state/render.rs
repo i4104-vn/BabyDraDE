@@ -1,4 +1,5 @@
 use super::context::SurfaceContext;
+use super::surface::{collect_elements, render_search};
 use super::LauncherState;
 use crate::adapters::inbound::compositor::modules::render::buffer::render_pixels;
 use crate::adapters::inbound::compositor::modules::render::CustomRenderElements;
@@ -174,7 +175,7 @@ impl LauncherState {
             search_region,
             region,
         };
-        super::surface::render_search(self, &ctx);
-        super::surface::collect_elements(self, &mut ctx)
+        render_search(self, &ctx);
+        collect_elements(self, &mut ctx)
     }
 }
