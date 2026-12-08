@@ -2,11 +2,11 @@ use crate::{
     adapters::inbound::compositor::app::state::{BabydraState, CalloopData},
     adapters::inbound::compositor::modules::{
         render::{compose_frame, CustomRenderElements, FrameContext},
-        shell::{
-            screenshot::capture::{capture_screen, take_requested},
-            SwitcherOverlay,
-        },
         window::{cursor_impl::Cursor, ops::window_animation_frame},
+    },
+    adapters::inbound::compositor::overlays::{
+        capture::{capture_screen, take_requested},
+        SwitcherOverlay,
     },
     adapters::outbound::platform::{frame_pacing, orientation},
 };

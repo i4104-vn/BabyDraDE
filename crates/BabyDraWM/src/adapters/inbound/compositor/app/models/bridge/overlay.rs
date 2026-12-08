@@ -1,5 +1,5 @@
 use crate::adapters::inbound::compositor::app::models::runtime::BabydraState;
-use crate::adapters::inbound::compositor::modules::shell::switcher::render::compute_layout;
+use crate::adapters::inbound::compositor::overlays::switcher::render::compute_layout;
 use crate::adapters::inbound::compositor::ports::{OverlayBridge, QueryText};
 use smithay::{
     desktop::Window,

@@ -1,7 +1,7 @@
 use super::device::{SurfaceData, UdevState};
 use crate::{
     adapters::inbound::compositor::app::state::CalloopData,
-    adapters::inbound::compositor::modules::shell::SwitcherOverlay,
+    adapters::inbound::compositor::overlays::SwitcherOverlay,
 };
 use smithay::backend::{
     allocator::gbm::GbmDevice,

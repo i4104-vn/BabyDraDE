@@ -3,11 +3,11 @@ use crate::{
     adapters::inbound::compositor::app::state::CalloopData,
     adapters::inbound::compositor::modules::{
         render::{compose_frame, CustomRenderElements, FrameContext},
-        shell::{
-            screenshot::capture::{capture_screen, take_requested},
-            SwitcherOverlay,
-        },
         window::ops::window_animation_frame,
+    },
+    adapters::inbound::compositor::overlays::{
+        capture::{capture_screen, take_requested},
+        SwitcherOverlay,
     },
     adapters::outbound::platform::{
         frame_pacing,

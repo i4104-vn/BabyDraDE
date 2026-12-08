@@ -1,11 +1,10 @@
 use crate::adapters::inbound::compositor::app::models::runtime::BabydraState;
-use crate::adapters::inbound::compositor::modules::shell::{
-    launcher::search::SearchText, screenshot, settings,
-};
+use crate::adapters::inbound::compositor::overlays::{capture, launcher::search::SearchText};
 use crate::adapters::inbound::compositor::ports::{
     CaretSelection, CaretUnit, QueryText, SystemActions,
 };
 use crate::adapters::inbound::ipc::{Event, LOCK_TOPIC};
+use crate::adapters::inbound::tools::settings;
 use crate::domain::shortcuts::Mods;
 use crate::domain::GesturePolicy;
 use common::ShortcutTarget;
@@ -81,7 +80,7 @@ impl SystemActions for BabydraState {
     }
 
     fn trigger_screenshot(&self) {
-        screenshot::trigger();
+        capture::trigger();
     }
 
     fn open_settings(&self) {

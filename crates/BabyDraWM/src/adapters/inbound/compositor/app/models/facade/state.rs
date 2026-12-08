@@ -1,14 +1,14 @@
 use crate::adapters::inbound::compositor::modules::blur::BlurEngine;
 use crate::adapters::inbound::compositor::modules::input::models::ImeChordState;
-use crate::adapters::inbound::compositor::modules::shell::{
-    launcher::LauncherState, switcher::models::AltTabSwitcher, EdgeGestureOverlay,
-};
 pub(crate) use crate::adapters::inbound::compositor::modules::wayland::clipboard::ClipboardState;
 pub(crate) use crate::adapters::inbound::compositor::modules::wayland::WaylandRuntime;
 use crate::adapters::inbound::compositor::modules::window::models::interaction::{
     MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
 };
 pub(crate) use crate::adapters::inbound::compositor::modules::window::WindowRegistry;
+use crate::adapters::inbound::compositor::overlays::{
+    launcher::LauncherState, switcher::models::AltTabSwitcher, EdgeGestureOverlay,
+};
 use crate::application::ports::LoadGesturePolicy;
 use crate::application::shortcuts::{ShortcutRegistry, ShortcutService};
 use crate::domain::shortcuts::Mods;
