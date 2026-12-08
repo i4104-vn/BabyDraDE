@@ -1,4 +1,4 @@
-use crate::adapters::inbound::compositor::modules::shell::{filedialog, screenshot, settings};
+use crate::adapters::inbound::tools::{filedialog, screenshot_editor, settings};
 
 pub(crate) fn dispatch() -> bool {
     let args: Vec<String> = std::env::args().collect();
@@ -23,7 +23,7 @@ pub(crate) fn dispatch() -> bool {
         } else {
             None
         };
-        screenshot::open_editor(args[2].clone(), raw);
+        screenshot_editor::open_editor(args[2].clone(), raw);
         return true;
     }
     false
