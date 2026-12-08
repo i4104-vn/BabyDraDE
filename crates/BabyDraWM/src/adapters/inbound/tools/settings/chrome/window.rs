@@ -1,6 +1,6 @@
 use super::sidebar;
-use crate::adapters::inbound::compositor::modules::shell::settings::models::SystemInfo;
-use crate::adapters::inbound::compositor::modules::shell::settings::sections;
+use crate::adapters::inbound::tools::settings::models::SystemInfo;
+use crate::adapters::inbound::tools::settings::sections;
 use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION};
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};

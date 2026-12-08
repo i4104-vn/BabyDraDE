@@ -1,4 +1,4 @@
-use crate::adapters::inbound::compositor::modules::shell::settings::models::SystemInfo;
+use crate::adapters::inbound::tools::settings::models::SystemInfo;
 use gtk4::prelude::*;
 use services::i18n::trans;
 

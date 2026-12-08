@@ -1,4 +1,4 @@
-use crate::adapters::inbound::compositor::modules::shell::settings::models::SystemInfo;
+use crate::adapters::inbound::tools::settings::models::SystemInfo;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
@@ -94,7 +94,13 @@ pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
     qr_box.add_css_class("qr-code-box");
 
     let qr_size = 140;
-    let qr_img = ui_kit::icons::get_icon_from_svg(include_str!("qr.svg"), qr_size);
+    let qr_img = ui_kit::icons::get_icon_from_svg(
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/resources/settings/qr.svg"
+        )),
+        qr_size,
+    );
     qr_img.set_pixel_size(qr_size);
     qr_img.set_valign(gtk4::Align::Center);
     qr_img.set_halign(gtk4::Align::Center);
