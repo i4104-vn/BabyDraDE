@@ -1,176 +1,12 @@
 use crate::adapters::inbound::compositor::modules::input::TouchEdge;
-use crate::adapters::inbound::compositor::modules::render::buffer::render_pixels;
-use crate::adapters::inbound::compositor::modules::render::CustomRenderElements;
 use crate::adapters::inbound::compositor::modules::window::models::interaction::TouchGestureBuffer;
-use smithay::{
-    backend::allocator::Fourcc,
-    backend::renderer::{
-        element::{
-            memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
-            Kind,
-        },
-        glow::GlowRenderer,
-    },
-    utils::{Buffer, Physical, Point, Rectangle, Scale, Transform},
-};
-use std::time::Instant;
-use ui_kit::components::edge_gesture::{
-    draw_edge_gesture, EdgeGestureShape, EdgeGestureSide, EdgeGestureStyle,
-};
+use ui_kit::components::edge_gesture::{EdgeGestureShape, EdgeGestureSide};
 
 const OVERLAY_START_PULL: f64 = 14.0;
 const MIN_ACTIVE_DEPTH: f64 = 3.0;
-const OVERLAY_MAX_DEPTH: f64 = 40.0;
 const OVERLAY_PAD: f64 = 6.0;
-const CENTER_SMOOTHING_TAU: f64 = 1.0;
-const MAX_FRAME_DELTA: f64 = 5.0;
 
-type RenderKey = (i32, i32, i32, i32, EdgeGestureSide, u64, u64, u64);
-
-#[derive(Default)]
-pub(crate) struct EdgeGestureOverlay {
-    buffer: Option<MemoryRenderBuffer>,
-    region: Option<(i32, i32, i32, i32)>,
-    last_key: Option<RenderKey>,
-    style: EdgeGestureStyle,
-    active: bool,
-    smoothed_center: Option<f64>,
-    last_frame: Option<Instant>,
-}
-
-impl EdgeGestureOverlay {
-    pub(crate) fn new() -> Self {
-        Self {
-            buffer: None,
-            region: None,
-            last_key: None,
-            style: EdgeGestureStyle::default(),
-            active: false,
-            smoothed_center: None,
-            last_frame: None,
-        }
-    }
-
-    pub(crate) fn render(
-        &mut self,
-        renderer: &mut GlowRenderer,
-        touch: &TouchGestureBuffer,
-        threshold: f64,
-        size: (i32, i32),
-        scale: Scale<f64>,
-    ) -> Vec<CustomRenderElements> {
-        let (screen_w, screen_h) = (size.0.max(1), size.1.max(1));
-        let logical_w = screen_w as f64 / scale.x;
-        let logical_h = screen_h as f64 / scale.y;
-
-        let target = extract_edge_shape(touch, threshold, logical_w, logical_h, self.active);
-        self.active = target.is_some();
-
-        let Some(mut shape) = target else {
-            self.buffer = None;
-            self.region = None;
-            self.last_key = None;
-            self.smoothed_center = None;
-            self.last_frame = None;
-            return Vec::new();
-        };
-
-        shape.depth = shape.depth.min(OVERLAY_MAX_DEPTH);
-        shape.length = match shape.side {
-            EdgeGestureSide::Left | EdgeGestureSide::Right => logical_h,
-            EdgeGestureSide::Top | EdgeGestureSide::Bottom => logical_w,
-        };
-
-        let now = Instant::now();
-        let dt = self
-            .last_frame
-            .map_or(1.0 / 60.0, |previous| {
-                now.duration_since(previous).as_secs_f64()
-            })
-            .clamp(0.0, MAX_FRAME_DELTA);
-        self.last_frame = Some(now);
-
-        // Only the apex follows the finger; the two tails stay pinned to the
-        // screen corners through `shape.length`.
-        let alpha = 1.0 - (-dt / CENTER_SMOOTHING_TAU).exp();
-        shape.center = smooth_center(self.smoothed_center, shape.center, alpha, shape.length);
-        self.smoothed_center = Some(shape.center);
-
-        let region = overlay_region(&shape, (scale.x, scale.y), screen_w, screen_h);
-        if region.2 <= 0 || region.3 <= 0 {
-            return Vec::new();
-        }
-
-        let render_key = (
-            region.0,
-            region.1,
-            region.2,
-            region.3,
-            shape.side,
-            shape.center.to_bits(),
-            shape.depth.to_bits(),
-            shape.length.to_bits(),
-        );
-
-        if self.region != Some(region) {
-            self.buffer = Some(MemoryRenderBuffer::new(
-                Fourcc::Argb8888,
-                (region.2, region.3),
-                1,
-                Transform::Normal,
-                None,
-            ));
-            self.region = Some(region);
-            self.last_key = None;
-        }
-
-        if self.last_key != Some(render_key) {
-            let (origin_x, origin_y, buffer_w, buffer_h) = region;
-            let style = self.style;
-            let shape_copy = shape;
-
-            if let Some(buf) = self.buffer.as_mut() {
-                if let Some(pixels) =
-                    render_pixels(buffer_w, buffer_h, scale, (origin_x, origin_y), |ctx| {
-                        draw_edge_gesture(ctx, &shape_copy, &style)
-                    })
-                {
-                    let mut context = buf.render();
-                    let _ = context.draw(|target| {
-                        if target.len() == pixels.len() {
-                            target.copy_from_slice(&pixels);
-                            Ok::<_, ()>(vec![Rectangle::<i32, Buffer>::from_size(
-                                (buffer_w, buffer_h).into(),
-                            )])
-                        } else {
-                            Ok::<_, ()>(Vec::new())
-                        }
-                    });
-                    self.last_key = Some(render_key);
-                }
-            }
-        }
-
-        let mut elements = Vec::new();
-        if let (Some(buf), Some((origin_x, origin_y, _, _))) = (self.buffer.as_mut(), self.region) {
-            if let Ok(elem) = MemoryRenderBufferRenderElement::from_buffer(
-                renderer,
-                Point::<f64, Physical>::from((f64::from(origin_x), f64::from(origin_y))),
-                buf,
-                None,
-                None,
-                None,
-                Kind::Unspecified,
-            ) {
-                elements.push(CustomRenderElements::Memory(elem));
-            }
-        }
-
-        elements
-    }
-}
-
-fn smooth_center(previous: Option<f64>, target: f64, alpha: f64, length: f64) -> f64 {
+pub(super) fn smooth_center(previous: Option<f64>, target: f64, alpha: f64, length: f64) -> f64 {
     match previous {
         Some(previous) => previous + (target - previous) * alpha,
         None => target,
@@ -178,7 +14,7 @@ fn smooth_center(previous: Option<f64>, target: f64, alpha: f64, length: f64) ->
     .clamp(0.0, length)
 }
 
-fn overlay_region(
+pub(super) fn overlay_region(
     shape: &EdgeGestureShape,
     scale: (f64, f64),
     screen_w: i32,
@@ -210,7 +46,7 @@ fn overlay_region(
     }
 }
 
-fn extract_edge_shape(
+pub(super) fn extract_edge_shape(
     touch: &TouchGestureBuffer,
     threshold: f64,
     screen_w: f64,
