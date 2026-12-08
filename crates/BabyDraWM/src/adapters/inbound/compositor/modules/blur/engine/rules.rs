@@ -21,6 +21,8 @@ impl BlurEngine {
             pipeline: None,
             pipeline_failed: false,
             backdrops: HashMap::new(),
+            expired_ids: Vec::new(),
+            evict_candidates: Vec::new(),
             frame: 0,
         }
     }

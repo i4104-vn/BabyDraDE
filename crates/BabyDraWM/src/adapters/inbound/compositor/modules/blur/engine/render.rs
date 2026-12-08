@@ -76,18 +76,15 @@ impl BlurEngine {
     }
 
     fn prune_caches(&mut self, gl: &glow::Context, keep: &Id, frame: u64) {
-        let mut expired = Vec::new();
-        self.backdrops.retain(|id, cache| {
+        self.expired_ids.clear();
+        for (id, cache) in &self.backdrops {
             let last_used = cache.as_ref().map(|cache| cache.last_used).unwrap_or(0);
             if frame.saturating_sub(last_used) >= BLUR_CACHE_LIFETIME {
-                expired.push(id.clone());
-                false
-            } else {
-                true
+                self.expired_ids.push(id.clone());
             }
-        });
+        }
 
-        for id in expired {
+        for id in self.expired_ids.drain(..) {
             if let Some(Some(mut cache)) = self.backdrops.remove(&id) {
                 unsafe { cache.release(gl) };
             }
@@ -103,21 +100,23 @@ impl BlurEngine {
             return;
         }
 
-        let mut entries: Vec<(u64, Id)> = self
-            .backdrops
-            .iter()
-            .filter_map(|(id, cache)| cache.as_ref().map(|cache| (cache.last_used, id.clone())))
-            .collect();
-        entries.sort_by_key(|(last_used, _)| *last_used);
+        self.evict_candidates.clear();
+        self.evict_candidates.extend(
+            self.backdrops
+                .iter()
+                .filter_map(|(id, cache)| cache.as_ref().map(|cache| (cache.last_used, id.clone()))),
+        );
+        self.evict_candidates
+            .sort_by_key(|(last_used, _)| *last_used);
 
-        for (_, id) in entries {
+        for (_, id) in &self.evict_candidates {
             if total <= MAX_BLUR_CACHE_BYTES {
                 break;
             }
-            if id == *keep {
+            if id == keep {
                 continue;
             }
-            if let Some(Some(mut cache)) = self.backdrops.remove(&id) {
+            if let Some(Some(mut cache)) = self.backdrops.remove(id) {
                 total = total.saturating_sub(cache.bytes);
                 unsafe { cache.release(gl) };
             }

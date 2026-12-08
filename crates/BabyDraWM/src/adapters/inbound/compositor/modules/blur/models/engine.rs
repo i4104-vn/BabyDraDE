@@ -10,6 +10,8 @@ pub(crate) struct BlurEngine {
     pub(in crate::adapters::inbound::compositor::modules::blur) pipeline_failed: bool,
     pub(in crate::adapters::inbound::compositor::modules::blur) backdrops:
         HashMap<Id, Option<BlurCache>>,
+    pub(in crate::adapters::inbound::compositor::modules::blur) expired_ids: Vec<Id>,
+    pub(in crate::adapters::inbound::compositor::modules::blur) evict_candidates: Vec<(u64, Id)>,
     pub(in crate::adapters::inbound::compositor::modules::blur) frame: u64,
 }
 
