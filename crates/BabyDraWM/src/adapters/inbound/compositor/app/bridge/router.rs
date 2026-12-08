@@ -2,7 +2,9 @@ use super::{ime, shortcuts, window};
 use crate::adapters::inbound::compositor::app::state::BabydraState;
 use crate::adapters::inbound::compositor::modules::input::keyboard::shortcuts::execute_action;
 use crate::adapters::inbound::compositor::ports::SystemActions;
-use crate::adapters::inbound::ipc::{Message, MessageId, PointerState, ProtocolError, Request, Response};
+use crate::adapters::inbound::ipc::{
+    Message, MessageId, PointerState, ProtocolError, Request, Response,
+};
 use smithay::{input::pointer::CursorIcon, utils::SERIAL_COUNTER};
 
 pub(crate) fn dispatch(message: Message, state: &mut BabydraState) {

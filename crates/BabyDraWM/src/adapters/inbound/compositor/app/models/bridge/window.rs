@@ -1,10 +1,9 @@
 use crate::adapters::inbound::compositor::app::models::runtime::BabydraState;
 use crate::adapters::inbound::compositor::modules::input::keyboard::focus;
+use crate::adapters::inbound::compositor::modules::input::{OverlayTouchState, TouchGestureBuffer};
 use crate::adapters::inbound::compositor::modules::window::{
     hit_test::titlebar,
-    models::interaction::{
-        MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
-    },
+    models::interaction::{MoveState, ResizeState, TrackpadSwipeBuffer},
     state_data::lock_window_state,
 };
 use crate::adapters::inbound::compositor::ports::{HitTestQuery, InteractionBuffer, WindowControl};

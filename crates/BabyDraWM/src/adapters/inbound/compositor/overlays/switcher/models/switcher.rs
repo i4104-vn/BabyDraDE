@@ -2,9 +2,7 @@ use animation::{
     Easing, Tween, HOVER_DURATION, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION,
 };
 use gtk4::gdk_pixbuf::Pixbuf;
-use smithay::{
-    backend::renderer::element::memory::MemoryRenderBuffer, desktop::Window,
-};
+use smithay::{backend::renderer::element::memory::MemoryRenderBuffer, desktop::Window};
 use std::time::{Duration, Instant};
 
 pub(crate) type RenderKey = (Instant, usize, Option<usize>, usize, u64, u64, u64, u64);

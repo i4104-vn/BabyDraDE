@@ -115,8 +115,9 @@ pub(crate) fn render_window(
 
     if should_blur {
         if let Some(engine_lock) = blur_engine {
-            let is_blur_enabled =
-                super::super::frame::lock_blur_engine(engine_lock).params.enabled;
+            let is_blur_enabled = super::super::frame::lock_blur_engine(engine_lock)
+                .params
+                .enabled;
 
             if is_blur_enabled {
                 let bbox = window.bbox();

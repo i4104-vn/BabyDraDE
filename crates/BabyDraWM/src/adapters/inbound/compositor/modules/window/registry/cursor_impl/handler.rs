@@ -1,5 +1,5 @@
-use super::models::{CURSOR_HEIGHT, CURSOR_PIXELS, CURSOR_WIDTH};
 use super::models::{Cursor, CursorFrameBuffer, LoadedCursor, PRELOADED_ICONS};
+use super::models::{CURSOR_HEIGHT, CURSOR_PIXELS, CURSOR_WIDTH};
 use services::theme::cursor::{load_cursor_frames, CursorFrame, CursorImage};
 use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
