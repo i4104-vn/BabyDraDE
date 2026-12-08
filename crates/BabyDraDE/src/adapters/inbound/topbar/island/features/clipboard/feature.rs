@@ -3,7 +3,7 @@ use crate::adapters::inbound::topbar::island::{
     IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH,
 };
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
-pub use common::constants::island::CLIPBOARD_PRIORITY as PRIORITY;
+use common::constants::island::CLIPBOARD_PRIORITY;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::{Cell, RefCell};
@@ -13,9 +13,7 @@ use std::time::Instant;
 use ui::{render_popover, ClipboardPopover};
 
 use common::constants::island::{
-    CLIPBOARD_CLOSE_GRACE as CLOSE_GRACE,
-    CLIPBOARD_ENABLED_CHECK_INTERVAL as ENABLED_CHECK_INTERVAL,
-    CLIPBOARD_POPUP_DURATION as POPUP_DURATION,
+    CLIPBOARD_CLOSE_GRACE, CLIPBOARD_ENABLED_CHECK_INTERVAL, CLIPBOARD_POPUP_DURATION,
 };
 
 pub struct ClipboardFeature {
@@ -75,7 +73,7 @@ impl IslandFeature for ClipboardFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        CLIPBOARD_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -133,7 +131,7 @@ impl IslandFeature for ClipboardFeature {
             }
             trigger_selected.set(0);
             ctx_for_trigger.dismiss_popovers();
-            ctx_for_trigger.override_show_for(POPUP_DURATION);
+            ctx_for_trigger.override_show_for(CLIPBOARD_POPUP_DURATION);
             ctx_for_trigger.tick();
             let entries = reader_for_trigger.clipboard_history();
             if let Some(popover) = trigger_popover.borrow().as_ref() {
@@ -155,7 +153,7 @@ impl IslandFeature for ClipboardFeature {
             if close_grace.replace(false) {
                 return;
             }
-            ctx_for_closed.show_for(CLOSE_GRACE);
+            ctx_for_closed.show_for(CLIPBOARD_CLOSE_GRACE);
         });
         let close_grace = self.suppress_close_grace.clone();
         popover
@@ -167,7 +165,7 @@ impl IslandFeature for ClipboardFeature {
     }
 
     fn tick(&mut self, _ctx: &IslandCtx) {
-        if self.enabled_checked_at.elapsed() >= ENABLED_CHECK_INTERVAL {
+        if self.enabled_checked_at.elapsed() >= CLIPBOARD_ENABLED_CHECK_INTERVAL {
             self.enabled = self.reader.clipboard_enabled();
             self.enabled_checked_at = Instant::now();
         }

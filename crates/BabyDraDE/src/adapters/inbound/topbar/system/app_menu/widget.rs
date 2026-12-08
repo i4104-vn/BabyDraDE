@@ -3,7 +3,7 @@ use super::identity::{app_identity, has_stable_identity};
 use super::menu::show_window_action_menu;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use common::constants::topbar::APP_MENU_MAX_DISCOVERY_RETRIES;
-use common::protocol::ActiveWindowInfo as ActiveWindow;
+use common::protocol::ActiveWindowInfo;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, GestureClick, Label, Orientation};
@@ -19,7 +19,7 @@ pub struct AppMenu {
     menubar_box: Box,
     app_title_icon: gtk4::Image,
     app_title_label: Label,
-    current_app_info: Rc<RefCell<ActiveWindow>>,
+    current_app_info: Rc<RefCell<ActiveWindowInfo>>,
     current_service: Rc<RefCell<Option<String>>>,
     current_menu_path: Rc<RefCell<Option<String>>>,
     generation: Rc<RefCell<u64>>,
@@ -29,7 +29,7 @@ pub struct AppMenu {
 
 impl AppMenu {
     pub fn new(
-        initial_info: Option<ActiveWindow>,
+        initial_info: Option<ActiveWindowInfo>,
         initial_name: &str,
         reader: Arc<dyn TopbarReadPort>,
         commands: Arc<dyn TopbarCommandPort>,
@@ -252,14 +252,14 @@ impl AppMenu {
         if !is_empty {
             update_app_icon(&self.app_title_icon, app_name, app_name, None);
             self.app_title_label.set_label(app_name);
-            *self.current_app_info.borrow_mut() = ActiveWindow {
+            *self.current_app_info.borrow_mut() = ActiveWindowInfo {
                 app_id: app_name.to_string(),
                 title: app_name.to_string(),
                 process_id: None,
             };
         } else {
             self.app_title_label.set_label("");
-            *self.current_app_info.borrow_mut() = ActiveWindow::default();
+            *self.current_app_info.borrow_mut() = ActiveWindowInfo::default();
             self.clear_menu();
         }
         let next_gen = *self.generation.borrow() + 1;
@@ -267,7 +267,7 @@ impl AppMenu {
         self.sync_separator();
     }
 
-    pub fn active_window(&self) -> ActiveWindow {
+    pub fn active_window(&self) -> ActiveWindowInfo {
         self.current_app_info.borrow().clone()
     }
 

@@ -3,7 +3,7 @@ use services::system::dbus_menu::{
     activate_app_menu_item, fetch_app_menu, DbusMenuItem, MenuActionRef,
 };
 use services::system::fetch_dbus_menu_with_prepared_submenus;
-use services::tray::{activate_item, get_tray_items, TrayItem as ServiceTrayItem};
+use services::tray::{activate_item, get_tray_items};
 
 fn map_menu_item(item: &DbusMenuItem) -> MenuItem {
     MenuItem {
@@ -41,7 +41,7 @@ pub fn items() -> Vec<TrayItem> {
 }
 
 pub fn activate(item: &TrayItem, x: i32, y: i32, button: u32) {
-    let item = ServiceTrayItem::new(
+    let item = services::tray::TrayItem::new(
         item.service.clone(),
         item.path.clone(),
         item.icon_name.clone(),

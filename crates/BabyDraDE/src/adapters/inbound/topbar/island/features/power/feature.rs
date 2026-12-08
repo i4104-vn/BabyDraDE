@@ -10,10 +10,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use ui::{execute_power_action, highlight_selection, PowerPopover};
 
-use common::constants::island::{
-    POWER_CLOSE_GRACE as CLOSE_GRACE, POWER_POPUP_DURATION as POPUP_DURATION,
-    POWER_PRIORITY as PRIORITY,
-};
+use common::constants::island::{POWER_CLOSE_GRACE, POWER_POPUP_DURATION, POWER_PRIORITY};
 
 pub struct PowerFeature {
     widgets: NotchWidget,
@@ -41,7 +38,7 @@ impl IslandFeature for PowerFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        POWER_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -102,7 +99,7 @@ impl IslandFeature for PowerFeature {
         ctx.on_trigger(move || {
             selected_for_trigger.set(0);
             ctx_for_trigger.dismiss_popovers();
-            ctx_for_trigger.override_show_for(POPUP_DURATION);
+            ctx_for_trigger.override_show_for(POWER_POPUP_DURATION);
             ctx_for_trigger.tick();
             if let Some(popover) = popover_for_trigger.borrow().as_ref() {
                 if popover.root().is_some() {
@@ -118,7 +115,7 @@ impl IslandFeature for PowerFeature {
             if close_grace.replace(false) {
                 return;
             }
-            ctx_for_closed.show_for(CLOSE_GRACE);
+            ctx_for_closed.show_for(POWER_CLOSE_GRACE);
         });
         let close_grace = self.suppress_close_grace.clone();
         popover

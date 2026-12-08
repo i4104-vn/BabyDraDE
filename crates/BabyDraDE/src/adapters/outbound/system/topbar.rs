@@ -17,7 +17,7 @@ use crate::domain::topbar::{
 use common::constants::application::BABYDRA_APPLICATION_ID;
 use common::constants::island::ISLAND_SHORTCUTS;
 use common::constants::topbar::{ISLAND_BUS_NAME, ISLAND_INTERFACE, ISLAND_OBJECT_PATH};
-use common::protocol::{ActiveWindowInfo as ActiveWindow, Request, WindowAction};
+use common::protocol::{ActiveWindowInfo, Request, WindowAction};
 use common::threading;
 use gtk4::glib;
 use services::config;
@@ -27,7 +27,7 @@ use services::system::hardware::BacklightReader;
 use services::system::network::NetworkReader;
 use services::system::resources::disk::DiskReader;
 use services::system::shortcuts::{ShortcutClient, ShortcutTarget};
-use services::system::volume as system_volume;
+use services::system::volume;
 use services::system::volume::get_active_output_name;
 use services::system::{
     activate_dbus_menu_item, close_window_by_app, get_active_window, get_app_display_name_with_pid,
@@ -81,22 +81,22 @@ impl SystemTopbarAdapter {
 }
 
 impl WindowReadPort for SystemTopbarAdapter {
-    fn active_window(&self) -> Option<ActiveWindow> {
-        get_active_window().map(|window| ActiveWindow {
+    fn active_window(&self) -> Option<ActiveWindowInfo> {
+        get_active_window().map(|window| ActiveWindowInfo {
             app_id: window.app_id,
             title: window.title,
             process_id: window.process_id,
         })
     }
 
-    fn app_display_name(&self, window: &ActiveWindow) -> String {
+    fn app_display_name(&self, window: &ActiveWindowInfo) -> String {
         get_app_display_name_with_pid(&window.app_id, &window.title, window.process_id)
     }
 }
 
 impl AudioReadPort for SystemTopbarAdapter {
     fn volume_state(&self) -> VolumeState {
-        let (volume, muted) = system_volume::get_volume_state();
+        let (volume, muted) = volume::get_volume_state();
         VolumeState::new(volume, muted)
     }
 
@@ -325,11 +325,11 @@ impl NightLightCommandPort for SystemTopbarAdapter {
 
 impl AudioCommandPort for SystemTopbarAdapter {
     fn set_volume(&self, value: f64) {
-        system_volume::set_volume(value);
+        volume::set_volume(value);
     }
 
     fn set_muted(&self, muted: bool) {
-        system_volume::set_muted(muted);
+        volume::set_muted(muted);
     }
 }
 

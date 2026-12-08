@@ -7,13 +7,13 @@ use std::time::Instant;
 use common::constants::island::{
     CLIPBOARD_REVISION_HASH_OFFSET, CLIPBOARD_REVISION_HASH_PRIME, CLIPBOARD_REVISION_TTL,
 };
-use services::system::clipboard as system_clipboard;
+use services::system::clipboard;
 
 thread_local! {
     static REVISION_CACHE: RefCell<Option<(Instant, u64)>> = const { RefCell::new(None) };
 }
 
-fn map_entry(entry: system_clipboard::ClipboardEntry) -> ClipboardEntry {
+fn map_entry(entry: clipboard::ClipboardEntry) -> ClipboardEntry {
     ClipboardEntry {
         mime: entry.mime,
         data: entry.data,
@@ -23,15 +23,12 @@ fn map_entry(entry: system_clipboard::ClipboardEntry) -> ClipboardEntry {
 }
 
 pub fn history() -> Vec<ClipboardEntry> {
-    system_clipboard::history()
-        .into_iter()
-        .map(map_entry)
-        .collect()
+    clipboard::history().into_iter().map(map_entry).collect()
 }
 
 fn compute_revision() -> u64 {
     let mut hash = CLIPBOARD_REVISION_HASH_OFFSET;
-    for entry in system_clipboard::history() {
+    for entry in clipboard::history() {
         for byte in entry.preview.as_bytes() {
             hash = (hash ^ u64::from(*byte)).wrapping_mul(CLIPBOARD_REVISION_HASH_PRIME);
         }
@@ -66,6 +63,6 @@ pub fn copy_to_system(entry: &ClipboardEntry) {
             let _ = stdin.write_all(&entry.data);
         }
     }
-    system_clipboard::store_selection(&entry.mime, &[], &entry.data);
+    clipboard::store_selection(&entry.mime, &[], &entry.data);
     invalidate_revision();
 }

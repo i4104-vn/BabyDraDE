@@ -1,10 +1,10 @@
 use super::control::control_center::close_all_panels;
 use super::island::ui::popover::dismiss_all_popovers;
-use ui_kit::overlay::context_menu::dismiss_all as dismiss_context_menus;
+use ui_kit::overlay::context_menu;
 
 pub(crate) fn dismiss_all() {
     dismiss_panels_and_island_popovers();
-    dismiss_context_menus();
+    context_menu::dismiss_all();
 }
 
 pub(crate) fn dismiss_panels_and_island_popovers() {

@@ -3,9 +3,7 @@ use crate::adapters::inbound::topbar::island::{
     IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH,
 };
 use crate::domain::island::ImeSnapshot;
-use common::constants::island::IME_ICON as ICON;
-pub use common::constants::island::IME_PRIORITY as PRIORITY;
-use common::constants::island::IME_SHOW_DURATION as SHOW_DURATION;
+use common::constants::island::{IME_ICON, IME_PRIORITY, IME_SHOW_DURATION};
 use common::protocol::Event;
 use gtk4::prelude::*;
 use std::cell::RefCell;
@@ -19,7 +17,7 @@ pub struct ImeFeature {
 impl ImeFeature {
     pub fn new() -> Self {
         Self {
-            widgets: NotchWidget::new(ICON, ""),
+            widgets: NotchWidget::new(IME_ICON, ""),
             last: Rc::new(RefCell::new(None)),
         }
     }
@@ -37,7 +35,7 @@ impl IslandFeature for ImeFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        IME_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -68,8 +66,8 @@ impl IslandFeature for ImeFeature {
 
             let title = snapshot.title(&previous);
             *last.borrow_mut() = Some(snapshot);
-            widgets.update_all(ICON, &title, "");
-            ctx.override_show_for(SHOW_DURATION);
+            widgets.update_all(IME_ICON, &title, "");
+            ctx.override_show_for(IME_SHOW_DURATION);
             ctx.tick();
         });
 

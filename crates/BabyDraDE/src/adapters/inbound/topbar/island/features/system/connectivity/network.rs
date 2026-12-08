@@ -4,10 +4,8 @@ use crate::adapters::inbound::topbar::island::{
 };
 use crate::application::ports::TopbarReadPort;
 use crate::domain::island::{NetworkKind, NetworkSnapshot};
-pub use common::constants::island::NETWORK_PRIORITY as PRIORITY;
-use common::constants::island::{
-    NETWORK_POLL_INTERVAL as POLL_INTERVAL, NETWORK_SHOW_DURATION as SHOW_DURATION,
-};
+use common::constants::island::NETWORK_PRIORITY;
+use common::constants::island::{NETWORK_POLL_INTERVAL, NETWORK_SHOW_DURATION};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
@@ -52,7 +50,7 @@ impl IslandFeature for NetworkFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        NETWORK_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -67,7 +65,7 @@ impl IslandFeature for NetworkFeature {
 
         spawn_poller(
             "island-network",
-            POLL_INTERVAL,
+            NETWORK_POLL_INTERVAL,
             move || reader.network_snapshot(),
             move |snapshot: NetworkSnapshot| {
                 if snapshot == *last.borrow() {
@@ -76,7 +74,7 @@ impl IslandFeature for NetworkFeature {
                 *last.borrow_mut() = snapshot.clone();
                 let (icon, title, value) = presentation(&snapshot);
                 widgets.update_all(icon, &title, &value);
-                ctx.override_show_for(SHOW_DURATION);
+                ctx.override_show_for(NETWORK_SHOW_DURATION);
                 ctx.tick();
             },
         );

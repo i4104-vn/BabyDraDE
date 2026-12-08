@@ -1,5 +1,5 @@
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
-use common::protocol::ActiveWindowInfo as ActiveWindow;
+use common::protocol::ActiveWindowInfo;
 use common::protocol::WindowAction;
 use gtk4::Button;
 use std::sync::Arc;
@@ -7,7 +7,7 @@ use ui_kit::overlay::context_menu::ContextMenu;
 
 pub fn show_window_action_menu(
     anchor: &Button,
-    info: &ActiveWindow,
+    info: &ActiveWindowInfo,
     reader: Arc<dyn TopbarReadPort>,
     commands: Arc<dyn TopbarCommandPort>,
 ) {

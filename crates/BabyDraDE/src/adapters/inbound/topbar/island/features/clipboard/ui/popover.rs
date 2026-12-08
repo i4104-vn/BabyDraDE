@@ -6,7 +6,7 @@ use services::i18n::trans;
 use std::ops::Deref;
 use ui_kit::icons::get_icon;
 
-pub use common::constants::island::CLIPBOARD_MAX_VISIBLE_ITEMS as MAX_VISIBLE_ITEMS;
+use common::constants::island::CLIPBOARD_MAX_VISIBLE_ITEMS;
 
 #[derive(Clone)]
 pub struct ClipboardPopover {
@@ -69,8 +69,8 @@ impl ClipboardPopover {
         list_box.set_halign(Align::Fill);
         list_box.set_hexpand(true);
 
-        let mut rows = Vec::with_capacity(MAX_VISIBLE_ITEMS);
-        for _ in 0..MAX_VISIBLE_ITEMS {
+        let mut rows = Vec::with_capacity(CLIPBOARD_MAX_VISIBLE_ITEMS);
+        for _ in 0..CLIPBOARD_MAX_VISIBLE_ITEMS {
             let row = ClipboardItemRow::new();
             list_box.append(&row.container);
             rows.push(row);

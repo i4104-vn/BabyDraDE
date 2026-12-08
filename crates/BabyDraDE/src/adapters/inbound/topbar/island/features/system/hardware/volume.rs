@@ -4,10 +4,9 @@ use crate::adapters::inbound::topbar::island::{
 };
 use crate::application::ports::TopbarReadPort;
 use crate::domain::island::VolumeState;
-pub use common::constants::island::VOLUME_PRIORITY as PRIORITY;
+use common::constants::island::VOLUME_PRIORITY;
 use common::constants::island::{
-    VOLUME_CHANGE_THRESHOLD, VOLUME_POLL_INTERVAL as POLL_INTERVAL,
-    VOLUME_SHOW_DURATION as SHOW_DURATION,
+    VOLUME_CHANGE_THRESHOLD, VOLUME_POLL_INTERVAL, VOLUME_SHOW_DURATION,
 };
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -61,7 +60,7 @@ impl IslandFeature for VolumeFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        VOLUME_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -77,7 +76,7 @@ impl IslandFeature for VolumeFeature {
 
         spawn_poller(
             "island-volume",
-            POLL_INTERVAL,
+            VOLUME_POLL_INTERVAL,
             move || reader.volume_state(),
             move |state| {
                 let previous = *last.borrow();
@@ -93,7 +92,7 @@ impl IslandFeature for VolumeFeature {
                         icon_for(state.volume(), state.muted()),
                         &label_for(state.volume(), state.muted()),
                     );
-                    ctx.override_show_for(SHOW_DURATION);
+                    ctx.override_show_for(VOLUME_SHOW_DURATION);
                     ctx.tick();
                 }
             },

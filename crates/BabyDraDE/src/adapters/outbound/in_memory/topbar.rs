@@ -11,7 +11,7 @@ use crate::domain::island::{
 use crate::domain::topbar::{
     HostDetails, MenuAction, MenuItem, StorageUsage, SystemMetrics, Temperature, TrayItem,
 };
-use common::protocol::{ActiveWindowInfo as ActiveWindow, WindowAction};
+use common::protocol::{ActiveWindowInfo, WindowAction};
 use std::sync::{Mutex, MutexGuard};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -22,7 +22,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 #[derive(Default)]
 pub struct InMemoryTopbarAdapter {
-    pub active_window: Mutex<Option<ActiveWindow>>,
+    pub active_window: Mutex<Option<ActiveWindowInfo>>,
     pub host_details: Mutex<HostDetails>,
     pub volume: Mutex<VolumeState>,
     pub brightness: Mutex<f64>,
@@ -42,11 +42,11 @@ pub struct InMemoryTopbarAdapter {
 }
 
 impl WindowReadPort for InMemoryTopbarAdapter {
-    fn active_window(&self) -> Option<ActiveWindow> {
+    fn active_window(&self) -> Option<ActiveWindowInfo> {
         lock(&self.active_window).clone()
     }
 
-    fn app_display_name(&self, window: &ActiveWindow) -> String {
+    fn app_display_name(&self, window: &ActiveWindowInfo) -> String {
         window.app_id.clone()
     }
 }

@@ -4,10 +4,8 @@ use crate::adapters::inbound::topbar::island::{
 };
 use crate::application::ports::TopbarReadPort;
 use crate::domain::island::ConnectedDevice;
-pub use common::constants::island::BLUETOOTH_PRIORITY as PRIORITY;
-use common::constants::island::{
-    BLUETOOTH_POLL_INTERVAL as POLL_INTERVAL, BLUETOOTH_SHOW_DURATION as SHOW_DURATION,
-};
+use common::constants::island::BLUETOOTH_PRIORITY;
+use common::constants::island::{BLUETOOTH_POLL_INTERVAL, BLUETOOTH_SHOW_DURATION};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
@@ -50,7 +48,7 @@ impl IslandFeature for BluetoothFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        BLUETOOTH_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -65,7 +63,7 @@ impl IslandFeature for BluetoothFeature {
 
         spawn_poller(
             "island-bluetooth",
-            POLL_INTERVAL,
+            BLUETOOTH_POLL_INTERVAL,
             move || reader.connected_devices(),
             move |devices: Vec<ConnectedDevice>| {
                 if devices == *last.borrow() {
@@ -74,7 +72,7 @@ impl IslandFeature for BluetoothFeature {
                 *last.borrow_mut() = devices.clone();
                 let (title, value) = presentation(&devices);
                 widgets.update_all("bluetooth", &title, &value);
-                ctx.override_show_for(SHOW_DURATION);
+                ctx.override_show_for(BLUETOOTH_SHOW_DURATION);
                 ctx.tick();
             },
         );

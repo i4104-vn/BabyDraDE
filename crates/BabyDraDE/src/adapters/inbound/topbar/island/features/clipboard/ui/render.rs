@@ -1,5 +1,6 @@
-use super::popover::{ClipboardPopover, MAX_VISIBLE_ITEMS};
+use super::popover::ClipboardPopover;
 use crate::domain::island::ClipboardEntry;
+use common::constants::island::CLIPBOARD_MAX_VISIBLE_ITEMS;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use ui_kit::icons::get_icon;
@@ -51,16 +52,21 @@ pub fn render_popover(
     popover.empty_label.set_visible(false);
     popover.list_box.set_visible(true);
 
-    let visible_count = total.min(MAX_VISIBLE_ITEMS);
-    let start = if total <= MAX_VISIBLE_ITEMS {
+    let visible_count = total.min(CLIPBOARD_MAX_VISIBLE_ITEMS);
+    let start = if total <= CLIPBOARD_MAX_VISIBLE_ITEMS {
         0
     } else if selected_index >= 3 {
-        (selected_index - 2).min(total - MAX_VISIBLE_ITEMS)
+        (selected_index - 2).min(total - CLIPBOARD_MAX_VISIBLE_ITEMS)
     } else {
         0
     };
 
-    for (i, row) in popover.rows.iter().take(MAX_VISIBLE_ITEMS).enumerate() {
+    for (i, row) in popover
+        .rows
+        .iter()
+        .take(CLIPBOARD_MAX_VISIBLE_ITEMS)
+        .enumerate()
+    {
         if i < visible_count {
             let actual_idx = start + i;
             let entry = &entries[actual_idx];

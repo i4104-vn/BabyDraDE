@@ -1,11 +1,11 @@
 use crate::application::ports::{MetricsReadPort, WindowReadPort};
 use crate::domain::topbar::HostDetails;
-use common::protocol::ActiveWindowInfo as ActiveWindow;
+use common::protocol::ActiveWindowInfo;
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Default)]
 pub struct LeftPillPreload {
-    pub active_window: Option<ActiveWindow>,
+    pub active_window: Option<ActiveWindowInfo>,
     pub active_app_name: String,
     pub host_details: HostDetails,
 }
@@ -41,7 +41,7 @@ mod tests {
     #[test]
     fn loads_active_window_and_host_details() {
         let adapter = Arc::new(InMemoryTopbarAdapter::default());
-        *adapter.active_window.lock().unwrap() = Some(ActiveWindow {
+        *adapter.active_window.lock().unwrap() = Some(ActiveWindowInfo {
             app_id: "kitty".to_string(),
             title: "Shell".to_string(),
             process_id: Some(42),

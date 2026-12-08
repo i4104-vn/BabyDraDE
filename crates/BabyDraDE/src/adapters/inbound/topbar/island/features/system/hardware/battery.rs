@@ -4,7 +4,7 @@ use crate::adapters::inbound::topbar::island::{
 };
 use crate::application::ports::TopbarReadPort;
 use crate::domain::island::{BatteryNotice, BatteryReading, BatteryWatch};
-pub use common::constants::island::BATTERY_PRIORITY as PRIORITY;
+use common::constants::island::BATTERY_PRIORITY;
 use common::constants::island::{
     BATTERY_POLL_INTERVAL, BATTERY_SHOW_DURATION, LOW_BATTERY_PERCENTAGE,
 };
@@ -55,7 +55,7 @@ impl IslandFeature for BatteryFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        BATTERY_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {

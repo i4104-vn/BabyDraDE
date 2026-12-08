@@ -1,8 +1,9 @@
 use crate::adapters::inbound::topbar::island::features::clipboard::ui::{
-    render_popover, ClipboardPopover, MAX_VISIBLE_ITEMS,
+    render_popover, ClipboardPopover,
 };
 use crate::adapters::inbound::topbar::island::IslandCtx;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
+use common::constants::island::CLIPBOARD_MAX_VISIBLE_ITEMS;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -27,10 +28,10 @@ pub(crate) fn wire(
             if entries.is_empty() {
                 return;
             }
-            let start = if entries.len() <= MAX_VISIBLE_ITEMS {
+            let start = if entries.len() <= CLIPBOARD_MAX_VISIBLE_ITEMS {
                 0
             } else if selected.get() >= 3 {
-                (selected.get() - 2).min(entries.len() - MAX_VISIBLE_ITEMS)
+                (selected.get() - 2).min(entries.len() - CLIPBOARD_MAX_VISIBLE_ITEMS)
             } else {
                 0
             };

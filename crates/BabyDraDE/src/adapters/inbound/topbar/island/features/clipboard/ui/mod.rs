@@ -1,6 +1,7 @@
 pub mod popover;
 pub mod render;
 pub mod row;
-pub use popover::{ClipboardPopover, MAX_VISIBLE_ITEMS};
+pub use common::constants::island::CLIPBOARD_MAX_VISIBLE_ITEMS;
+pub use popover::ClipboardPopover;
 pub use render::render_popover;
 pub use row::ClipboardItemRow;

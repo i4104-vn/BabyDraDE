@@ -3,7 +3,7 @@ use crate::adapters::inbound::topbar::island::{
     IslandCtx, IslandFeature, CAPSULE_HEIGHT, CAPSULE_WIDTH,
 };
 use crate::application::ports::{DesktopPort, RecordingPort};
-use crate::domain::island::RecordingState as IslandRecordingState;
+use crate::domain::island::RecordingState;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -11,14 +11,12 @@ use std::sync::Arc;
 use std::time::Duration;
 use ui::{RecordingCapsuleWidget, RecordingPopover};
 
-pub use common::constants::island::{
-    RECORDING_POPUP_DURATION as POPUP_DURATION, RECORDING_PRIORITY as PRIORITY,
-};
+use common::constants::island::{RECORDING_POPUP_DURATION, RECORDING_PRIORITY};
 
 pub struct RecordingFeature {
     capsule: RecordingCapsuleWidget,
     popover: Rc<RefCell<Option<RecordingPopover>>>,
-    state: Rc<RefCell<IslandRecordingState>>,
+    state: Rc<RefCell<RecordingState>>,
     was_recording: bool,
     recording: Arc<dyn RecordingPort>,
     desktop: Arc<dyn DesktopPort>,
@@ -43,7 +41,7 @@ impl IslandFeature for RecordingFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        RECORDING_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -98,7 +96,7 @@ impl IslandFeature for RecordingFeature {
         let recording_for_trigger = recording.clone();
         ctx.on_trigger(move || {
             ctx_for_trigger.dismiss_popovers();
-            ctx_for_trigger.override_show_for(POPUP_DURATION);
+            ctx_for_trigger.override_show_for(RECORDING_POPUP_DURATION);
             ctx_for_trigger.tick();
             if let Some(popover) = popover_for_trigger.borrow().as_ref() {
                 if !recording_for_trigger.is_recording() {
@@ -138,7 +136,7 @@ impl IslandFeature for RecordingFeature {
         }
 
         if self.is_popover_open() {
-            ctx.override_show_for(POPUP_DURATION);
+            ctx.override_show_for(RECORDING_POPUP_DURATION);
         }
         if let Some(popover) = self.popover.borrow().as_ref() {
             if popover.is_visible() {

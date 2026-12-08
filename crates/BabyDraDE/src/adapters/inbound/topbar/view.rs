@@ -3,7 +3,7 @@ use super::skeleton::{
     reveal_icons_left_to_right,
 };
 use super::{control, island, overlay, system};
-use crate::adapters::inbound::preload as preload_worker;
+use crate::adapters::inbound::preload;
 use crate::application::commands::power::ExecutePowerActionHandler;
 use crate::application::ports::{DesktopPort, RecordingPort, TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::{LeftPillQueryHandler, TopbarPreload, TopbarQueryHandler};
@@ -14,15 +14,13 @@ use control::{attach_tray, create_status_section};
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, CenterBox};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-use island::DynamicIsland;
+use island::IslandCapsule;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use system::LeftPill;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
-use ui_kit::overlay::context_menu::{
-    dismiss_all as dismiss_context_menus, set_before_open_hook, set_visibility_hook,
-};
+use ui_kit::overlay::context_menu;
 
 thread_local! {
     static DISMISS_LAYER: RefCell<Option<ApplicationWindow>> = const { RefCell::new(None) };
@@ -54,7 +52,7 @@ struct StatusGate {
     desktop: Arc<dyn DesktopPort>,
     recording: Arc<dyn RecordingPort>,
     preload: Rc<RefCell<Option<Rc<TopbarPreload>>>>,
-    island: Rc<RefCell<Option<DynamicIsland>>>,
+    island: Rc<RefCell<Option<IslandCapsule>>>,
     started: Rc<Cell<bool>>,
 }
 
@@ -77,7 +75,7 @@ impl StatusGate {
 
         let island_open: Rc<dyn Fn() -> bool> = {
             let island = self.island.clone();
-            Rc::new(move || island.borrow().as_ref().is_some_and(DynamicIsland::is_open))
+            Rc::new(move || island.borrow().as_ref().is_some_and(IslandCapsule::is_open))
         };
 
         let right_section = create_status_section(
@@ -135,7 +133,7 @@ pub(crate) fn attach(
     let outside_click = gtk4::GestureClick::new();
     outside_click.connect_pressed(move |_, _, x, y| {
         island::ui::popover::dismiss_outside(dismiss_window.upcast_ref(), x, y);
-        dismiss_context_menus();
+        context_menu::dismiss_all();
     });
     window.add_controller(outside_click);
 
@@ -197,7 +195,7 @@ pub(crate) fn attach(
     let apply_left_stack = left_stack;
     let left_query = left_query.clone();
     let power_for_left = power_action.clone();
-    preload_worker::spawn_preload(
+    preload::spawn_preload(
         "babydra-topbar-left-startup",
         move || left_query.execute(),
         move |loaded| {
@@ -216,14 +214,14 @@ pub(crate) fn attach(
     let apply_center_stack = center_stack;
     let topbar_query = topbar_query.clone();
     let power_action_for_island = power_action.clone();
-    preload_worker::spawn_preload(
+    preload::spawn_preload(
         "babydra-topbar-startup",
         move || topbar_query.execute(),
         move |loaded| {
             let loaded = Rc::new(loaded);
             *apply_gate.preload.borrow_mut() = Some(loaded.clone());
 
-            let island = DynamicIsland::new(
+            let island = IslandCapsule::new(
                 &loaded,
                 power_action_for_island,
                 apply_gate.reader.clone(),
@@ -240,14 +238,14 @@ pub(crate) fn attach(
     );
 
     DISMISS_LAYER.with(|slot| *slot.borrow_mut() = Some(create_dismiss_layer(app)));
-    set_visibility_hook(|open| {
+    context_menu::set_visibility_hook(|open| {
         DISMISS_LAYER.with(|slot| {
             if let Some(window) = slot.borrow().as_ref() {
                 window.set_visible(open);
             }
         });
     });
-    set_before_open_hook(overlay::dismiss_panels_and_island_popovers);
+    context_menu::set_before_open_hook(overlay::dismiss_panels_and_island_popovers);
 }
 
 fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
@@ -279,7 +277,7 @@ fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
     let catcher = window.clone();
     gesture.connect_pressed(move |_, _, _, _| {
         catcher.set_visible(false);
-        dismiss_context_menus();
+        context_menu::dismiss_all();
         island::ui::popover::dismiss_all_popovers();
     });
     window.add_controller(gesture);

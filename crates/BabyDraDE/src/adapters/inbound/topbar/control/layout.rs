@@ -1,17 +1,14 @@
 use super::tray::TrayController;
 use crate::application::ports::TopbarReadPort;
 use common::constants::topbar::{
-    ISLAND_GAP, ISLAND_RESTORE_DELAY, LAYOUT_HOVER_GRACE as HOVER_GRACE,
-    LAYOUT_POLL_INTERVAL as POLL_INTERVAL,
+    ISLAND_GAP, ISLAND_RESTORE_DELAY, LAYOUT_HOVER_GRACE, LAYOUT_POLL_INTERVAL,
 };
 use gtk4::glib;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
-use ui_kit::overlay::context_menu::{
-    any_open as any_context_menu_open, dismiss_all as dismiss_context_menus,
-};
+use ui_kit::overlay::context_menu;
 
 fn projected_left_edge(current_x: f64, current_width: i32, target_width: i32) -> f64 {
     current_x - (target_width - current_width) as f64
@@ -83,7 +80,7 @@ impl LayoutCoordinator {
         }
         tray_widget.add_controller(motion);
         let coordinator_for_poll = coordinator.clone();
-        glib::timeout_add_local(POLL_INTERVAL, move || {
+        glib::timeout_add_local(LAYOUT_POLL_INTERVAL, move || {
             coordinator_for_poll.poll();
             glib::ControlFlow::Continue
         });
@@ -111,10 +108,10 @@ impl LayoutCoordinator {
         let generation = self.inner.generation.get().wrapping_add(1);
         self.inner.generation.set(generation);
         let coordinator = self.clone();
-        glib::timeout_add_local_once(HOVER_GRACE, move || {
+        glib::timeout_add_local_once(LAYOUT_HOVER_GRACE, move || {
             if coordinator.inner.generation.get() == generation
                 && !coordinator.inner.pointer_in_tray.get()
-                && !any_context_menu_open()
+                && !context_menu::any_open()
             {
                 coordinator.set_expanded(false);
             }
@@ -122,7 +119,7 @@ impl LayoutCoordinator {
     }
 
     fn poll(&self) {
-        let menu_open = any_context_menu_open();
+        let menu_open = context_menu::any_open();
         let needs_tracking = menu_open || self.inner.expanded.get();
         if needs_tracking {
             let changed = super::active_window_changed(
@@ -130,7 +127,7 @@ impl LayoutCoordinator {
                 self.inner.reader.as_ref(),
             );
             if self.inner.tracking_active_window.get() && changed {
-                dismiss_context_menus();
+                context_menu::dismiss_all();
                 self.inner.pointer_in_tray.set(false);
                 self.bump_generation();
                 self.set_expanded(false);
@@ -139,7 +136,7 @@ impl LayoutCoordinator {
         } else {
             self.inner.tracking_active_window.set(false);
         }
-        let menu_open = any_context_menu_open();
+        let menu_open = context_menu::any_open();
         if menu_open != self.inner.was_menu_open.get() {
             self.inner.was_menu_open.set(menu_open);
             if menu_open {

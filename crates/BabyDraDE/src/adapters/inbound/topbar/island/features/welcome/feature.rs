@@ -2,9 +2,7 @@ use super::greeting;
 use crate::adapters::inbound::topbar::island::{IslandCtx, IslandFeature};
 use common::constants::island::{CAPSULE_HEIGHT, WELCOME_CAPSULE_WIDTH};
 
-pub use common::constants::island::{
-    WELCOME_DISPLAY_DURATION as DISPLAY_DURATION, WELCOME_PRIORITY as PRIORITY,
-};
+use common::constants::island::{WELCOME_DISPLAY_DURATION, WELCOME_PRIORITY};
 
 #[derive(Default)]
 pub struct WelcomeFeature;
@@ -21,7 +19,7 @@ impl IslandFeature for WelcomeFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        WELCOME_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -29,7 +27,7 @@ impl IslandFeature for WelcomeFeature {
     }
 
     fn build(&mut self, ctx: &IslandCtx) -> gtk4::Widget {
-        ctx.override_show_for(DISPLAY_DURATION);
+        ctx.override_show_for(WELCOME_DISPLAY_DURATION);
         greeting::build_greeting()
     }
 }

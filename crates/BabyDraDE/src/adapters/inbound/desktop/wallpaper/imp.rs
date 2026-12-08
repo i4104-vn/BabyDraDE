@@ -1,4 +1,4 @@
-use super::render::WallpaperWidget as OuterWallpaperWidget;
+use super::render;
 use common::constants::visual::desktop::WALLPAPER_WIDGET_NAME;
 use gtk4::gdk;
 use gtk4::glib;
@@ -19,7 +19,7 @@ pub struct WallpaperWidget {
 #[glib::object_subclass]
 impl ObjectSubclass for WallpaperWidget {
     const NAME: &'static str = WALLPAPER_WIDGET_NAME;
-    type Type = OuterWallpaperWidget;
+    type Type = render::WallpaperWidget;
     type ParentType = gtk4::Widget;
 }
 

@@ -1,5 +1,5 @@
 use super::RecordingPopover;
-use crate::domain::island::RecordingState as IslandRecordingState;
+use crate::domain::island::RecordingState;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
@@ -15,7 +15,7 @@ impl RecordingPopover {
         self.status_badge.set_text(&trans("recorder.status_idle"));
     }
 
-    pub(crate) fn update_data(&self, state: &IslandRecordingState) {
+    pub(crate) fn update_data(&self, state: &RecordingState) {
         if !state.is_recording {
             self.reset_to_config();
             return;

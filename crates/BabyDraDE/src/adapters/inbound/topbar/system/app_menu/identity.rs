@@ -1,4 +1,4 @@
-use common::protocol::ActiveWindowInfo as ActiveWindow;
+use common::protocol::ActiveWindowInfo;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct AppIdentity {
@@ -6,14 +6,14 @@ pub(super) struct AppIdentity {
     process_id: Option<u32>,
 }
 
-pub(super) fn app_identity(info: &ActiveWindow) -> AppIdentity {
+pub(super) fn app_identity(info: &ActiveWindowInfo) -> AppIdentity {
     AppIdentity {
         app_id: info.app_id.clone(),
         process_id: info.process_id,
     }
 }
 
-pub(super) fn has_stable_identity(info: &ActiveWindow) -> bool {
+pub(super) fn has_stable_identity(info: &ActiveWindowInfo) -> bool {
     !info.app_id.trim().is_empty() || info.process_id.is_some()
 }
 
@@ -21,8 +21,8 @@ pub(super) fn has_stable_identity(info: &ActiveWindow) -> bool {
 mod tests {
     use super::*;
 
-    fn info(app_id: &str, title: &str, process_id: Option<u32>) -> ActiveWindow {
-        ActiveWindow {
+    fn info(app_id: &str, title: &str, process_id: Option<u32>) -> ActiveWindowInfo {
+        ActiveWindowInfo {
             app_id: app_id.to_string(),
             title: title.to_string(),
             process_id,

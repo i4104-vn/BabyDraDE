@@ -1,9 +1,9 @@
 use crate::domain::topbar::{MenuAction, MenuItem, TrayItem};
-use common::protocol::{ActiveWindowInfo as ActiveWindow, WindowAction};
+use common::protocol::{ActiveWindowInfo, WindowAction};
 
 pub trait WindowReadPort: Send + Sync {
-    fn active_window(&self) -> Option<ActiveWindow>;
-    fn app_display_name(&self, window: &ActiveWindow) -> String;
+    fn active_window(&self) -> Option<ActiveWindowInfo>;
+    fn app_display_name(&self, window: &ActiveWindowInfo) -> String;
 }
 
 pub trait WindowCommandPort: Send + Sync {

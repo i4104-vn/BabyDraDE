@@ -3,10 +3,9 @@ use crate::adapters::inbound::topbar::island::{
     IslandCtx, IslandFeature, NotchWidget, CAPSULE_HEIGHT, CAPSULE_WIDTH,
 };
 use crate::application::ports::TopbarReadPort;
-pub use common::constants::island::BRIGHTNESS_PRIORITY as PRIORITY;
+use common::constants::island::BRIGHTNESS_PRIORITY;
 use common::constants::island::{
-    BRIGHTNESS_CHANGE_THRESHOLD, BRIGHTNESS_POLL_INTERVAL as POLL_INTERVAL,
-    BRIGHTNESS_SHOW_DURATION as SHOW_DURATION,
+    BRIGHTNESS_CHANGE_THRESHOLD, BRIGHTNESS_POLL_INTERVAL, BRIGHTNESS_SHOW_DURATION,
 };
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -56,7 +55,7 @@ impl IslandFeature for BrightnessFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        BRIGHTNESS_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
@@ -72,7 +71,7 @@ impl IslandFeature for BrightnessFeature {
 
         spawn_poller(
             "island-brightness",
-            POLL_INTERVAL,
+            BRIGHTNESS_POLL_INTERVAL,
             move || reader.brightness(),
             move |value| {
                 if !initialized.replace(true) {
@@ -82,7 +81,7 @@ impl IslandFeature for BrightnessFeature {
                 if (value - *last.borrow()).abs() >= BRIGHTNESS_CHANGE_THRESHOLD {
                     *last.borrow_mut() = value;
                     widgets.update(icon_for(value), &label_for(value));
-                    ctx.override_show_for(SHOW_DURATION);
+                    ctx.override_show_for(BRIGHTNESS_SHOW_DURATION);
                     ctx.tick();
                 }
             },

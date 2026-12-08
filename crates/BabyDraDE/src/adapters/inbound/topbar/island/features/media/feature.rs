@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Instant;
 use ui::MediaPopover;
 
-pub use common::constants::island::MEDIA_PRIORITY as PRIORITY;
+use common::constants::island::MEDIA_PRIORITY;
 
 pub struct MediaFeature {
     pub(super) container: gtk4::Box,
@@ -90,7 +90,7 @@ impl IslandFeature for MediaFeature {
     }
 
     fn priority(&self) -> u32 {
-        PRIORITY
+        MEDIA_PRIORITY
     }
 
     fn size(&self) -> (i32, i32) {
