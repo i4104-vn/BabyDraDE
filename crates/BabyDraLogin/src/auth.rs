@@ -90,13 +90,19 @@ fn cancel_session(stream: &mut UnixStream) {
     }
 }
 
-fn session_command() -> Vec<String> {
-    std::env::var("BABYDRADE_GREETER_SESSION")
-        .unwrap_or_else(|_| "BabyDra".to_string())
+const DEFAULT_SESSION_COMMAND: &str = "BabyDraWM";
+
+fn session_command_from(configured: Option<&str>) -> Vec<String> {
+    configured
+        .unwrap_or(DEFAULT_SESSION_COMMAND)
         .split_whitespace()
         .map(str::to_string)
         .filter(|part| !part.is_empty())
         .collect()
+}
+
+fn session_command() -> Vec<String> {
+    session_command_from(std::env::var("BABYDRADE_GREETER_SESSION").ok().as_deref())
 }
 
 fn authenticate(stream: &mut UnixStream, user: &str, password: &str) -> Result<(), String> {
@@ -252,6 +258,19 @@ mod tests {
             GreeterAuthStep::Failed(
                 "CreateSession failed: Error: a session is already being configured".to_string()
             )
+        );
+    }
+
+    #[test]
+    fn default_session_command_matches_installed_compositor() {
+        assert_eq!(super::session_command_from(None), ["BabyDraWM"]);
+    }
+
+    #[test]
+    fn configured_session_command_is_split_into_arguments() {
+        assert_eq!(
+            super::session_command_from(Some("  BabyDraWM   --settings  ")),
+            ["BabyDraWM", "--settings"]
         );
     }
 }

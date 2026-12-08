@@ -24,6 +24,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "BabyDraWM"
+version = "0.1.0"
+dependencies = [
+ "animation",
+ "cairo-rs",
+ "common",
+ "dirs",
+ "gdk-pixbuf",
+ "gio",
+ "glib",
+ "glow",
+ "gtk4",
+ "gtk4-layer-shell",
+ "ime",
+ "serde",
+ "serde_json",
+ "services",
+ "smithay",
+ "smithay-drm-extras",
+ "toml",
+ "tracing",
+ "tracing-subscriber",
+ "ui-kit",
+]
+
+[[package]]
 name = "ahash"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -144,32 +170,6 @@ dependencies = [
  "ui-kit",
  "wayland-client",
  "wayland-protocols-wlr",
-]
-
-[[package]]
-name = "babydra-wm"
-version = "0.1.0"
-dependencies = [
- "animation",
- "cairo-rs",
- "common",
- "dirs",
- "gdk-pixbuf",
- "gio",
- "glib",
- "glow",
- "gtk4",
- "gtk4-layer-shell",
- "ime",
- "serde",
- "serde_json",
- "services",
- "smithay",
- "smithay-drm-extras",
- "toml",
- "tracing",
- "tracing-subscriber",
- "ui-kit",
 ]
 
 [[package]]
@@ -3128,32 +3128,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "window-manager"
-version = "0.1.0"
-dependencies = [
- "animation",
- "cairo-rs",
- "common",
- "dirs",
- "gdk-pixbuf",
- "gio",
- "glib",
- "glow",
- "gtk4",
- "gtk4-layer-shell",
- "ime",
- "serde",
- "serde_json",
- "services",
- "smithay",
- "smithay-drm-extras",
- "toml",
- "tracing",
- "tracing-subscriber",
- "ui-kit",
 ]
 
 [[package]]
