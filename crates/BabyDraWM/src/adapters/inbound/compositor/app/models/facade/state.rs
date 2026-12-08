@@ -1,9 +1,11 @@
 use crate::adapters::inbound::compositor::modules::blur::BlurEngine;
-use crate::adapters::inbound::compositor::modules::input::models::ImeChordState;
+use crate::adapters::inbound::compositor::modules::input::{
+    ImeChordState, OverlayTouchState, TouchGestureBuffer,
+};
 pub(crate) use crate::adapters::inbound::compositor::modules::wayland::clipboard::ClipboardState;
 pub(crate) use crate::adapters::inbound::compositor::modules::wayland::WaylandRuntime;
 use crate::adapters::inbound::compositor::modules::window::models::interaction::{
-    MoveState, OverlayTouchState, ResizeState, TouchGestureBuffer, TrackpadSwipeBuffer,
+    MoveState, ResizeState, TrackpadSwipeBuffer,
 };
 pub(crate) use crate::adapters::inbound::compositor::modules::window::WindowRegistry;
 use crate::adapters::inbound::compositor::overlays::{
