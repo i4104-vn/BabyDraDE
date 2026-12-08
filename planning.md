@@ -198,7 +198,7 @@ crates/BabyDraWM/
 - [x] Sửa lỗi `BlurEngine::prune_caches` (`blur/engine/render.rs`): gọi `cache.release(gl)` khi xóa cache hết hạn thay vì `retain` làm rơi mất `BlurCache` trước khi `remove`.
 - [x] Tái sử dụng `Vec` buffer trong `BlurEngine` để tránh cấp phát `expired`/`entries` mỗi frame.
 - [x] Lock `BlurEngine` một lần mỗi frame trong `compose_frame`, truyền `&BlurEngine` xuống `render/elements/{layer,window}.rs`; `matches_window`/`matches_layer` chuyển sang `&self` để chỉ đọc params, bỏ lock lặp lại khi lấy `corner_radius`.
-- [ ] Thay thế `.user_data().get::<LayerBlurId/WindowBlurId>().unwrap()` bằng helper `ensure_blur_id` an toàn không panic.
+- [x] Thay thế `.user_data().get::<LayerBlurId/WindowBlurId>().unwrap()` bằng `UserData::get_or_insert`/`get_or_insert_threadsafe` của Smithay (không còn `.unwrap()` trên hot path).
 - [ ] Tối ưu `launcher/search/index/handler.rs`: lưu sẵn `name_lower` trong `LauncherApp`, viết lại `subsequence_score` thành $O(|haystack|)$, và dùng `select_nth_unstable_by_key` cho top-K.
 - [ ] Chạy `cargo test -p BabyDraWM` & `cargo clippy -p BabyDraWM --all-targets -- -D warnings`.
 

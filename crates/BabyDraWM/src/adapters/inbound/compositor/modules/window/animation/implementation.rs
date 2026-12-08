@@ -101,10 +101,11 @@ pub(crate) fn render_animated_window(
 
     if params.should_blur {
         if let Some(engine_lock) = blur_engine {
-            window
+            let blur_id = window
                 .user_data()
-                .insert_if_missing(|| WindowBlurId(Id::new()));
-            let blur_id = window.user_data().get::<WindowBlurId>().unwrap().0.clone();
+                .get_or_insert(|| WindowBlurId(Id::new()))
+                .0
+                .clone();
 
             let blur_elem = BlurRenderElement::new(
                 blur_id,

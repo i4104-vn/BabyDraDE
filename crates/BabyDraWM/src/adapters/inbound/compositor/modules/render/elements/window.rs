@@ -152,10 +152,11 @@ pub(crate) fn render_window(
                     Rectangle::new(blur_loc, blur_size)
                 };
 
-                window
+                let blur_id = window
                     .user_data()
-                    .insert_if_missing(|| WindowBlurId(Id::new()));
-                let blur_id = window.user_data().get::<WindowBlurId>().unwrap().0.clone();
+                    .get_or_insert(|| WindowBlurId(Id::new()))
+                    .0
+                    .clone();
 
                 let blur_elem =
                     BlurRenderElement::new(blur_id, blur_area, corner_radius, engine_lock.clone());

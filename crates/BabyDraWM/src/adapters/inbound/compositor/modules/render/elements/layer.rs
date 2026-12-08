@@ -49,10 +49,11 @@ pub(crate) fn render_layer_surfaces(
                         let corner_radius = engine.params.corner_radius;
                         let blur_area = Rectangle::new(geo.loc, geo.size);
 
-                        layer
+                        let blur_id = layer
                             .user_data()
-                            .insert_if_missing_threadsafe(|| LayerBlurId(Id::new()));
-                        let blur_id = layer.user_data().get::<LayerBlurId>().unwrap().0.clone();
+                            .get_or_insert_threadsafe(|| LayerBlurId(Id::new()))
+                            .0
+                            .clone();
 
                         let blur_elem = BlurRenderElement::new(
                             blur_id,
