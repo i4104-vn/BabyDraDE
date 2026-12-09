@@ -3,7 +3,27 @@ use crate::domain::island::{
     BatteryReading, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
 };
 use crate::domain::topbar::{SystemMetrics, Temperature, TrayItem};
-use std::sync::Arc;
+use common::constants::topbar::TOPBAR_PRELOAD_TASK_TIMEOUT;
+use common::threading;
+use std::sync::{mpsc, Arc};
+use std::time::Instant;
+
+fn spawn_task<T, F>(work: F) -> mpsc::Receiver<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    let (sender, receiver) = mpsc::channel();
+    let _ = threading::spawn_named("babydra-topbar-preload-task", move || {
+        let _ = sender.send(work());
+    });
+    receiver
+}
+
+fn collect_task<T>(receiver: mpsc::Receiver<T>, deadline: Instant, fallback: T) -> T {
+    let remaining = deadline.saturating_duration_since(Instant::now());
+    receiver.recv_timeout(remaining).unwrap_or(fallback)
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct TopbarPreload {
@@ -33,36 +53,35 @@ impl TopbarQueryHandler {
     }
 
     pub fn execute_island(&self) -> TopbarPreload {
-        let (volume, network, devices, hardware, clipboard) = std::thread::scope(|scope| {
-            let volume = scope.spawn(|| self.reader.volume_state());
-            let network = scope.spawn(|| self.reader.network_snapshot());
-            let devices = scope.spawn(|| self.reader.connected_devices());
-            let hardware = scope.spawn(|| {
-                (
-                    self.reader.battery(),
-                    self.reader.ac_online(),
-                    self.reader.brightness(),
-                )
-            });
-            let clipboard = scope.spawn(|| {
-                (
-                    self.reader.clipboard_revision(),
-                    self.reader.clipboard_enabled(),
-                )
-            });
-            (
-                volume.join().unwrap_or_default(),
-                network.join().unwrap_or_default(),
-                devices.join().unwrap_or_default(),
-                hardware.join().unwrap_or((None, false, 0.0)),
-                clipboard.join().unwrap_or((0, false)),
-            )
+        let deadline = Instant::now() + TOPBAR_PRELOAD_TASK_TIMEOUT;
+        let volume = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.volume_state()
+        });
+        let network = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.network_snapshot()
+        });
+        let devices = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.connected_devices()
+        });
+        let hardware = spawn_task({
+            let reader = self.reader.clone();
+            move || (reader.battery(), reader.ac_online(), reader.brightness())
+        });
+        let clipboard = spawn_task({
+            let reader = self.reader.clone();
+            move || (reader.clipboard_revision(), reader.clipboard_enabled())
         });
 
+        let hardware = collect_task(hardware, deadline, (None, false, 0.0));
+        let clipboard = collect_task(clipboard, deadline, (0, false));
+
         TopbarPreload {
-            volume,
-            network,
-            bluetooth: devices,
+            volume: collect_task(volume, deadline, VolumeState::default()),
+            network: collect_task(network, deadline, NetworkSnapshot::disconnected()),
+            bluetooth: collect_task(devices, deadline, Vec::new()),
             battery: hardware.0,
             ac_plugged: hardware.1,
             brightness: hardware.2,
@@ -73,105 +92,125 @@ impl TopbarQueryHandler {
     }
 
     pub fn execute_system(&self) -> TopbarPreload {
-        let (volume, network, monitor, battery) = std::thread::scope(|scope| {
-            let volume = scope.spawn(|| self.reader.volume_state());
-            let network = scope.spawn(|| (self.reader.active_network(), self.reader.vpn_active()));
-            let monitor = scope.spawn(|| self.reader.system_metrics());
-            let battery = scope.spawn(|| self.reader.battery());
-            (
-                volume.join().unwrap_or_default(),
-                network
-                    .join()
-                    .unwrap_or_else(|_| (NetworkStatus::disconnected(), false)),
-                monitor.join().unwrap_or_default(),
-                battery.join().unwrap_or_default(),
-            )
+        let deadline = Instant::now() + TOPBAR_PRELOAD_TASK_TIMEOUT;
+        let volume = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.volume_state()
+        });
+        let network = spawn_task({
+            let reader = self.reader.clone();
+            move || (reader.active_network(), reader.vpn_active())
+        });
+        let monitor = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.system_metrics()
+        });
+        let battery = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.battery()
         });
 
+        let network = collect_task(network, deadline, (NetworkStatus::disconnected(), false));
+
         TopbarPreload {
-            volume,
+            volume: collect_task(volume, deadline, VolumeState::default()),
             vpn_active: network.1,
             active_network: network.0,
-            monitor,
-            battery,
+            monitor: collect_task(monitor, deadline, SystemMetrics::default()),
+            battery: collect_task(battery, deadline, None),
             ..TopbarPreload::default()
         }
     }
 
     pub fn execute_tray(&self) -> TopbarPreload {
-        let (cpu_temp, temperatures, tray_items) = std::thread::scope(|scope| {
-            let cpu_temp = scope.spawn(|| self.reader.cpu_temperature());
-            let temperatures = scope.spawn(|| self.reader.temperatures());
-            let tray_items = scope.spawn(|| self.reader.tray_items());
-            (
-                cpu_temp.join().unwrap_or_default(),
-                temperatures.join().unwrap_or_default(),
-                tray_items.join().unwrap_or_default(),
-            )
+        let deadline = Instant::now() + TOPBAR_PRELOAD_TASK_TIMEOUT;
+        let cpu_temp = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.cpu_temperature()
+        });
+        let temperatures = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.temperatures()
+        });
+        let tray_items = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.tray_items()
         });
 
         TopbarPreload {
-            tray_cpu_temp: cpu_temp,
-            tray_temps: temperatures,
-            tray_items,
+            tray_cpu_temp: collect_task(cpu_temp, deadline, None),
+            tray_temps: collect_task(temperatures, deadline, Vec::new()),
+            tray_items: collect_task(tray_items, deadline, Vec::new()),
             ..TopbarPreload::default()
         }
     }
 
     pub fn execute(&self) -> TopbarPreload {
-        let (volume, network, devices, hardware, clipboard, metrics) =
-            std::thread::scope(|scope| {
-                let volume = scope.spawn(|| self.reader.volume_state());
-                let network = scope.spawn(|| {
-                    (
-                        self.reader.active_network(),
-                        self.reader.network_snapshot(),
-                        self.reader.vpn_active(),
-                    )
-                });
-                let devices = scope.spawn(|| self.reader.connected_devices());
-                let hardware = scope.spawn(|| {
-                    (
-                        self.reader.battery(),
-                        self.reader.ac_online(),
-                        self.reader.brightness(),
-                    )
-                });
-                let clipboard = scope.spawn(|| {
-                    (
-                        self.reader.clipboard_revision(),
-                        self.reader.clipboard_enabled(),
-                    )
-                });
-                let metrics = scope.spawn(|| {
-                    (
-                        self.reader.system_metrics(),
-                        self.reader.cpu_temperature(),
-                        self.reader.temperatures(),
-                    )
-                });
+        let deadline = Instant::now() + TOPBAR_PRELOAD_TASK_TIMEOUT;
+        let volume = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.volume_state()
+        });
+        let network = spawn_task({
+            let reader = self.reader.clone();
+            move || {
                 (
-                    volume.join().unwrap_or_default(),
-                    network.join().unwrap_or_else(|_| {
-                        (
-                            NetworkStatus::disconnected(),
-                            NetworkSnapshot::disconnected(),
-                            false,
-                        )
-                    }),
-                    devices.join().unwrap_or_default(),
-                    hardware.join().unwrap_or((None, false, 0.0)),
-                    clipboard.join().unwrap_or((0, false)),
-                    metrics.join().unwrap_or_default(),
+                    reader.active_network(),
+                    reader.network_snapshot(),
+                    reader.vpn_active(),
                 )
-            });
+            }
+        });
+        let devices = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.connected_devices()
+        });
+        let hardware = spawn_task({
+            let reader = self.reader.clone();
+            move || (reader.battery(), reader.ac_online(), reader.brightness())
+        });
+        let clipboard = spawn_task({
+            let reader = self.reader.clone();
+            move || (reader.clipboard_revision(), reader.clipboard_enabled())
+        });
+        let metrics = spawn_task({
+            let reader = self.reader.clone();
+            move || {
+                (
+                    reader.system_metrics(),
+                    reader.cpu_temperature(),
+                    reader.temperatures(),
+                )
+            }
+        });
+        let tray_items = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.tray_items()
+        });
+
+        let network = collect_task(
+            network,
+            deadline,
+            (
+                NetworkStatus::disconnected(),
+                NetworkSnapshot::disconnected(),
+                false,
+            ),
+        );
+        let hardware = collect_task(hardware, deadline, (None, false, 0.0));
+        let clipboard = collect_task(clipboard, deadline, (0, false));
+        let metrics = collect_task(
+            metrics,
+            deadline,
+            (SystemMetrics::default(), None, Vec::new()),
+        );
 
         TopbarPreload {
-            volume,
+            volume: collect_task(volume, deadline, VolumeState::default()),
             vpn_active: network.2,
             active_network: network.0,
             network: network.1,
-            bluetooth: devices,
+            bluetooth: collect_task(devices, deadline, Vec::new()),
             battery: hardware.0,
             ac_plugged: hardware.1,
             brightness: hardware.2,
@@ -180,7 +219,7 @@ impl TopbarQueryHandler {
             monitor: metrics.0,
             tray_cpu_temp: metrics.1,
             tray_temps: metrics.2,
-            tray_items: self.reader.tray_items(),
+            tray_items: collect_task(tray_items, deadline, Vec::new()),
         }
     }
 }
@@ -189,6 +228,7 @@ impl TopbarQueryHandler {
 mod tests {
     use super::*;
     use crate::adapters::outbound::in_memory::InMemoryTopbarAdapter;
+    use std::time::Duration;
 
     #[test]
     fn collects_topbar_preload_snapshot() {
@@ -205,5 +245,24 @@ mod tests {
         assert!(preload.vpn_active);
         assert_eq!(preload.brightness, 80.0);
         assert!(preload.clipboard_enabled);
+    }
+
+    #[test]
+    fn collect_task_returns_fallback_after_deadline() {
+        let receiver = spawn_task(|| {
+            std::thread::sleep(Duration::from_secs(5));
+            42
+        });
+        let deadline = Instant::now() + Duration::from_millis(50);
+
+        let started = Instant::now();
+        let value = collect_task(receiver, deadline, 7);
+
+        assert_eq!(value, 7, "timed-out task should fall back");
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "collecting a timed-out task took {:?}",
+            started.elapsed()
+        );
     }
 }

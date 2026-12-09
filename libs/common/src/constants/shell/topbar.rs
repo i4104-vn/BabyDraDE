@@ -37,5 +37,6 @@ pub const ISLAND_OBJECT_PATH: &str = "/org/babydra/Island";
 pub const ISLAND_INTERFACE: &str = "org.babydra.Island";
 pub const ISLAND_MAX_INIT_ATTEMPTS: u32 = 3;
 pub const ISLAND_RETRY_DELAY: Duration = Duration::from_secs(2);
+pub const TOPBAR_PRELOAD_TASK_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub const VOLUME_MAX_DEVICE_CHARS: usize = 32;

@@ -16,33 +16,11 @@ use gtk4::{Application, ApplicationWindow, CenterBox};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use island::IslandCapsule;
 use std::cell::{Cell, RefCell};
-use std::io::Write;
 use std::rc::Rc;
 use std::sync::Arc;
 use system::LeftPill;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 use ui_kit::overlay::context_menu;
-
-const LOG_FILE: &str = ".babydra/logs.txt";
-
-fn log(message: &str) {
-    if let Some(home) = std::env::var("HOME").ok() {
-        let path = std::path::Path::new(&home).join(LOG_FILE);
-        let mut file = std::fs::OpenOptions::new()
-            .append(true)
-            .create(true)
-            .open(&path)
-            .unwrap_or_else(|_| {
-                std::fs::File::create(&path).unwrap();
-                std::fs::OpenOptions::new()
-                    .append(true)
-                    .create(true)
-                    .open(&path)
-                    .unwrap()
-            });
-        let _ = file.write_all(format!("{}\n", message).as_bytes());
-    }
-}
 
 thread_local! {
     static DISMISS_LAYER: RefCell<Option<ApplicationWindow>> = const { RefCell::new(None) };
@@ -245,12 +223,7 @@ pub(crate) fn attach(
         "babydra-topbar-island-startup",
         move || topbar_query_for_island.execute_island(),
         move |loaded| {
-            log("topbar island loading started");
             let loaded = Rc::new(loaded);
-
-            // Log preload data to help debug
-            log(&format!("topbar island preload data: battery={:?}, ac_plugged={:?}, volume={:?}",
-                loaded.battery, loaded.ac_plugged, loaded.volume));
 
             let island = IslandCapsule::new(
                 &loaded,
@@ -260,11 +233,9 @@ pub(crate) fn attach(
                 island_gate.desktop.clone(),
                 island_gate.recording.clone(),
             );
-            log("topbar island capsule created");
             apply_center_stack.add_named(island.widget(), Some("content"));
             apply_center_stack.set_visible_child_name("content");
             *apply_island.borrow_mut() = Some(island);
-            log("topbar island preload completed");
         },
     );
 
@@ -299,7 +270,6 @@ pub(crate) fn attach(
         });
     });
     context_menu::set_before_open_hook(overlay::dismiss_panels_and_island_popovers);
-    log("topbar attach completed");
 }
 
 fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
