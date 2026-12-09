@@ -142,8 +142,6 @@ pub(crate) fn attach(
     desktop: Arc<dyn DesktopPort>,
     recording: Arc<dyn RecordingPort>,
 ) {
-    log("topbar attach started");
-
     let window = ApplicationWindow::builder()
         .application(app)
         .title("BabyDraDE TopBar")
@@ -172,8 +170,6 @@ pub(crate) fn attach(
     window.set_margin(Edge::Right, PANEL_MARGIN_X);
     window.set_exclusive_zone(TOPBAR_EXCLUSIVE_ZONE);
     window.set_keyboard_mode(KeyboardMode::None);
-
-    log("topbar window configured");
 
     let center_box = CenterBox::builder()
         .css_classes(["panel-box"])
@@ -222,11 +218,8 @@ pub(crate) fn attach(
 
     window.present();
 
-    log("topbar window presented");
-
     let apply_left_stack = left_stack;
     let left_query = left_query.clone();
-    log("topbar left preload spawned");
     let power_for_left = power_action.clone();
     preload::spawn_preload(
         "babydra-topbar-left-startup",
@@ -242,7 +235,6 @@ pub(crate) fn attach(
             apply_left_stack.set_visible_child_name("content");
         },
     );
-    log("topbar left preload completed");
 
     let apply_island = gate.island.clone();
     let apply_center_stack = center_stack.clone();
@@ -255,6 +247,10 @@ pub(crate) fn attach(
         move |loaded| {
             log("topbar island loading started");
             let loaded = Rc::new(loaded);
+
+            // Log preload data to help debug
+            log(&format!("topbar island preload data: battery={:?}, ac_plugged={:?}, volume={:?}",
+                loaded.battery, loaded.ac_plugged, loaded.volume));
 
             let island = IslandCapsule::new(
                 &loaded,
@@ -271,7 +267,6 @@ pub(crate) fn attach(
             log("topbar island preload completed");
         },
     );
-    log("topbar island preload completed");
 
     let apply_system = gate.clone();
 
@@ -284,7 +279,6 @@ pub(crate) fn attach(
             apply_system.schedule();
         },
     );
-    log("topbar system preload completed");
 
     let apply_tray = gate;
     preload::spawn_preload(
@@ -295,7 +289,6 @@ pub(crate) fn attach(
             apply_tray.schedule();
         },
     );
-    log("topbar tray preload completed");
 
     DISMISS_LAYER.with(|slot| *slot.borrow_mut() = Some(create_dismiss_layer(app)));
     context_menu::set_visibility_hook(|open| {
