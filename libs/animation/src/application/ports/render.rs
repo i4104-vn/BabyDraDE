@@ -31,9 +31,11 @@ pub trait RenderEngine {
 
     fn get(&self, id: RenderId) -> Option<&GpuAnimator>;
 
-    fn get_mut(&mut self, id: RenderId) -> Option<&mut GpuAnimator>;
-
     fn advance(&mut self, now: Instant) -> RenderTick;
 
     fn is_animating_at(&self, now: Instant) -> bool;
+}
+
+pub trait RenderEngineMut: RenderEngine {
+    fn get_mut(&mut self, id: RenderId) -> Option<&mut GpuAnimator>;
 }

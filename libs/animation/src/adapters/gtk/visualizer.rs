@@ -1,6 +1,6 @@
 use crate::adapters::gtk::GtkGpuTarget;
+use crate::domain::presets::AudioVisualizer;
 use crate::domain::{AnimationSource, GpuFrame};
-use crate::presets::AudioVisualizer;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

@@ -40,9 +40,7 @@ impl PanelMotion {
                 Easing::EaseOutCubic,
             );
         Self {
-            animator: spec
-                .animator_at(SlotId::MAIN, now)
-                .expect("panel layer exists"),
+            animator: spec.animator_for(SlotId::MAIN, now),
         }
     }
 

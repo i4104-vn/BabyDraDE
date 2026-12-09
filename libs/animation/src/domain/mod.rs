@@ -6,6 +6,7 @@ mod time;
 
 pub mod easing;
 pub mod motion;
+pub mod presets;
 
 pub use animation::{AnimationSource, AnimationSpec, LayerSpec, SlotId, TrackInstruction};
 pub use cancel::Cancel;

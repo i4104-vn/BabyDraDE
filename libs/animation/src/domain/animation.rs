@@ -28,6 +28,7 @@ impl SlotId {
 }
 
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub enum TrackInstruction {
     Set {
         property: GpuProperty,
@@ -183,8 +184,9 @@ impl AnimationSpec {
         if let Some(index) = self.layers.iter().position(|(current, _)| *current == slot) {
             return &mut self.layers[index].1;
         }
+        let index = self.layers.len();
         self.layers.push((slot, LayerSpec::default()));
-        &mut self.layers.last_mut().expect("layer was just inserted").1
+        &mut self.layers[index].1
     }
 
     #[must_use]
@@ -205,6 +207,11 @@ impl AnimationSpec {
         let mut animator = GpuAnimator::new_at(now);
         layer.apply(&mut animator, now);
         Some(animator)
+    }
+
+    pub(crate) fn animator_for(&self, slot: SlotId, now: Instant) -> GpuAnimator {
+        self.animator_at(slot, now)
+            .unwrap_or_else(|| GpuAnimator::new_at(now))
     }
 
     #[must_use]

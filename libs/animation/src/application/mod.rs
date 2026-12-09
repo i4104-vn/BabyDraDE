@@ -1,7 +1,11 @@
-mod render;
+mod ports;
 mod router;
 
-pub use render::{RenderEngine, RenderId, RenderTick};
-pub use router::{
-    AnimationHandle, AnimationRouter, AnimationTarget, PlayOptions, SourceBinding, TargetBinding,
+#[cfg(test)]
+mod testing;
+
+pub use ports::{
+    AnimationHandle, AnimationTarget, PendingCallback, PlayOptions, RenderEngine, RenderEngineMut,
+    RenderId, RenderTick, SourceBinding, TargetBinding,
 };
+pub use router::AnimationRouter;

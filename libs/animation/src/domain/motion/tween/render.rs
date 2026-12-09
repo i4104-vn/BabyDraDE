@@ -66,7 +66,7 @@ mod tests {
             1.0,
             Duration::from_secs(1),
             Easing::Linear,
-            Instant::now() - FRAME_INTERVAL * 4 + Duration::from_micros(1),
+            Instant::now() - FRAME_INTERVAL * 4 + FRAME_INTERVAL / 2,
         );
         assert_eq!(tween.frame_index(), 3);
     }

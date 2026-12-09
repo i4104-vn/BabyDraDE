@@ -42,7 +42,7 @@ mod tests {
 
     #[test]
     fn frame_index_is_quantized_to_the_target_frame_rate() {
-        let started = Instant::now() - FRAME_INTERVAL * 3 + Duration::from_micros(1);
+        let started = Instant::now() - FRAME_INTERVAL * 3 + FRAME_INTERVAL / 2;
         assert_eq!(frame_index_since(started), 2);
     }
 

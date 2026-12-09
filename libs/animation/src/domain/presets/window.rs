@@ -189,9 +189,7 @@ impl WindowMotion {
                 Easing::EaseInOutCubic,
             );
         Self {
-            animator: spec
-                .animator_at(SlotId::MAIN, now)
-                .expect("window layer exists"),
+            animator: spec.animator_for(SlotId::MAIN, now),
             progress_inverts,
             alpha,
         }

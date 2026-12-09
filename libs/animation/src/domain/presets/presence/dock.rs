@@ -23,9 +23,7 @@ impl DockMotion {
         let mut spec = AnimationSpec::new();
         spec.layer(SlotId::MAIN).set(GpuProperty::Opacity, 0.0);
         Self {
-            animator: spec
-                .animator_at(SlotId::MAIN, now)
-                .expect("dock layer exists"),
+            animator: spec.animator_for(SlotId::MAIN, now),
         }
     }
 

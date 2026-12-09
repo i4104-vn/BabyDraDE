@@ -1,4 +1,4 @@
-use crate::application::{RenderEngine, RenderId, RenderTick};
+use crate::application::{RenderEngine, RenderEngineMut, RenderId, RenderTick};
 use crate::domain::tick_between;
 use crate::domain::GpuAnimator;
 use common::constants::visual::animation::ANIMATION_SETTLED_TICK as SETTLED_TICK;
@@ -88,6 +88,13 @@ impl GpuRenderEngine {
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
+
+    pub fn get_mut(&mut self, id: RenderId) -> Option<&mut GpuAnimator> {
+        self.entries
+            .iter_mut()
+            .find(|entry| entry.id == id)
+            .map(|entry| &mut entry.animator)
+    }
 }
 
 impl RenderEngine for GpuRenderEngine {
@@ -108,13 +115,6 @@ impl RenderEngine for GpuRenderEngine {
             .iter()
             .find(|entry| entry.id == id)
             .map(|entry| &entry.animator)
-    }
-
-    fn get_mut(&mut self, id: RenderId) -> Option<&mut GpuAnimator> {
-        self.entries
-            .iter_mut()
-            .find(|entry| entry.id == id)
-            .map(|entry| &mut entry.animator)
     }
 
     fn advance(&mut self, now: Instant) -> RenderTick {
@@ -140,6 +140,12 @@ impl RenderEngine for GpuRenderEngine {
         self.entries
             .iter()
             .any(|entry| entry.animator.is_animating_at(now))
+    }
+}
+
+impl RenderEngineMut for GpuRenderEngine {
+    fn get_mut(&mut self, id: RenderId) -> Option<&mut GpuAnimator> {
+        GpuRenderEngine::get_mut(self, id)
     }
 }
 

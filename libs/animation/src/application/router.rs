@@ -1,114 +1,11 @@
-use crate::application::render::{RenderEngine, RenderId};
+use crate::application::ports::{
+    AnimationHandle, AnimationTarget, PendingCallback, PlayOptions, RenderEngine, RenderId,
+    SourceBinding, TargetBinding,
+};
 use crate::domain::{AnimationSource, AnimationSpec, Cancel, GpuFrame, SlotId};
 use std::time::Instant;
 
-type Callback = Box<dyn FnOnce()>;
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct AnimationHandle(u64);
-
-impl AnimationHandle {
-    #[inline]
-    #[must_use]
-    pub const fn get(self) -> u64 {
-        self.0
-    }
-}
-
-pub trait AnimationTarget {
-    fn present(&mut self, frame: &GpuFrame);
-
-    #[inline]
-    fn is_alive(&self) -> bool {
-        true
-    }
-}
-
-pub struct TargetBinding {
-    slot: SlotId,
-    target: Box<dyn AnimationTarget>,
-}
-
-impl TargetBinding {
-    #[must_use]
-    pub fn new(slot: SlotId, target: impl AnimationTarget + 'static) -> Self {
-        Self {
-            slot,
-            target: Box::new(target),
-        }
-    }
-
-    #[inline]
-    #[must_use]
-    pub const fn slot(&self) -> SlotId {
-        self.slot
-    }
-}
-
-pub struct SourceBinding {
-    slot: SlotId,
-    source: Box<dyn AnimationSource>,
-    target: Box<dyn AnimationTarget>,
-}
-
-impl SourceBinding {
-    #[must_use]
-    pub fn new(
-        slot: SlotId,
-        source: impl AnimationSource + 'static,
-        target: impl AnimationTarget + 'static,
-    ) -> Self {
-        Self {
-            slot,
-            source: Box::new(source),
-            target: Box::new(target),
-        }
-    }
-}
-
-pub struct PlayOptions {
-    on_complete: Option<Callback>,
-    on_cancel: Option<Callback>,
-    cancel: Option<Box<dyn Cancel>>,
-}
-
-impl PlayOptions {
-    #[must_use]
-    pub fn new() -> Self {
-        Self {
-            on_complete: None,
-            on_cancel: None,
-            cancel: None,
-        }
-    }
-
-    #[must_use]
-    pub fn on_complete(mut self, callback: impl FnOnce() + 'static) -> Self {
-        self.on_complete = Some(Box::new(callback));
-        self
-    }
-
-    #[must_use]
-    pub fn on_cancel(mut self, callback: impl FnOnce() + 'static) -> Self {
-        self.on_cancel = Some(Box::new(callback));
-        self
-    }
-
-    #[must_use]
-    pub fn cancel(mut self, cancellation: impl Cancel + 'static) -> Self {
-        self.cancel = Some(Box::new(cancellation));
-        self
-    }
-}
-
-impl Default for PlayOptions {
-    #[inline]
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum RunningStatus {
     Active,
     Cancelled,
@@ -171,8 +68,8 @@ struct RunningAnimation {
     handle: AnimationHandle,
     layers: Vec<LayerRun>,
     status: RunningStatus,
-    on_complete: Option<Callback>,
-    on_cancel: Option<Callback>,
+    on_complete: Option<PendingCallback>,
+    on_cancel: Option<PendingCallback>,
     cancel: Option<Box<dyn Cancel>>,
 }
 
@@ -190,7 +87,7 @@ impl RunningAnimation {
             .all(|layer| !layer.is_animating(engine, now))
     }
 
-    fn take_callback(&mut self) -> Option<Callback> {
+    fn take_callback(&mut self) -> Option<PendingCallback> {
         if self.status == RunningStatus::Cancelled {
             self.on_cancel.take()
         } else {
@@ -208,7 +105,7 @@ impl RunningAnimation {
 pub struct AnimationRouter {
     engine: Box<dyn RenderEngine>,
     animations: Vec<RunningAnimation>,
-    pending: Vec<Callback>,
+    pending: Vec<PendingCallback>,
     next_handle: u64,
 }
 
@@ -268,14 +165,14 @@ impl AnimationRouter {
     #[must_use]
     pub fn play_source(
         &mut self,
-        source: impl AnimationSource + 'static,
+        source: Box<dyn AnimationSource>,
         target: TargetBinding,
         options: PlayOptions,
     ) -> AnimationHandle {
         self.play_sources(
             vec![SourceBinding {
                 slot: target.slot,
-                source: Box::new(source),
+                source,
                 target: target.target,
             }],
             options,
@@ -442,7 +339,7 @@ impl AnimationRouter {
     }
 
     #[must_use]
-    pub fn take_pending(&mut self) -> Vec<Callback> {
+    pub fn take_pending(&mut self) -> Vec<PendingCallback> {
         std::mem::take(&mut self.pending)
     }
 
@@ -450,5 +347,338 @@ impl AnimationRouter {
         let handle = AnimationHandle(self.next_handle);
         self.next_handle = self.next_handle.wrapping_add(1).max(1);
         handle
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::application::testing::{FakeRenderEngine, FakeTarget};
+    use common::enums::Easing;
+    use common::GpuProperty;
+    use std::cell::Cell;
+    use std::rc::Rc;
+    use std::time::Duration;
+
+    fn at(start: Instant, millis: u64) -> Instant {
+        start + Duration::from_millis(millis)
+    }
+
+    fn tween_spec(slot: SlotId, duration: Duration) -> AnimationSpec {
+        let mut spec = AnimationSpec::single(slot);
+        spec.layer(slot)
+            .animate(GpuProperty::Opacity, 0.5, duration, Easing::Linear);
+        spec
+    }
+
+    fn drain(router: &mut AnimationRouter) -> usize {
+        let pending = router.take_pending();
+        let count = pending.len();
+        for callback in pending {
+            callback();
+        }
+        count
+    }
+
+    #[test]
+    fn completion_fires_exactly_once_and_stops_the_handle() {
+        let start = Instant::now();
+        let engine = FakeRenderEngine::new();
+        let probe = engine.clone();
+        let mut router = AnimationRouter::new(engine);
+        let completions = Rc::new(Cell::new(0));
+        let counter = Rc::clone(&completions);
+
+        let handle = router.play_at(
+            start,
+            tween_spec(SlotId::MAIN, Duration::from_millis(100)),
+            vec![TargetBinding::new(SlotId::MAIN, FakeTarget::new())],
+            PlayOptions::new().on_complete(move || counter.set(counter.get() + 1)),
+        );
+
+        assert!(router.is_running(handle));
+        assert_eq!(probe.live_ids().len(), 1);
+
+        assert!(router.advance(at(start, 50)));
+        assert!(router.is_running(handle));
+        assert_eq!(completions.get(), 0);
+
+        assert!(!router.advance(at(start, 100)));
+        assert!(!router.is_running(handle));
+        assert_eq!(completions.get(), 0);
+        assert_eq!(drain(&mut router), 1);
+        assert_eq!(completions.get(), 1);
+
+        let _ = router.advance(at(start, 200));
+        assert_eq!(drain(&mut router), 0);
+        assert_eq!(completions.get(), 1);
+        assert!(probe.live_ids().is_empty());
+    }
+
+    #[test]
+    fn cancel_fires_on_cancel_once_and_unregisters_the_engine() {
+        let start = Instant::now();
+        let engine = FakeRenderEngine::new();
+        let probe = engine.clone();
+        let mut router = AnimationRouter::new(engine);
+        let cancels = Rc::new(Cell::new(0));
+        let counter = Rc::clone(&cancels);
+
+        let handle = router.play_at(
+            start,
+            tween_spec(SlotId::MAIN, Duration::from_millis(500)),
+            vec![TargetBinding::new(SlotId::MAIN, FakeTarget::new())],
+            PlayOptions::new().on_cancel(move || counter.set(counter.get() + 1)),
+        );
+        assert_eq!(probe.live_ids().len(), 1);
+
+        router.cancel(handle);
+        assert!(!router.is_running(handle));
+        assert_eq!(drain(&mut router), 1);
+        assert_eq!(cancels.get(), 1);
+        assert!(probe.live_ids().is_empty());
+
+        router.cancel(handle);
+        assert_eq!(drain(&mut router), 0);
+        assert_eq!(cancels.get(), 1);
+    }
+
+    #[test]
+    fn a_dead_target_cancels_on_the_next_advance() {
+        let start = Instant::now();
+        let engine = FakeRenderEngine::new();
+        let probe = engine.clone();
+        let mut router = AnimationRouter::new(engine);
+        let target = FakeTarget::new();
+        let target_probe = target.clone();
+        let cancels = Rc::new(Cell::new(0));
+        let counter = Rc::clone(&cancels);
+
+        let handle = router.play_at(
+            start,
+            tween_spec(SlotId::MAIN, Duration::from_millis(500)),
+            vec![TargetBinding::new(SlotId::MAIN, target)],
+            PlayOptions::new().on_cancel(move || counter.set(counter.get() + 1)),
+        );
+        assert!(router.is_running(handle));
+
+        target_probe.set_alive(false);
+        let _ = router.advance(at(start, 16));
+        assert!(!router.is_running(handle));
+        assert_eq!(drain(&mut router), 1);
+        assert_eq!(cancels.get(), 1);
+        assert!(probe.live_ids().is_empty());
+    }
+
+    #[test]
+    fn a_cancel_guard_fires_on_cancel() {
+        let start = Instant::now();
+        let engine = FakeRenderEngine::new();
+        let probe = engine.clone();
+        let mut router = AnimationRouter::new(engine);
+        let guard = Rc::new(Cell::new(false));
+        let flag = Rc::clone(&guard);
+        let cancels = Rc::new(Cell::new(0));
+        let counter = Rc::clone(&cancels);
+
+        let handle = router.play_at(
+            start,
+            tween_spec(SlotId::MAIN, Duration::from_millis(500)),
+            vec![TargetBinding::new(SlotId::MAIN, FakeTarget::new())],
+            PlayOptions::new()
+                .cancel(move || flag.get())
+                .on_cancel(move || counter.set(counter.get() + 1)),
+        );
+        assert!(router.is_running(handle));
+
+        guard.set(true);
+        let _ = router.advance(at(start, 16));
+        assert!(!router.is_running(handle));
+        assert_eq!(drain(&mut router), 1);
+        assert_eq!(cancels.get(), 1);
+        assert!(probe.live_ids().is_empty());
+    }
+
+    #[cfg(feature = "gtk")]
+    #[test]
+    fn the_generation_guard_cancels_via_the_cancel_option() {
+        use crate::adapters::gtk::{AnimationGeneration, GenerationGuard};
+
+        let start = Instant::now();
+        let engine = FakeRenderEngine::new();
+        let probe = engine.clone();
+        let mut router = AnimationRouter::new(engine);
+        let generation = AnimationGeneration::new();
+        let guard: GenerationGuard = generation.begin();
+        let cancels = Rc::new(Cell::new(0));
+        let counter = Rc::clone(&cancels);
+
+        let handle = router.play_at(
+            start,
+            tween_spec(SlotId::MAIN, Duration::from_millis(500)),
+            vec![TargetBinding::new(SlotId::MAIN, FakeTarget::new())],
+            PlayOptions::new()
+                .cancel(guard)
+                .on_cancel(move || counter.set(counter.get() + 1)),
+        );
+        assert!(router.is_running(handle));
+
+        let _ = generation.advance();
+        let _ = router.advance(at(start, 16));
+        assert!(!router.is_running(handle));
+        assert_eq!(drain(&mut router), 1);
+        assert_eq!(cancels.get(), 1);
+        assert!(probe.live_ids().is_empty());
+    }
+
+    #[test]
+    fn play_all_presents_each_target_once_per_advance() {
+        let start = Instant::now();
+        let mut spec = AnimationSpec::new();
+        spec.layer(SlotId::MAIN).animate(
+            GpuProperty::Opacity,
+            0.5,
+            Duration::from_millis(500),
+            Easing::Linear,
+        );
+        spec.layer(SlotId::CARD).animate(
+            GpuProperty::ScaleX,
+            1.5,
+            Duration::from_millis(500),
+            Easing::Linear,
+        );
+
+        let mut router = AnimationRouter::new(FakeRenderEngine::new());
+        let main = FakeTarget::new();
+        let card = FakeTarget::new();
+        let main_probe = main.clone();
+        let card_probe = card.clone();
+
+        let _ = router.play_at(
+            start,
+            spec,
+            vec![
+                TargetBinding::new(SlotId::MAIN, main),
+                TargetBinding::new(SlotId::CARD, card),
+            ],
+            PlayOptions::new(),
+        );
+
+        assert!(router.advance(at(start, 16)));
+        assert_eq!(main_probe.present_count(), 1);
+        assert_eq!(card_probe.present_count(), 1);
+
+        assert!(router.advance(at(start, 32)));
+        assert_eq!(main_probe.present_count(), 2);
+        assert_eq!(card_probe.present_count(), 2);
+    }
+
+    #[test]
+    fn a_custom_source_presents_only_when_the_frame_changes() {
+        struct FrameScript {
+            frames: Vec<GpuFrame>,
+            calls: Cell<usize>,
+        }
+
+        impl AnimationSource for FrameScript {
+            fn frame_at(&self, _now: Instant) -> GpuFrame {
+                let index = self.calls.get();
+                self.calls.set(index + 1);
+                self.frames[index.min(self.frames.len() - 1)]
+            }
+
+            fn is_animating_at(&self, _now: Instant) -> bool {
+                true
+            }
+        }
+
+        let start = Instant::now();
+        let first = GpuFrame {
+            revision: 1,
+            ..GpuFrame::identity()
+        };
+        let second = GpuFrame {
+            revision: 2,
+            ..GpuFrame::identity()
+        };
+        let source = FrameScript {
+            frames: vec![first, first, second],
+            calls: Cell::new(0),
+        };
+
+        let mut router = AnimationRouter::new(FakeRenderEngine::new());
+        let target = FakeTarget::new();
+        let probe = target.clone();
+
+        let _ = router.play_source(
+            Box::new(source),
+            TargetBinding::new(SlotId::MAIN, target),
+            PlayOptions::new(),
+        );
+
+        let _ = router.advance(start);
+        assert_eq!(probe.present_count(), 1);
+
+        let _ = router.advance(at(start, 16));
+        assert_eq!(probe.present_count(), 1);
+
+        let _ = router.advance(at(start, 32));
+        assert_eq!(probe.present_count(), 2);
+        assert_eq!(probe.frames()[1].revision, 2);
+    }
+
+    #[test]
+    fn a_finished_handle_is_no_longer_running() {
+        let start = Instant::now();
+        let mut router = AnimationRouter::new(FakeRenderEngine::new());
+
+        let handle = router.play_at(
+            start,
+            tween_spec(SlotId::MAIN, Duration::from_millis(100)),
+            vec![TargetBinding::new(SlotId::MAIN, FakeTarget::new())],
+            PlayOptions::new(),
+        );
+        assert!(router.is_running(handle));
+
+        let _ = router.advance(at(start, 100));
+        assert!(!router.is_running(handle));
+    }
+
+    #[test]
+    fn boxed_sources_are_stored_without_reboxing() {
+        struct Marker;
+
+        impl AnimationSource for Marker {
+            fn frame_at(&self, _now: Instant) -> GpuFrame {
+                GpuFrame::identity()
+            }
+
+            fn is_animating_at(&self, _now: Instant) -> bool {
+                true
+            }
+        }
+
+        let binding_boxed: Box<dyn AnimationSource> = Box::new(Marker);
+        let binding_raw = &*binding_boxed as *const dyn AnimationSource as *const ();
+        let binding = SourceBinding::from_boxed(SlotId::MAIN, binding_boxed, FakeTarget::new());
+        let binding_stored = &*binding.source as *const dyn AnimationSource as *const ();
+        assert_eq!(binding_raw, binding_stored);
+
+        let play_boxed: Box<dyn AnimationSource> = Box::new(Marker);
+        let play_raw = &*play_boxed as *const dyn AnimationSource as *const ();
+
+        let mut router = AnimationRouter::new(FakeRenderEngine::new());
+        let handle = router.play_source(
+            play_boxed,
+            TargetBinding::new(SlotId::MAIN, FakeTarget::new()),
+            PlayOptions::new(),
+        );
+
+        let stored = match &router.animations[0].layers[0].source {
+            LayerSource::Custom(source, _) => &**source as *const dyn AnimationSource as *const (),
+            LayerSource::Gpu(_) => panic!("expected a custom source"),
+        };
+        assert_eq!(play_raw, stored);
+        assert!(router.is_running(handle));
     }
 }

@@ -84,12 +84,8 @@ impl LockScreenMotion {
     }
 
     fn from_spec_at(spec: AnimationSpec, now: Instant) -> Self {
-        let backdrop = spec
-            .animator_at(SlotId::BACKDROP, now)
-            .expect("backdrop layer exists");
-        let card = spec
-            .animator_at(SlotId::CARD, now)
-            .expect("card layer exists");
+        let backdrop = spec.animator_for(SlotId::BACKDROP, now);
+        let card = spec.animator_for(SlotId::CARD, now);
         Self { backdrop, card }
     }
 }

@@ -55,9 +55,7 @@ impl LayerLockMotion {
 
     fn from_spec_at(spec: AnimationSpec, now: Instant) -> Self {
         Self {
-            animator: spec
-                .animator_at(SlotId::MAIN, now)
-                .expect("layer lock layer exists"),
+            animator: spec.animator_for(SlotId::MAIN, now),
         }
     }
 }
