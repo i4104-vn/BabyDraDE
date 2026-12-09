@@ -1,7 +1,7 @@
 use crate::application::ports::topbar::{
     AppMenuCommandPort, AudioCommandPort, BluetoothCommandPort, BrightnessCommandPort,
-    ClipboardCommandPort, ImeCommandPort, MediaCommandPort, NightLightCommandPort,
-    SettingsCommandPort, TrayCommandPort, WindowCommandPort,
+    ClipboardCommandPort, ImeCommandPort, MediaCommandPort, NetworkCommandPort,
+    NightLightCommandPort, SettingsCommandPort, TrayCommandPort, WindowCommandPort,
 };
 
 pub trait TopbarCommandPort:
@@ -9,6 +9,7 @@ pub trait TopbarCommandPort:
     + BrightnessCommandPort
     + NightLightCommandPort
     + BluetoothCommandPort
+    + NetworkCommandPort
     + ImeCommandPort
     + MediaCommandPort
     + ClipboardCommandPort
@@ -26,6 +27,7 @@ impl<T> TopbarCommandPort for T where
         + BrightnessCommandPort
         + NightLightCommandPort
         + BluetoothCommandPort
+        + NetworkCommandPort
         + ImeCommandPort
         + MediaCommandPort
         + ClipboardCommandPort

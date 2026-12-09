@@ -8,7 +8,9 @@ pub use audio_display::{
     AudioCommandPort, AudioReadPort, BrightnessCommandPort, BrightnessReadPort,
     NightLightCommandPort, NightLightReadPort,
 };
-pub use connectivity::{BluetoothCommandPort, BluetoothReadPort, ImeCommandPort, NetworkReadPort};
+pub use connectivity::{
+    BluetoothCommandPort, BluetoothReadPort, ImeCommandPort, NetworkCommandPort, NetworkReadPort,
+};
 pub use media_clipboard::{
     ClipboardCommandPort, ClipboardReadPort, MediaCommandPort, MediaReadPort,
 };

@@ -5,8 +5,9 @@ use crate::application::ports::{
     AppMenuCommandPort, AppMenuReadPort, AudioCommandPort, AudioReadPort, BatteryReadPort,
     BluetoothCommandPort, BluetoothReadPort, BrightnessCommandPort, BrightnessReadPort,
     ClipboardCommandPort, ClipboardReadPort, ImeCommandPort, MediaCommandPort, MediaReadPort,
-    MetricsReadPort, NetworkReadPort, NightLightCommandPort, NightLightReadPort,
-    SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort, WindowReadPort,
+    MetricsReadPort, NetworkCommandPort, NetworkReadPort, NightLightCommandPort,
+    NightLightReadPort, SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort,
+    WindowReadPort,
 };
 use crate::domain::island::{
     BatteryReading, ClipboardEntry, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
@@ -125,6 +126,10 @@ impl NetworkReadPort for SystemTopbarAdapter {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .read();
         (snapshot.rx_speed_bps, snapshot.tx_speed_bps)
+    }
+
+    fn airplane_mode_enabled(&self) -> bool {
+        false
     }
 }
 
@@ -315,6 +320,10 @@ impl BluetoothCommandPort for SystemTopbarAdapter {
     fn set_bluetooth_enabled(&self, enabled: bool) {
         bluetooth::set_enabled(enabled);
     }
+}
+
+impl NetworkCommandPort for SystemTopbarAdapter {
+    fn set_airplane_mode(&self, _enabled: bool) {}
 }
 
 impl NightLightCommandPort for SystemTopbarAdapter {

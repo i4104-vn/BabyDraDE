@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 mod pairs;
+#[cfg(test)]
+mod tests;
 
 fn aliases() -> &'static HashMap<String, String> {
     static ALIASES: OnceLock<HashMap<String, String>> = OnceLock::new();

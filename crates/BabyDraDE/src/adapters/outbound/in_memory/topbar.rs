@@ -2,8 +2,9 @@ use crate::application::ports::{
     AppMenuCommandPort, AppMenuReadPort, AudioCommandPort, AudioReadPort, BatteryReadPort,
     BluetoothCommandPort, BluetoothReadPort, BrightnessCommandPort, BrightnessReadPort,
     ClipboardCommandPort, ClipboardReadPort, ImeCommandPort, MediaCommandPort, MediaReadPort,
-    MetricsReadPort, NetworkReadPort, NightLightCommandPort, NightLightReadPort,
-    SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort, WindowReadPort,
+    MetricsReadPort, NetworkCommandPort, NetworkReadPort, NightLightCommandPort,
+    NightLightReadPort, SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort,
+    WindowReadPort,
 };
 use crate::domain::island::{
     BatteryReading, ClipboardEntry, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
@@ -29,6 +30,7 @@ pub struct InMemoryTopbarAdapter {
     pub night_light: Mutex<bool>,
     pub bluetooth_enabled: Mutex<bool>,
     pub vpn_active: Mutex<bool>,
+    pub airplane_mode: Mutex<bool>,
     pub active_network: Mutex<NetworkStatus>,
     pub network_snapshot: Mutex<NetworkSnapshot>,
     pub battery: Mutex<Option<BatteryReading>>,
@@ -141,6 +143,22 @@ impl NetworkReadPort for InMemoryTopbarAdapter {
 
     fn network_speed(&self) -> (f32, f32) {
         (0.0, 0.0)
+    }
+
+    fn airplane_mode_enabled(&self) -> bool {
+        *self
+            .airplane_mode
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+}
+
+impl NetworkCommandPort for InMemoryTopbarAdapter {
+    fn set_airplane_mode(&self, enabled: bool) {
+        *self
+            .airplane_mode
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = enabled;
     }
 }
 
