@@ -93,7 +93,13 @@ pub(crate) fn attach_tray(
         return;
     }
 
-    let tray = tray::TrayController::new(window, preload, reader.clone(), commands);
+    let tray = tray::TrayController::new(
+        window,
+        preload,
+        &preload.tray_items,
+        reader.clone(),
+        commands,
+    );
     container.prepend(tray.widget());
     let _coordinator = layout::LayoutCoordinator::new(
         tray,

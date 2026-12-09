@@ -53,6 +53,7 @@ impl TrayController {
     pub(in crate::adapters::inbound::topbar::control) fn new(
         window: &gtk4::ApplicationWindow,
         preload: &TopbarPreload,
+        initial_items: &[TrayItem],
         reader: Arc<dyn TopbarReadPort>,
         commands: Arc<dyn TopbarCommandPort>,
     ) -> Self {
@@ -86,8 +87,7 @@ impl TrayController {
             commands: commands.clone(),
             last_active_window: Rc::new(RefCell::new(None)),
         };
-        let initial_items = reader.tray_items();
-        controller.sync_items(&initial_items, TraySyncMode::Initial);
+        controller.sync_items(initial_items, TraySyncMode::Initial);
         let compact = controller.compact_width();
         controller.target_width.set(compact);
         let refresh = controller.clone();

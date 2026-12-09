@@ -72,7 +72,7 @@ impl TopbarQueryHandler {
         }
     }
 
-    pub fn execute_control_center(&self) -> TopbarPreload {
+    pub fn execute_system(&self) -> TopbarPreload {
         let (volume, network, monitor, battery) = std::thread::scope(|scope| {
             let volume = scope.spawn(|| self.reader.volume_state());
             let network = scope.spawn(|| (self.reader.active_network(), self.reader.vpn_active()));
@@ -119,7 +119,7 @@ impl TopbarQueryHandler {
     }
 
     pub fn execute(&self) -> TopbarPreload {
-        let (volume, network, devices, hardware, clipboard, metrics, tray_items) =
+        let (volume, network, devices, hardware, clipboard, metrics) =
             std::thread::scope(|scope| {
                 let volume = scope.spawn(|| self.reader.volume_state());
                 let network = scope.spawn(|| {
@@ -150,7 +150,6 @@ impl TopbarQueryHandler {
                         self.reader.temperatures(),
                     )
                 });
-                let tray_items = scope.spawn(|| self.reader.tray_items());
                 (
                     volume.join().unwrap_or_default(),
                     network.join().unwrap_or_else(|_| {
@@ -164,7 +163,6 @@ impl TopbarQueryHandler {
                     hardware.join().unwrap_or((None, false, 0.0)),
                     clipboard.join().unwrap_or((0, false)),
                     metrics.join().unwrap_or_default(),
-                    tray_items.join().unwrap_or_default(),
                 )
             });
 
@@ -182,7 +180,7 @@ impl TopbarQueryHandler {
             monitor: metrics.0,
             tray_cpu_temp: metrics.1,
             tray_temps: metrics.2,
-            tray_items,
+            tray_items: self.reader.tray_items(),
         }
     }
 }

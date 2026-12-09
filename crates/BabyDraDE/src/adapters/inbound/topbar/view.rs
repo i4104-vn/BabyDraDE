@@ -52,9 +52,12 @@ struct StatusGate {
     commands: Arc<dyn TopbarCommandPort>,
     desktop: Arc<dyn DesktopPort>,
     recording: Arc<dyn RecordingPort>,
-    system_preload: Rc<RefCell<Option<Rc<TopbarPreload>>>>,
+    preload: Rc<RefCell<Option<Rc<TopbarPreload>>>>,
+    tray_preload: Rc<RefCell<Option<Rc<TopbarPreload>>>>,
+    right_section: Rc<RefCell<Option<gtk4::Box>>>,
     island: Rc<RefCell<Option<IslandCapsule>>>,
     started: Rc<Cell<bool>>,
+    tray_started: Rc<Cell<bool>>,
 }
 
 impl StatusGate {
@@ -62,36 +65,48 @@ impl StatusGate {
         if !self.health.is_healthy() {
             return;
         }
-        if self.started.get() || self.system_preload.borrow().is_none() {
+        if !self.health.is_healthy() {
             return;
         }
-        self.started.set(true);
-        let Some(preload) = self.system_preload.borrow().clone() else {
-            return;
-        };
-        let right_section = create_status_section(
-            &self.window,
-            &preload,
-            &self.clock,
-            self.reader.clone(),
-            self.commands.clone(),
-        );
-        let island = self.island.borrow().as_ref().map(|island| island.widget().clone().upcast());
-        if let Some(island) = island {
-            attach_tray(
-                &right_section,
+        if !self.started.get() {
+            let Some(preload) = self.preload.borrow().clone() else {
+                return;
+            };
+            self.started.set(true);
+            let section = create_status_section(
                 &self.window,
-                island,
-                Rc::new({ let island = self.island.clone(); move || island.borrow().as_ref().is_some_and(IslandCapsule::is_open) }),
+                &preload,
+                &self.clock,
+                self.reader.clone(),
+                self.commands.clone(),
+            );
+            reveal_icons_left_to_right(section.upcast_ref());
+            self.right_stack.add_named(&section, Some("content"));
+            self.right_stack.set_visible_child_name("content");
+            *self.right_section.borrow_mut() = Some(section);
+        }
+        if !self.tray_started.get() {
+            let (Some(section), Some(preload)) = (
+                self.right_section.borrow().clone(),
+                self.tray_preload.borrow().clone(),
+            ) else {
+                return;
+            };
+            self.tray_started.set(true);
+            attach_tray(
+                &section,
+                &self.window,
+                self.island_anchor.clone(),
+                {
+                    let island = self.island.clone();
+                    Rc::new(move || island.borrow().as_ref().is_some_and(IslandCapsule::is_open))
+                },
                 &self.health,
                 &preload,
                 self.reader.clone(),
                 self.commands.clone(),
             );
         }
-        reveal_icons_left_to_right(right_section.upcast_ref());
-        self.right_stack.add_named(&right_section, Some("content"));
-        self.right_stack.set_visible_child_name("content");
     }
 }
 
@@ -146,28 +161,27 @@ pub(crate) fn attach(
     center_box.set_center_widget(Some(&center_stack));
 
     let clock = control::clock::create_clock_widget(app, Rc::new(RefCell::new(None)));
-    let right_stack = make_slot_stack(&build_right_skeleton());
-    let right_content = build_right_content(&clock);
+    let right_stack = make_slot_stack(&build_right_skeleton(&clock));
     center_box.set_end_widget(Some(&right_stack));
 
     window.set_child(Some(&center_box));
 
-    let gate = RightGate {
+    let gate = StatusGate {
         window: window.clone(),
         right_stack,
-        right_content,
+        clock,
         island_anchor: center_stack.clone().upcast(),
         health: TopbarHealth::default(),
         reader: topbar_reader,
         commands: topbar_commands,
         desktop,
         recording,
-        control_preload: Rc::new(RefCell::new(None)),
+        preload: Rc::new(RefCell::new(None)),
         tray_preload: Rc::new(RefCell::new(None)),
+        right_section: Rc::new(RefCell::new(None)),
         island: Rc::new(RefCell::new(None)),
-        control_started: Rc::new(Cell::new(false)),
+        started: Rc::new(Cell::new(false)),
         tray_started: Rc::new(Cell::new(false)),
-        content_added: Rc::new(Cell::new(false)),
     };
     let reader_for_left = gate.reader.clone();
     let commands_for_left = gate.commands.clone();
@@ -225,14 +239,14 @@ pub(crate) fn attach(
         },
     );
 
-    let apply_control = gate.clone();
-    let topbar_query_for_control = topbar_query.clone();
+    let apply_system = gate.clone();
+    let topbar_query_for_system = topbar_query.clone();
     preload::spawn_preload(
-        "babydra-topbar-control-center-startup",
-        move || topbar_query_for_control.execute_control_center(),
+        "babydra-topbar-system-startup",
+        move || topbar_query_for_system.execute_system(),
         move |loaded| {
-            *apply_control.control_preload.borrow_mut() = Some(Rc::new(loaded));
-            apply_control.schedule();
+            *apply_system.preload.borrow_mut() = Some(Rc::new(loaded));
+            apply_system.schedule();
         },
     );
 
