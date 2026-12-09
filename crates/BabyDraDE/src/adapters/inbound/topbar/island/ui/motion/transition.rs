@@ -166,11 +166,10 @@ fn animate_expand(
 fn animate_collapse(engine: &mut IslandEngine, engine_rc: &Rc<RefCell<IslandEngine>>) {
     engine.animating.set(true);
     let capsule = engine.capsule.clone();
-    let cur_w = capsule.width().max(1);
     let start_height = capsule.height().max(CAPSULE_MIN_HEIGHT);
-    let start_width = capsule.width().max(start_height).max(cur_w.max(0));
+    let start_width = capsule.width().max(start_height);
     let guard = ISLAND_ANIMATION.with(AnimationGeneration::begin);
-    let spec = crate::domain::motion::island_collapse(start_width, start_height, cur_w);
+    let spec = crate::domain::motion::island_collapse(start_width, start_height);
 
     capsule.set_size_request(start_width, start_height);
     capsule.set_opacity(1.0);

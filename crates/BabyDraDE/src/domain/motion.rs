@@ -3,8 +3,8 @@ use animation::{
     resize_width_pop, shake, slide_in, slide_out, AnimationSpec, LockPose, SlotId,
 };
 use common::constants::topbar::{
-    ICON_REVEAL_ANIMATION_MS, ICON_REVEAL_BASE_DELAY_MS, ICON_REVEAL_STAGGER_MS,
-    MOTION_COLLAPSE_MS, MOTION_EXPAND_MS, TRAY_COLLAPSE_DURATION_MS, TRAY_EXPAND_DURATION_MS,
+    ICON_REVEAL_ANIMATION_MS, ICON_REVEAL_BASE_DELAY_MS, ICON_REVEAL_STAGGER_MS, MOTION_EXPAND_MS,
+    TRAY_COLLAPSE_DURATION_MS, TRAY_EXPAND_DURATION_MS,
 };
 use common::constants::visual::desktop::WALLPAPER_REVEAL_DURATION_US;
 use common::{Easing, SlideDirection};
@@ -40,9 +40,15 @@ pub fn island_expand(width: i32, height: i32) -> AnimationSpec {
     spec
 }
 
-pub fn island_collapse(start_width: i32, start_height: i32, width: i32) -> AnimationSpec {
-    let duration = Duration::from_millis(MOTION_COLLAPSE_MS);
-    let mut spec = resize_size(start_width, start_height, width, 0, duration);
+pub fn island_collapse(start_width: i32, start_height: i32) -> AnimationSpec {
+    let duration = Duration::from_millis(MOTION_EXPAND_MS);
+    let mut spec = resize_size(
+        start_width,
+        start_height,
+        start_height,
+        start_height,
+        duration,
+    );
     fade_layer(
         &mut spec,
         SlotId::CONTENT,
@@ -107,4 +113,54 @@ pub fn lock_exit(pose: LockPose) -> AnimationSpec {
 
 pub fn lock_shake() -> AnimationSpec {
     shake()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn island_collapse_reverses_island_expand() {
+        let width = 180;
+        let height = 30;
+        let duration = Duration::from_millis(MOTION_EXPAND_MS);
+        let now = Instant::now();
+
+        let expand_main = island_expand(width, height)
+            .animator_at(SlotId::MAIN, now)
+            .expect("expand main layer");
+        let collapse_main = island_collapse(width, height)
+            .animator_at(SlotId::MAIN, now)
+            .expect("collapse main layer");
+        let collapse_content = island_collapse(width, height)
+            .animator_at(SlotId::CONTENT, now)
+            .expect("collapse content layer");
+
+        assert_eq!(
+            expand_main.frame_at(now).transform.scale_x,
+            collapse_main.frame_at(now + duration).transform.scale_x,
+            "collapse should end where expand starts"
+        );
+        assert_eq!(
+            collapse_main.frame_at(now + duration).transform.scale_y,
+            1.0,
+            "collapse keeps height"
+        );
+        assert_eq!(
+            collapse_main.frame_at(now + duration).opacity,
+            1.0,
+            "collapse keeps main opacity until hidden"
+        );
+        assert_eq!(
+            collapse_content.frame_at(now).opacity,
+            1.0,
+            "content starts visible"
+        );
+        assert_eq!(
+            collapse_content.frame_at(now + duration / 2).opacity,
+            0.0,
+            "content fades out in the first half"
+        );
+    }
 }
