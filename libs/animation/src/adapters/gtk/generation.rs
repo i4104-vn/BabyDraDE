@@ -48,3 +48,32 @@ impl AnimationGeneration {
         self.0.get() == token.0
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_guard_is_live_while_its_token_is_current() {
+        let generation = AnimationGeneration::new();
+        let guard = generation.begin();
+        assert!(!guard.is_cancelled());
+    }
+
+    #[test]
+    fn a_guard_cancels_once_the_generation_advances() {
+        let generation = AnimationGeneration::new();
+        let guard = generation.begin();
+        let _ = generation.advance();
+        assert!(guard.is_cancelled());
+    }
+
+    #[test]
+    fn a_fresh_guard_after_an_advance_is_current_again() {
+        let generation = AnimationGeneration::new();
+        let stale = generation.begin();
+        let fresh = generation.begin();
+        assert!(stale.is_cancelled());
+        assert!(!fresh.is_cancelled());
+    }
+}

@@ -36,18 +36,19 @@ impl Stagger {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::thread::sleep;
+    use std::time::Duration;
 
     #[test]
     fn elements_reveal_in_order() {
         let mut sequence = Stagger::new(0.2, 0.2, 0.2, 0.1);
-        sequence.reveal(std::time::Duration::from_millis(20));
-        sleep(std::time::Duration::from_millis(10));
-        let lead = sequence.progress(0);
-        let first = sequence.progress(1);
-        let second = sequence.progress(2);
-        assert!(lead >= first);
-        assert!(first >= second);
+        sequence.reveal(Duration::from_millis(20));
+        let base = std::time::Instant::now();
+        let p0 = sequence.progress_at(0, base);
+        let p1 = sequence.progress_at(1, base);
+        let p2 = sequence.progress_at(2, base);
+        assert!(p0 >= p1);
+        assert!(p1 >= p2);
+        let lead = sequence.progress_at(0, base + Duration::from_millis(20));
         assert_eq!(lead, 1.0);
     }
 
@@ -61,7 +62,7 @@ mod tests {
     #[test]
     fn snap_to_settles_without_animating() {
         let mut sequence = Stagger::new(0.2, 0.2, 0.2, 0.1);
-        sequence.reveal(std::time::Duration::from_secs(1));
+        sequence.reveal(Duration::from_secs(1));
         sequence.snap_to(1.0);
         assert!(!sequence.is_animating());
         assert_eq!(sequence.progress(0), 1.0);

@@ -1,4 +1,4 @@
-use crate::application::{RenderEngine, RenderEngineMut, RenderId, RenderTick};
+use crate::application::{RenderEngine, RenderId, RenderTick};
 use crate::domain::tick_between;
 use crate::domain::GpuAnimator;
 use common::constants::visual::animation::ANIMATION_SETTLED_TICK as SETTLED_TICK;
@@ -140,12 +140,6 @@ impl RenderEngine for GpuRenderEngine {
         self.entries
             .iter()
             .any(|entry| entry.animator.is_animating_at(now))
-    }
-}
-
-impl RenderEngineMut for GpuRenderEngine {
-    fn get_mut(&mut self, id: RenderId) -> Option<&mut GpuAnimator> {
-        GpuRenderEngine::get_mut(self, id)
     }
 }
 

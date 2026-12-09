@@ -2,9 +2,12 @@ pub mod adapters;
 pub mod application;
 pub mod domain;
 
+/// @deprecated Use `animation::GpuRenderEngine` instead.
 pub use adapters::gpu::GpuRenderEngine;
+
 #[cfg(feature = "gtk")]
 pub use adapters::gtk;
+
 pub use application::{
     AnimationHandle, AnimationRouter, AnimationTarget, PlayOptions, RenderEngine, RenderId,
     RenderTick, SourceBinding, TargetBinding,

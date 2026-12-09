@@ -5,7 +5,7 @@ mod router;
 mod testing;
 
 pub use ports::{
-    AnimationHandle, AnimationTarget, PendingCallback, PlayOptions, RenderEngine, RenderEngineMut,
-    RenderId, RenderTick, SourceBinding, TargetBinding,
+    AnimationHandle, AnimationTarget, PendingCallback, PlayOptions, RenderEngine, RenderId,
+    RenderTick, SourceBinding, TargetBinding,
 };
 pub use router::AnimationRouter;

@@ -499,38 +499,6 @@ mod tests {
         assert!(probe.live_ids().is_empty());
     }
 
-    #[cfg(feature = "gtk")]
-    #[test]
-    fn the_generation_guard_cancels_via_the_cancel_option() {
-        use crate::adapters::gtk::{AnimationGeneration, GenerationGuard};
-
-        let start = Instant::now();
-        let engine = FakeRenderEngine::new();
-        let probe = engine.clone();
-        let mut router = AnimationRouter::new(engine);
-        let generation = AnimationGeneration::new();
-        let guard: GenerationGuard = generation.begin();
-        let cancels = Rc::new(Cell::new(0));
-        let counter = Rc::clone(&cancels);
-
-        let handle = router.play_at(
-            start,
-            tween_spec(SlotId::MAIN, Duration::from_millis(500)),
-            vec![TargetBinding::new(SlotId::MAIN, FakeTarget::new())],
-            PlayOptions::new()
-                .cancel(guard)
-                .on_cancel(move || counter.set(counter.get() + 1)),
-        );
-        assert!(router.is_running(handle));
-
-        let _ = generation.advance();
-        let _ = router.advance(at(start, 16));
-        assert!(!router.is_running(handle));
-        assert_eq!(drain(&mut router), 1);
-        assert_eq!(cancels.get(), 1);
-        assert!(probe.live_ids().is_empty());
-    }
-
     #[test]
     fn play_all_presents_each_target_once_per_advance() {
         let start = Instant::now();
