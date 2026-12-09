@@ -67,7 +67,7 @@ fn compute_layout_metrics(
         panel,
         selected: selected.min(count - 1),
         preview,
-        preview_alpha: stage_progress.clamp(0.0, 1.0),
+        preview_scale: stage_progress.clamp(0.0, 1.0),
     }
 }
 
@@ -75,8 +75,6 @@ pub(crate) fn draw_switcher_foreground(
     context: &Context,
     switcher: &AltTabSwitcher,
     layout: &SwitcherLayout,
-    slide_x: f64,
-    presence: f64,
 ) -> Result<(), cairo::Error> {
     context.set_operator(Operator::Source);
     context.set_source_rgba(0.0, 0.0, 0.0, 0.0);
@@ -90,8 +88,8 @@ pub(crate) fn draw_switcher_foreground(
         switcher.visual_selection(),
         switcher.highlight_position(),
         Some(layout.selected),
-        presence,
-        slide_x,
+        1.0,
+        0.0,
         DockSide::Right,
         |ctx, index, cx, cy, size, _| {
             if let Some(entry) = switcher.entries.get(index) {
@@ -103,8 +101,7 @@ pub(crate) fn draw_switcher_foreground(
     )?;
 
     if let Some(entry) = switcher.entries.get(layout.selected) {
-        let mut p = layout.preview;
-        p.x += slide_x;
+        let p = layout.preview;
         context.save()?;
         context.rectangle(
             p.x,
@@ -143,17 +140,19 @@ pub(crate) fn draw_switcher_foreground(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use animation::Tween;
+    use animation::SwitcherMotion;
+    use std::time::Instant;
 
     fn empty_switcher() -> AltTabSwitcher {
         AltTabSwitcher {
             entries: Vec::new(),
             selected_index: 0,
             hovered: None,
-            scroll: Tween::settled(0.0),
-            highlight: Tween::settled(0.0),
-            stage: Tween::settled(1.0),
-            presence: Tween::settled(1.0),
+            animation: {
+                let mut effect = SwitcherMotion::new_at(0.0, Instant::now());
+                effect.settle_preview_at(Instant::now());
+                effect
+            },
             closing: false,
             last_step: None,
             held_direction: None,

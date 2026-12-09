@@ -1,6 +1,5 @@
-use animation::{
-    Easing, Tween, HOVER_DURATION, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION,
-};
+use animation::SwitcherMotion;
+use common::{Easing, HOVER_DURATION, SWITCHER_SCROLL_DURATION};
 use gtk4::gdk_pixbuf::Pixbuf;
 use smithay::{backend::renderer::element::memory::MemoryRenderBuffer, desktop::Window};
 use std::time::{Duration, Instant};
@@ -14,7 +13,6 @@ pub(crate) struct SwitcherOverlay {
     pub(crate) last_rendered: Option<RenderKey>,
     pub(crate) backdrop_buffer: Option<MemoryRenderBuffer>,
     pub(crate) backdrop_size: Option<(i32, i32)>,
-    pub(crate) backdrop_tick: Option<u64>,
 }
 
 pub(crate) struct AltTabEntry {
@@ -27,10 +25,7 @@ pub(crate) struct AltTabSwitcher {
     pub(crate) entries: Vec<AltTabEntry>,
     pub(crate) selected_index: usize,
     pub(crate) hovered: Option<usize>,
-    pub(crate) scroll: Tween,
-    pub(crate) highlight: Tween,
-    pub(crate) stage: Tween,
-    pub(crate) presence: Tween,
+    pub(crate) animation: SwitcherMotion,
     pub(crate) closing: bool,
     pub(crate) last_step: Option<Instant>,
     pub(crate) held_direction: Option<i32>,
@@ -41,34 +36,33 @@ pub(crate) struct AltTabSwitcher {
 
 impl AltTabSwitcher {
     pub(crate) fn visual_selection(&self) -> f64 {
-        self.scroll.value()
+        self.animation.scroll()
     }
 
     pub(crate) fn stage_progress(&self) -> f64 {
-        self.stage.value()
+        self.animation.stage()
     }
 
     pub(crate) fn restart_stage(&mut self) {
-        self.stage
-            .restart(0.0, 1.0, SWITCHER_PREVIEW_DURATION, Easing::EaseOutCubic);
+        self.animation.restart_stage();
     }
 
     pub(crate) fn presence(&self) -> f64 {
-        self.presence.value()
+        self.animation.presence()
     }
 
     pub(crate) fn set_hover(&mut self, index: Option<usize>) {
         if self.hovered != index {
             self.hovered = index;
             if let Some(index) = index {
-                self.highlight
-                    .retarget(index as f64, HOVER_DURATION, Easing::EaseOutCubic);
+                self.animation
+                    .retarget_highlight_at(index as f64, HOVER_DURATION, Instant::now());
             }
         }
     }
 
     pub(crate) fn highlight_position(&self) -> f64 {
-        self.highlight.value()
+        self.animation.highlight()
     }
 
     pub(crate) fn tab_pressed(&mut self, direction: i32) -> bool {
@@ -120,15 +114,16 @@ impl AltTabSwitcher {
         if count < 2 {
             return;
         }
-        let (target, wrapped) = step_target(self.scroll.target(), direction as f64, count);
+        let (target, wrapped) =
+            step_target(self.animation.scroll_target(), direction as f64, count);
         self.selected_index = target.round() as usize;
         let duration = Duration::from_millis(common::constants::KEY_REPEAT_INTERVAL_MS);
+        let now = Instant::now();
         if wrapped {
-            self.scroll.snap_to(target);
-            self.highlight.snap_to(target);
+            self.animation.snap_positions_at(target, now);
         } else {
-            self.scroll.retarget(target, duration, Easing::Linear);
-            self.highlight.retarget(target, duration, Easing::Linear);
+            self.animation
+                .retarget_positions_at(target, duration, Easing::Linear, now);
         }
         self.last_step = Some(Instant::now());
     }
@@ -140,8 +135,7 @@ impl AltTabSwitcher {
         self.closing = true;
         self.hovered = None;
         self.stop_key_repeat();
-        self.presence
-            .retarget(0.0, SWITCHER_PREVIEW_DURATION, Easing::EaseInOutCubic);
+        self.animation.close();
     }
 
     pub(crate) fn drag_by(&mut self, slots: f64) {
@@ -150,11 +144,10 @@ impl AltTabSwitcher {
             return;
         }
         self.hovered = None;
-        let current = self.scroll.target();
+        let current = self.animation.scroll_target();
         let (next, _) = step_target(current, slots, count);
         self.selected_index = next.round() as usize;
-        self.scroll.snap_to(next);
-        self.highlight.snap_to(next);
+        self.animation.snap_positions_at(next, Instant::now());
     }
 
     pub(crate) fn finish_drag(&mut self) {
@@ -162,12 +155,14 @@ impl AltTabSwitcher {
         if count < 2 || self.closing {
             return;
         }
-        let nearest = self.scroll.value().round().rem_euclid(count as f64);
+        let nearest = self.animation.scroll().round().rem_euclid(count as f64);
         self.selected_index = nearest as usize;
-        self.scroll
-            .retarget(nearest, SWITCHER_SCROLL_DURATION, Easing::EaseOutCubic);
-        self.highlight
-            .retarget(nearest, SWITCHER_SCROLL_DURATION, Easing::EaseOutCubic);
+        self.animation.retarget_positions_at(
+            nearest,
+            SWITCHER_SCROLL_DURATION,
+            Easing::EaseOutCubic,
+            Instant::now(),
+        );
         self.restart_stage();
     }
 }

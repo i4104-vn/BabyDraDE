@@ -1,4 +1,4 @@
-use animation::gtk::{slide_in, SlideDirection};
+use animation::gtk::{play, PlayOptions};
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{KeyboardMode, LayerShell};
@@ -53,7 +53,14 @@ pub(super) fn configure(
                 focus_box.grab_focus();
             });
         }
-        slide_in(content_map.upcast_ref(), SlideDirection::Down, 15, ms);
+        content_map.set_opacity(0.0);
+        content_map.set_visible(true);
+        let cancelled = content_map.clone();
+        play(
+            &content_map,
+            crate::domain::motion::popover_enter(Duration::from_millis(ms)),
+            PlayOptions::new().on_cancel(move || cancelled.set_opacity(1.0)),
+        );
     });
 
     let capsule_unmap = capsule.clone();

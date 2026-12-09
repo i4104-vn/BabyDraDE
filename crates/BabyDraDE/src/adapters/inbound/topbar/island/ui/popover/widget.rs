@@ -1,5 +1,6 @@
 use super::{animation, lifecycle, registry};
 use crate::adapters::inbound::topbar::overlay::dismiss_all;
+use ::animation::gtk::AnimationGeneration;
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -17,7 +18,7 @@ pub struct IslandPopover {
     pub popover: gtk4::Popover,
     pub popover_box: gtk4::Box,
     pub is_animating: Rc<Cell<bool>>,
-    animation_generation: Rc<Cell<u64>>,
+    animation_generation: AnimationGeneration,
     duration_ms: u64,
 }
 
@@ -94,7 +95,7 @@ impl IslandPopover {
             popover,
             popover_box,
             is_animating: Rc::new(Cell::new(false)),
-            animation_generation: Rc::new(Cell::new(0)),
+            animation_generation: AnimationGeneration::new(),
             duration_ms,
         }
     }
@@ -141,8 +142,7 @@ impl IslandPopover {
     }
 
     pub fn cancel_animation(&self) {
-        self.animation_generation
-            .set(self.animation_generation.get().wrapping_add(1));
+        self.animation_generation.advance();
         self.is_animating.set(false);
         self.popover_box.set_opacity(1.0);
         self.popover_box.set_margin_top(0);

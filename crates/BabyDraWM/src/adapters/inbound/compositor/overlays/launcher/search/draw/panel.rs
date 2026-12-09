@@ -10,23 +10,22 @@ pub(crate) fn draw_panel(
     if presence <= 0.001 {
         return Ok(());
     }
-    draw_input(context, state, layout, presence)?;
-    draw_results(context, state, layout, presence)
+    draw_input(context, state, layout)?;
+    draw_results(context, state, layout)
 }
 
 fn draw_input(
     context: &Context,
     state: &SearchState,
     layout: &SearchLayout,
-    presence: f64,
 ) -> Result<(), cairo::Error> {
-    let progress = state.input_progress();
-    if progress <= 0.0 {
+    let frame = state.input_frame();
+    if frame.opacity <= 0.0 {
         return Ok(());
     }
-    let alpha = element_alpha(presence, progress);
+    let alpha = frame.opacity;
     context.save()?;
-    context.translate(0.0, element_dy(progress));
+    context.translate(0.0, frame.transform.translate_y);
 
     set_bold_font(context, SEARCH_FONT_SIZE);
     let baseline = centered_baseline(context, layout.input_y, layout.input_h)?;

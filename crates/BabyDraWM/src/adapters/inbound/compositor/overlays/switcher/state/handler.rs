@@ -3,7 +3,8 @@ use crate::adapters::inbound::compositor::modules::window::{metadata, ops::is_wi
 use crate::adapters::inbound::compositor::overlays::switcher::models::{
     step_target, AltTabEntry, AltTabSwitcher,
 };
-use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION};
+use animation::SwitcherMotion;
+use common::{Easing, SWITCHER_SCROLL_DURATION};
 use smithay::reexports::wayland_server::Resource;
 use std::time::{Duration, Instant};
 
@@ -39,8 +40,7 @@ impl BabydraState {
 
             if switcher.entries.len() == 1 {
                 switcher.selected_index = 0;
-                switcher.scroll.snap_to(0.0);
-                switcher.highlight.snap_to(0.0);
+                switcher.animation.snap_positions_at(0.0, Instant::now());
                 switcher.scroll_direction = direction;
                 switcher.restart_stage();
                 self.overlays.alt_tab_switcher = Some(switcher);
@@ -59,18 +59,21 @@ impl BabydraState {
             switcher.selected_index = next.rem_euclid(switcher.entries.len() as i64) as usize;
 
             if entries_changed {
-                switcher.scroll.snap_to(switcher.selected_index as f64);
-                switcher.highlight.snap_to(switcher.selected_index as f64);
+                switcher
+                    .animation
+                    .snap_positions_at(switcher.selected_index as f64, Instant::now());
             } else {
-                let (target, wrapped) =
-                    step_target(switcher.scroll.target(), direction, switcher.entries.len());
+                let (target, wrapped) = step_target(
+                    switcher.animation.scroll_target(),
+                    direction,
+                    switcher.entries.len(),
+                );
                 let rapid = switcher
                     .last_step
                     .is_some_and(|last| last.elapsed() < Duration::from_millis(150));
                 switcher.last_step = Some(Instant::now());
                 if wrapped {
-                    switcher.scroll.snap_to(target);
-                    switcher.highlight.snap_to(target);
+                    switcher.animation.snap_positions_at(target, Instant::now());
                 } else {
                     let (duration, easing) = if rapid {
                         (
@@ -80,8 +83,12 @@ impl BabydraState {
                     } else {
                         (SWITCHER_SCROLL_DURATION, Easing::EaseOutCubic)
                     };
-                    switcher.scroll.retarget(target, duration, easing);
-                    switcher.highlight.retarget(target, duration, easing);
+                    switcher.animation.retarget_positions_at(
+                        target,
+                        duration,
+                        easing,
+                        Instant::now(),
+                    );
                 }
             }
             switcher.scroll_direction = direction;
@@ -158,10 +165,7 @@ impl BabydraState {
             entries,
             selected_index: selected,
             hovered: None,
-            scroll: Tween::settled(selected as f64),
-            highlight: Tween::settled(selected as f64),
-            stage: Tween::new(0.0, 1.0, SWITCHER_PREVIEW_DURATION, Easing::EaseOutCubic),
-            presence: Tween::new(0.0, 1.0, SWITCHER_PREVIEW_DURATION, Easing::EaseOutCubic),
+            animation: SwitcherMotion::preview_at(selected as f64, Instant::now()),
             closing: false,
             last_step: None,
             held_direction: None,

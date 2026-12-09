@@ -1,8 +1,5 @@
-use common::constants::topbar::{
-    ICON_REVEAL_ANIMATION_MS, ICON_REVEAL_BASE_DELAY_MS, ICON_REVEAL_CLASS, ICON_REVEAL_STAGGER_MS,
-};
+use animation::gtk::{play, PlayOptions};
 use gtk4::prelude::*;
-use std::time::Duration;
 
 fn build_skeleton_pill(width: i32) -> gtk4::Box {
     let pill = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
@@ -92,24 +89,22 @@ fn collect_reveal_icons(widget: &gtk4::Widget, icons: &mut Vec<gtk4::Widget>) {
 }
 
 pub(crate) fn trigger_icon_pop(icon: &gtk4::Widget) {
-    icon.remove_css_class(ICON_REVEAL_CLASS);
-    icon.set_opacity(1.0);
-    icon.add_css_class(ICON_REVEAL_CLASS);
-    let cleanup_icon = icon.clone();
-    gtk4::glib::timeout_add_local_once(
-        Duration::from_millis(ICON_REVEAL_ANIMATION_MS + 20),
-        move || cleanup_icon.remove_css_class(ICON_REVEAL_CLASS),
+    play(
+        icon,
+        crate::domain::motion::skeleton_pop(),
+        PlayOptions::new(),
     );
 }
 
 pub(super) fn reveal_icons_left_to_right(container: &gtk4::Widget) {
     let mut icons = Vec::new();
     collect_reveal_icons(container, &mut icons);
+
     for (index, icon) in icons.into_iter().enumerate() {
-        icon.set_opacity(0.0);
-        let delay = Duration::from_millis(
-            ICON_REVEAL_BASE_DELAY_MS + index as u64 * ICON_REVEAL_STAGGER_MS,
+        play(
+            &icon,
+            crate::domain::motion::skeleton_icon_pop(index),
+            PlayOptions::new(),
         );
-        gtk4::glib::timeout_add_local_once(delay, move || trigger_icon_pop(&icon));
     }
 }

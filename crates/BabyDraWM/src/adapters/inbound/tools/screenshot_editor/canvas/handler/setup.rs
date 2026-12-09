@@ -1,6 +1,7 @@
 use super::{click, drag};
 use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
-use std::cell::{Cell, RefCell};
+use animation::gtk::AnimationGeneration;
+use std::cell::RefCell;
 use std::rc::Rc;
 
 pub(crate) fn setup_editor_gest(
@@ -9,7 +10,7 @@ pub(crate) fn setup_editor_gest(
     toolbar_wrapper: &gtk4::Box,
     btn_pen: &gtk4::Button,
     style_popover: &gtk4::Popover,
-    anim_generation: Rc<Cell<u64>>,
+    anim_generation: AnimationGeneration,
 ) {
     drag::setup_drag(
         drawing_area,

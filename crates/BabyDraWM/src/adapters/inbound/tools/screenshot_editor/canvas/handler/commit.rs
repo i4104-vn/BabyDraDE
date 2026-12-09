@@ -2,9 +2,9 @@ use crate::adapters::inbound::tools::screenshot_editor::models::{
     drawing::{Drawing, Tool},
     EditorState,
 };
-use animation::gtk::{slide_in_cancelable, slide_out_cb_cancelable, SlideDirection};
+use animation::gtk::{play, AnimationGeneration, PlayOptions};
 use gtk4::prelude::*;
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 pub(super) fn finish_drag(
@@ -12,7 +12,7 @@ pub(super) fn finish_drag(
     canvas: &gtk4::DrawingArea,
     toolbar: &gtk4::Box,
     btn_pen: &gtk4::Button,
-    anim_generation: &Rc<Cell<u64>>,
+    anim_generation: &AnimationGeneration,
 ) {
     let mut s_mut = state.borrow_mut();
     let s = &mut *s_mut;
@@ -114,30 +114,32 @@ pub(super) fn finish_drag(
     drop(s_mut);
 
     if has_selection != had_selection_before || (!toolbar.is_visible() && has_selection) {
-        let next_gen = anim_generation.get() + 1;
-        anim_generation.set(next_gen);
+        let guard = anim_generation.begin();
         if has_selection {
-            slide_in_cancelable(
-                toolbar.upcast_ref::<gtk4::Widget>(),
-                SlideDirection::Up,
-                35,
-                180,
-                anim_generation.clone(),
-                next_gen,
+            toolbar.set_opacity(0.0);
+            toolbar.set_visible(true);
+            let cancelled = toolbar.clone();
+            play(
+                toolbar,
+                crate::domain::motion::screenshot_toolbar_enter(),
+                PlayOptions::new()
+                    .on_cancel(move || cancelled.set_opacity(1.0))
+                    .cancel(guard),
             );
         } else if toolbar.is_visible() {
-            let tb = toolbar.clone();
-            slide_out_cb_cancelable(
-                toolbar.upcast_ref::<gtk4::Widget>(),
-                SlideDirection::Down,
-                35,
-                160,
-                true,
-                anim_generation.clone(),
-                next_gen,
-                move || {
-                    tb.set_visible(false);
-                },
+            let start_opacity = toolbar.opacity();
+            let finished = toolbar.clone();
+            let cancelled = toolbar.clone();
+            play(
+                toolbar,
+                crate::domain::motion::screenshot_toolbar_exit(start_opacity),
+                PlayOptions::new()
+                    .on_complete(move || {
+                        finished.set_opacity(0.0);
+                        finished.set_visible(false);
+                    })
+                    .on_cancel(move || cancelled.set_opacity(start_opacity))
+                    .cancel(guard),
             );
         }
     }

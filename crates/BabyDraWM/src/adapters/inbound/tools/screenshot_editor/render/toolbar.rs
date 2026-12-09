@@ -4,7 +4,7 @@ use super::{ToolbarContext, ToolbarParts};
 use crate::adapters::inbound::tools::screenshot_editor::handle::clipboard::copy_to_clipboard;
 use crate::adapters::inbound::tools::screenshot_editor::handle::drawing_handler::trigger_save;
 use crate::adapters::inbound::tools::screenshot_editor::models::drawing::Tool;
-use animation::gtk::{slide_out_cb_cancelable, SlideDirection};
+use animation::gtk::{play, PlayOptions};
 use gtk4::prelude::*;
 
 fn wire_reset(ctx: &ToolbarContext, button: &gtk4::Button) {
@@ -27,20 +27,20 @@ fn wire_reset(ctx: &ToolbarContext, button: &gtk4::Button) {
         s.current_tool = Tool::Select;
         drop(s);
 
-        let next_gen = gen.get() + 1;
-        gen.set(next_gen);
-        let wrapper = toolbar_wrapper_reset.clone();
-        slide_out_cb_cancelable(
-            toolbar_wrapper_reset.upcast_ref::<gtk4::Widget>(),
-            SlideDirection::Down,
-            35,
-            160,
-            true,
-            gen.clone(),
-            next_gen,
-            move || {
-                wrapper.set_visible(false);
-            },
+        let guard = gen.begin();
+        let start_opacity = toolbar_wrapper_reset.opacity();
+        let finished = toolbar_wrapper_reset.clone();
+        let cancelled = toolbar_wrapper_reset.clone();
+        play(
+            &toolbar_wrapper_reset,
+            crate::domain::motion::screenshot_toolbar_exit(start_opacity),
+            PlayOptions::new()
+                .on_complete(move || {
+                    finished.set_opacity(0.0);
+                    finished.set_visible(false);
+                })
+                .on_cancel(move || cancelled.set_opacity(start_opacity))
+                .cancel(guard),
         );
 
         canvas_reset.queue_draw();

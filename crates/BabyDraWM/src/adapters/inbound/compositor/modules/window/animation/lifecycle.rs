@@ -3,10 +3,7 @@ use crate::adapters::inbound::compositor::modules::window::models::animation::{
     GeometryTransition, WindowAnimation,
 };
 use crate::adapters::inbound::compositor::modules::window::state_data::lock_window_state;
-use animation::{
-    Easing, Tween, WINDOW_CLOSE_DURATION, WINDOW_GEOMETRY_DURATION, WINDOW_MINIMIZE_DURATION,
-    WINDOW_OPEN_DURATION, WINDOW_RESTORE_DURATION,
-};
+use animation::WindowMotion;
 use smithay::{
     desktop::Window,
     utils::{Logical, Rectangle, SERIAL_COUNTER},
@@ -24,23 +21,13 @@ pub(crate) fn start_window_opening(window: &Window) {
     let mut state_guard = lock_window_state(window);
     if !state_guard.has_opened && window.bbox().size.w > 0 && window.bbox().size.h > 0 {
         state_guard.has_opened = true;
-        state_guard.animation = Some(WindowAnimation::Opening(Tween::new(
-            0.0,
-            1.0,
-            WINDOW_OPEN_DURATION,
-            Easing::EaseInOutCubic,
-        )));
+        state_guard.animation = Some(WindowAnimation::Opening(WindowMotion::opening()));
     }
 }
 
 pub(crate) fn start_window_minimizing(window: &Window) {
     let mut state_guard = lock_window_state(window);
-    state_guard.animation = Some(WindowAnimation::Minimizing(Tween::new(
-        0.0,
-        1.0,
-        WINDOW_MINIMIZE_DURATION,
-        Easing::EaseInOutCubic,
-    )));
+    state_guard.animation = Some(WindowAnimation::Minimizing(WindowMotion::minimizing()));
 }
 
 pub(crate) fn cancel_minimizing_animation(window: &Window) {
@@ -52,12 +39,7 @@ pub(crate) fn cancel_minimizing_animation(window: &Window) {
 
 pub(crate) fn start_window_restoring(window: &Window) {
     let mut state_guard = lock_window_state(window);
-    state_guard.animation = Some(WindowAnimation::Restoring(Tween::new(
-        0.0,
-        1.0,
-        WINDOW_RESTORE_DURATION,
-        Easing::EaseInOutCubic,
-    )));
+    state_guard.animation = Some(WindowAnimation::Restoring(WindowMotion::restoring()));
 }
 
 pub(crate) fn start_window_transition(
@@ -73,7 +55,7 @@ pub(crate) fn start_window_transition(
         return;
     }
     state_guard.animation = Some(WindowAnimation::Transition {
-        tween: Tween::new(0.0, 1.0, WINDOW_GEOMETRY_DURATION, Easing::EaseInOutCubic),
+        effect: WindowMotion::transition(),
         geometry: GeometryTransition {
             from: from.to_f64(),
             to: to.to_f64(),
@@ -88,12 +70,7 @@ impl BabydraState {
             if let Some(WindowAnimation::Closing(_)) = state_guard.animation {
                 return;
             }
-            state_guard.animation = Some(WindowAnimation::Closing(Tween::new(
-                0.0,
-                1.0,
-                WINDOW_CLOSE_DURATION,
-                Easing::EaseInOutCubic,
-            )));
+            state_guard.animation = Some(WindowAnimation::Closing(WindowMotion::closing()));
         }
 
         let next_top = self
@@ -122,7 +99,12 @@ impl BabydraState {
             .overlays
             .alt_tab_switcher
             .as_ref()
-            .is_some_and(|switcher| switcher.closing && !switcher.presence.is_animating());
+            .is_some_and(|switcher| {
+                switcher.closing
+                    && !switcher
+                        .animation
+                        .is_animating_at(std::time::Instant::now())
+            });
         if switcher_done {
             self.overlays.alt_tab_switcher = None;
         }
@@ -138,30 +120,13 @@ impl BabydraState {
         for window in self.windows.space.elements() {
             let state_guard = lock_window_state(window);
             if let Some(ref anim) = state_guard.animation {
-                match anim {
-                    WindowAnimation::Opening(tween) => {
-                        if !tween.is_animating() {
-                            finished_opening.push(window.clone());
-                        }
-                    }
-                    WindowAnimation::Closing(tween) => {
-                        if !tween.is_animating() {
-                            to_close.push(window.clone());
-                        }
-                    }
-                    WindowAnimation::Minimizing(tween) => {
-                        if !tween.is_animating() {
-                            finished_minimizing.push(window.clone());
-                        }
-                    }
-                    WindowAnimation::Restoring(tween) => {
-                        if !tween.is_animating() {
-                            finished.push(window.clone());
-                        }
-                    }
-                    WindowAnimation::Transition { tween, .. } => {
-                        if !tween.is_animating() {
-                            finished.push(window.clone());
+                if !anim.is_animating() {
+                    match anim {
+                        WindowAnimation::Opening(_) => finished_opening.push(window.clone()),
+                        WindowAnimation::Closing(_) => to_close.push(window.clone()),
+                        WindowAnimation::Minimizing(_) => finished_minimizing.push(window.clone()),
+                        WindowAnimation::Restoring(_) | WindowAnimation::Transition { .. } => {
+                            finished.push(window.clone())
                         }
                     }
                 }

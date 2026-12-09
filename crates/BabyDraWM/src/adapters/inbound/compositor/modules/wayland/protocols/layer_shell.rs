@@ -1,6 +1,6 @@
 use crate::adapters::inbound::compositor::app::state::BabydraState;
-use animation::{Easing, Tween};
-use common::constants::lock::{LOCK_FADE_IN_DURATION, LOCK_FADE_OUT_DURATION, LOCK_NAMESPACE};
+use animation::{LayerLockFrame, LayerLockMotion};
+use common::constants::lock::LOCK_NAMESPACE;
 use smithay::{
     delegate_layer_shell,
     desktop::{layer_map_for_output, LayerSurface, WindowSurfaceType},
@@ -14,19 +14,10 @@ use smithay::{
 use std::sync::Mutex;
 use tracing::{info, warn};
 
-const ENTER_SCALE_START: f64 = 1.07;
-const EXIT_SCALE_END: f64 = 1.05;
-
 #[derive(Debug)]
 enum LayerLockPhase {
-    Entering {
-        tween: Tween,
-    },
-    Exiting {
-        tween: Tween,
-        from_alpha: f32,
-        from_scale: f64,
-    },
+    Entering(LayerLockMotion),
+    Exiting(LayerLockMotion),
 }
 
 #[derive(Default)]
@@ -131,9 +122,7 @@ fn start_lock_enter_if_needed(layer: &LayerSurface) {
         return;
     }
     guard.entered = true;
-    guard.phase = Some(LayerLockPhase::Entering {
-        tween: Tween::new(0.0, 1.0, LOCK_FADE_IN_DURATION, Easing::EaseOutQuart),
-    });
+    guard.phase = Some(LayerLockPhase::Entering(LayerLockMotion::entering()));
 }
 
 pub(crate) fn trigger_lock_exit(state: &BabydraState) {
@@ -149,20 +138,19 @@ pub(crate) fn trigger_lock_exit(state: &BabydraState) {
             let mut guard = lock_state
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner());
-            let (from_alpha, from_scale) = match &guard.phase {
-                Some(LayerLockPhase::Entering { tween }) => {
-                    let p = tween.value().clamp(0.0, 1.0);
-                    (p as f32, ENTER_SCALE_START - (ENTER_SCALE_START - 1.0) * p)
-                }
-                Some(LayerLockPhase::Exiting { .. }) => continue,
-                None => (1.0, 1.0),
+            let frame = match &guard.phase {
+                Some(LayerLockPhase::Entering(effect)) => effect.frame(),
+                Some(LayerLockPhase::Exiting(_)) => continue,
+                None => LayerLockFrame {
+                    alpha: 1.0,
+                    scale: 1.0,
+                },
             };
             guard.entered = true;
-            guard.phase = Some(LayerLockPhase::Exiting {
-                tween: Tween::new(0.0, 1.0, LOCK_FADE_OUT_DURATION, Easing::EaseInOutCubic),
-                from_alpha,
-                from_scale,
-            });
+            guard.phase = Some(LayerLockPhase::Exiting(LayerLockMotion::exiting_from(
+                frame.alpha,
+                frame.scale,
+            )));
         }
     }
 }
@@ -176,24 +164,17 @@ pub(crate) fn layer_lock_visual(layer: &LayerSurface) -> Option<(f32, f64)> {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     match &guard.phase {
-        Some(LayerLockPhase::Entering { tween }) => {
-            let p = tween.value().clamp(0.0, 1.0);
-            if !tween.is_animating() {
+        Some(LayerLockPhase::Entering(effect)) => {
+            let frame = effect.frame();
+            if !effect.is_animating() {
                 guard.phase = None;
                 return None;
             }
-            let scale = ENTER_SCALE_START - (ENTER_SCALE_START - 1.0) * p;
-            Some((p as f32, scale))
+            Some((frame.alpha, frame.scale))
         }
-        Some(LayerLockPhase::Exiting {
-            tween,
-            from_alpha,
-            from_scale,
-        }) => {
-            let p = tween.value().clamp(0.0, 1.0);
-            let alpha = (*from_alpha * (1.0 - p as f32)).max(0.0);
-            let scale = *from_scale + (EXIT_SCALE_END - *from_scale) * p;
-            Some((alpha, scale))
+        Some(LayerLockPhase::Exiting(effect)) => {
+            let frame = effect.frame();
+            Some((frame.alpha, frame.scale))
         }
         None => None,
     }

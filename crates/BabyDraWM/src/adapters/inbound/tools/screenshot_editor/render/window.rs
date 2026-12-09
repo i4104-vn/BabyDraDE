@@ -5,9 +5,10 @@ use crate::adapters::inbound::tools::screenshot_editor::canvas::{
 };
 use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
 use crate::adapters::inbound::tools::screenshot_editor::setup_editor_keys;
+use animation::gtk::AnimationGeneration;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer};
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
@@ -80,7 +81,7 @@ pub fn build_editor_ui(
     toolbar_wrapper.set_margin_bottom(30);
     toolbar_wrapper.set_visible(false);
 
-    let anim_generation = Rc::new(Cell::new(0u64));
+    let anim_generation = AnimationGeneration::new();
 
     let ctx = ToolbarContext {
         state: state.clone(),

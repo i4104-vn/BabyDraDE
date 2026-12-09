@@ -23,5 +23,5 @@ pub(crate) struct SwitcherLayout {
     pub(crate) panel: DockLayout,
     pub(crate) selected: usize,
     pub(crate) preview: Rect,
-    pub(crate) preview_alpha: f64,
+    pub(crate) preview_scale: f64,
 }

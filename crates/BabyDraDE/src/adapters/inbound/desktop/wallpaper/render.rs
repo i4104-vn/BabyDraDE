@@ -24,23 +24,6 @@ impl WallpaperWidget {
         self.queue_draw();
     }
 
-    pub fn set_progress(&self, progress: f64) {
-        self.imp().progress.set(progress);
-        self.queue_draw();
-    }
-
-    pub fn prepare_reveal(&self, texture: Option<gdk::Texture>, center: Option<(f64, f64)>) {
-        let imp = self.imp();
-        imp.texture.replace(texture);
-        imp.center.set(center);
-        imp.progress.set(0.0);
-        self.queue_draw();
-    }
-
-    pub fn set_center(&self, center: Option<(f64, f64)>) {
-        self.imp().center.set(center);
-    }
-
     pub fn set_frozen(&self, frozen: bool) {
         self.imp().frozen.set(frozen);
         if !frozen {

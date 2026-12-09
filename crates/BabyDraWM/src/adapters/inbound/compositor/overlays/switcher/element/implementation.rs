@@ -16,7 +16,6 @@ impl SwitcherOverlay {
     ) -> Vec<CustomRenderElements> {
         let Some(switcher) = switcher else {
             self.last_rendered = None;
-            self.backdrop_tick = None;
             return Vec::new();
         };
 
@@ -34,14 +33,14 @@ impl SwitcherOverlay {
 
         let region = foreground::overlay_region(&layout, scale, width, height);
 
-        let animation_tick = switcher.scroll.cache_tick();
-        let stage_tick = switcher.stage.cache_tick();
-        let highlight_tick = switcher.highlight.cache_tick();
+        let animation_tick = switcher.animation.cache_tick();
+        let stage_tick = animation_tick;
+        let highlight_tick = animation_tick;
         let presence = switcher.presence();
-        let presence_tick = switcher.presence.cache_tick();
+        let presence_tick = animation_tick;
         let slide_x = (1.0 - presence) * common::constants::launcher::PANEL_WIDTH;
         let render_key = (
-            switcher.scroll.started_at(),
+            switcher.animation.started_at(),
             switcher.selected_index,
             switcher.hovered,
             switcher.entries.len(),
@@ -51,25 +50,19 @@ impl SwitcherOverlay {
             highlight_tick,
         );
 
-        foreground::update(
-            self, switcher, &layout, region, scale, slide_x, presence, render_key,
-        );
-        let backdrop_w = backdrop::update(
-            self,
-            logical_w,
-            width,
-            height,
-            scale,
-            presence,
-            presence_tick,
-        );
+        foreground::update(self, switcher, &layout, region, scale, render_key);
+        let backdrop_w = backdrop::update(self, logical_w, width, height, scale);
 
         let mut elements = Vec::new();
-        elements.extend(foreground::elements(self, renderer));
-        elements.extend(preview::elements(
-            renderer, switcher, &layout, slide_x, scale,
+        elements.extend(foreground::elements(
+            self, renderer, scale, slide_x, presence,
         ));
-        elements.extend(backdrop::elements(self, backdrop_w, width, renderer));
+        elements.extend(preview::elements(
+            renderer, switcher, &layout, slide_x, scale, presence,
+        ));
+        elements.extend(backdrop::elements(
+            self, backdrop_w, width, renderer, presence,
+        ));
 
         elements
     }
@@ -94,7 +87,7 @@ mod tests {
             },
             selected: 0,
             preview,
-            preview_alpha: 1.0,
+            preview_scale: 1.0,
         }
     }
 

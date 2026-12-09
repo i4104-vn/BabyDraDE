@@ -175,18 +175,6 @@ button.func-btn,
 }
 
 
-@keyframes context-menu-pop {
-    0% {
-        opacity: 0;
-        margin-top: -6px;
-    }
-    100% {
-        opacity: 1;
-        margin-top: 0px;
-    }
-}
-
-
 .shortcut-label
 {
     font-size: 12px;
@@ -334,18 +322,6 @@ button.color-dot-btn.color-dot-black
 }
 
 
-@keyframes shake {
-    0% { margin-left: 0px; margin-right: 0px; }
-    15% { margin-left: -12px; margin-right: 12px; }
-    30% { margin-left: 12px; margin-right: -12px; }
-    45% { margin-left: -8px; margin-right: 8px; }
-    60% { margin-left: 8px; margin-right: -8px; }
-    75% { margin-left: -4px; margin-right: 4px; }
-    90% { margin-left: 4px; margin-right: -4px; }
-    100% { margin-left: 0px; margin-right: 0px; }
-}
-
-
 .lock-card
 {
     background-color: rgba(255, 255, 255, 0.05);
@@ -369,15 +345,6 @@ button.color-dot-btn.color-dot-black
 {
     border-color: #ff6b6b;
     background-color: rgba(255, 107, 107, 0.05);
-}
-
-
-.shake-error
-{
-    animation-name: shake;
-    animation-duration: 350ms;
-    animation-iteration-count: 1;
-    animation-timing-function: ease-in-out;
 }
 
 

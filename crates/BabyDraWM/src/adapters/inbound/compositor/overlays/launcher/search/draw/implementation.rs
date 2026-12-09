@@ -1,12 +1,11 @@
 pub(super) use super::super::layout::SearchLayout;
 pub(super) use super::super::state::SearchState;
 pub(super) use super::super::{SearchCategory, SearchItem};
-pub(super) use animation::Easing;
 pub(super) use cairo::{Context, FontSlant, FontWeight};
 pub(super) use common::constants::launcher::{
-    HAIRLINE, SEARCH_CARET_SCROLL_PAD, SEARCH_CARET_WIDTH, SEARCH_ELEMENT_FLY_DISTANCE,
-    SEARCH_FONT_SIZE, SEARCH_HEADER_FONT_SIZE, SEARCH_HEADER_HEIGHT, SEARCH_ICON_SIZE,
-    SEARCH_ROW_HEIGHT, SEARCH_SELECTION_BAR,
+    HAIRLINE, SEARCH_CARET_SCROLL_PAD, SEARCH_CARET_WIDTH, SEARCH_FONT_SIZE,
+    SEARCH_HEADER_FONT_SIZE, SEARCH_HEADER_HEIGHT, SEARCH_ICON_SIZE, SEARCH_ROW_HEIGHT,
+    SEARCH_SELECTION_BAR,
 };
 pub(super) use gtk4::gdk::prelude::GdkCairoContextExt;
 pub(super) use ui_kit::drawing::{draw_text, fit_text, paint_rounded, rounded_rect, set_bold_font};
@@ -29,14 +28,6 @@ pub(super) fn centered_baseline(
 ) -> Result<f64, cairo::Error> {
     let font = context.font_extents()?;
     Ok(top + (height - (font.ascent() + font.descent())) / 2.0 + font.ascent())
-}
-
-pub(super) fn element_alpha(presence: f64, progress: f64) -> f64 {
-    presence * Easing::EaseOutCubic.apply(progress)
-}
-
-pub(super) fn element_dy(progress: f64) -> f64 {
-    (1.0 - Easing::EaseOutBack.apply(progress)) * SEARCH_ELEMENT_FLY_DISTANCE
 }
 
 pub(super) fn prefix(text: &str, characters: usize) -> String {

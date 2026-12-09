@@ -13,7 +13,7 @@ use crate::{
         udev::models::{FrameRenderContext, UdevState},
     },
 };
-use animation::FRAME_INTERVAL;
+use common::FRAME_INTERVAL;
 use smithay::{
     backend::{drm::compositor::FrameFlags, renderer::glow::GlowRenderer},
     reexports::calloop::{

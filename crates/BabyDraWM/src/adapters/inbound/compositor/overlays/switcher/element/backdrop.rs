@@ -22,24 +22,19 @@ pub(super) fn update(
     width: i32,
     height: i32,
     scale: Scale<f64>,
-    presence: f64,
-    presence_tick: u64,
 ) -> i32 {
     let gradient_w = (logical_w * BACKDROP_WIDTH_RATIO)
         .max(BACKDROP_WIDTH_MIN)
         .min(logical_w);
     let backdrop_w = ((gradient_w * scale.x).ceil() as i32).clamp(1, width);
     let backdrop_size = (backdrop_w, height);
-    if overlay.backdrop_buffer.is_none()
-        || overlay.backdrop_size != Some(backdrop_size)
-        || overlay.backdrop_tick != Some(presence_tick)
-    {
+    if overlay.backdrop_buffer.is_none() || overlay.backdrop_size != Some(backdrop_size) {
         if let Some(pixels) = render_backdrop(&BackdropContext {
             width: backdrop_w,
             height,
             scale,
             gradient_w,
-            presence,
+            presence: 1.0,
             gradient_from_right: true,
         }) {
             let mut buffer = MemoryRenderBuffer::new(
@@ -64,7 +59,6 @@ pub(super) fn update(
             if uploaded.is_ok() {
                 overlay.backdrop_buffer = Some(buffer);
                 overlay.backdrop_size = Some(backdrop_size);
-                overlay.backdrop_tick = Some(presence_tick);
             }
         }
     }
@@ -77,6 +71,7 @@ pub(super) fn elements(
     backdrop_w: i32,
     width: i32,
     renderer: &mut GlowRenderer,
+    presence: f64,
 ) -> Vec<CustomRenderElements> {
     let mut elements = Vec::new();
     if let Some(backdrop) = overlay.backdrop_buffer.as_ref() {
@@ -85,7 +80,7 @@ pub(super) fn elements(
             renderer,
             Point::<f64, Physical>::from((backdrop_x, 0.0)),
             backdrop,
-            None,
+            Some(presence as f32),
             None,
             None,
             Kind::Unspecified,

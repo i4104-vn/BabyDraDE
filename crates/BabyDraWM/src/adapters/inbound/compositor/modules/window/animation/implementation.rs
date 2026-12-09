@@ -2,12 +2,7 @@ use crate::adapters::inbound::compositor::modules::blur::{BlurEngine, BlurRender
 use crate::adapters::inbound::compositor::modules::render::elements::{
     ConstrainedSurface, CustomRenderElements, WindowBlurId,
 };
-pub(super) use crate::adapters::inbound::compositor::modules::window::models::animation::{
-    WindowAnimation, WindowAnimationRenderParams,
-};
-pub(super) use crate::adapters::inbound::compositor::modules::window::state_data::lock_window_state;
-pub(super) use crate::domain::window::geometry;
-pub(super) use crate::domain::window::visual::WindowVisualState;
+pub(super) use crate::adapters::inbound::compositor::modules::window::models::animation::WindowAnimationRenderParams;
 pub(super) use smithay::{
     backend::renderer::{
         element::{

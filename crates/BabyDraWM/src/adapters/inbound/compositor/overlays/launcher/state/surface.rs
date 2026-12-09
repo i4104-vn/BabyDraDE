@@ -62,21 +62,16 @@ pub(super) fn render_search(state: &mut LauncherState, ctx: &SurfaceContext<'_>)
     }
 
     let search_backdrop_size = (ctx.screen.0, ctx.screen.1);
-    let search_backdrop_key = (
-        search_backdrop_size,
-        ctx.search_tick,
-        ctx.search_presence.to_bits(),
-    );
     if ctx.search_presence > 0.001
         && (state.search_backdrop_buffer.is_none()
             || state.search_backdrop_size != Some(search_backdrop_size)
-            || state.search_backdrop_key != Some(search_backdrop_key))
+            || state.search_backdrop_key != Some(search_backdrop_size))
     {
         if let Some(pixels) = buffer::render_backdrop_pixels(
             ctx.screen.0,
             ctx.screen.1,
             ctx.scale,
-            SEARCH_BACKDROP_ALPHA * ctx.search_presence,
+            SEARCH_BACKDROP_ALPHA,
         ) {
             let mut buffer = MemoryRenderBuffer::new(
                 Fourcc::Argb8888,
@@ -98,7 +93,7 @@ pub(super) fn render_search(state: &mut LauncherState, ctx: &SurfaceContext<'_>)
             if uploaded.is_ok() {
                 state.search_backdrop_buffer = Some(buffer);
                 state.search_backdrop_size = Some(search_backdrop_size);
-                state.search_backdrop_key = Some(search_backdrop_key);
+                state.search_backdrop_key = Some(search_backdrop_size);
             }
         }
     }
@@ -118,7 +113,7 @@ pub(super) fn collect_elements(
                     ctx.search_region.1 as f64,
                 )),
                 buffer,
-                None,
+                Some(ctx.search_presence as f32),
                 None,
                 None,
                 Kind::Unspecified,
@@ -131,7 +126,7 @@ pub(super) fn collect_elements(
                 &mut *ctx.renderer,
                 Point::<f64, Physical>::from((0.0, 0.0)),
                 backdrop,
-                None,
+                Some(ctx.search_presence as f32),
                 None,
                 None,
                 Kind::Unspecified,
@@ -144,9 +139,12 @@ pub(super) fn collect_elements(
         if let Some(buffer) = state.buffer.as_ref() {
             if let Ok(elem) = MemoryRenderBufferRenderElement::from_buffer(
                 &mut *ctx.renderer,
-                Point::<f64, Physical>::from((ctx.region.0 as f64, ctx.region.1 as f64)),
+                Point::<f64, Physical>::from((
+                    ctx.region.0 as f64 + ctx.dock_slide_x * ctx.scale.x,
+                    ctx.region.1 as f64,
+                )),
                 buffer,
-                None,
+                Some(ctx.dock_presence as f32),
                 None,
                 None,
                 Kind::Unspecified,
@@ -159,7 +157,7 @@ pub(super) fn collect_elements(
                 &mut *ctx.renderer,
                 Point::<f64, Physical>::from((0.0, 0.0)),
                 backdrop,
-                None,
+                Some(ctx.dock_presence as f32),
                 None,
                 None,
                 Kind::Unspecified,

@@ -18,6 +18,8 @@ use smithay::{
     backend::{allocator::Fourcc, renderer::element::memory::MemoryRenderBuffer},
     utils::{Scale, Transform},
 };
+use std::time::Instant;
+use ui_kit::components::dock::DockSide;
 
 impl LauncherState {
     pub(crate) fn render(
@@ -31,7 +33,7 @@ impl LauncherState {
         }
 
         self.dock.tick_key_repeat(self.apps.len());
-        if self.dock.is_closing() && !self.dock.presence.is_animating() {
+        if self.dock.is_closing() && !self.dock.animation.presence_animating() {
             self.finish_close();
             return Vec::new();
         }
@@ -44,24 +46,23 @@ impl LauncherState {
         let logical_h = (screen_h as f64 / scale.y).max(1.0);
         self.center_y = logical_h / 2.0;
 
+        let now = Instant::now();
+        let dock_frame = self.dock.animation_frame_at(now);
         let search_presence = self.search.presence();
-        let search_tick = self.search.animation_tick();
-        let dock_tick = self.dock.animation_tick();
-        let dock_presence = (self.dock.presence() * (1.0 - search_presence)).clamp(0.0, 1.0);
+        let dock_presence = (dock_frame.opacity * (1.0 - search_presence)).clamp(0.0, 1.0);
 
         let panel = self.panel();
         let region = physical_region(&panel, scale, screen_w, screen_h);
-        let slide_x = self.slide_offset();
-        let position = self.dock.position();
-        let highlight_position = self.dock.display_position();
+        let slide_x = self.dock.slide_offset_at(DockSide::Left, now);
+        let position = dock_frame.transform.translate_x;
+        let highlight_position = dock_frame.transform.translate_y;
         let selected = self.dock.display_selected();
         let key = (
             self.apps.len(),
             selected,
-            dock_tick,
-            search_tick,
+            position.to_bits(),
+            highlight_position.to_bits(),
             region,
-            dock_presence.to_bits(),
         );
 
         if self.buffer.is_none() || self.region != Some(region) {
@@ -89,8 +90,6 @@ impl LauncherState {
                             highlight_position,
                             selected,
                             logical_w,
-                            presence: dock_presence,
-                            slide_x,
                         },
                     )
                 })
@@ -116,13 +115,7 @@ impl LauncherState {
             .min(logical_w);
         let backdrop_w = ((gradient_w * scale.x).ceil() as i32).clamp(1, screen_w);
         let backdrop_size = (backdrop_w, screen_h);
-        let presence_tick = self.dock.presence.cache_tick();
-        let backdrop_key = (
-            backdrop_size,
-            presence_tick,
-            search_tick,
-            dock_presence.to_bits(),
-        );
+        let backdrop_key = backdrop_size;
         if self.backdrop_buffer.is_none()
             || self.backdrop_size != Some(backdrop_size)
             || self.backdrop_cache_key != Some(backdrop_key)
@@ -132,7 +125,7 @@ impl LauncherState {
                 height: screen_h,
                 scale,
                 gradient_w,
-                presence: dock_presence,
+                presence: 1.0,
                 gradient_from_right: false,
             }) {
                 let mut buffer = MemoryRenderBuffer::new(
@@ -171,7 +164,7 @@ impl LauncherState {
             logical: (logical_w, logical_h),
             search_presence,
             dock_presence,
-            search_tick,
+            dock_slide_x: slide_x,
             search_region,
             region,
         };

@@ -1,5 +1,6 @@
-use animation::Tween;
+use animation::{WindowFrame, WindowMotion};
 use smithay::utils::{Logical, Rectangle};
+use std::time::Instant;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct GeometryTransition {
@@ -9,14 +10,37 @@ pub(crate) struct GeometryTransition {
 
 #[derive(Debug, Clone)]
 pub(crate) enum WindowAnimation {
-    Opening(Tween),
-    Closing(Tween),
-    Minimizing(Tween),
-    Restoring(Tween),
+    Opening(WindowMotion),
+    Closing(WindowMotion),
+    Minimizing(WindowMotion),
+    Restoring(WindowMotion),
     Transition {
-        tween: Tween,
+        effect: WindowMotion,
         geometry: GeometryTransition,
     },
+}
+
+impl WindowAnimation {
+    pub(crate) fn is_animating(&self) -> bool {
+        let now = Instant::now();
+        match self {
+            Self::Opening(effect)
+            | Self::Closing(effect)
+            | Self::Minimizing(effect)
+            | Self::Restoring(effect) => effect.is_animating_at(now),
+            Self::Transition { effect, .. } => effect.is_animating_at(now),
+        }
+    }
+
+    pub(crate) fn frame_at(&self, now: Instant) -> WindowFrame {
+        match self {
+            Self::Opening(effect)
+            | Self::Closing(effect)
+            | Self::Minimizing(effect)
+            | Self::Restoring(effect) => effect.frame_at(now),
+            Self::Transition { effect, .. } => effect.frame_at(now),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]

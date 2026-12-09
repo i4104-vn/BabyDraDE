@@ -5,7 +5,6 @@ pub(super) fn draw_results(
     context: &Context,
     state: &SearchState,
     layout: &SearchLayout,
-    presence: f64,
 ) -> Result<(), cairo::Error> {
     let mut top = layout.rows_y;
     let mut previous: Option<SearchCategory> = None;
@@ -13,11 +12,11 @@ pub(super) fn draw_results(
 
     for (index, item) in state.items().iter().enumerate() {
         if previous != Some(item.category) {
-            let progress = state.row_progress(element);
-            if progress > 0.0 {
-                let alpha = element_alpha(presence, progress);
+            let frame = state.row_frame(element);
+            if frame.opacity > 0.0 {
+                let alpha = frame.opacity;
                 context.save()?;
-                context.translate(0.0, element_dy(progress));
+                context.translate(0.0, frame.transform.translate_y);
                 set_bold_font(context, SEARCH_HEADER_FONT_SIZE);
                 draw_text(
                     context,
@@ -33,11 +32,11 @@ pub(super) fn draw_results(
             previous = Some(item.category);
         }
 
-        let progress = state.row_progress(element);
-        if progress > 0.0 {
-            let alpha = element_alpha(presence, progress);
+        let frame = state.row_frame(element);
+        if frame.opacity > 0.0 {
+            let alpha = frame.opacity;
             context.save()?;
-            context.translate(0.0, element_dy(progress));
+            context.translate(0.0, frame.transform.translate_y);
 
             if index == state.selected() {
                 context.set_source_rgba(1.0, 1.0, 1.0, 0.9 * alpha);
@@ -98,7 +97,7 @@ pub(super) fn draw_results(
             &message,
             layout.rows_x + (layout.rows_w - extents.x_advance()) / 2.0,
             layout.rows_y + SEARCH_HEADER_HEIGHT,
-            fade((1.0, 1.0, 1.0, 0.55), presence * state.input_progress()),
+            fade((1.0, 1.0, 1.0, 0.55), state.input_frame().opacity),
         )?;
     }
 

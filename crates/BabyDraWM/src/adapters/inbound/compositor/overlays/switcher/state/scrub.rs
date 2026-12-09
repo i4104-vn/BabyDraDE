@@ -1,8 +1,8 @@
 use crate::adapters::inbound::compositor::app::state::BabydraState;
 use crate::adapters::inbound::compositor::overlays::switcher::app::scrub_index;
 use crate::adapters::inbound::compositor::ports::WindowControl;
-use animation::Tween;
 use smithay::utils::SERIAL_COUNTER;
+use std::time::Instant;
 
 impl BabydraState {
     pub(crate) fn begin_switcher_scrub(&mut self) -> Option<usize> {
@@ -46,10 +46,9 @@ impl BabydraState {
         let index = scrub_index(start_x, current_x, base_index, count);
         switcher.hovered = None;
         switcher.selected_index = index;
-        switcher.scroll.snap_to(index as f64);
-        switcher.highlight.snap_to(index as f64);
-        switcher.stage = Tween::settled(1.0);
-        switcher.presence = Tween::settled(1.0);
+        let now = Instant::now();
+        switcher.animation.snap_positions_at(index as f64, now);
+        switcher.animation.settle_preview_at(now);
         switcher.closing = false;
     }
 }

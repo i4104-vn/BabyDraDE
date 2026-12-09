@@ -3,7 +3,7 @@ use super::super::layout::SearchLayout;
 use super::super::{SearchAction, SearchPanelKey, SearchRegion};
 use super::models::SearchState;
 use crate::adapters::inbound::compositor::overlays::launcher::LauncherApp;
-use animation::{FADE_OUT_DURATION, SEARCH_REVEAL_DURATION};
+use common::{FADE_OUT_DURATION, SEARCH_REVEAL_DURATION};
 use smithay::utils::{Logical, Point};
 
 impl SearchState {

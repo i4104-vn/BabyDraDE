@@ -1,8 +1,9 @@
 use super::commit::finish_drag;
 use super::selection::erase_at;
 use crate::adapters::inbound::tools::screenshot_editor::models::{drawing::Tool, EditorState};
+use animation::gtk::AnimationGeneration;
 use gtk4::prelude::*;
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 pub(super) fn setup_drag(
@@ -10,7 +11,7 @@ pub(super) fn setup_drag(
     state: Rc<RefCell<EditorState>>,
     toolbar_wrapper: &gtk4::Box,
     btn_pen: &gtk4::Button,
-    anim_generation: Rc<Cell<u64>>,
+    anim_generation: AnimationGeneration,
 ) {
     let drag_gesture = gtk4::GestureDrag::new();
 

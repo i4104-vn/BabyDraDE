@@ -1,28 +1,20 @@
 use super::sidebar;
 use crate::adapters::inbound::tools::settings::models::SystemInfo;
 use crate::adapters::inbound::tools::settings::sections;
-use animation::{Easing, Tween, SWITCHER_PREVIEW_DURATION};
+use animation::gtk::{play_source, PlayOptions};
+use animation::PanelMotion;
+use common::constants::visual::window::{SETTINGS_PANEL_MARGIN, SETTINGS_PANEL_WIDTH};
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::Instant;
 
-const PANEL_WIDTH: i32 = 480;
-const PANEL_MARGIN: i32 = 12;
-const OFFSCREEN_MARGIN: i32 = -(PANEL_WIDTH + PANEL_MARGIN);
-
-/// Presence-driven state, mirroring the Alt-Tab switcher's `presence` tween:
-/// `EaseOutCubic` on entry and `EaseInOutCubic` on exit, sampled once per frame.
 struct PanelAnimation {
-    presence: Tween,
+    presence: PanelMotion,
     active: bool,
     closing: bool,
-}
-
-fn margin_for_presence(presence: f64) -> i32 {
-    let presence = presence.clamp(0.0, 1.0);
-    let distance = (PANEL_MARGIN - OFFSCREEN_MARGIN) as f64;
-    (OFFSCREEN_MARGIN as f64 + distance * presence).round() as i32
+    generation: u64,
 }
 
 pub(crate) fn open() {
@@ -55,12 +47,12 @@ fn build_window(app: &gtk4::Application) {
     let panel = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     panel.add_css_class("settings-window");
     panel.add_css_class("settings-panel-surface");
-    panel.set_width_request(PANEL_WIDTH);
+    panel.set_width_request(SETTINGS_PANEL_WIDTH);
     panel.set_halign(gtk4::Align::End);
     panel.set_vexpand(true);
     panel.set_margin_top(6);
-    panel.set_margin_bottom(PANEL_MARGIN);
-    panel.set_margin_end(OFFSCREEN_MARGIN);
+    panel.set_margin_bottom(SETTINGS_PANEL_MARGIN);
+    panel.set_margin_end(SETTINGS_PANEL_MARGIN);
     panel.set_opacity(0.0);
 
     let content = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
@@ -80,10 +72,13 @@ fn build_window(app: &gtk4::Application) {
     panel.append(&sidebar::build_sidebar(sidebar::DEFAULT_TAB, on_select));
     panel.append(&content);
 
+    let exit_offset = (SETTINGS_PANEL_WIDTH + SETTINGS_PANEL_MARGIN) as f64;
+    let presence = crate::domain::motion::settings_panel(Instant::now(), exit_offset);
     let anim = Rc::new(RefCell::new(PanelAnimation {
-        presence: Tween::settled(0.0),
+        presence,
         active: true,
         closing: false,
+        generation: 0,
     }));
 
     let start_tick = {
@@ -91,28 +86,36 @@ fn build_window(app: &gtk4::Application) {
         let anim = Rc::clone(&anim);
         let app = app.clone();
         move || {
-            let anim = Rc::clone(&anim);
-            let app = app.clone();
-            panel.add_tick_callback(move |widget, _frame_clock| {
+            let (presence, generation) = {
                 let mut state = anim.borrow_mut();
-                if !state.active {
-                    return glib::ControlFlow::Break;
-                }
-                let presence = state.presence.value().clamp(0.0, 1.0);
-                widget.set_opacity(presence);
-                widget.set_margin_end(margin_for_presence(presence));
-
-                if state.presence.is_animating() {
-                    return glib::ControlFlow::Continue;
-                }
-                state.active = false;
-                let should_quit = state.closing;
-                drop(state);
-                if should_quit {
-                    app.quit();
-                }
-                glib::ControlFlow::Break
-            });
+                state.generation = state.generation.wrapping_add(1);
+                state.active = true;
+                (state.presence, state.generation)
+            };
+            let anim_for_complete = Rc::clone(&anim);
+            let anim_for_cancel = Rc::clone(&anim);
+            let app = app.clone();
+            play_source(
+                panel.upcast_ref::<gtk4::Widget>(),
+                presence,
+                PlayOptions::new()
+                    .on_complete(move || {
+                        let mut state = anim_for_complete.borrow_mut();
+                        if state.generation != generation {
+                            return;
+                        }
+                        state.active = false;
+                        let should_quit = state.closing;
+                        drop(state);
+                        if should_quit {
+                            app.quit();
+                        }
+                    })
+                    .cancel(move || {
+                        let state = anim_for_cancel.borrow();
+                        !state.active || state.generation != generation
+                    }),
+            );
         }
     };
 
@@ -124,16 +127,11 @@ fn build_window(app: &gtk4::Application) {
             if state.closing {
                 return;
             }
-            let was_active = state.active;
-            state
-                .presence
-                .retarget(0.0, SWITCHER_PREVIEW_DURATION, Easing::EaseInOutCubic);
+            state.presence.close_to_at(exit_offset, Instant::now());
             state.closing = true;
             state.active = true;
             drop(state);
-            if !was_active {
-                start_tick();
-            }
+            start_tick();
         })
     };
 
@@ -181,9 +179,6 @@ fn build_window(app: &gtk4::Application) {
         glib::Propagation::Stop
     });
 
-    anim.borrow_mut()
-        .presence
-        .retarget(1.0, SWITCHER_PREVIEW_DURATION, Easing::EaseOutCubic);
     window.set_child(Some(&panel));
     window.present();
     start_tick();
@@ -307,25 +302,4 @@ fn build_placeholder_page(icon: &str, title: &str, subtitle: &str) -> gtk4::Widg
     section.append(&card);
 
     section.upcast()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn presence_maps_to_full_slide_range() {
-        assert_eq!(margin_for_presence(0.0), OFFSCREEN_MARGIN);
-        assert_eq!(margin_for_presence(1.0), PANEL_MARGIN);
-    }
-
-    #[test]
-    fn presence_slide_is_monotonic() {
-        let mut previous = i32::MIN;
-        for step in 0..=10 {
-            let margin = margin_for_presence(step as f64 / 10.0);
-            assert!(margin >= previous, "margin went backwards at step {step}");
-            previous = margin;
-        }
-    }
 }

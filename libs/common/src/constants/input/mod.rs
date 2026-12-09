@@ -4,6 +4,7 @@ pub mod clipboard;
     reason = "the input constants topic keeps its historical module name"
 )]
 pub mod input;
+pub mod keyboard;
 pub mod launcher;
 pub mod switcher;
 pub use clipboard::{
@@ -18,6 +19,7 @@ pub use input::{
     KEY_REPEAT_INTERVAL_MS, RETREAT_CANCEL_RATIO, SCRUB_START_DISTANCE, SWIPE_FOUR_FINGERS,
     SWIPE_THREE_FINGERS, TOUCH_EDGE_SWIPE_ZONE,
 };
+pub use keyboard::*;
 pub use launcher::{
     BACKDROP_WIDTH_MIN, BACKDROP_WIDTH_RATIO, HAIRLINE, ICON, ICON_SELECTED, INDICATOR_HEIGHT,
     INDICATOR_WIDTH, LABEL_FONT_SIZE, LABEL_GAP, LABEL_HEIGHT, LABEL_MAX_TEXT, LABEL_MAX_WIDTH,

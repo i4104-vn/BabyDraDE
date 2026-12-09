@@ -1,5 +1,5 @@
 use super::LauncherState;
-use animation::NAVIGATION_DURATION;
+use common::NAVIGATION_DURATION;
 use smithay::utils::{Logical, Point};
 
 impl LauncherState {

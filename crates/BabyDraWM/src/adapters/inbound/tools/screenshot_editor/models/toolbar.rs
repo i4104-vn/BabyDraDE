@@ -1,5 +1,6 @@
 use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
-use std::cell::{Cell, RefCell};
+use animation::gtk::AnimationGeneration;
+use std::cell::RefCell;
 use std::rc::Rc;
 
 pub(crate) struct ToolbarContext {
@@ -7,7 +8,7 @@ pub(crate) struct ToolbarContext {
     pub(crate) window: gtk4::ApplicationWindow,
     pub(crate) canvas: gtk4::DrawingArea,
     pub(crate) wrapper: gtk4::Box,
-    pub(crate) anim_generation: Rc<Cell<u64>>,
+    pub(crate) anim_generation: AnimationGeneration,
 }
 
 pub(crate) struct ToolbarParts {

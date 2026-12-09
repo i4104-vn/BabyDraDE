@@ -10,7 +10,7 @@ pub(super) struct SurfaceContext<'a> {
     pub logical: (f64, f64),
     pub search_presence: f64,
     pub dock_presence: f64,
-    pub search_tick: u64,
+    pub dock_slide_x: f64,
     pub search_region: SearchRegion,
     pub region: BufferRegion,
 }

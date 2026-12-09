@@ -44,14 +44,17 @@ pub(crate) fn render_layer_surfaces(
                         blur.is_some_and(|engine| engine.matches_layer(layer.namespace()))
                     };
 
-                let raw_surfaces = layer.render_elements::<WaylandSurfaceRenderElement<GlowRenderer>>(
-                    renderer, render_loc, scale, alpha,
-                );
+                let raw_surfaces = layer
+                    .render_elements::<WaylandSurfaceRenderElement<GlowRenderer>>(
+                        renderer, render_loc, scale, alpha,
+                    );
 
                 if (zoom - 1.0).abs() > 0.0005 {
                     let phys_size = geo.size.to_physical_precise_round(scale);
-                    let origin =
-                        Point::from((render_loc.x + phys_size.w / 2, render_loc.y + phys_size.h / 2));
+                    let origin = Point::from((
+                        render_loc.x + phys_size.w / 2,
+                        render_loc.y + phys_size.h / 2,
+                    ));
                     let crop_rect = Rectangle::new(render_loc, phys_size);
                     for elem in raw_surfaces {
                         let rescaled =

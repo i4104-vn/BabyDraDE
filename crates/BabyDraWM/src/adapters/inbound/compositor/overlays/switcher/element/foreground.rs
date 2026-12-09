@@ -24,8 +24,6 @@ pub(super) fn update(
     layout: &SwitcherLayout,
     region: (i32, i32, i32, i32),
     scale: Scale<f64>,
-    slide_x: f64,
-    presence: f64,
     render_key: RenderKey,
 ) {
     if overlay.fg_region != Some(region) {
@@ -48,7 +46,7 @@ pub(super) fn update(
             .and_then(|fg_buf| {
                 let pixels =
                     render_pixels(buffer_w, buffer_h, scale, (origin_x, origin_y), |ctx| {
-                        draw_switcher_foreground(ctx, switcher, layout, slide_x, presence)
+                        draw_switcher_foreground(ctx, switcher, layout)
                     })?;
                 let mut context = fg_buf.render();
                 context
@@ -74,6 +72,9 @@ pub(super) fn update(
 pub(super) fn elements(
     overlay: &mut SwitcherOverlay,
     renderer: &mut GlowRenderer,
+    scale: Scale<f64>,
+    slide_x: f64,
+    presence: f64,
 ) -> Vec<CustomRenderElements> {
     let mut elements = Vec::new();
     if let (Some(fg_buf), Some((origin_x, origin_y, _, _))) =
@@ -81,9 +82,9 @@ pub(super) fn elements(
     {
         if let Ok(elem) = MemoryRenderBufferRenderElement::from_buffer(
             renderer,
-            Point::<f64, Physical>::from((origin_x as f64, origin_y as f64)),
+            Point::<f64, Physical>::from((origin_x as f64 + slide_x * scale.x, origin_y as f64)),
             fg_buf,
-            None,
+            Some(presence as f32),
             None,
             None,
             Kind::Unspecified,

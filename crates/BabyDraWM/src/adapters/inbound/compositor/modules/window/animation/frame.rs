@@ -1,4 +1,12 @@
-use super::implementation::*;
+use crate::adapters::inbound::compositor::modules::window::models::animation::WindowAnimation;
+use crate::adapters::inbound::compositor::modules::window::state_data::lock_window_state;
+use crate::domain::window::geometry;
+use crate::domain::window::visual::WindowVisualState;
+use smithay::{
+    desktop::Window,
+    utils::{Logical, Point, Rectangle, Size},
+};
+use std::time::Instant;
 
 fn lerp_rect(
     from: Rectangle<f64, Logical>,
@@ -26,45 +34,23 @@ fn to_pure_rect(rect: Rectangle<f64, Logical>) -> geometry::Rectangle<f64> {
 
 pub(crate) fn window_animation_frame(window: &Window) -> WindowVisualState {
     let guard = lock_window_state(window);
-    match &guard.animation {
-        Some(WindowAnimation::Opening(tween)) => {
-            let p = tween.value().clamp(0.0, 1.0);
-            WindowVisualState {
-                active: true,
-                scale_factor: 0.85 + 0.15 * p,
-                alpha_factor: p as f32,
-                target_rect: None,
-            }
-        }
-        Some(WindowAnimation::Closing(tween)) => {
-            let p = tween.value().clamp(0.0, 1.0);
-            WindowVisualState {
-                active: true,
-                scale_factor: 1.0 - 0.28 * p,
-                alpha_factor: ((1.0 - p * p) as f32).max(0.0),
-                target_rect: None,
-            }
-        }
-        Some(WindowAnimation::Minimizing(tween)) => {
-            let p = tween.value().clamp(0.0, 1.0);
-            WindowVisualState {
-                active: true,
-                scale_factor: (1.0 - 0.94 * p).max(0.02),
-                alpha_factor: ((1.0 - p * p) as f32).max(0.0),
-                target_rect: None,
-            }
-        }
-        Some(WindowAnimation::Restoring(tween)) => {
-            let p = tween.value().clamp(0.0, 1.0);
-            WindowVisualState {
-                active: true,
-                scale_factor: 0.25 + 0.75 * p,
-                alpha_factor: p as f32,
-                target_rect: None,
-            }
-        }
-        Some(WindowAnimation::Transition { tween, geometry }) => {
-            let p = tween.value().clamp(0.0, 1.0);
+    let now = Instant::now();
+    let Some(animation) = guard.animation.as_ref() else {
+        return WindowVisualState::idle();
+    };
+    let frame = animation.frame_at(now);
+    match animation {
+        WindowAnimation::Opening(_)
+        | WindowAnimation::Closing(_)
+        | WindowAnimation::Minimizing(_)
+        | WindowAnimation::Restoring(_) => WindowVisualState {
+            active: true,
+            scale_factor: frame.scale_factor,
+            alpha_factor: frame.alpha_factor,
+            target_rect: None,
+        },
+        WindowAnimation::Transition { geometry, .. } => {
+            let p = frame.progress.clamp(0.0, 1.0);
             WindowVisualState {
                 active: true,
                 scale_factor: 1.0,
@@ -72,7 +58,6 @@ pub(crate) fn window_animation_frame(window: &Window) -> WindowVisualState {
                 target_rect: Some(to_pure_rect(lerp_rect(geometry.from, geometry.to, p))),
             }
         }
-        None => WindowVisualState::idle(),
     }
 }
 

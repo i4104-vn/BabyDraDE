@@ -1,13 +1,15 @@
-use animation::gtk::{slide_out_cb_cancelable, SlideDirection};
+use animation::gtk::{play, AnimationGeneration, PlayOptions};
+use animation::Cancel;
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
+use std::time::Duration;
 
 pub(super) fn toggle(
     popover: &gtk4::Popover,
     content: &gtk4::Box,
     animating: &Rc<Cell<bool>>,
-    generation: &Rc<Cell<u64>>,
+    generation: &AnimationGeneration,
     duration_ms: u64,
 ) {
     if animating.get() || popover.parent().is_none() || popover.root().is_none() {
@@ -24,12 +26,12 @@ fn popdown_animated<F: FnOnce() + 'static>(
     popover: &gtk4::Popover,
     content: &gtk4::Box,
     animating: &Rc<Cell<bool>>,
-    generation: &Rc<Cell<u64>>,
+    generation: &AnimationGeneration,
     duration_ms: u64,
     on_finish: F,
 ) {
     if animating.get() {
-        generation.set(generation.get().wrapping_add(1));
+        generation.advance();
         animating.set(false);
     }
     if popover.parent().is_none() || popover.root().is_none() || !popover.is_visible() {
@@ -40,30 +42,30 @@ fn popdown_animated<F: FnOnce() + 'static>(
         return;
     }
     animating.set(true);
-    let current = generation.get().wrapping_add(1);
-    generation.set(current);
+    let guard = generation.begin();
+    let guard_for_complete = guard.clone();
 
     let popover = popover.clone();
-    let content = content.clone();
     let animating = animating.clone();
-    let generation = generation.clone();
-    slide_out_cb_cancelable(
-        content.upcast_ref(),
-        SlideDirection::Up,
-        15,
-        duration_ms,
-        false,
-        generation.clone(),
-        current,
-        move || {
-            if generation.get() != current {
-                return;
-            }
-            if popover.parent().is_some() && popover.root().is_some() {
-                popover.popdown();
-            }
-            animating.set(false);
-            on_finish();
-        },
+    let start_opacity = content.opacity();
+    let finished = content.clone();
+    let cancelled = content.clone();
+    play(
+        content,
+        crate::domain::motion::popover_exit(start_opacity, Duration::from_millis(duration_ms)),
+        PlayOptions::new()
+            .on_complete(move || {
+                finished.set_opacity(0.0);
+                if guard_for_complete.is_cancelled() {
+                    return;
+                }
+                if popover.parent().is_some() && popover.root().is_some() {
+                    popover.popdown();
+                }
+                animating.set(false);
+                on_finish();
+            })
+            .on_cancel(move || cancelled.set_opacity(start_opacity))
+            .cancel(guard),
     );
 }

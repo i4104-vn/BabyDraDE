@@ -7,6 +7,7 @@ use crate::adapters::inbound::preload;
 use crate::application::commands::lock::{AuthenticateCommand, AuthenticateHandler};
 use crate::application::ports::DesktopPort;
 use crate::domain::ports::PasswordVerifier;
+use animation::gtk::{play, AnimationGeneration, PlayOptions};
 use common::constants::lock::{LOCK_NAMESPACE, LOCK_STATUS_RESET};
 use common::enums::{LockAuthenticationOutcome, LockKeyboardRole};
 use gtk4::prelude::*;
@@ -16,6 +17,16 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
+
+fn shake_lock_card(card: &gtk4::Box, generation: &AnimationGeneration) {
+    let guard = generation.begin();
+
+    play(
+        card.upcast_ref::<gtk4::Widget>(),
+        crate::domain::motion::lock_shake(),
+        PlayOptions::new().cancel(guard),
+    );
+}
 
 fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
     auth: Arc<AuthenticateHandler<V>>,
@@ -29,6 +40,7 @@ fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
     let status_label_clone = status_label.clone();
     let card_clone = card_box.clone();
     let verifying = Rc::new(Cell::new(false));
+    let shake_generation = AnimationGeneration::new();
 
     entry.connect_activate(move |_| {
         if verifying.get() {
@@ -45,16 +57,12 @@ fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
         let entry = entry_clone.clone();
         let status_label = status_label_clone.clone();
         let card_box = card_clone.clone();
+        let shake_generation = shake_generation.clone();
         let on_unlock = on_unlock.clone();
 
         preload::spawn_preload(
             "babydra-lock-auth",
-            move || {
-                auth.execute(AuthenticateCommand {
-                    username,
-                    password,
-                })
-            },
+            move || auth.execute(AuthenticateCommand { username, password }),
             move |outcome| {
                 verifying.set(false);
                 match outcome {
@@ -65,6 +73,7 @@ fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
                         status_label.set_text(&trans("lock.status_incorrect"));
                         status_label.add_css_class("error");
                         card_box.add_css_class("shake-error");
+                        shake_lock_card(&card_box, &shake_generation);
 
                         let status_lbl = status_label.clone();
                         let card_box_ref = card_box.clone();

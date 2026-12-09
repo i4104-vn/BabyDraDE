@@ -4,9 +4,10 @@ use crate::adapters::inbound::topbar::trigger_icon_pop;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::TopbarPreload;
 use crate::domain::topbar::TrayItem;
+use animation::gtk::{play, PlayOptions};
 use common::constants::topbar::{
-    TRAY_BOX_H_PADDING, TRAY_CELL_SPACING, TRAY_COLLAPSE_DURATION_MS, TRAY_COMPACT_ICON_COUNT,
-    TRAY_EXPAND_DURATION_MS, TRAY_EXPAND_STAGGER_MS, TRAY_FALLBACK_CELL_WIDTH,
+    TRAY_BOX_H_PADDING, TRAY_CELL_SPACING, TRAY_COMPACT_ICON_COUNT, TRAY_EXPAND_STAGGER_MS,
+    TRAY_FALLBACK_CELL_WIDTH,
 };
 use common::enums::TraySyncMode;
 use gtk4::glib;
@@ -152,13 +153,20 @@ impl TrayController {
                         }
                         button.set_visible(true);
                         button.set_width_request(0);
-                        trigger_icon_pop(button.upcast_ref::<gtk4::Widget>());
-                        animation::gtk::animate_width(
+                        button.set_size_request(natural, -1);
+                        let finished = button.clone();
+                        let cancelled = button.clone();
+                        play(
                             button.upcast_ref::<gtk4::Widget>(),
-                            0,
-                            natural,
-                            TRAY_EXPAND_DURATION_MS,
-                            || {},
+                            crate::domain::motion::tray_width_expand(0, natural),
+                            PlayOptions::new()
+                                .on_complete(move || {
+                                    finished.set_size_request(natural, -1);
+                                })
+                                .on_cancel(move || {
+                                    cancelled.set_size_request(0, -1);
+                                    cancelled.set_opacity(1.0);
+                                }),
                         );
                         glib::ControlFlow::Break
                     },
@@ -183,17 +191,23 @@ impl TrayController {
                 let from = if requested > 0 { requested } else { natural };
                 let gen = generation_state.clone();
                 let finishing = button.clone();
-                animation::gtk::animate_width(
+                let cancelled = button.clone();
+                button.set_size_request(from.max(0), -1);
+                play(
                     button.upcast_ref::<gtk4::Widget>(),
-                    from,
-                    0,
-                    TRAY_COLLAPSE_DURATION_MS,
-                    move || {
-                        if gen.get() != generation {
-                            return;
-                        }
-                        finishing.set_visible(false);
-                    },
+                    crate::domain::motion::tray_width_collapse(from, 0),
+                    PlayOptions::new()
+                        .on_complete(move || {
+                            finishing.set_size_request(0, -1);
+                            if gen.get() != generation {
+                                return;
+                            }
+                            finishing.set_visible(false);
+                        })
+                        .on_cancel(move || {
+                            cancelled.set_size_request(from.max(0), -1);
+                            cancelled.set_opacity(1.0);
+                        }),
                 );
             }
         }

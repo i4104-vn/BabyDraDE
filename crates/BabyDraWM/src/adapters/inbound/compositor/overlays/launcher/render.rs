@@ -114,8 +114,6 @@ pub(crate) struct DockSceneContext<'a> {
     pub(crate) highlight_position: f64,
     pub(crate) selected: Option<usize>,
     pub(crate) logical_w: f64,
-    pub(crate) presence: f64,
-    pub(crate) slide_x: f64,
 }
 
 pub(crate) fn draw_scene(
@@ -129,8 +127,8 @@ pub(crate) fn draw_scene(
         scene.position,
         scene.highlight_position,
         scene.selected,
-        scene.presence,
-        scene.slide_x,
+        1.0,
+        0.0,
         DockSide::Left,
         |ctx, index, cx, cy, size, _| {
             if let Some(app) = scene.apps.get(index) {
@@ -149,7 +147,7 @@ pub(crate) fn draw_scene(
             draw_label(
                 context,
                 &app.name,
-                scene.panel.x + scene.slide_x + scene.panel.width + LABEL_GAP,
+                scene.panel.x + scene.panel.width + LABEL_GAP,
                 active_y,
                 scene.logical_w,
             )?;

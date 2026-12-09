@@ -11,7 +11,7 @@ pub(crate) type SearchPanelKey = (
     u64,
     SearchRegion,
 );
-pub(crate) type SearchBackdropKey = ((i32, i32), u64, u64);
+pub(crate) type SearchBackdropKey = (i32, i32);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SearchCategory {
