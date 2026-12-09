@@ -16,11 +16,33 @@ use gtk4::{Application, ApplicationWindow, CenterBox};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use island::IslandCapsule;
 use std::cell::{Cell, RefCell};
+use std::io::Write;
 use std::rc::Rc;
 use std::sync::Arc;
 use system::LeftPill;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 use ui_kit::overlay::context_menu;
+
+const LOG_FILE: &str = ".babydra/logs.txt";
+
+fn log(message: &str) {
+    if let Some(home) = std::env::var("HOME").ok() {
+        let path = std::path::Path::new(&home).join(LOG_FILE);
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(&path)
+            .unwrap_or_else(|_| {
+                std::fs::File::create(&path).unwrap();
+                std::fs::OpenOptions::new()
+                    .append(true)
+                    .create(true)
+                    .open(&path)
+                    .unwrap()
+            });
+        let _ = file.write_all(format!("{}\n", message).as_bytes());
+    }
+}
 
 thread_local! {
     static DISMISS_LAYER: RefCell<Option<ApplicationWindow>> = const { RefCell::new(None) };
@@ -120,6 +142,8 @@ pub(crate) fn attach(
     desktop: Arc<dyn DesktopPort>,
     recording: Arc<dyn RecordingPort>,
 ) {
+    log("topbar attach started");
+
     let window = ApplicationWindow::builder()
         .application(app)
         .title("BabyDraDE TopBar")
@@ -148,6 +172,8 @@ pub(crate) fn attach(
     window.set_margin(Edge::Right, PANEL_MARGIN_X);
     window.set_exclusive_zone(TOPBAR_EXCLUSIVE_ZONE);
     window.set_keyboard_mode(KeyboardMode::None);
+
+    log("topbar window configured");
 
     let center_box = CenterBox::builder()
         .css_classes(["panel-box"])
@@ -196,8 +222,11 @@ pub(crate) fn attach(
 
     window.present();
 
+    log("topbar window presented");
+
     let apply_left_stack = left_stack;
     let left_query = left_query.clone();
+    log("topbar left preload spawned");
     let power_for_left = power_action.clone();
     preload::spawn_preload(
         "babydra-topbar-left-startup",
@@ -213,6 +242,7 @@ pub(crate) fn attach(
             apply_left_stack.set_visible_child_name("content");
         },
     );
+    log("topbar left preload completed");
 
     let apply_island = gate.island.clone();
     let apply_center_stack = center_stack.clone();
@@ -223,6 +253,7 @@ pub(crate) fn attach(
         "babydra-topbar-island-startup",
         move || topbar_query_for_island.execute_island(),
         move |loaded| {
+            log("topbar island loading started");
             let loaded = Rc::new(loaded);
 
             let island = IslandCapsule::new(
@@ -233,13 +264,17 @@ pub(crate) fn attach(
                 island_gate.desktop.clone(),
                 island_gate.recording.clone(),
             );
+            log("topbar island capsule created");
             apply_center_stack.add_named(island.widget(), Some("content"));
             apply_center_stack.set_visible_child_name("content");
             *apply_island.borrow_mut() = Some(island);
+            log("topbar island preload completed");
         },
     );
+    log("topbar island preload completed");
 
     let apply_system = gate.clone();
+
     let topbar_query_for_system = topbar_query.clone();
     preload::spawn_preload(
         "babydra-topbar-system-startup",
@@ -249,6 +284,7 @@ pub(crate) fn attach(
             apply_system.schedule();
         },
     );
+    log("topbar system preload completed");
 
     let apply_tray = gate;
     preload::spawn_preload(
@@ -259,6 +295,7 @@ pub(crate) fn attach(
             apply_tray.schedule();
         },
     );
+    log("topbar tray preload completed");
 
     DISMISS_LAYER.with(|slot| *slot.borrow_mut() = Some(create_dismiss_layer(app)));
     context_menu::set_visibility_hook(|open| {
@@ -269,6 +306,7 @@ pub(crate) fn attach(
         });
     });
     context_menu::set_before_open_hook(overlay::dismiss_panels_and_island_popovers);
+    log("topbar attach completed");
 }
 
 fn create_dismiss_layer(app: &Application) -> ApplicationWindow {
