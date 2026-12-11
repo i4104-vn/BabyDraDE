@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-    <a href="docs/INPUT_METHOD.md">Input method</a> | <a href="Cargo.toml">Workspace manifest</a> | <a href="Cargo.lock">Dependency lock</a>
+    <a href="docs/README.md">Documentation</a> | <a href="docs/INPUT_METHOD.md">Input method</a> | <a href="Cargo.toml">Workspace manifest</a> | <a href="Cargo.lock">Dependency lock</a>
 </p>
 
 <img width="1280" alt="BabyDraDE" src="assets/wallpaper/wallpaper.jpg" />
