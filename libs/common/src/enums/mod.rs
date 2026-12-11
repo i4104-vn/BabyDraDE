@@ -1,10 +1,16 @@
-pub mod action;
-pub mod dock;
-pub mod gesture;
-pub mod keyboard;
-pub mod power;
-pub use action::Action;
-pub use dock::DockSide;
-pub use gesture::SwipeDirection;
-pub use keyboard::KeyboardAction;
-pub use power::PowerAction;
+mod animation;
+mod interaction;
+mod system;
+
+pub use animation::{Easing, GpuProperty, SlideDirection, VisibilityAfter};
+pub mod greeter;
+pub use greeter::GreeterAuthStep;
+pub use interaction::{action, dock, gesture, keyboard};
+pub use interaction::{Action, DockSide, KeyboardAction, SwipeDirection, WindowIntent};
+pub use interaction::{CaretSelection, CaretUnit, TouchEdge};
+pub use system::{island, lock, power};
+pub use system::{
+    ApplicationError, BatteryNotice, IslandIpcCommand, LockAuthenticationOutcome, LockError,
+    LockKeyboardRole, LockState, NetworkKind, PowerAction, RecordingArea, RecordingError,
+    RecordingMode, TraySyncMode,
+};

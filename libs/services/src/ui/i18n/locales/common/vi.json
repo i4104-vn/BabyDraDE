@@ -28,6 +28,7 @@
   "control.ethernet": "Mạng có dây (Ethernet)",
   "control.connected": "Đã kết nối",
   "control.bluetooth": "Bluetooth",
+  "control.airplane": "Chế độ trên máy bay",
   "control.not_connected": "Chưa kết nối",
   "control.dnd": "Không làm phiền",
   "control.on": "Bật",

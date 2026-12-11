@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-    <a href="docs/INPUT_METHOD.md">Input method</a> | <a href="Cargo.toml">Workspace manifest</a> | <a href="Cargo.lock">Dependency lock</a>
+    <a href="docs/README.md">Documentation</a> | <a href="docs/INPUT_METHOD.md">Input method</a> | <a href="Cargo.toml">Workspace manifest</a> | <a href="Cargo.lock">Dependency lock</a>
 </p>
 
 <img width="1280" alt="BabyDraDE" src="assets/wallpaper/wallpaper.jpg" />
@@ -17,7 +17,7 @@ BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese
 
 ## Features
 
-- Winit backend for nested sessions and udev/DRM backend for physical sessions; Glow renderer.
+- Native udev/DRM backend for physical sessions with Glow renderer and hardware scanout.
 - In-process input engine: nine Vietnamese typing methods, seventeen output charsets; English passes through unchanged.
 - Any non-composing key, including punctuation, commits the preedit and is then forwarded to the client.
 - GTK4 layer-shell shell: topbar, desktop, greetd greeter, launcher, switcher, screenshot.
@@ -26,7 +26,7 @@ BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese
 
 ## Requirements
 
-- Linux with a running graphical session, Wayland or X11 for nested mode.
+- Linux running a native TTY/session with libseat access to the DRM device.
 - Stable Rust as specified in `rust-toolchain.toml`.
 - System libraries: Wayland, XKB common, EGL, GLES, DRM, GBM, libinput, libseat, GTK4, cairo, Pango, and PipeWire.
 - greetd for the login screen; wl-clipboard for clipboard support.
@@ -40,7 +40,7 @@ BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese
 
 ## Status
 
-Version 0.1.0, suitable for evaluation. XWayland, custom decorations, and a standalone DRM/TTY backend are not enabled by default. Qt5 uses text-input v2 and therefore cannot receive text from this engine.
+Version 0.1.0, suitable for evaluation. XWayland and custom decorations are not enabled by default. The compositor runs through its native DRM/TTY backend. Qt5 uses text-input v2 and therefore cannot receive text from this engine.
 
 ## License
 
@@ -54,6 +54,7 @@ BabyDraDE is distributed under the MIT license; see [LICENSE](LICENSE). Each dep
 | `bamboo-core` | 0.6.1 | MIT | [bamboo-vi/bamboo-core][bamboo-core] |
 | `gtk4-layer-shell` | 0.8.1 | MIT | [gtk4-layer-shell-gir][gtk4-layer-shell] |
 | `wayland-protocols-wlr` | 0.3.12 | MIT | [smithay/wayland-rs][wayland-rs] |
+| `fluentui-system-icons` (vendored SVG glyphs in `libs/ui-kit/assets`) | — | MIT | [microsoft/fluentui-system-icons][fluent-icons] |
 
 ## Contributing
 
@@ -68,3 +69,4 @@ Repository: https://github.com/i4104-vn/BabyDraDE
 [bamboo-core]: https://github.com/bamboo-vi/bamboo-core
 [gtk4-layer-shell]: https://github.com/pentamassiv/gtk4-layer-shell-gir
 [wayland-rs]: https://github.com/smithay/wayland-rs
+[fluent-icons]: https://github.com/microsoft/fluentui-system-icons

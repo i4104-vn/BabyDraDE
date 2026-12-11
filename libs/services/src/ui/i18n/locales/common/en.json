@@ -28,6 +28,7 @@
   "control.ethernet": "Wired (Ethernet)",
   "control.connected": "Connected",
   "control.bluetooth": "Bluetooth",
+  "control.airplane": "Airplane Mode",
   "control.not_connected": "Not Connected",
   "control.dnd": "Do Not Disturb",
   "control.on": "On",

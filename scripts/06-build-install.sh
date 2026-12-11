@@ -3,14 +3,16 @@ set -eu
 . "$(dirname "$0")/common.sh"
 
 BINARIES=(
-    BabyDra
-    babydra-desktop-environment
+    BabyDraWM
+    BabyDraDE
     babydra-greeter
 )
 
 OLD_BINARIES=(
+    BabyDra
     babydra-desktop
     babydra-topbar
+    babydra-desktop-environment
 )
 
 remove_old_binary() {
@@ -42,6 +44,9 @@ remove_old_binaries() {
 step "Building BabyDraDE binaries (release)..."
 cargo build --release --workspace
 
+step "Removing obsolete BabyDraDE binaries..."
+remove_old_binaries
+
 step "Installing BabyDraDE binaries into system directories..."
 mkdir -p "$USER_BIN_DIR"
 
@@ -70,33 +75,30 @@ for bin in "${BINARIES[@]}"; do
     fi
 done
 
-step "Removing obsolete BabyDraDE binaries..."
-remove_old_binaries
-
 for sdir in "${SYSTEM_BIN_DIRS[@]}"; do
-    if [ -d "$sdir" ] && [ -x "$sdir/BabyDra" ]; then
+    if [ -d "$sdir" ] && [ -x "$sdir/BabyDraWM" ]; then
         if [ -w "$sdir" ]; then
-            ln -sf BabyDra "$sdir/window-manager" 2>/dev/null || true
+            ln -sf BabyDraWM "$sdir/window-manager" 2>/dev/null || true
         else
-            run_privileged ln -sf BabyDra "$sdir/window-manager" 2>/dev/null || true
+            run_privileged ln -sf BabyDraWM "$sdir/window-manager" 2>/dev/null || true
         fi
     fi
 done
-if [ -x "$USER_BIN_DIR/BabyDra" ]; then
-    ln -sf BabyDra "$USER_BIN_DIR/window-manager" 2>/dev/null || true
+if [ -x "$USER_BIN_DIR/BabyDraWM" ]; then
+    ln -sf BabyDraWM "$USER_BIN_DIR/window-manager" 2>/dev/null || true
 fi
 
 step "Installing xdg-open shim..."
 for sdir in "${SYSTEM_BIN_DIRS[@]}"; do
-    if [ -d "$sdir" ] && [ -x "$sdir/BabyDra" ]; then
+    if [ -d "$sdir" ] && [ -x "$sdir/BabyDraWM" ]; then
         if [ -w "$sdir" ]; then
-            ln -sfn BabyDra "$sdir/xdg-open" 2>/dev/null || true
+            ln -sfn BabyDraWM "$sdir/xdg-open" 2>/dev/null || true
         else
-            run_privileged ln -sfn BabyDra "$sdir/xdg-open" 2>/dev/null || true
+            run_privileged ln -sfn BabyDraWM "$sdir/xdg-open" 2>/dev/null || true
         fi
     fi
 done
-if [ -x "$USER_BIN_DIR/BabyDra" ]; then
-    ln -sfn BabyDra "$USER_BIN_DIR/xdg-open" 2>/dev/null || true
+if [ -x "$USER_BIN_DIR/BabyDraWM" ]; then
+    ln -sfn BabyDraWM "$USER_BIN_DIR/xdg-open" 2>/dev/null || true
 fi
 

@@ -8,7 +8,7 @@
 }
 
 popover.sys-monitor-popover>contents {
-    padding: 14px;
+    padding: 10px 14px;
 }
 
 popover.sys-monitor-popover progressbar trough {
@@ -25,6 +25,6 @@ popover.sys-monitor-popover progressbar progress {
 popover.sys-monitor-popover .sys-chart {
     border: none;
     border-radius: 10px;
-    margin-top: 6px;
-    margin-bottom: 10px;
+    margin-top: 0;
+    margin-bottom: 0;
 }

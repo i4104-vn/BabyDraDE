@@ -1,5 +1,6 @@
 use super::codec::encode;
 use super::{Envelope, MessageId};
+pub use crate::constants::protocol::WRITE_TIMEOUT;
 use serde::Serialize;
 use std::io::{self, ErrorKind, Write};
 use std::net::Shutdown;
@@ -8,8 +9,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-
-pub const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 
 static WRITER_SEED: AtomicU64 = AtomicU64::new(0);
 

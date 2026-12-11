@@ -1,0 +1,35 @@
+[package]
+name = "BabyDraDE"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "BabyDraDE desktop, top bar and lock screen environment"
+
+[[bin]]
+name = "BabyDraDE"
+path = "src/main.rs"
+
+[lib]
+name = "babydrade"
+path = "src/lib.rs"
+
+[dependencies]
+gtk4 = { version = "0.11", features = ["v4_8"] }
+gtk4-layer-shell = "0.8"
+cairo-rs = { version = "0.22", features = ["png", "use_glib"] }
+gdk-pixbuf = "0.22"
+glib = "0.22"
+gio = "0.22"
+tokio = { version = "1.0", features = ["sync", "macros"] }
+dirs = "5.0"
+chrono = "0.4"
+common = { path = "../../libs/common" }
+services = { path = "../../libs/services" }
+ui-kit = { path = "../../libs/ui-kit" }
+animation = { path = "../../libs/animation", features = ["gtk"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

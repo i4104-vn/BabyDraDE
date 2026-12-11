@@ -91,18 +91,18 @@ pub enum Request {
     ImeSetCharset {
         charset: String,
     },
+    LockTransition {
+        exiting: bool,
+    },
+    ActiveWindow,
     Ping,
 }
 
-/// Pointer modes that may only be requested by trusted shell components.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PointerState {
-    /// Hide the cursor and consume pointer input.
     HiddenLocked,
-    /// Show the compositor's loading cursor and accept pointer input.
     Loading,
-    /// Restore the normal cursor and accept pointer input.
     Normal,
 }
 
@@ -218,6 +218,14 @@ mod tests {
         };
         let encoded = serde_json::to_string(&request).expect("pointer request serializes");
         let decoded: Request = serde_json::from_str(&encoded).expect("pointer request decodes");
+        assert_eq!(decoded, request);
+    }
+
+    #[test]
+    fn lock_transition_request_round_trips() {
+        let request = Request::LockTransition { exiting: true };
+        let encoded = serde_json::to_string(&request).expect("lock transition serializes");
+        let decoded: Request = serde_json::from_str(&encoded).expect("lock transition decodes");
         assert_eq!(decoded, request);
     }
 }

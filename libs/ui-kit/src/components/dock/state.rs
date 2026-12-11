@@ -1,9 +1,7 @@
 use super::DockSide;
-use animation::{
-    animation_tick, Easing, Tween, FADE_IN_DURATION, FADE_OUT_DURATION, HOVER_DURATION,
-    SCROLL_DURATION,
-};
+use animation::{DockMotion, GpuFrame};
 use common::constants::{launcher::PANEL_WIDTH, KEY_REPEAT_DELAY_MS, KEY_REPEAT_INTERVAL_MS};
+use common::{Easing, FADE_IN_DURATION, FADE_OUT_DURATION, HOVER_DURATION, SCROLL_DURATION};
 use std::time::{Duration, Instant};
 
 fn step_target(current: f64, delta: f64, count: usize) -> (f64, bool) {
@@ -19,9 +17,7 @@ fn step_target(current: f64, delta: f64, count: usize) -> (f64, bool) {
 }
 
 pub struct DockState {
-    pub position: Tween,
-    pub highlight: Tween,
-    pub presence: Tween,
+    pub animation: DockMotion,
     pub selected: Option<usize>,
     pub hovered: Option<usize>,
     pub closing: bool,
@@ -39,9 +35,7 @@ impl Default for DockState {
 impl DockState {
     pub fn new() -> Self {
         Self {
-            position: Tween::settled(0.0),
-            highlight: Tween::settled(0.0),
-            presence: Tween::settled(0.0),
+            animation: DockMotion::new(),
             selected: None,
             hovered: None,
             closing: false,
@@ -52,15 +46,15 @@ impl DockState {
     }
 
     pub fn position(&self) -> f64 {
-        self.position.value()
+        self.animation.position()
     }
 
     pub fn presence(&self) -> f64 {
-        self.presence.value()
+        self.animation.presence()
     }
 
     pub fn display_position(&self) -> f64 {
-        self.highlight.value()
+        self.animation.highlight()
     }
 
     pub fn display_selected(&self) -> Option<usize> {
@@ -70,15 +64,18 @@ impl DockState {
     pub fn set_hover(&mut self, index: usize) {
         if self.hovered != Some(index) {
             self.hovered = Some(index);
-            self.highlight
-                .retarget(index as f64, HOVER_DURATION, Easing::EaseOutCubic);
+            self.animation
+                .animate_highlight(index as f64, HOVER_DURATION, Easing::EaseOutCubic);
         }
     }
 
     pub fn clear_hover(&mut self) {
         if self.hovered.take().is_some() {
-            self.highlight
-                .retarget(self.position.target(), HOVER_DURATION, Easing::EaseOutCubic);
+            self.animation.animate_highlight(
+                self.animation.position_target(),
+                HOVER_DURATION,
+                Easing::EaseOutCubic,
+            );
         }
     }
 
@@ -90,13 +87,12 @@ impl DockState {
         self.closing = false;
         self.hovered = None;
         self.selected = Some(index);
-        self.position = Tween::settled(index as f64);
-        self.highlight = Tween::settled(index as f64);
+        self.animation.snap_selection(index as f64);
         if animate {
-            self.presence
-                .retarget(1.0, FADE_IN_DURATION, Easing::EaseOutCubic);
+            self.animation
+                .animate_presence(1.0, FADE_IN_DURATION, Easing::EaseOutCubic);
         } else {
-            self.presence = Tween::settled(1.0);
+            self.animation.snap_presence(1.0);
         }
     }
 
@@ -107,21 +103,25 @@ impl DockState {
         self.closing = true;
         self.hovered = None;
         self.stop_key_repeat();
-        self.presence
-            .retarget(0.0, FADE_OUT_DURATION, Easing::EaseOutCubic);
+        self.animation
+            .animate_presence(0.0, FADE_OUT_DURATION, Easing::EaseOutCubic);
     }
 
     pub fn finish_close(&mut self) {
         self.closing = false;
         self.hovered = None;
         self.selected = None;
-        self.position = Tween::settled(0.0);
-        self.highlight = Tween::settled(0.0);
-        self.presence = Tween::settled(0.0);
+        self.animation.snap_selection(0.0);
+        self.animation.snap_presence(0.0);
     }
 
     pub fn slide_offset(&self, side: DockSide) -> f64 {
-        let offset = (1.0 - self.presence().clamp(0.0, 1.0)) * PANEL_WIDTH;
+        self.slide_offset_at(side, Instant::now())
+    }
+
+    pub fn slide_offset_at(&self, side: DockSide, now: Instant) -> f64 {
+        let presence = self.animation_frame_at(now).opacity;
+        let offset = (1.0 - presence.clamp(0.0, 1.0)) * PANEL_WIDTH;
         match side {
             DockSide::Left => -offset,
             DockSide::Right => offset,
@@ -133,25 +133,21 @@ impl DockState {
             return;
         }
         self.hovered = None;
-        let (next, wrapped) = step_target(self.position.target(), delta as f64, count);
+        let (next, wrapped) = step_target(self.animation.position_target(), delta as f64, count);
         self.selected = Some(next as usize);
         if wrapped {
-            self.position.snap_to(next);
-            self.highlight.snap_to(next);
+            self.animation.snap_selection(next);
         } else {
-            self.position.retarget(next, duration, Easing::EaseOutCubic);
-            self.highlight
-                .retarget(next, duration, Easing::EaseOutCubic);
+            self.animation
+                .animate_selection(next, duration, Easing::EaseOutCubic);
         }
     }
 
     pub fn select(&mut self, index: usize, duration: Duration) {
         self.hovered = None;
         self.selected = Some(index);
-        self.position
-            .retarget(index as f64, duration, Easing::EaseOutCubic);
-        self.highlight
-            .retarget(index as f64, duration, Easing::EaseOutCubic);
+        self.animation
+            .animate_selection(index as f64, duration, Easing::EaseOutCubic);
     }
 
     pub fn repeat_move(&mut self, count: usize, direction: i32) {
@@ -159,15 +155,15 @@ impl DockState {
             return;
         }
         self.hovered = None;
-        let (next, wrapped) = step_target(self.position.target(), direction as f64, count);
+        let (next, wrapped) =
+            step_target(self.animation.position_target(), direction as f64, count);
         self.selected = Some(next as usize);
         if wrapped {
-            self.position.snap_to(next);
-            self.highlight.snap_to(next);
+            self.animation.snap_selection(next);
         } else {
             let duration = Duration::from_millis(KEY_REPEAT_INTERVAL_MS);
-            self.position.retarget(next, duration, Easing::Linear);
-            self.highlight.retarget(next, duration, Easing::Linear);
+            self.animation
+                .animate_selection(next, duration, Easing::Linear);
         }
     }
 
@@ -181,16 +177,13 @@ impl DockState {
         } else {
             slots.round()
         };
-        let (next, wrapped) = step_target(self.position.target(), delta, count);
+        let (next, wrapped) = step_target(self.animation.position_target(), delta, count);
         self.selected = Some(next as usize);
         if wrapped {
-            self.position.snap_to(next);
-            self.highlight.snap_to(next);
+            self.animation.snap_selection(next);
         } else {
-            self.position
-                .retarget(next, SCROLL_DURATION, Easing::EaseOutCubic);
-            self.highlight
-                .retarget(next, SCROLL_DURATION, Easing::EaseOutCubic);
+            self.animation
+                .animate_selection(next, SCROLL_DURATION, Easing::EaseOutCubic);
         }
     }
 
@@ -199,23 +192,20 @@ impl DockState {
             return;
         }
         self.hovered = None;
-        let current = self.position.target();
+        let current = self.animation.position_target();
         let (next, _) = step_target(current, delta, count);
         self.selected = Some(next.round() as usize);
-        self.position.snap_to(next);
-        self.highlight.snap_to(next);
+        self.animation.snap_selection(next);
     }
 
     pub fn finish_drag(&mut self, count: usize) {
         if count == 0 || self.closing {
             return;
         }
-        let nearest = self.position.value().round().rem_euclid(count as f64);
+        let nearest = self.animation.position().round().rem_euclid(count as f64);
         self.selected = Some(nearest as usize);
-        self.position
-            .retarget(nearest, SCROLL_DURATION, Easing::EaseOutCubic);
-        self.highlight
-            .retarget(nearest, SCROLL_DURATION, Easing::EaseOutCubic);
+        self.animation
+            .animate_selection(nearest, SCROLL_DURATION, Easing::EaseOutCubic);
     }
 
     pub fn key_pressed(&mut self, direction: i32) -> bool {
@@ -259,6 +249,10 @@ impl DockState {
     }
 
     pub fn animation_tick(&self) -> u64 {
-        animation_tick([&self.presence, &self.position, &self.highlight])
+        self.animation.cache_tick()
+    }
+
+    pub fn animation_frame_at(&self, now: Instant) -> GpuFrame {
+        self.animation.frame_at(now)
     }
 }

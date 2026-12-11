@@ -1,0 +1,22 @@
+use std::time::Duration;
+
+pub const TARGET_FPS: u32 = 120;
+pub const FRAME_INTERVAL: Duration = Duration::from_nanos(1_000_000_000 / TARGET_FPS as u64);
+pub const DEFAULT_DURATION: Duration = Duration::from_millis(420);
+pub const NAVIGATION_DURATION: Duration = Duration::from_millis(200);
+pub const HOVER_DURATION: Duration = Duration::from_millis(140);
+pub const SCROLL_DURATION: Duration = Duration::from_millis(260);
+pub const FADE_IN_DURATION: Duration = Duration::from_millis(320);
+pub const FADE_OUT_DURATION: Duration = Duration::from_millis(260);
+pub const REVEAL_DURATION: Duration = Duration::from_millis(900);
+pub const WINDOW_OPEN_DURATION: Duration = Duration::from_millis(280);
+pub const WINDOW_CLOSE_DURATION: Duration = Duration::from_millis(260);
+pub const WINDOW_MINIMIZE_DURATION: Duration = Duration::from_millis(280);
+pub const WINDOW_RESTORE_DURATION: Duration = Duration::from_millis(300);
+pub const SHAKE_DURATION: Duration = Duration::from_millis(350);
+pub const WINDOW_GEOMETRY_DURATION: Duration = Duration::from_millis(340);
+pub const SEARCH_REVEAL_DURATION: Duration = Duration::from_millis(900);
+pub const STAGE_ANIM_DURATION: Duration = Duration::from_millis(500);
+pub const DOCK_TARGET_ANIM_DURATION: Duration = Duration::from_millis(420);
+pub const SWITCHER_PREVIEW_DURATION: Duration = Duration::from_millis(180);
+pub const SWITCHER_SCROLL_DURATION: Duration = Duration::from_millis(160);

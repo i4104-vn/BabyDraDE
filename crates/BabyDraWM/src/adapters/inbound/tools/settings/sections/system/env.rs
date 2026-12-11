@@ -1,0 +1,130 @@
+use crate::adapters::inbound::tools::settings::ui;
+use gtk4::prelude::*;
+use services::i18n::trans;
+use services::system::env::{load_env_vars, save_env_vars, EnvVar};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+fn create_env_row(
+    var: &EnvVar,
+    parent: &gtk4::Box,
+    rows: &Rc<RefCell<Vec<(gtk4::Box, gtk4::Entry, gtk4::Entry)>>>,
+) -> gtk4::Box {
+    let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    row.add_css_class("settings-card-row");
+
+    let prefix = gtk4::Label::new(Some("env ="));
+    prefix.add_css_class("settings-row-desc");
+
+    let key_entry = gtk4::Entry::new();
+    key_entry.set_text(&var.key);
+    key_entry.set_placeholder_text(Some("VARIABLE"));
+    key_entry.set_width_request(180);
+    key_entry.add_css_class("sidebar-search-entry");
+
+    let sep = gtk4::Label::new(Some("="));
+    sep.add_css_class("settings-row-desc");
+
+    let val_entry = gtk4::Entry::new();
+    val_entry.set_text(&var.value);
+    val_entry.set_placeholder_text(Some("Value"));
+    val_entry.set_hexpand(true);
+    val_entry.add_css_class("sidebar-search-entry");
+
+    let delete_btn = ui::icon_button("edit-delete", "", 16, Some("delete-btn"));
+
+    rows.borrow_mut()
+        .push((row.clone(), key_entry.clone(), val_entry.clone()));
+
+    let parent_c = parent.clone();
+    let row_c = row.clone();
+    let rows_c = Rc::clone(rows);
+    delete_btn.connect_clicked(move |_| {
+        parent_c.remove(&row_c);
+        rows_c.borrow_mut().retain(|(r, _, _)| r != &row_c);
+    });
+
+    row.append(&prefix);
+    row.append(&key_entry);
+    row.append(&sep);
+    row.append(&val_entry);
+    row.append(&delete_btn);
+    row
+}
+
+pub(crate) fn build_env() -> gtk4::Widget {
+    let container = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
+    container.set_vexpand(true);
+    container.set_valign(gtk4::Align::Fill);
+
+    let header_box = ui::page_header(&trans("settings.env_title"));
+    let add_btn = ui::icon_button("plus", &trans("settings.startup_add_new"), 16, None);
+    add_btn.set_size_request(34, 34);
+
+    let save_btn = gtk4::Button::with_label(&trans("settings.save_changes"));
+    save_btn.add_css_class("suggested-action");
+    save_btn.set_cursor_from_name(Some("pointer"));
+    save_btn.set_valign(gtk4::Align::Center);
+
+    header_box.append(&add_btn);
+    header_box.append(&save_btn);
+    container.append(&header_box);
+
+    let glass_card = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    glass_card.add_css_class("glass-panel");
+    glass_card.set_vexpand(true);
+    glass_card.set_valign(gtk4::Align::Fill);
+
+    let list_card = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+    let rows: Rc<RefCell<Vec<(gtk4::Box, gtk4::Entry, gtk4::Entry)>>> =
+        Rc::new(RefCell::new(Vec::new()));
+
+    for var in load_env_vars() {
+        let row = create_env_row(&var, &list_card, &rows);
+        list_card.append(&row);
+    }
+
+    let scroll = gtk4::ScrolledWindow::new();
+    scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
+    scroll.set_vexpand(true);
+    scroll.set_valign(gtk4::Align::Fill);
+    scroll.set_child(Some(&list_card));
+
+    glass_card.append(&scroll);
+    container.append(&glass_card);
+
+    let list_c = list_card.clone();
+    let rows_c = Rc::clone(&rows);
+    add_btn.connect_clicked(move |_| {
+        let empty = EnvVar {
+            key: String::new(),
+            value: String::new(),
+        };
+        let row = create_env_row(&empty, &list_c, &rows_c);
+        list_c.append(&row);
+    });
+
+    let rows_save = Rc::clone(&rows);
+    save_btn.connect_clicked(move |_| {
+        let vars: Vec<EnvVar> = rows_save
+            .borrow()
+            .iter()
+            .filter_map(|(_, k, v)| {
+                let key = k.text().trim().to_string();
+                if key.is_empty() {
+                    None
+                } else {
+                    Some(EnvVar {
+                        key,
+                        value: v.text().trim().to_string(),
+                    })
+                }
+            })
+            .collect();
+        if let Err(err) = save_env_vars(&vars) {
+            tracing::warn!("failed to save environment variables: {err}");
+        }
+    });
+
+    container.upcast()
+}

@@ -22,6 +22,7 @@ macro_rules! svg_pairs {
 svg_pairs! {
     "activity" => DARK_ACTIVITY_SVG, LIGHT_ACTIVITY_SVG;
     "airplane" => DARK_AIRPLANE_SVG, LIGHT_AIRPLANE_SVG;
+    "archive" => DARK_ARCHIVE_SVG, LIGHT_ARCHIVE_SVG;
     "arrow" => DARK_ARROW_SVG, LIGHT_ARROW_SVG;
     "back" => DARK_BACK_SVG, LIGHT_BACK_SVG;
     "battery" => DARK_BATTERY_SVG, LIGHT_BATTERY_SVG;
@@ -39,6 +40,7 @@ svg_pairs! {
     "check" => DARK_CHECK_SVG, LIGHT_CHECK_SVG;
     "clock" => DARK_CLOCK_SVG, LIGHT_CLOCK_SVG;
     "close" => DARK_CLOSE_SVG, LIGHT_CLOSE_SVG;
+    "command" => DARK_COMMAND_SVG, LIGHT_COMMAND_SVG;
     "copy" => DARK_COPY_SVG, LIGHT_COPY_SVG;
     "cut" => DARK_CUT_SVG, LIGHT_CUT_SVG;
     "dark-mode" => DARK_DARK_MODE_SVG, LIGHT_DARK_MODE_SVG;
@@ -50,6 +52,7 @@ svg_pairs! {
     "ellipse" => DARK_ELLIPSE_SVG, LIGHT_ELLIPSE_SVG;
     "eraser" => DARK_ERASER_SVG, LIGHT_ERASER_SVG;
     "ethernet" => DARK_ETHERNET_SVG, LIGHT_ETHERNET_SVG;
+    "expand" => DARK_EXPAND_SVG, LIGHT_EXPAND_SVG;
     "external-link" => DARK_EXTERNAL_LINK_SVG, LIGHT_EXTERNAL_LINK_SVG;
     "eye" => DARK_EYE_SVG, LIGHT_EYE_SVG;
     "eye-off" => DARK_EYE_OFF_SVG, LIGHT_EYE_OFF_SVG;
@@ -63,11 +66,16 @@ svg_pairs! {
     "folder-videos" => DARK_FOLDER_VIDEOS_SVG, LIGHT_FOLDER_VIDEOS_SVG;
     "forward" => DARK_FORWARD_SVG, LIGHT_FORWARD_SVG;
     "gsconnect" => DARK_GSCONNECT_SVG, LIGHT_GSCONNECT_SVG;
+    "heart" => DARK_HEART_SVG, LIGHT_HEART_SVG;
     "info" => DARK_INFO_SVG, LIGHT_INFO_SVG;
+    "keyboard" => DARK_KEYBOARD_SVG, LIGHT_KEYBOARD_SVG;
     "line" => DARK_LINE_SVG, LIGHT_LINE_SVG;
+    "link" => DARK_LINK_SVG, LIGHT_LINK_SVG;
+    "location" => DARK_LOCATION_SVG, LIGHT_LOCATION_SVG;
     "lock" => DARK_LOCK_SVG, LIGHT_LOCK_SVG;
     "logo" => DARK_LOGO_SVG, LIGHT_LOGO_SVG;
     "logout" => DARK_LOGOUT_SVG, LIGHT_LOGOUT_SVG;
+    "mail" => DARK_MAIL_SVG, LIGHT_MAIL_SVG;
     "microphone" => DARK_MICROPHONE_SVG, LIGHT_MICROPHONE_SVG;
     "minus" => DARK_MINUS_SVG, LIGHT_MINUS_SVG;
     "music" => DARK_MUSIC_SVG, LIGHT_MUSIC_SVG;
@@ -91,6 +99,7 @@ svg_pairs! {
     "shield" => DARK_SHIELD_SVG, LIGHT_SHIELD_SVG;
     "sidebar" => DARK_SIDEBAR_SVG, LIGHT_SIDEBAR_SVG;
     "sleep" => DARK_SLEEP_SVG, LIGHT_SLEEP_SVG;
+    "star" => DARK_STAR_SVG, LIGHT_STAR_SVG;
     "stop" => DARK_STOP_SVG, LIGHT_STOP_SVG;
     "terminal" => DARK_TERMINAL_SVG, LIGHT_TERMINAL_SVG;
     "text" => DARK_TEXT_SVG, LIGHT_TEXT_SVG;
@@ -104,8 +113,14 @@ svg_pairs! {
     "view-list" => DARK_VIEW_LIST_SVG, LIGHT_VIEW_LIST_SVG;
     "volume" => DARK_VOLUME_SVG, LIGHT_VOLUME_SVG;
     "volume-low" => DARK_VOLUME_LOW_SVG, LIGHT_VOLUME_LOW_SVG;
+    "volume-medium" => DARK_VOLUME_MEDIUM_SVG, LIGHT_VOLUME_MEDIUM_SVG;
     "volume-mute" => DARK_VOLUME_MUTE_SVG, LIGHT_VOLUME_MUTE_SVG;
+    "webcam" => DARK_WEBCAM_SVG, LIGHT_WEBCAM_SVG;
     "wifi" => DARK_WIFI_SVG, LIGHT_WIFI_SVG;
+    "wifi-1" => DARK_WIFI_1_SVG, LIGHT_WIFI_1_SVG;
+    "wifi-2" => DARK_WIFI_2_SVG, LIGHT_WIFI_2_SVG;
+    "wifi-3" => DARK_WIFI_3_SVG, LIGHT_WIFI_3_SVG;
+    "wifi-off" => DARK_WIFI_OFF_SVG, LIGHT_WIFI_OFF_SVG;
     "zoom-fit" => DARK_ZOOM_FIT_SVG, LIGHT_ZOOM_FIT_SVG;
     "zoom-in" => DARK_ZOOM_IN_SVG, LIGHT_ZOOM_IN_SVG;
     "zoom-out" => DARK_ZOOM_OUT_SVG, LIGHT_ZOOM_OUT_SVG;

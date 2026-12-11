@@ -18,6 +18,24 @@ pub const DEFAULT_SWIPE_THRESHOLD: f64 = 120.0;
 
 pub const TOUCH_EDGE_SWIPE_ZONE: f64 = 8.0;
 
+pub const SCRUB_START_DISTANCE: f64 = 40.0;
+
+pub const EDGE_CANCEL_ZONE: f64 = 24.0;
+
+pub const RETREAT_CANCEL_RATIO: f64 = 0.6;
+
+pub const EDGE_GESTURE_START_PULL: f64 = 14.0;
+
+pub const EDGE_GESTURE_MIN_ACTIVE_DEPTH: f64 = 3.0;
+
+pub const EDGE_GESTURE_PAD: f64 = 6.0;
+
+pub const EDGE_GESTURE_MAX_DEPTH: f64 = 40.0;
+
+pub const EDGE_GESTURE_CENTER_SMOOTHING_TAU: f64 = 1.0;
+
+pub const EDGE_GESTURE_MAX_FRAME_DELTA: f64 = 5.0;
+
 pub const KEY_REPEAT_DELAY_MS: u64 = 250;
 
 pub const KEY_REPEAT_INTERVAL_MS: u64 = 70;

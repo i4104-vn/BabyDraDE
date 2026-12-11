@@ -1,0 +1,54 @@
+use crate::adapters::inbound::compositor::app::state::BabydraState;
+use crate::adapters::inbound::compositor::overlays::switcher::app::scrub_index;
+use crate::adapters::inbound::compositor::ports::WindowControl;
+use smithay::utils::SERIAL_COUNTER;
+use std::time::Instant;
+
+impl BabydraState {
+    pub(crate) fn begin_switcher_scrub(&mut self) -> Option<usize> {
+        if self.overlays.alt_tab_switcher.is_none() {
+            self.cycle_alt_tab(false);
+        }
+        self.overlays
+            .alt_tab_switcher
+            .as_ref()
+            .map(|switcher| switcher.selected_index)
+    }
+
+    pub(crate) fn commit_switcher_selection(&mut self) {
+        let window = self
+            .overlays
+            .alt_tab_switcher
+            .as_ref()
+            .and_then(|switcher| {
+                switcher
+                    .entries
+                    .get(switcher.selected_index)
+                    .map(|entry| entry.window.clone())
+            });
+        if let Some(window) = window {
+            self.unminimize_window(&window);
+            self.focus_window(window, SERIAL_COUNTER.next_serial());
+        }
+        if let Some(switcher) = self.overlays.alt_tab_switcher.as_mut() {
+            switcher.begin_close();
+        }
+    }
+
+    pub(crate) fn scrub_switcher(&mut self, start_x: f64, base_index: usize, current_x: f64) {
+        let Some(switcher) = self.overlays.alt_tab_switcher.as_mut() else {
+            return;
+        };
+        let count = switcher.entries.len();
+        if count == 0 {
+            return;
+        }
+        let index = scrub_index(start_x, current_x, base_index, count);
+        switcher.hovered = None;
+        switcher.selected_index = index;
+        let now = Instant::now();
+        switcher.animation.snap_positions_at(index as f64, now);
+        switcher.animation.settle_preview_at(now);
+        switcher.closing = false;
+    }
+}

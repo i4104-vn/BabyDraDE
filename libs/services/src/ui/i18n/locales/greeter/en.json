@@ -5,7 +5,7 @@
   "greeter.username": "Username",
   "greeter.password": "Password",
   "greeter.user": "User",
-  "greeter.os_name": "BabyDra OS",
+  "greeter.os_name": "BabyDra Desktop",
   "greeter.initializing": "Initializing Desktop Shell...",
   "greeter.starting_desktop": "Loading BabyDra Desktop...",
   "greeter.date_format": "{weekday}, {day} {month} {year}"

@@ -1,4 +1,3 @@
-use crate::system::window::active::{fallback_probe_due, parse_wlrctl_line};
 use crate::system::window::get_title_app_part;
 use crate::system::window::identity::cache::IdentityCache;
 use crate::system::window::identity::catalogue::AppEntry;
@@ -218,56 +217,10 @@ fn fallback_throttle_waits_between_probes() {
 }
 
 #[test]
-fn fallback_probe_never_duplicates_work() {
-    let now = Instant::now();
-    assert!(fallback_probe_due(false, false, false, None, now));
-    assert!(!fallback_probe_due(true, false, false, None, now));
-    assert!(!fallback_probe_due(false, true, false, None, now));
-    assert!(!fallback_probe_due(
-        false,
-        false,
-        false,
-        Some(now),
-        now + Duration::from_millis(999)
-    ));
-    assert!(fallback_probe_due(
-        false,
-        false,
-        false,
-        Some(now),
-        now + Duration::from_secs(1)
-    ));
-    assert!(!fallback_probe_due(
-        false,
-        false,
-        true,
-        Some(now),
-        now + Duration::from_secs(1)
-    ));
-    assert!(fallback_probe_due(
-        false,
-        false,
-        true,
-        Some(now),
-        now + Duration::from_secs(30)
-    ));
-}
-
-#[test]
 fn catalogue_refresh_uses_its_ttl() {
     let now = Instant::now();
     let ttl = Duration::from_secs(30);
     assert!(refresh_due(None, now, ttl));
     assert!(!refresh_due(Some(now), now + ttl / 2, ttl));
     assert!(refresh_due(Some(now), now + ttl, ttl));
-}
-
-#[test]
-fn wlrctl_line_parser_keeps_app_id_and_title() {
-    let info = parse_wlrctl_line("firefox: Room - Firefox\n").expect("focused window");
-    assert_eq!(info.app_id, "firefox");
-    assert_eq!(info.title, "Room - Firefox");
-    assert_eq!(info.process_id, None);
-    assert_eq!(parse_wlrctl_line("  :  \n"), None);
-    assert_eq!(parse_wlrctl_line("no separator\n"), None);
 }

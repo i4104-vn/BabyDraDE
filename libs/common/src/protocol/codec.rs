@@ -1,10 +1,7 @@
-use super::{Envelope, PROTOCOL_VERSION};
+use super::Envelope;
+use crate::constants::protocol::{MAX_FRAME_BYTES, MAX_MESSAGE_BYTES, PROTOCOL_VERSION};
 use serde::Serialize;
 use std::fmt;
-
-pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
-
-pub(crate) const MAX_FRAME_BYTES: usize = MAX_MESSAGE_BYTES + 1;
 
 pub fn encode<T: Serialize>(envelope: &T) -> Result<Vec<u8>, CodecError> {
     let mut bytes =

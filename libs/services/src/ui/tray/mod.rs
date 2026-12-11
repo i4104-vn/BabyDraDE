@@ -33,6 +33,28 @@ pub struct TrayItem {
     pub menu_path: String,
 }
 
+impl TrayItem {
+    pub fn new(
+        service: impl Into<String>,
+        path: impl Into<String>,
+        icon_name: impl Into<String>,
+        title: impl Into<String>,
+        status: impl Into<String>,
+        item_is_menu: bool,
+        menu_path: impl Into<String>,
+    ) -> Self {
+        Self {
+            service: service.into(),
+            path: path.into(),
+            icon_name: icon_name.into(),
+            title: title.into(),
+            status: status.into(),
+            item_is_menu,
+            menu_path: menu_path.into(),
+        }
+    }
+}
+
 const ITEM_ACTIVATION_TIMEOUT_MS: i32 = 1000;
 
 pub(super) type ItemKey = (String, String);
@@ -59,7 +81,7 @@ pub(super) fn snapshot() -> &'static Mutex<Vec<TrayItem>> {
 pub fn start_tray_host() {
     static STARTED: OnceLock<()> = OnceLock::new();
     STARTED.get_or_init(|| {
-        if let Err(err) = threading::spawn_named("babydra-tray-host", run) {
+        if let Err(err) = common::threading::spawn_named("babydra-tray-host", run) {
             tracing::warn!("failed to start tray host thread: {err}");
         }
         let _ = host_state();
@@ -80,7 +102,7 @@ pub fn activate_item(item: &TrayItem, x: i32, y: i32, button: u32) {
     let item_is_menu = item.item_is_menu;
     let menu_path = item.menu_path.clone();
 
-    let _ = threading::spawn_named("babydra-tray-activate", move || {
+    let _ = common::threading::spawn_named("babydra-tray-activate", move || {
         let Some(connection) =
             gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()
         else {

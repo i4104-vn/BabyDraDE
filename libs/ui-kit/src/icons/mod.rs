@@ -8,7 +8,7 @@ use gtk4::gdk_pixbuf::Pixbuf;
 use gtk4::gio::prelude::*;
 use gtk4::gio::MemoryInputStream;
 use gtk4::glib;
-pub use resolver::resolve_icon_pair;
+pub use resolver::{resolve_icon_pair, volume_icon_for, wifi_icon_for_strength};
 mod app;
 mod theme;
 mod widget;

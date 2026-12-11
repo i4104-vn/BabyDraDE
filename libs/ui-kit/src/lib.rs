@@ -35,7 +35,8 @@ pub use icons::{
     get_icon_pixbuf_from_filesystem, get_logo_png, get_theme_icon_pixbuf, get_theme_or_svg_icon,
     pixbuf_from_gicon, resolve_app_gicon, resolve_app_gicon_for_window,
     resolve_app_gicon_for_window_pid, resolve_app_icon_name, resolve_app_icon_name_for_window,
-    resolve_app_icon_name_for_window_pid, set_fallback_icon, set_image_from_icon,
+    resolve_app_icon_name_for_window_pid, set_fallback_icon, set_image_from_icon, volume_icon_for,
+    wifi_icon_for_strength,
 };
 pub use locale::watch_locale_change;
 pub use services::i18n;

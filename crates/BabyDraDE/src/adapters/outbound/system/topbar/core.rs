@@ -1,0 +1,64 @@
+use crate::adapters::outbound::protocol;
+use common::constants::application::BABYDRA_APPLICATION_ID;
+use common::constants::island::ISLAND_SHORTCUTS;
+use common::constants::topbar::{ISLAND_BUS_NAME, ISLAND_INTERFACE, ISLAND_OBJECT_PATH};
+use common::protocol::Request;
+use gtk4::glib;
+use services::config;
+use services::system::monitor::MonitorReader;
+use services::system::network::NetworkReader;
+use services::system::shortcuts::{ShortcutClient, ShortcutTarget};
+use services::tray::start_tray_host;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::Duration;
+
+static SHORTCUTS_REGISTERED: AtomicBool = AtomicBool::new(false);
+
+pub struct SystemTopbarAdapter {
+    pub(super) network_reader: Mutex<NetworkReader>,
+    pub(super) monitor_reader: Mutex<MonitorReader>,
+}
+
+impl Default for SystemTopbarAdapter {
+    fn default() -> Self {
+        Self {
+            network_reader: Mutex::new(NetworkReader::new()),
+            monitor_reader: Mutex::new(MonitorReader::new()),
+        }
+    }
+}
+
+impl SystemTopbarAdapter {
+    pub fn initialize_runtime() {
+        config::ensure_babydra_dirs();
+        Self::register_island_shortcuts();
+        glib::timeout_add_local_once(Duration::ZERO, start_tray_host);
+    }
+
+    fn register_island_shortcuts() {
+        if SHORTCUTS_REGISTERED.swap(true, Ordering::SeqCst) {
+            return;
+        }
+
+        let client = ShortcutClient::new(BABYDRA_APPLICATION_ID);
+        for (id, combo, method) in ISLAND_SHORTCUTS {
+            let target = ShortcutTarget::Command(format!(
+                "gdbus call --session --dest {ISLAND_BUS_NAME} --object-path {ISLAND_OBJECT_PATH} --method {ISLAND_INTERFACE}.{method}"
+            ));
+            if let Err(error) = client.bind(id, combo, target) {
+                tracing::warn!("cannot register island shortcut {id}: {error}");
+            }
+        }
+        tracing::info!(
+            "published {} island shortcuts to the compositor",
+            ISLAND_SHORTCUTS.len()
+        );
+    }
+}
+
+pub(super) fn send_wm_request(request: &Request) {
+    if let Ok(bus) = protocol::bus() {
+        let _ = bus.request("wm", request);
+    }
+}

@@ -19,12 +19,19 @@ pub struct DesktopEntry {
     pub is_dir: bool,
 }
 
+pub fn desktop_dir() -> PathBuf {
+    let desktop_dir = dirs::desktop_dir().unwrap_or_else(|| {
+        std::env::var("HOME")
+            .map(|h| PathBuf::from(h).join("Desktop"))
+            .unwrap_or_else(|_| PathBuf::from("/home"))
+    });
+    let _ = std::fs::create_dir_all(&desktop_dir);
+    desktop_dir
+}
+
 pub fn fetch_desktop_entries() -> Vec<DesktopEntry> {
     let mut entries = Vec::new();
-    let desktop_dir = std::env::var("HOME")
-        .map(|h| PathBuf::from(h).join("Desktop"))
-        .unwrap_or_else(|_| PathBuf::from("/home"));
-    let _ = std::fs::create_dir_all(&desktop_dir);
+    let desktop_dir = desktop_dir();
 
     if let Ok(dir_entries) = std::fs::read_dir(&desktop_dir) {
         for entry in dir_entries.flatten() {

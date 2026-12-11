@@ -1,7 +1,6 @@
+use crate::constants::protocol::PROTOCOL_VERSION;
 use serde::{Deserialize, Serialize};
 use std::fmt;
-
-pub const PROTOCOL_VERSION: u16 = 2;
 
 pub type MessageId = u64;
 pub type PeerId = u64;

@@ -1,4 +1,4 @@
-use super::{CpuReader, MemoryReader, SystemService};
+use super::{CpuReader, GpuReader, MemoryReader, SystemService};
 
 const MIB_PER_GIB: f64 = 1024.0;
 
@@ -15,6 +15,7 @@ pub struct MonitorSnapshot {
 #[derive(Debug, Clone, Default)]
 pub struct MonitorReader {
     cpu: CpuReader,
+    gpu: GpuReader,
     memory: MemoryReader,
 }
 
@@ -22,6 +23,7 @@ impl MonitorReader {
     pub fn new() -> Self {
         Self {
             cpu: CpuReader::new(),
+            gpu: GpuReader::new(),
             memory: MemoryReader::new(),
         }
     }
@@ -34,7 +36,7 @@ impl MonitorReader {
             ram_percent: memory.used_percent as f64,
             ram_used_gb: memory.used_mb() as f64 / MIB_PER_GIB,
             ram_total_gb: memory.total_mb() as f64 / MIB_PER_GIB,
-            gpu_percent: 0.0,
+            gpu_percent: self.gpu.read_percent(),
         }
     }
 }
@@ -48,6 +50,6 @@ pub fn get_monitor_snapshot(sys: &mut SystemService) -> MonitorSnapshot {
         ram_percent: memory.used_percent as f64,
         ram_used_gb: memory.used_mb() as f64 / MIB_PER_GIB,
         ram_total_gb: memory.total_mb() as f64 / MIB_PER_GIB,
-        gpu_percent: 0.0,
+        gpu_percent: sys.gpu().read_percent(),
     }
 }

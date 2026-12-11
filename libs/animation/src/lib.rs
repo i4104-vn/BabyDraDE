@@ -1,21 +1,27 @@
-pub mod curves;
+pub mod adapters;
+pub mod application;
+pub mod domain;
+
+/// @deprecated Use `animation::GpuRenderEngine` instead.
+pub use adapters::gpu::GpuRenderEngine;
+
 #[cfg(feature = "gtk")]
-pub mod gtk;
-pub mod spring;
-pub mod stagger;
-pub mod tick;
-pub mod time;
-pub mod tween;
-pub use curves::Easing;
-pub use spring::{Spring, SpringConfig};
-pub use stagger::Stagger;
-pub use tick::{animation_tick, SETTLED_TICK};
-pub use time::{
-    bounded_delta, frame_index_since, tick_between, tick_since, DEFAULT_DURATION,
-    DOCK_TARGET_ANIM_DURATION, FADE_IN_DURATION, FADE_OUT_DURATION, FRAME_INTERVAL, HOVER_DURATION,
-    NAVIGATION_DURATION, REVEAL_DURATION, SCROLL_DURATION, SEARCH_REVEAL_DURATION,
-    STAGE_ANIM_DURATION, SWITCHER_PREVIEW_DURATION, SWITCHER_SCROLL_DURATION, TARGET_FPS,
-    WINDOW_CLOSE_DURATION, WINDOW_GEOMETRY_DURATION, WINDOW_MINIMIZE_DURATION,
-    WINDOW_OPEN_DURATION, WINDOW_RESTORE_DURATION,
+pub use adapters::gtk;
+
+pub use application::{
+    AnimationHandle, AnimationRouter, AnimationTarget, PlayOptions, RenderEngine, RenderId,
+    RenderTick, SourceBinding, TargetBinding,
 };
-pub use tween::Tween;
+pub use domain::easing::EasingExt;
+pub use domain::motion::{Spring, Stagger, Tween};
+pub use domain::presets::{
+    fade, fade_after, fade_layer, layer_lock_enter_spec, layer_lock_exit_spec, lock_enter_spec,
+    lock_exit_spec, pop, pop_after, resize_size, resize_width, resize_width_fade, resize_width_pop,
+    shake, slide_in, slide_out, AudioVisualizer, DockMotion, LayerLockFrame, LayerLockMotion,
+    LockPose, LockScreenMotion, PanelMotion, SearchMotion, SwitcherMotion, WindowFrame,
+    WindowMotion,
+};
+pub use domain::{
+    AnimationSource, AnimationSpec, Cancel, GpuAnimator, GpuFrame, GpuTransform, LayerSpec, SlotId,
+    TrackInstruction,
+};

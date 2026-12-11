@@ -1,6 +1,6 @@
 use super::state::{active_state, ActiveState};
-use crate::protocol::{Bus, Event, Incoming, Request};
-use crate::system::window::refresh_due;
+use crate::protocol::{Bus, Event, Incoming, Request, Response};
+use crate::system::window::{refresh_due, ActiveWindowInfo};
 use std::io;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
@@ -21,7 +21,7 @@ pub(super) fn ensure_active_watcher(state: &mut ActiveState, now: Instant) {
         return;
     }
     state.watcher_at = Some(now);
-    let spawned = threading::spawn_named("babydra-active-watcher", watcher_loop);
+    let spawned = common::threading::spawn_named("babydra-active-watcher", watcher_loop);
     match spawned {
         Ok(_) => state.watcher_pending = true,
         Err(_) => {
@@ -40,15 +40,17 @@ fn watcher_loop() {
         watcher_stopped();
         return;
     }
+    let _ = bus.request("wm", &Request::ActiveWindow);
     loop {
         match bus.recv_timeout(Duration::from_secs(1)) {
             Some(Incoming::Event(message)) if message.topic.as_deref() == Some("window.active") => {
                 if let Ok(Event::ActiveWindowChanged { info }) = message.decode::<Event>() {
-                    let mut state = active_state().lock().unwrap_or_else(|err| {
-                        tracing::warn!("active window state lock poisoned; recovering");
-                        err.into_inner()
-                    });
-                    state.bus_info = Some(info);
+                    set_bus_info(Some(info));
+                }
+            }
+            Some(Incoming::Response(message)) => {
+                if let Ok(Response::ActiveWindow { info, .. }) = message.decode::<Response>() {
+                    set_bus_info(info);
                 }
             }
             Some(Incoming::Disconnected) => {
@@ -58,6 +60,14 @@ fn watcher_loop() {
             _ => {}
         }
     }
+}
+
+fn set_bus_info(info: Option<ActiveWindowInfo>) {
+    let mut state = active_state().lock().unwrap_or_else(|err| {
+        tracing::warn!("active window state lock poisoned; recovering");
+        err.into_inner()
+    });
+    state.bus_info = info;
 }
 
 fn watcher_stopped() {
