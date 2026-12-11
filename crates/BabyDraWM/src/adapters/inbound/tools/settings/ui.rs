@@ -39,6 +39,35 @@ pub(crate) fn icon_button(
     button
 }
 
+pub(crate) fn card(extra_classes: &[&str]) -> gtk4::Box {
+    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
+    card.add_css_class("settings-card");
+    for class in extra_classes {
+        card.add_css_class(class);
+    }
+    card
+}
+
+pub(crate) fn card_grid(min_per_line: u32, max_per_line: u32) -> gtk4::FlowBox {
+    let flow = gtk4::FlowBox::new();
+    flow.set_valign(gtk4::Align::Start);
+    flow.set_min_children_per_line(min_per_line);
+    flow.set_max_children_per_line(max_per_line);
+    flow.set_column_spacing(12);
+    flow.set_row_spacing(12);
+    flow.set_homogeneous(true);
+    flow.set_selection_mode(gtk4::SelectionMode::None);
+    flow
+}
+
+pub(crate) fn scroll_view(child: &impl IsA<gtk4::Widget>) -> gtk4::ScrolledWindow {
+    let scroll = gtk4::ScrolledWindow::new();
+    scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
+    scroll.set_vexpand(true);
+    scroll.set_child(Some(child));
+    scroll
+}
+
 pub(crate) fn poll_channel<T, F>(rx: Receiver<T>, interval: Duration, mut on_value: F)
 where
     T: 'static,

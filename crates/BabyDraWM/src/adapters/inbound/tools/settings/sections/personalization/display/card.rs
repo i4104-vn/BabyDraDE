@@ -1,4 +1,5 @@
 use super::service::MonitorInfo;
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
@@ -11,9 +12,7 @@ pub(super) struct MonitorCardRow {
 }
 
 pub(super) fn build_monitor_card(mon: &MonitorInfo) -> MonitorCardRow {
-    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
-    card.add_css_class("settings-card");
-    card.add_css_class("device-card");
+    let card = ui::card(&["device-card"]);
     card.set_hexpand(true);
     card.set_size_request(360, 240);
     card.set_halign(gtk4::Align::Start);

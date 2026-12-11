@@ -1,6 +1,7 @@
 use super::sidebar;
 use crate::adapters::inbound::tools::settings::models::SystemInfo;
 use crate::adapters::inbound::tools::settings::sections;
+use crate::adapters::inbound::tools::settings::ui;
 use animation::gtk::{play_source, PlayOptions};
 use animation::PanelMotion;
 use common::constants::visual::window::{SETTINGS_PANEL_MARGIN, SETTINGS_PANEL_WIDTH};
@@ -276,9 +277,7 @@ fn build_placeholder_page(icon: &str, title: &str, subtitle: &str) -> gtk4::Widg
     heading.set_xalign(0.0);
     section.append(&heading);
 
-    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
-    card.add_css_class("settings-card");
-    card.add_css_class("settings-placeholder-card");
+    let card = ui::card(&["settings-placeholder-card"]);
     card.set_valign(gtk4::Align::Start);
 
     let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);

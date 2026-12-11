@@ -47,10 +47,7 @@ pub(super) fn build_startup_card(
     on_edit: impl Fn(usize, String) + 'static,
     on_delete: impl Fn(usize) + 'static,
 ) -> gtk4::Overlay {
-    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
-    card.add_css_class("settings-card");
-    card.add_css_class("device-card");
-    card.add_css_class("startup-card");
+    let card = ui::card(&["device-card", "startup-card"]);
     card.set_hexpand(true);
     card.set_halign(gtk4::Align::Fill);
     card.set_size_request(-1, 130);

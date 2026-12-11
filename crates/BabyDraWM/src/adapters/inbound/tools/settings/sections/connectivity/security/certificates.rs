@@ -11,10 +11,7 @@ fn build_cert_card(
     path: PathBuf,
     on_reload: impl Fn() + Clone + 'static,
 ) -> gtk4::Overlay {
-    let card = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
-    card.add_css_class("settings-card");
-    card.add_css_class("device-card");
-    card.add_css_class("cert-card");
+    let card = ui::card(&["device-card", "cert-card"]);
     card.set_hexpand(true);
     card.set_halign(gtk4::Align::Fill);
     card.set_size_request(-1, 130);
@@ -134,19 +131,8 @@ pub(crate) fn build_certificates() -> gtk4::Widget {
     stack.set_hexpand(true);
     stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
 
-    let flow = gtk4::FlowBox::new();
-    flow.set_valign(gtk4::Align::Start);
-    flow.set_min_children_per_line(1);
-    flow.set_max_children_per_line(3);
-    flow.set_column_spacing(12);
-    flow.set_row_spacing(12);
-    flow.set_homogeneous(true);
-    flow.set_selection_mode(gtk4::SelectionMode::None);
-
-    let scroll = gtk4::ScrolledWindow::new();
-    scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
-    scroll.set_vexpand(true);
-    scroll.set_child(Some(&flow));
+    let flow = ui::card_grid(1, 3);
+    let scroll = ui::scroll_view(&flow);
     stack.add_named(&scroll, Some("cards"));
 
     let empty_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);

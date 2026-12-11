@@ -186,19 +186,8 @@ pub(crate) fn build_appearance() -> gtk4::Widget {
     mode_stack.set_vexpand(true);
     mode_stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
 
-    let flow = gtk4::FlowBox::new();
-    flow.set_valign(gtk4::Align::Start);
-    flow.set_min_children_per_line(4);
-    flow.set_max_children_per_line(4);
-    flow.set_column_spacing(12);
-    flow.set_row_spacing(12);
-    flow.set_homogeneous(true);
-    flow.set_selection_mode(gtk4::SelectionMode::None);
-
-    let grid_scroll = gtk4::ScrolledWindow::new();
-    grid_scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
-    grid_scroll.set_vexpand(true);
-    grid_scroll.set_child(Some(&flow));
+    let flow = ui::card_grid(4, 4);
+    let grid_scroll = ui::scroll_view(&flow);
     mode_stack.add_named(&grid_scroll, Some("static"));
 
     let live_placeholder = gtk4::Label::new(Some("Live wallpaper support will be added soon."));

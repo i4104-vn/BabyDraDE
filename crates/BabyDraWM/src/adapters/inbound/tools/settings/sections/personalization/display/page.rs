@@ -24,20 +24,10 @@ pub(crate) fn build_display() -> gtk4::Widget {
     header_row.append(&save_btn);
     main_box.append(&header_row);
 
-    let flow = gtk4::FlowBox::new();
-    flow.set_valign(gtk4::Align::Start);
+    let flow = ui::card_grid(1, 3);
     flow.set_halign(gtk4::Align::Start);
-    flow.set_min_children_per_line(1);
-    flow.set_max_children_per_line(3);
-    flow.set_column_spacing(12);
-    flow.set_row_spacing(12);
-    flow.set_homogeneous(true);
-    flow.set_selection_mode(gtk4::SelectionMode::None);
 
-    let scroll = gtk4::ScrolledWindow::new();
-    scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
-    scroll.set_vexpand(true);
-    scroll.set_child(Some(&flow));
+    let scroll = ui::scroll_view(&flow);
     main_box.append(&scroll);
 
     let state: Rc<RefCell<(Vec<MonitorInfo>, Vec<MonitorCardRow>)>> =
