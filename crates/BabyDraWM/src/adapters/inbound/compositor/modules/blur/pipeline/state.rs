@@ -3,8 +3,8 @@ use super::super::models::{
     alloc_rgba_texture, attach_texture_to_fbo, pass_dimensions, GlStateSnapshot,
 };
 use super::super::shaders::{
-    compile_composite, compile_downsample, compile_upsample, CompositeProgram,
-    DownsampleProgram, UpsampleProgram, QUAD_VERTICES,
+    compile_composite, compile_downsample, compile_upsample, CompositeProgram, DownsampleProgram,
+    UpsampleProgram, QUAD_VERTICES,
 };
 use super::projection::project_rect_to_gl;
 use super::{run_blur, run_composite, BlurCache, BlurPassTarget};

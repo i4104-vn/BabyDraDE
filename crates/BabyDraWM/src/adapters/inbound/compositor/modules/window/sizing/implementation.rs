@@ -1,14 +1,12 @@
+pub(crate) use crate::adapters::inbound::compositor::modules::window::ops::{
+    cancel_minimizing_animation, is_window_exiting, start_window_minimizing,
+    start_window_restoring, start_window_transition,
+};
 pub(crate) use crate::adapters::inbound::compositor::modules::window::state_data::lock_window_state;
 pub(crate) use crate::adapters::inbound::compositor::modules::window::windows::{
     default_position, maximize_target, restore_target,
 };
 pub(crate) use crate::domain::window::geometry;
-pub(crate) use crate::{
-    adapters::inbound::compositor::modules::window::ops::{
-        cancel_minimizing_animation, is_window_exiting, start_window_minimizing,
-        start_window_restoring, start_window_transition,
-    },
-};
 pub(crate) use smithay::{
     desktop::Window,
     reexports::{
