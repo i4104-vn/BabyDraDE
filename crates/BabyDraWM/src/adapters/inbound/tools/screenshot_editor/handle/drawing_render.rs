@@ -1,4 +1,4 @@
-use crate::adapters::inbound::tools::screenshot_editor::models::drawing::Drawing;
+use crate::domain::screenshot_editor::Drawing;
 use gtk4::gdk::prelude::GdkCairoContextExt;
 
 fn stroke(cr: &cairo::Context, what: &str) {

@@ -1,8 +1,7 @@
 use crate::adapters::inbound::tools::screenshot_editor::canvas::delete_selected;
-use crate::adapters::inbound::tools::screenshot_editor::models::{
-    drawing::{Drawing, STROKE_WIDTHS},
-    EditorState,
-};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
+use crate::domain::screenshot_editor::Drawing;
+use common::constants::screenshot::STROKE_WIDTHS;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;

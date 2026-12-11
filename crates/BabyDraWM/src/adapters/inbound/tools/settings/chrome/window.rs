@@ -73,7 +73,7 @@ fn build_window(app: &gtk4::Application) {
     panel.append(&content);
 
     let exit_offset = (SETTINGS_PANEL_WIDTH + SETTINGS_PANEL_MARGIN) as f64;
-    let presence = crate::domain::motion::settings_panel(Instant::now(), exit_offset);
+    let presence = PanelMotion::opening_from_at(exit_offset, Instant::now());
     let anim = Rc::new(RefCell::new(PanelAnimation {
         presence,
         active: true,

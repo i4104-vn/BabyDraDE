@@ -1,7 +1,8 @@
 use crate::adapters::inbound::tools::screenshot_editor::handle::drawing_render::{
     draw_pixelated_rect, render_shape,
 };
-use crate::adapters::inbound::tools::screenshot_editor::models::{drawing::Drawing, EditorState};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
+use crate::domain::screenshot_editor::Drawing;
 
 pub(super) fn draw_blur_on_canvas(
     cr: &cairo::Context,

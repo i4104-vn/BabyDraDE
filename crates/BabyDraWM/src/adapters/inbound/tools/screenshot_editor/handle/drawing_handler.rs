@@ -1,5 +1,6 @@
 use super::drawing_render::{draw_pixelated_rect, render_shape};
-use crate::adapters::inbound::tools::screenshot_editor::models::{drawing::Drawing, EditorState};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
+use crate::domain::screenshot_editor::Drawing;
 use gtk4::gdk::prelude::GdkCairoContextExt;
 use services::screenshot::{get_screenshot_path, notify, save_png};
 

@@ -1,3 +1,7 @@
+use common::constants::screenshot::{
+    MIN_LINE_LENGTH, MIN_SHAPE_SIZE, SEGMENT_HIT_PAD, SHAPE_HIT_PAD, STROKE_PADDING,
+};
+
 #[derive(Clone)]
 pub(crate) enum Drawing {
     Stroke {
@@ -46,12 +50,99 @@ pub(crate) enum Drawing {
 }
 
 impl Drawing {
+    pub(crate) fn stroke(
+        points: Vec<(f64, f64)>,
+        color: (f64, f64, f64),
+        width: f64,
+    ) -> Option<Self> {
+        (points.len() >= 2).then_some(Self::Stroke {
+            points,
+            color,
+            width,
+        })
+    }
+
+    pub(crate) fn rect(
+        x: f64,
+        y: f64,
+        w: f64,
+        h: f64,
+        color: (f64, f64, f64),
+        width: f64,
+    ) -> Option<Self> {
+        is_shape_sized(w, h).then_some(Self::Rect {
+            x,
+            y,
+            w,
+            h,
+            color,
+            width,
+        })
+    }
+
+    pub(crate) fn ellipse(
+        x: f64,
+        y: f64,
+        w: f64,
+        h: f64,
+        color: (f64, f64, f64),
+        width: f64,
+    ) -> Option<Self> {
+        is_shape_sized(w, h).then_some(Self::Ellipse {
+            x,
+            y,
+            w,
+            h,
+            color,
+            width,
+        })
+    }
+
+    pub(crate) fn line(
+        x1: f64,
+        y1: f64,
+        x2: f64,
+        y2: f64,
+        color: (f64, f64, f64),
+        width: f64,
+    ) -> Option<Self> {
+        is_line_sized(x1, y1, x2, y2).then_some(Self::Line {
+            x1,
+            y1,
+            x2,
+            y2,
+            color,
+            width,
+        })
+    }
+
+    pub(crate) fn arrow(
+        x1: f64,
+        y1: f64,
+        x2: f64,
+        y2: f64,
+        color: (f64, f64, f64),
+        width: f64,
+    ) -> Option<Self> {
+        is_line_sized(x1, y1, x2, y2).then_some(Self::Arrow {
+            x1,
+            y1,
+            x2,
+            y2,
+            color,
+            width,
+        })
+    }
+
+    pub(crate) fn blur(x: f64, y: f64, w: f64, h: f64) -> Option<Self> {
+        is_shape_sized(w, h).then_some(Self::Blur { x, y, w, h })
+    }
+
     pub(crate) fn bounds(&self) -> (f64, f64, f64, f64) {
-        const STROKE_PAD: f64 = 8.0;
         match self {
             Drawing::Stroke { points, .. } if points.is_empty() => (0.0, 0.0, 0.0, 0.0),
             Drawing::Stroke { points, width, .. } => {
-                let pad = width.max(STROKE_PAD);
+                let pad = width.max(STROKE_PADDING);
                 let mut min = (f64::MAX, f64::MAX);
                 let mut max = (f64::MIN, f64::MIN);
                 for (x, y) in points {
@@ -86,7 +177,7 @@ impl Drawing {
                 width,
                 ..
             } => {
-                let pad = width.max(STROKE_PAD);
+                let pad = width.max(STROKE_PADDING);
                 (
                     x1.min(*x2) - pad,
                     y1.min(*y2) - pad,
@@ -100,7 +191,7 @@ impl Drawing {
     pub(crate) fn hit_test(&self, px: f64, py: f64) -> bool {
         match self {
             Drawing::Stroke { points, width, .. } => {
-                let threshold = (width / 2.0 + 6.0).powi(2);
+                let threshold = (width / 2.0 + SEGMENT_HIT_PAD).powi(2);
                 points
                     .iter()
                     .any(|(x, y)| (px - x).powi(2) + (py - y).powi(2) <= threshold)
@@ -108,7 +199,7 @@ impl Drawing {
             Drawing::Rect {
                 x, y, w, h, width, ..
             } => {
-                let t = width / 2.0 + 4.0;
+                let t = width / 2.0 + SHAPE_HIT_PAD;
                 near_rect_outline(px, py, *x, *y, *w, *h, t)
             }
             Drawing::Ellipse {
@@ -122,7 +213,7 @@ impl Drawing {
                 let nx = (px - (x + rx)) / rx;
                 let ny = (py - (y + ry)) / ry;
                 let dist = (nx * nx + ny * ny).sqrt();
-                ((dist - 1.0).abs() * rx.min(ry)) <= width / 2.0 + 4.0
+                ((dist - 1.0).abs() * rx.min(ry)) <= width / 2.0 + SHAPE_HIT_PAD
             }
             Drawing::Blur { x, y, w, h } => px >= *x && px <= x + w && py >= *y && py <= y + h,
             Drawing::Line {
@@ -140,9 +231,17 @@ impl Drawing {
                 y2,
                 width,
                 ..
-            } => distance_to_segment(px, py, *x1, *y1, *x2, *y2) <= width / 2.0 + 6.0,
+            } => distance_to_segment(px, py, *x1, *y1, *x2, *y2) <= width / 2.0 + SEGMENT_HIT_PAD,
         }
     }
+}
+
+fn is_shape_sized(w: f64, h: f64) -> bool {
+    w > MIN_SHAPE_SIZE && h > MIN_SHAPE_SIZE
+}
+
+fn is_line_sized(x1: f64, y1: f64, x2: f64, y2: f64) -> bool {
+    (x2 - x1).hypot(y2 - y1) > MIN_LINE_LENGTH
 }
 
 fn near_rect_outline(px: f64, py: f64, x: f64, y: f64, w: f64, h: f64, t: f64) -> bool {
@@ -180,4 +279,38 @@ pub(crate) enum Tool {
     Eraser,
 }
 
-pub(crate) const STROKE_WIDTHS: [f64; 3] = [3.0, 5.5, 9.0];
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_shapes_below_the_minimum_size() {
+        assert!(Drawing::rect(0.0, 0.0, 5.0, 10.0, (1.0, 0.0, 0.0), 3.0).is_none());
+        assert!(Drawing::rect(0.0, 0.0, 6.0, 10.0, (1.0, 0.0, 0.0), 3.0).is_some());
+        assert!(Drawing::blur(0.0, 0.0, 10.0, 5.0).is_none());
+    }
+
+    #[test]
+    fn rejects_short_lines() {
+        assert!(Drawing::line(0.0, 0.0, 8.0, 0.0, (1.0, 0.0, 0.0), 3.0).is_none());
+        assert!(Drawing::arrow(0.0, 0.0, 8.1, 0.0, (1.0, 0.0, 0.0), 3.0).is_some());
+    }
+
+    #[test]
+    fn stroke_bounds_include_padding() {
+        let drawing =
+            Drawing::stroke(vec![(10.0, 20.0), (30.0, 40.0)], (1.0, 0.0, 0.0), 3.0).unwrap();
+        assert_eq!(drawing.bounds(), (2.0, 12.0, 36.0, 36.0));
+    }
+
+    #[test]
+    fn hit_test_matches_rect_outline_and_blur_area() {
+        let rect = Drawing::rect(10.0, 10.0, 100.0, 50.0, (1.0, 0.0, 0.0), 4.0).unwrap();
+        assert!(rect.hit_test(10.0, 35.0));
+        assert!(!rect.hit_test(60.0, 35.0));
+
+        let blur = Drawing::blur(10.0, 10.0, 100.0, 50.0).unwrap();
+        assert!(blur.hit_test(60.0, 35.0));
+        assert!(!blur.hit_test(5.0, 5.0));
+    }
+}

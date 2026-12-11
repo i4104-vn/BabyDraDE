@@ -1,7 +1,9 @@
 use super::commit::finish_drag;
 use super::selection::erase_at;
-use crate::adapters::inbound::tools::screenshot_editor::models::{drawing::Tool, EditorState};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
+use crate::domain::screenshot_editor::Tool;
 use animation::gtk::AnimationGeneration;
+use common::constants::screenshot::STROKE_POINT_SPACING_SQUARED;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -121,7 +123,9 @@ fn update_drag(
             if let Some(points) = &mut s.active_stroke {
                 let last = points.last().copied().unwrap_or((0.0, 0.0));
                 let next = (start_x + offset_x, start_y + offset_y);
-                if (last.0 - next.0).powi(2) + (last.1 - next.1).powi(2) > 9.0 {
+                if (last.0 - next.0).powi(2) + (last.1 - next.1).powi(2)
+                    > STROKE_POINT_SPACING_SQUARED
+                {
                     points.push(next);
                 }
             }

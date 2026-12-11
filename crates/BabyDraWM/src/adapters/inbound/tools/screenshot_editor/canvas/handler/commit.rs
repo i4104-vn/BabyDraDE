@@ -1,8 +1,7 @@
-use crate::adapters::inbound::tools::screenshot_editor::models::{
-    drawing::{Drawing, Tool},
-    EditorState,
-};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
+use crate::domain::screenshot_editor::{Drawing, Tool};
 use animation::gtk::{play, AnimationGeneration, PlayOptions};
+use common::constants::screenshot::MIN_SHAPE_SIZE;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -20,7 +19,7 @@ pub(super) fn finish_drag(
     match s.current_tool {
         Tool::Select => {
             s.is_selecting = false;
-            if s.crop_w > 5.0 && s.crop_h > 5.0 {
+            if s.crop_w > MIN_SHAPE_SIZE && s.crop_h > MIN_SHAPE_SIZE {
                 s.current_tool = Tool::Pen;
                 btn_pen.add_css_class("selected");
             } else {
@@ -32,78 +31,50 @@ pub(super) fn finish_drag(
             }
         }
         Tool::Pen => {
-            let color = s.current_color;
-            let width = s.current_width;
             if let Some(points) = s.active_stroke.take() {
-                if points.len() >= 2 {
-                    s.drawings.push(Drawing::Stroke {
-                        points,
-                        color,
-                        width,
-                    });
+                if let Some(drawing) = Drawing::stroke(points, s.current_color, s.current_width) {
+                    s.drawings.push(drawing);
                 }
             }
         }
         Tool::Rect => {
             if let Some((x, y, w, h)) = s.active_rect.take() {
-                if w > 5.0 && h > 5.0 {
-                    s.drawings.push(Drawing::Rect {
-                        x,
-                        y,
-                        w,
-                        h,
-                        color: s.current_color,
-                        width: s.current_width,
-                    });
+                if let Some(drawing) = Drawing::rect(x, y, w, h, s.current_color, s.current_width) {
+                    s.drawings.push(drawing);
                 }
             }
         }
         Tool::Ellipse => {
             if let Some((x, y, w, h)) = s.active_rect.take() {
-                if w > 5.0 && h > 5.0 {
-                    s.drawings.push(Drawing::Ellipse {
-                        x,
-                        y,
-                        w,
-                        h,
-                        color: s.current_color,
-                        width: s.current_width,
-                    });
+                if let Some(drawing) =
+                    Drawing::ellipse(x, y, w, h, s.current_color, s.current_width)
+                {
+                    s.drawings.push(drawing);
                 }
             }
         }
         Tool::Blur => {
             if let Some((x, y, w, h)) = s.active_rect.take() {
-                if w > 5.0 && h > 5.0 {
-                    s.drawings.push(Drawing::Blur { x, y, w, h });
+                if let Some(drawing) = Drawing::blur(x, y, w, h) {
+                    s.drawings.push(drawing);
                 }
             }
         }
         Tool::Line => {
             if let Some((x1, y1, x2, y2)) = s.active_line.take() {
-                if (x2 - x1).hypot(y2 - y1) > 8.0 {
-                    s.drawings.push(Drawing::Line {
-                        x1,
-                        y1,
-                        x2,
-                        y2,
-                        color: s.current_color,
-                        width: s.current_width,
-                    });
+                if let Some(drawing) =
+                    Drawing::line(x1, y1, x2, y2, s.current_color, s.current_width)
+                {
+                    s.drawings.push(drawing);
                 }
             }
         }
         Tool::Arrow => {
             if let Some((x1, y1, x2, y2)) = s.active_line.take() {
-                if (x2 - x1).hypot(y2 - y1) > 8.0 {
-                    s.drawings.push(Drawing::Arrow {
-                        x1,
-                        y1,
-                        x2,
-                        y2,
-                        color: s.current_color,
-                        width: s.current_width,
-                    });
+                if let Some(drawing) =
+                    Drawing::arrow(x1, y1, x2, y2, s.current_color, s.current_width)
+                {
+                    s.drawings.push(drawing);
                 }
             }
         }

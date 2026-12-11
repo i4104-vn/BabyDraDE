@@ -1,4 +1,5 @@
-use crate::adapters::inbound::tools::screenshot_editor::models::{drawing::Tool, EditorState};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
+use crate::domain::screenshot_editor::Tool;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;

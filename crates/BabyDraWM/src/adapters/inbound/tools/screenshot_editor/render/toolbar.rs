@@ -3,7 +3,7 @@ use super::{color, tools};
 use super::{ToolbarContext, ToolbarParts};
 use crate::adapters::inbound::tools::screenshot_editor::handle::clipboard::copy_to_clipboard;
 use crate::adapters::inbound::tools::screenshot_editor::handle::drawing_handler::trigger_save;
-use crate::adapters::inbound::tools::screenshot_editor::models::drawing::Tool;
+use crate::domain::screenshot_editor::Tool;
 use animation::gtk::{play, PlayOptions};
 use gtk4::prelude::*;
 

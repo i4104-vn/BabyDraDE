@@ -1,7 +1,8 @@
-use crate::adapters::inbound::tools::screenshot_editor::models::{drawing::Tool, EditorState};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
 use crate::adapters::inbound::tools::screenshot_editor::popovers::shape::{
     create_shape_popover, is_shape_tool,
 };
+use crate::domain::screenshot_editor::Tool;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;

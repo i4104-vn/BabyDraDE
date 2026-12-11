@@ -1,4 +1,5 @@
-use super::drawing::{Drawing, Tool, STROKE_WIDTHS};
+use crate::domain::screenshot_editor::{Drawing, Tool};
+use common::constants::screenshot::STROKE_WIDTHS;
 use std::cell::RefCell;
 use std::rc::Rc;
 

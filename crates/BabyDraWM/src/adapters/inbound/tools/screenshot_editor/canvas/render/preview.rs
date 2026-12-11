@@ -1,9 +1,7 @@
 use super::annotations::draw_blur_on_canvas;
 use crate::adapters::inbound::tools::screenshot_editor::handle::drawing_render::render_shape;
-use crate::adapters::inbound::tools::screenshot_editor::models::{
-    drawing::{Drawing, Tool},
-    EditorState,
-};
+use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
+use crate::domain::screenshot_editor::{Drawing, Tool};
 
 pub(super) fn render_preview(cr: &cairo::Context, s: &EditorState) {
     if let Some(points) = &s.active_stroke {
