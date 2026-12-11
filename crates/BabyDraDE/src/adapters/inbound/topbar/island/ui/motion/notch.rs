@@ -23,10 +23,6 @@ impl NotchWidget {
         Self::create(icon_name, title, Some(initial_value))
     }
 
-    pub fn build(icon_name: &str, title: &str, initial_value: &str) -> Self {
-        Self::with_value(icon_name, title, initial_value)
-    }
-
     fn create(icon_name: &str, title: &str, initial_value: Option<&str>) -> Self {
         let container = gtk4::Box::new(Orientation::Horizontal, 0);
         container.add_css_class("notch-content");

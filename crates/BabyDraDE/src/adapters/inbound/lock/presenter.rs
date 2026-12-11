@@ -1,7 +1,7 @@
 use super::transition::{reverse_lock_transition, LockTransition};
 use super::window::create_lock_window;
 use crate::application::commands::lock::AuthenticateHandler;
-use crate::application::ports::{CapturePort, DesktopPort, LockScreenPresenter, PasswordVerifier};
+use crate::application::ports::{DesktopPort, LockScreenPresenter, PasswordVerifier};
 use common::constants::lock::LOCK_FADE_OUT_DURATION;
 use common::enums::LockKeyboardRole;
 use gtk4::prelude::*;
@@ -14,8 +14,6 @@ pub struct GtkLockPresenter<V: PasswordVerifier + Send + Sync + 'static> {
     app: gtk4::Application,
     auth: Arc<AuthenticateHandler<V>>,
     desktop: Arc<dyn DesktopPort>,
-    #[allow(dead_code)]
-    capture: Arc<dyn CapturePort>,
 }
 
 impl<V: PasswordVerifier + Send + Sync + 'static> GtkLockPresenter<V> {
@@ -23,13 +21,11 @@ impl<V: PasswordVerifier + Send + Sync + 'static> GtkLockPresenter<V> {
         app: gtk4::Application,
         auth: AuthenticateHandler<V>,
         desktop: Arc<dyn DesktopPort>,
-        capture: Arc<dyn CapturePort>,
     ) -> Self {
         Self {
             app,
             auth: Arc::new(auth),
             desktop,
-            capture,
         }
     }
 }

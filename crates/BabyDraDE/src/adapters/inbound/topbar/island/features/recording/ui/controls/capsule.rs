@@ -9,7 +9,7 @@ use ui_kit::icons::get_icon;
 pub struct RecordingCapsuleWidget {
     pub container: gtk4::Box,
     pub timer_label: Label,
-    pub indicator: DrawingArea,
+    pub _indicator: DrawingArea,
 }
 
 impl RecordingCapsuleWidget {
@@ -95,7 +95,7 @@ impl RecordingCapsuleWidget {
         Self {
             container,
             timer_label,
-            indicator,
+            _indicator: indicator,
         }
     }
 

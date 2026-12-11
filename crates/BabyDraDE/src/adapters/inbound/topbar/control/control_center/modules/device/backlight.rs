@@ -19,7 +19,7 @@ fn get_brightness_icon_name(val: f64) -> &'static str {
 pub fn create_brightness(
     reader: Arc<dyn BrightnessReadPort>,
     commands: Arc<dyn BrightnessCommandPort>,
-) -> (gtk4::Box, Rc<dyn Fn(f64)>) {
+) -> gtk4::Box {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
     main_box.add_css_class("control-slider-card");
 
@@ -80,14 +80,5 @@ pub fn create_brightness(
     main_box.append(&header_box);
     main_box.append(&row_box);
 
-    let slider_sync = slider.clone();
-    let update_icon_sync = update_icon.clone();
-    let value_label_sync = value_label.clone();
-    let sync_callback: Rc<dyn Fn(f64)> = Rc::new(move |val: f64| {
-        slider_sync.set_value_silent(val);
-        value_label_sync.set_text(&format!("{:.0}%", val));
-        update_icon_sync(val);
-    });
-
-    (main_box, sync_callback)
+    main_box
 }

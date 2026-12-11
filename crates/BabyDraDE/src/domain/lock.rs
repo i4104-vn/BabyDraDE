@@ -6,10 +6,6 @@ pub struct LockSession {
 }
 
 impl LockSession {
-    pub fn state(&self) -> LockState {
-        self.state
-    }
-
     pub fn request(&mut self) -> Result<(), LockError> {
         match self.state {
             LockState::Idle => {
@@ -54,7 +50,7 @@ mod tests {
         let mut session = LockSession::default();
 
         assert_eq!(session.request(), Ok(()));
-        assert_eq!(session.state(), LockState::Requested);
+        assert_eq!(session.state, LockState::Requested);
     }
 
     #[test]
@@ -63,7 +59,7 @@ mod tests {
 
         assert_eq!(session.request(), Ok(()));
         assert_eq!(session.request(), Ok(()));
-        assert_eq!(session.state(), LockState::Requested);
+        assert_eq!(session.state, LockState::Requested);
     }
 
     #[test]
@@ -72,7 +68,7 @@ mod tests {
         session.begin_show().expect("session becomes active");
 
         assert_eq!(session.request(), Err(LockError::AlreadyActive));
-        assert_eq!(session.state(), LockState::Active);
+        assert_eq!(session.state, LockState::Active);
     }
 
     #[test]
@@ -81,7 +77,7 @@ mod tests {
         session.request().expect("request queued");
 
         assert!(session.take_request());
-        assert_eq!(session.state(), LockState::Idle);
+        assert_eq!(session.state, LockState::Idle);
         assert!(!session.take_request());
     }
 
@@ -90,11 +86,11 @@ mod tests {
         let mut requested = LockSession::default();
         requested.request().expect("request queued");
         assert_eq!(requested.begin_show(), Ok(()));
-        assert_eq!(requested.state(), LockState::Active);
+        assert_eq!(requested.state, LockState::Active);
 
         let mut idle = LockSession::default();
         assert_eq!(idle.begin_show(), Ok(()));
-        assert_eq!(idle.state(), LockState::Active);
+        assert_eq!(idle.state, LockState::Active);
     }
 
     #[test]
@@ -112,7 +108,7 @@ mod tests {
 
         session.finish();
 
-        assert_eq!(session.state(), LockState::Idle);
+        assert_eq!(session.state, LockState::Idle);
         assert_eq!(session.begin_show(), Ok(()));
     }
 }

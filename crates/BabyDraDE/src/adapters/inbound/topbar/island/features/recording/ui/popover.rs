@@ -20,7 +20,6 @@ use std::sync::Arc;
 
 pub use header::create_popover_header;
 pub use live::create_live_card;
-pub use row::setting_row;
 pub use settings::create_settings_card;
 
 #[derive(Clone)]
@@ -31,7 +30,7 @@ pub struct RecordingPopover {
     pub mode_label: Label,
     pub quality_label: Label,
     pub btn_pause: RecordingButtonWidget,
-    pub btn_stop: RecordingButtonWidget,
+    pub _btn_stop: RecordingButtonWidget,
     pub btn_mute_audio: RecordingButtonWidget,
     pub btn_mute_mic: RecordingButtonWidget,
     settings: gtk4::Box,
@@ -115,7 +114,7 @@ impl RecordingPopover {
             mode_label: live.mode_label,
             quality_label: live.quality_label,
             btn_pause: live.btn_pause,
-            btn_stop: live.btn_stop,
+            _btn_stop: live.btn_stop,
             btn_mute_audio: live.btn_mute_audio,
             btn_mute_mic: live.btn_mute_mic,
             settings: settings.card,

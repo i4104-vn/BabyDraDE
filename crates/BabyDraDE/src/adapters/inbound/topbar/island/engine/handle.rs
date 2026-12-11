@@ -20,10 +20,6 @@ impl IslandViewHandle {
         self.state.hide();
     }
 
-    pub fn override_show(&self) {
-        self.state.show();
-    }
-
     pub fn override_show_for(&self, duration: Duration) {
         self.state.show_for(duration);
     }

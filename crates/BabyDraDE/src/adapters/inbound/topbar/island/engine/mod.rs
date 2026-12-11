@@ -9,4 +9,3 @@ pub use context::IslandCtx;
 pub use core::IslandEngine;
 pub(crate) use core::ViewRecord;
 pub use feature::IslandFeature;
-pub use handle::IslandViewHandle;

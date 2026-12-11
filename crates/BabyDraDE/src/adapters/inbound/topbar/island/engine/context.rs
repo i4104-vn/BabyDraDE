@@ -13,8 +13,6 @@ pub struct IslandCtx {
     handle: IslandViewHandle,
     engine: Weak<RefCell<IslandEngine>>,
     feature_id: &'static str,
-    current: bool,
-    hovered: bool,
 }
 
 impl IslandCtx {
@@ -23,29 +21,17 @@ impl IslandCtx {
         handle: IslandViewHandle,
         engine: Weak<RefCell<IslandEngine>>,
         feature_id: &'static str,
-        current: bool,
-        hovered: bool,
     ) -> Self {
         Self {
             capsule,
             handle,
             engine,
             feature_id,
-            current,
-            hovered,
         }
     }
 
     pub fn capsule(&self) -> gtk4::Box {
         self.capsule.clone()
-    }
-
-    pub fn is_current(&self) -> bool {
-        self.current
-    }
-
-    pub fn is_hovered(&self) -> bool {
-        self.hovered
     }
 
     pub fn show(&self) {

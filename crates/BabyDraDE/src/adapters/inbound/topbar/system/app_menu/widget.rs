@@ -1,4 +1,4 @@
-use super::dbus::{clear_menubar, load_and_render_dbus_menu, trigger_dbus_menu_discovery};
+use super::dbus::{clear_menubar, trigger_dbus_menu_discovery};
 use super::identity::{app_identity, has_stable_identity};
 use super::menu::show_window_action_menu;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
@@ -15,16 +15,6 @@ use ui_kit::VerticalSeparator;
 
 pub struct AppMenu {
     container: Box,
-    sep: VerticalSeparator,
-    menubar_box: Box,
-    app_title_icon: gtk4::Image,
-    app_title_label: Label,
-    current_app_info: Rc<RefCell<ActiveWindowInfo>>,
-    current_service: Rc<RefCell<Option<String>>>,
-    current_menu_path: Rc<RefCell<Option<String>>>,
-    generation: Rc<RefCell<u64>>,
-    reader: Arc<dyn TopbarReadPort>,
-    commands: Arc<dyn TopbarCommandPort>,
 }
 
 impl AppMenu {
@@ -231,76 +221,11 @@ impl AppMenu {
             glib::ControlFlow::Continue
         });
 
-        Self {
-            container,
-            sep,
-            menubar_box,
-            app_title_icon,
-            app_title_label,
-            current_app_info,
-            current_service,
-            current_menu_path,
-            generation,
-            reader,
-            commands,
-        }
-    }
-
-    pub fn set_active_app(&self, app_name: &str) {
-        let is_empty = app_name.trim().is_empty() || app_name.eq_ignore_ascii_case("desktop");
-        self.container.set_visible(!is_empty);
-        if !is_empty {
-            update_app_icon(&self.app_title_icon, app_name, app_name, None);
-            self.app_title_label.set_label(app_name);
-            *self.current_app_info.borrow_mut() = ActiveWindowInfo {
-                app_id: app_name.to_string(),
-                title: app_name.to_string(),
-                process_id: None,
-            };
-        } else {
-            self.app_title_label.set_label("");
-            *self.current_app_info.borrow_mut() = ActiveWindowInfo::default();
-            self.clear_menu();
-        }
-        let next_gen = *self.generation.borrow() + 1;
-        *self.generation.borrow_mut() = next_gen;
-        self.sync_separator();
-    }
-
-    pub fn active_window(&self) -> ActiveWindowInfo {
-        self.current_app_info.borrow().clone()
-    }
-
-    pub fn load_dbus_menu(&self, service: &str, path: &str) {
-        *self.current_service.borrow_mut() = Some(service.to_string());
-        *self.current_menu_path.borrow_mut() = Some(path.to_string());
-        load_and_render_dbus_menu(
-            &self.menubar_box,
-            service,
-            path,
-            self.reader.clone(),
-            self.commands.clone(),
-        );
-        self.sync_separator();
-    }
-
-    pub fn clear_menu(&self) {
-        clear_menubar(
-            &self.menubar_box,
-            &self.current_service,
-            &self.current_menu_path,
-        );
-        self.sync_separator();
+        Self { container }
     }
 
     pub fn widget(&self) -> &Box {
         &self.container
-    }
-
-    fn sync_separator(&self) {
-        self.sep
-            .widget()
-            .set_visible(self.menubar_box.first_child().is_some());
     }
 }
 

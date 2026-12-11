@@ -3,4 +3,4 @@ pub mod network;
 pub mod power;
 pub mod topbar;
 
-pub use device::{battery, bluetooth, night_light};
+pub use device::{battery, bluetooth};

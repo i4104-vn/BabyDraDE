@@ -77,8 +77,6 @@ impl IslandEngine {
             handle.clone(),
             self.self_weak.clone(),
             feature.id(),
-            false,
-            false,
         );
         let widget = feature.build(&ctx);
 
@@ -111,7 +109,7 @@ impl IslandEngine {
         let hovered = self.hovered.get();
         arbitration::refresh_requests(&self.views, now, hovered);
 
-        for (index, view) in self.views.iter().enumerate() {
+        for view in self.views.iter() {
             let ctx = IslandCtx::new(
                 self.capsule.clone(),
                 IslandViewHandle {
@@ -119,8 +117,6 @@ impl IslandEngine {
                 },
                 self.self_weak.clone(),
                 view.feature.borrow().id(),
-                self.displayed == Some(index),
-                hovered,
             );
             if let Ok(mut feature) = view.feature.try_borrow_mut() {
                 feature.tick(&ctx);

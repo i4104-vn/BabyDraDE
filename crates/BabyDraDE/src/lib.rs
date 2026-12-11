@@ -1,6 +1,6 @@
-pub mod adapters;
-pub mod application;
-pub mod bootstrap;
-pub mod domain;
+pub(crate) mod adapters;
+pub(crate) mod application;
+pub(crate) mod bootstrap;
+pub(crate) mod domain;
 
 pub use bootstrap::run;

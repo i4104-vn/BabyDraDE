@@ -14,10 +14,6 @@ impl ConnectedDevice {
         }
     }
 
-    pub fn mac(&self) -> &str {
-        &self.mac
-    }
-
     pub fn name(&self) -> &str {
         &self.name
     }

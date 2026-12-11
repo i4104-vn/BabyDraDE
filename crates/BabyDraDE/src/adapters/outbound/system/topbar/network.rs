@@ -1,7 +1,7 @@
 use super::core::{send_wm_request, SystemTopbarAdapter};
 use crate::adapters::outbound::system::{bluetooth, device::night_light, network};
 use crate::application::ports::{
-    BluetoothCommandPort, BluetoothReadPort, ImeCommandPort, NetworkCommandPort, NetworkReadPort,
+    BluetoothCommandPort, BluetoothReadPort, ImeCommandPort, NetworkReadPort,
     NightLightCommandPort, NightLightReadPort,
 };
 use crate::domain::island::{ConnectedDevice, NetworkSnapshot, NetworkStatus};
@@ -29,14 +29,6 @@ impl NetworkReadPort for SystemTopbarAdapter {
             .read();
         (snapshot.rx_speed_bps, snapshot.tx_speed_bps)
     }
-
-    fn airplane_mode_enabled(&self) -> bool {
-        false
-    }
-}
-
-impl NetworkCommandPort for SystemTopbarAdapter {
-    fn set_airplane_mode(&self, _enabled: bool) {}
 }
 
 impl BluetoothReadPort for SystemTopbarAdapter {

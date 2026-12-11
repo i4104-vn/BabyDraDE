@@ -4,7 +4,7 @@ use crate::application::commands::lock::{
     AuthenticateHandler, RequestLockCommand, RequestLockHandler, ShowLockScreenCommand,
     ShowLockScreenHandler, TakeLockRequestCommand, TakeLockRequestHandler,
 };
-use crate::application::ports::{CapturePort, DesktopPort};
+use crate::application::ports::DesktopPort;
 use crate::domain::lock::LockSession;
 use common::enums::{ApplicationError, LockError};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -27,12 +27,11 @@ pub fn take_request() -> bool {
     TakeLockRequestHandler::new(session().clone()).execute(TakeLockRequestCommand)
 }
 
-pub fn show(app: &gtk4::Application, desktop: Arc<dyn DesktopPort>, capture: Arc<dyn CapturePort>) {
+pub fn show(app: &gtk4::Application, desktop: Arc<dyn DesktopPort>) {
     let presenter = GtkLockPresenter::new(
         app.clone(),
         AuthenticateHandler::new(PamPasswordVerifier),
         desktop,
-        capture,
     );
     let handler = ShowLockScreenHandler::new(session().clone(), presenter);
 

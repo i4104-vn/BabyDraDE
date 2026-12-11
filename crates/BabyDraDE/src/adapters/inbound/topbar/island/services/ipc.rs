@@ -33,10 +33,6 @@ pub fn register_trigger(topic: &'static str, callback: impl Fn() + 'static) {
     });
 }
 
-pub fn trigger(topic: &'static str) {
-    fire(topic);
-}
-
 fn fire(topic: &str) {
     TRIGGERS.with(|triggers| {
         if let Ok(triggers) = triggers.try_borrow() {

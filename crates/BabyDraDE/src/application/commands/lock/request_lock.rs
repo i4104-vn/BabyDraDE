@@ -23,7 +23,6 @@ impl RequestLockHandler {
 mod tests {
     use super::*;
     use common::enums::LockError;
-    use common::enums::LockState;
 
     fn session() -> Arc<Mutex<LockSession>> {
         Arc::new(Mutex::new(LockSession::default()))
@@ -35,10 +34,7 @@ mod tests {
         let handler = RequestLockHandler::new(session.clone());
 
         assert!(handler.execute(RequestLockCommand).is_ok());
-        assert_eq!(
-            session.lock().expect("session lock").state(),
-            LockState::Requested
-        );
+        assert!(session.lock().expect("session lock").take_request());
     }
 
     #[test]
@@ -48,10 +44,7 @@ mod tests {
 
         assert!(handler.execute(RequestLockCommand).is_ok());
         assert!(handler.execute(RequestLockCommand).is_ok());
-        assert_eq!(
-            session.lock().expect("session lock").state(),
-            LockState::Requested
-        );
+        assert!(session.lock().expect("session lock").take_request());
     }
 
     #[test]

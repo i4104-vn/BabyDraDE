@@ -17,7 +17,7 @@ pub fn create_volume_row(
     vol_icon: gtk4::Image,
     reader: Arc<dyn AudioReadPort>,
     commands: Arc<dyn AudioCommandPort>,
-) -> (gtk4::Box, Rc<dyn Fn(f64, bool)>) {
+) -> gtk4::Box {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
     main_box.add_css_class("control-slider-card");
 
@@ -192,20 +192,5 @@ pub fn create_volume_row(
     main_box.append(&header_box);
     main_box.append(&row_box);
 
-    let slider_sync = slider.clone();
-    let update_mute_icon_sync = update_mute_icon;
-    let muted_state_sync = muted_state;
-    let current_val_sync = current_val;
-    let value_label_sync = value_label.clone();
-    let vol_icon_sync = vol_icon.clone();
-    let sync_callback: Rc<dyn Fn(f64, bool)> = Rc::new(move |val: f64, is_muted_val: bool| {
-        current_val_sync.set(val);
-        muted_state_sync.set(is_muted_val);
-        slider_sync.set_value_silent(val);
-        value_label_sync.set_text(&format!("{:.0}%", val));
-        update_mute_icon_sync(is_muted_val);
-        update_topbar_volume_state(&vol_icon_sync, val, is_muted_val);
-    });
-
-    (main_box, sync_callback)
+    main_box
 }

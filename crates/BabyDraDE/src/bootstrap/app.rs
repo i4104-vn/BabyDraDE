@@ -1,5 +1,4 @@
 use crate::adapters::inbound::{desktop, topbar};
-use crate::adapters::outbound::capture::SystemCaptureAdapter;
 use crate::adapters::outbound::desktop::SystemDesktopAdapter;
 use crate::adapters::outbound::island::recording::SystemRecordingAdapter;
 use crate::adapters::outbound::protocol;
@@ -7,8 +6,7 @@ use crate::adapters::outbound::system::power::SystemPowerAdapter;
 use crate::adapters::outbound::system::topbar::SystemTopbarAdapter;
 use crate::application::commands::power::ExecutePowerActionHandler;
 use crate::application::ports::{
-    CapturePort, DesktopPort, MetricsReadPort, RecordingPort, TopbarCommandPort, TopbarReadPort,
-    WindowReadPort,
+    DesktopPort, MetricsReadPort, RecordingPort, TopbarCommandPort, TopbarReadPort, WindowReadPort,
 };
 use crate::application::queries::{LeftPillQueryHandler, TopbarQueryHandler};
 use crate::bootstrap::lock;
@@ -28,7 +26,6 @@ struct AppRuntime {
     power_action: Arc<ExecutePowerActionHandler>,
     topbar_commands: Arc<dyn TopbarCommandPort>,
     desktop_port: Arc<dyn DesktopPort>,
-    capture_port: Arc<dyn CapturePort>,
     recording_port: Arc<dyn RecordingPort>,
 }
 
@@ -58,7 +55,6 @@ pub fn run() {
         power_action: Arc::new(ExecutePowerActionHandler::new(Arc::new(SystemPowerAdapter))),
         topbar_commands: system_adapter,
         desktop_port: Arc::new(SystemDesktopAdapter),
-        capture_port: Arc::new(SystemCaptureAdapter),
         recording_port: Arc::new(SystemRecordingAdapter),
     };
     app.connect_activate(move |app| {
@@ -99,11 +95,7 @@ fn attach(app: &Application, runtime: AppRuntime) {
         }
 
         if lock::take_request() {
-            lock::show(
-                &app,
-                runtime.desktop_port.clone(),
-                runtime.capture_port.clone(),
-            );
+            lock::show(&app, runtime.desktop_port.clone());
         }
 
         glib::ControlFlow::Continue

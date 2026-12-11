@@ -108,10 +108,6 @@ impl IslandPopover {
         self.popover.root()
     }
 
-    pub fn parent(&self) -> Option<gtk4::Widget> {
-        self.popover.parent()
-    }
-
     pub fn popup(&self) {
         if self.popover.parent().is_none() || self.popover.root().is_none() {
             return;

@@ -144,84 +144,6 @@ impl TopbarQueryHandler {
             ..TopbarPreload::default()
         }
     }
-
-    pub fn execute(&self) -> TopbarPreload {
-        let deadline = Instant::now() + TOPBAR_PRELOAD_TASK_TIMEOUT;
-        let volume = spawn_task({
-            let reader = self.reader.clone();
-            move || reader.volume_state()
-        });
-        let network = spawn_task({
-            let reader = self.reader.clone();
-            move || {
-                (
-                    reader.active_network(),
-                    reader.network_snapshot(),
-                    reader.vpn_active(),
-                )
-            }
-        });
-        let devices = spawn_task({
-            let reader = self.reader.clone();
-            move || reader.connected_devices()
-        });
-        let hardware = spawn_task({
-            let reader = self.reader.clone();
-            move || (reader.battery(), reader.ac_online(), reader.brightness())
-        });
-        let clipboard = spawn_task({
-            let reader = self.reader.clone();
-            move || (reader.clipboard_revision(), reader.clipboard_enabled())
-        });
-        let metrics = spawn_task({
-            let reader = self.reader.clone();
-            move || {
-                (
-                    reader.system_metrics(),
-                    reader.cpu_temperature(),
-                    reader.temperatures(),
-                )
-            }
-        });
-        let tray_items = spawn_task({
-            let reader = self.reader.clone();
-            move || reader.tray_items()
-        });
-
-        let network = collect_task(
-            network,
-            deadline,
-            (
-                NetworkStatus::disconnected(),
-                NetworkSnapshot::disconnected(),
-                false,
-            ),
-        );
-        let hardware = collect_task(hardware, deadline, (None, false, 0.0));
-        let clipboard = collect_task(clipboard, deadline, (0, false));
-        let metrics = collect_task(
-            metrics,
-            deadline,
-            (SystemMetrics::default(), None, Vec::new()),
-        );
-
-        TopbarPreload {
-            volume: collect_task(volume, deadline, VolumeState::default()),
-            vpn_active: network.2,
-            active_network: network.0,
-            network: network.1,
-            bluetooth: collect_task(devices, deadline, Vec::new()),
-            battery: hardware.0,
-            ac_plugged: hardware.1,
-            brightness: hardware.2,
-            clipboard_revision: clipboard.0,
-            clipboard_enabled: clipboard.1,
-            monitor: metrics.0,
-            tray_cpu_temp: metrics.1,
-            tray_temps: metrics.2,
-            tray_items: collect_task(tray_items, deadline, Vec::new()),
-        }
-    }
 }
 
 #[cfg(test)]
@@ -239,12 +161,14 @@ mod tests {
         *adapter.clipboard_enabled.lock().unwrap() = true;
 
         let handler = TopbarQueryHandler::new(adapter);
-        let preload = handler.execute();
+        let island = handler.execute_island();
+        let system = handler.execute_system();
 
-        assert_eq!(preload.volume.volume(), 65.0);
-        assert!(preload.vpn_active);
-        assert_eq!(preload.brightness, 80.0);
-        assert!(preload.clipboard_enabled);
+        assert_eq!(island.volume.volume(), 65.0);
+        assert_eq!(island.brightness, 80.0);
+        assert!(island.clipboard_enabled);
+        assert_eq!(system.volume.volume(), 65.0);
+        assert!(system.vpn_active);
     }
 
     #[test]

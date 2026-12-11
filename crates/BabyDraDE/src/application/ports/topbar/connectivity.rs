@@ -5,11 +5,6 @@ pub trait NetworkReadPort: Send + Sync {
     fn active_network(&self) -> NetworkStatus;
     fn network_snapshot(&self) -> NetworkSnapshot;
     fn network_speed(&self) -> (f32, f32);
-    fn airplane_mode_enabled(&self) -> bool;
-}
-
-pub trait NetworkCommandPort: Send + Sync {
-    fn set_airplane_mode(&self, enabled: bool);
 }
 
 pub trait BluetoothReadPort: Send + Sync {

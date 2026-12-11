@@ -7,9 +7,9 @@ use ui_kit::icons::get_icon;
 #[derive(Clone)]
 pub struct PowerButtonWidget {
     pub container: GtkBox,
-    pub icon_holder: CenterBox,
-    pub title_label: Label,
-    pub key_label: Label,
+    pub _icon_holder: CenterBox,
+    pub _title_label: Label,
+    pub _key_label: Label,
     pub click_gesture: GestureClick,
     pub motion_controller: EventControllerMotion,
 }
@@ -60,9 +60,9 @@ impl PowerButtonWidget {
 
         Self {
             container,
-            icon_holder,
-            title_label,
-            key_label,
+            _icon_holder: icon_holder,
+            _title_label: title_label,
+            _key_label: key_label,
             click_gesture,
             motion_controller,
         }

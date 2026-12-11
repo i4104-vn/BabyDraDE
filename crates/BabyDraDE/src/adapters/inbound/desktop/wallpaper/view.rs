@@ -15,12 +15,8 @@ use crate::domain::desktop::wallpaper::should_apply;
 use std::sync::Arc;
 
 #[derive(Clone)]
-pub struct WallpaperFreeze(Rc<dyn Fn(bool)>);
-
-impl WallpaperFreeze {
-    pub fn set(&self, frozen: bool) {
-        (self.0)(frozen);
-    }
+pub struct WallpaperFreeze {
+    _callback: Rc<dyn Fn(bool)>,
 }
 
 pub struct WallpaperData {
@@ -158,7 +154,9 @@ pub fn create_wallpaper_w(
 
     (
         container,
-        WallpaperFreeze(set_frozen),
+        WallpaperFreeze {
+            _callback: set_frozen,
+        },
         WallpaperApply {
             apply: apply_wallpaper,
         },

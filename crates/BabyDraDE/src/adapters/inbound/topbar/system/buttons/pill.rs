@@ -10,7 +10,6 @@ use ui_kit::PillBox;
 
 pub struct LeftPill {
     container: Box,
-    app_menu: AppMenu,
 }
 
 impl LeftPill {
@@ -46,14 +45,7 @@ impl LeftPill {
             .sync_create()
             .build();
 
-        Self {
-            container,
-            app_menu,
-        }
-    }
-
-    pub fn set_active_app(&self, name: &str) {
-        self.app_menu.set_active_app(name);
+        Self { container }
     }
 
     pub fn widget(&self) -> &gtk4::Box {

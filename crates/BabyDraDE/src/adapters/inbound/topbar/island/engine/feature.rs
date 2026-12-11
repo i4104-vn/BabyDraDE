@@ -35,7 +35,4 @@ pub trait IslandFeature {
     fn on_show(&mut self) {}
     fn on_hide(&mut self) {}
     fn on_click(&mut self) {}
-    fn open_badge(&mut self) {
-        self.on_click();
-    }
 }

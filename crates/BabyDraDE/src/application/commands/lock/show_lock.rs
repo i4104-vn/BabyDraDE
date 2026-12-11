@@ -39,7 +39,7 @@ impl<P: LockScreenPresenter> ShowLockScreenHandler<P> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common::enums::{LockError, LockState};
+    use common::enums::LockError;
     use std::cell::RefCell;
 
     struct FakeInner {
@@ -90,16 +90,14 @@ mod tests {
 
         assert!(handler.execute(ShowLockScreenCommand).is_ok());
         assert_eq!(
-            session.lock().expect("session lock").state(),
-            LockState::Active
+            session.lock().expect("session lock").request(),
+            Err(LockError::AlreadyActive)
         );
 
         presenter.unlock();
 
-        assert_eq!(
-            session.lock().expect("session lock").state(),
-            LockState::Idle
-        );
+        assert!(!session.lock().expect("session lock").take_request());
+        assert_eq!(session.lock().expect("session lock").begin_show(), Ok(()));
     }
 
     #[test]
@@ -129,9 +127,7 @@ mod tests {
             .expect_err("unavailable surface fails");
 
         assert!(matches!(error, ApplicationError::LockScreenUnavailable));
-        assert_eq!(
-            session.lock().expect("session lock").state(),
-            LockState::Idle
-        );
+        assert!(!session.lock().expect("session lock").take_request());
+        assert_eq!(session.lock().expect("session lock").begin_show(), Ok(()));
     }
 }

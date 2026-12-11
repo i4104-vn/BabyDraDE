@@ -71,16 +71,6 @@ pub fn trigger_dbus_menu_discovery(
     });
 }
 
-pub fn load_and_render_dbus_menu(
-    menubar_box: &Box,
-    service: &str,
-    path: &str,
-    reader: Arc<dyn TopbarReadPort>,
-    commands: Arc<dyn TopbarCommandPort>,
-) {
-    load_and_render_dbus_menu_internal(menubar_box, service, path, None, reader, commands);
-}
-
 fn load_and_render_dbus_menu_if_current(
     menubar_box: &Box,
     service: &str,

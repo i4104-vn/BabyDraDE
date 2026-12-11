@@ -9,12 +9,6 @@ pub struct PlayerMetadata {
     pub length_secs: f64,
 }
 
-impl PlayerMetadata {
-    pub fn is_playing(&self) -> bool {
-        self.playing
-    }
-}
-
 pub fn parse_metadata(line: &str) -> (PlayerMetadata, bool) {
     let mut metadata = PlayerMetadata::default();
     let parts: Vec<&str> = line.split("|//|").collect();

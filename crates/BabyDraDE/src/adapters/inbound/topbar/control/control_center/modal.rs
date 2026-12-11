@@ -14,7 +14,6 @@ use ui_kit::components::wrap_with_spotlight;
 pub type WindowSlot = Rc<RefCell<Option<gtk4::ApplicationWindow>>>;
 
 thread_local! {
-    static ACTIVE_CC_SYNC: RefCell<Option<ActiveCcSync>> = const { RefCell::new(None) };
     static OPEN_PANELS: RefCell<Vec<gtk4::ApplicationWindow>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -32,42 +31,6 @@ pub fn register_panel(window: &gtk4::ApplicationWindow) {
 
 pub fn unregister_panel(window: &gtk4::ApplicationWindow) {
     OPEN_PANELS.with(|panels| panels.borrow_mut().retain(|w| w != window));
-}
-
-struct ActiveCcSync {
-    update_volume: Rc<dyn Fn(f64, bool)>,
-    update_brightness: Rc<dyn Fn(f64)>,
-}
-
-pub fn sync_cc_volume(vol: f64, muted: bool) {
-    ACTIVE_CC_SYNC.with(|s| {
-        if let Some(ref sync) = *s.borrow() {
-            (sync.update_volume)(vol, muted);
-        }
-    });
-}
-
-pub fn sync_cc_brightness(val: f64) {
-    ACTIVE_CC_SYNC.with(|s| {
-        if let Some(ref sync) = *s.borrow() {
-            (sync.update_brightness)(val);
-        }
-    });
-}
-
-fn register_cc_sync(update_vol: Rc<dyn Fn(f64, bool)>, update_bright: Rc<dyn Fn(f64)>) {
-    ACTIVE_CC_SYNC.with(|s| {
-        *s.borrow_mut() = Some(ActiveCcSync {
-            update_volume: update_vol,
-            update_brightness: update_bright,
-        });
-    });
-}
-
-fn clear_cc_sync() {
-    ACTIVE_CC_SYNC.with(|s| {
-        *s.borrow_mut() = None;
-    });
 }
 
 fn rebuild_cc_contents(
@@ -89,7 +52,7 @@ fn rebuild_cc_contents(
         commands.clone(),
     ));
 
-    let (volume_row, vol_sync) = volume::create_volume_row(
+    let volume_row = volume::create_volume_row(
         on_popover_toggled,
         vol_icon,
         reader.clone(),
@@ -97,10 +60,8 @@ fn rebuild_cc_contents(
     );
     main_box.append(&wrap_with_spotlight(&volume_row, 16.0));
 
-    let (brightness_row, bright_sync) = backlight::create_brightness(reader.clone(), commands);
+    let brightness_row = backlight::create_brightness(reader.clone(), commands);
     main_box.append(&wrap_with_spotlight(&brightness_row, 16.0));
-
-    register_cc_sync(vol_sync, bright_sync);
 
     main_box.append(&storage::create_disk_list_box(reader));
 }
@@ -152,7 +113,6 @@ pub fn create_cc_window(
     let ccw_inner = control_center_window;
     let q_win_weak_close = q_win.downgrade();
     q_win.connect_close_request(move |_| {
-        clear_cc_sync();
         if let Some(win) = q_win_weak_close.upgrade() {
             unregister_panel(&win);
         }
@@ -160,10 +120,6 @@ pub fn create_cc_window(
             *borrow = None;
         }
         glib::Propagation::Proceed
-    });
-
-    q_win.connect_destroy(|_| {
-        clear_cc_sync();
     });
 
     register_panel(&q_win);
