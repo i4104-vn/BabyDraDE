@@ -1,7 +1,5 @@
 use crate::application::ports::TopbarReadPort;
-use crate::domain::island::{
-    BatteryReading, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
-};
+use crate::domain::island::{BatteryReading, ConnectedDevice, NetworkSnapshot, VolumeState};
 use crate::domain::topbar::{SystemMetrics, Temperature, TrayItem};
 use common::constants::topbar::TOPBAR_PRELOAD_TASK_TIMEOUT;
 use common::threading;
@@ -29,7 +27,6 @@ fn collect_task<T>(receiver: mpsc::Receiver<T>, deadline: Instant, fallback: T) 
 pub struct TopbarPreload {
     pub volume: VolumeState,
     pub vpn_active: bool,
-    pub active_network: NetworkStatus,
     pub network: NetworkSnapshot,
     pub bluetooth: Vec<ConnectedDevice>,
     pub battery: Option<BatteryReading>,
@@ -97,9 +94,13 @@ impl TopbarQueryHandler {
             let reader = self.reader.clone();
             move || reader.volume_state()
         });
-        let network = spawn_task({
+        let vpn = spawn_task({
             let reader = self.reader.clone();
-            move || (reader.active_network(), reader.vpn_active())
+            move || reader.vpn_active()
+        });
+        let network_snapshot = spawn_task({
+            let reader = self.reader.clone();
+            move || reader.network_snapshot()
         });
         let monitor = spawn_task({
             let reader = self.reader.clone();
@@ -110,12 +111,10 @@ impl TopbarQueryHandler {
             move || reader.battery()
         });
 
-        let network = collect_task(network, deadline, (NetworkStatus::disconnected(), false));
-
         TopbarPreload {
             volume: collect_task(volume, deadline, VolumeState::default()),
-            vpn_active: network.1,
-            active_network: network.0,
+            vpn_active: collect_task(vpn, deadline, false),
+            network: collect_task(network_snapshot, deadline, NetworkSnapshot::disconnected()),
             monitor: collect_task(monitor, deadline, SystemMetrics::default()),
             battery: collect_task(battery, deadline, None),
             ..TopbarPreload::default()

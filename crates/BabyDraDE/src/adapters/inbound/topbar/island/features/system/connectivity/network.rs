@@ -11,19 +11,20 @@ use services::i18n::trans;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
+use ui_kit::icons::wifi_icon_for_strength;
 
 fn presentation(snapshot: &NetworkSnapshot) -> (&'static str, String, String) {
     if !snapshot.connected() {
-        return ("wifi", trans("island.disconnected"), String::new());
+        return ("wifi-off", trans("island.disconnected"), String::new());
     }
     match snapshot.kind() {
         NetworkKind::Wifi => (
-            "wifi",
+            wifi_icon_for_strength(snapshot.strength()),
             snapshot.name().to_string(),
             format!("{}%", snapshot.strength()),
         ),
         NetworkKind::Ethernet => ("ethernet", snapshot.name().to_string(), String::new()),
-        NetworkKind::Disconnected => ("wifi", snapshot.name().to_string(), String::new()),
+        NetworkKind::Disconnected => ("wifi-off", snapshot.name().to_string(), String::new()),
     }
 }
 

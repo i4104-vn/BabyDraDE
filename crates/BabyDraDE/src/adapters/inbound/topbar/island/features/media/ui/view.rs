@@ -32,7 +32,7 @@ impl MediaFeature {
         art.set_height_request(18);
         art.set_valign(gtk4::Align::Center);
         art.set_halign(gtk4::Align::Start);
-        art.set_margin_start(4);
+        art.set_margin_start(2);
         center_box.set_start_widget(Some(&art));
 
         let track_label = gtk4::Label::builder()
@@ -48,7 +48,7 @@ impl MediaFeature {
         let (visualizer, playing_state) = create_visualizer();
         visualizer.set_halign(gtk4::Align::End);
         visualizer.set_valign(gtk4::Align::Center);
-        visualizer.set_margin_end(4);
+        visualizer.set_margin_end(2);
         center_box.set_end_widget(Some(&visualizer));
         container.append(&center_box);
 

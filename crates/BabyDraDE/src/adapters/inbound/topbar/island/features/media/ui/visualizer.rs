@@ -1,4 +1,5 @@
 use animation::gtk::run_audio_visualizer;
+use common::constants::visual::animation::VISUALIZER_MAX_BAR_HEIGHT;
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -10,13 +11,15 @@ pub fn create_visualizer() -> (gtk4::Box, Rc<Cell<bool>>) {
         .css_classes(["notch-visualizer"])
         .valign(gtk4::Align::Center)
         .build();
+    visualizer_box.set_size_request(-1, VISUALIZER_MAX_BAR_HEIGHT as i32);
+    visualizer_box.set_valign(gtk4::Align::Center);
 
     let mut bars = Vec::new();
     for _ in 0..4 {
         let bar = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
         bar.add_css_class("visualizer-bar");
         bar.set_size_request(2, 2);
-        bar.set_valign(gtk4::Align::End);
+        bar.set_valign(gtk4::Align::Center);
         visualizer_box.append(&bar);
         bars.push(bar);
     }

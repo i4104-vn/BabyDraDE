@@ -46,7 +46,7 @@ pub(super) fn build_network_row(
     icon_badge.add_css_class("blue-icon-badge-sm");
     icon_badge.set_valign(gtk4::Align::Center);
     icon_badge.set_halign(gtk4::Align::Center);
-    let wifi_icon = ui_kit::get_icon("wifi", 18);
+    let wifi_icon = ui_kit::get_icon(ui_kit::wifi_icon_for_strength(net.signal), 18);
     wifi_icon.set_valign(gtk4::Align::Center);
     wifi_icon.set_halign(gtk4::Align::Center);
     wifi_icon.set_vexpand(true);

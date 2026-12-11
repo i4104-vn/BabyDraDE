@@ -8,7 +8,7 @@ use ui_kit::components::{
     create_color_btn, create_popover, create_toggle_tile, update_toggle_state, ColorButtonContext,
     ToggleTileContext,
 };
-use ui_kit::icons::get_icon_colored;
+use ui_kit::icons::{get_icon_colored, wifi_icon_for_strength};
 
 fn setup_wifi_popover(popover: &gtk4::Popover, reader: &dyn TopbarReadPort) {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
@@ -26,7 +26,11 @@ fn setup_wifi_popover(popover: &gtk4::Popover, reader: &dyn TopbarReadPort) {
 
     if active_net.connected {
         let is_eth = active_net.kind == NetworkKind::Ethernet;
-        let icon_name = if is_eth { "desktop" } else { "wifi" };
+        let icon_name = if is_eth {
+            "desktop"
+        } else {
+            wifi_icon_for_strength(reader.network_snapshot().strength())
+        };
 
         let item_btn = gtk4::Button::new();
         item_btn.add_css_class("audio-menu-item-btn");

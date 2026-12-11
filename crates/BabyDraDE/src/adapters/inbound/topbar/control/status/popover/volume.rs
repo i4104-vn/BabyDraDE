@@ -4,7 +4,7 @@ use gtk4::prelude::*;
 use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::components::overlay::popover::tooltip::{TooltipPopover, TooltipRow};
-use ui_kit::icons::set_image_from_icon;
+use ui_kit::icons::{set_image_from_icon, volume_icon_for};
 
 fn compact_device_name(name: &str) -> String {
     let name = name.trim();
@@ -31,12 +31,7 @@ pub fn build_volume_update(
         let state = reader.volume_state();
         let vol_pct = state.volume();
         let is_m = state.muted();
-        let icon_name = match true {
-            _ if is_m => "volume-mute",
-            _ if vol_pct > 66.0 => "volume",
-            _ if vol_pct > 33.0 => "volume-medium",
-            _ => "volume-low",
-        };
+        let icon_name = volume_icon_for(vol_pct, is_m);
         set_image_from_icon(&vol_icon_c, icon_name, 14);
 
         let dev_name = reader.volume_output_name();

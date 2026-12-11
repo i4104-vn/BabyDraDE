@@ -113,8 +113,17 @@ impl TooltipPopover {
     }
 
     pub fn attach_rows(anchor: &impl IsA<Widget>, title: &str, rows: &[TooltipRow]) -> Self {
+        Self::attach_rows_aligned(anchor, title, rows, TooltipAlign::Auto)
+    }
+
+    pub fn attach_rows_aligned(
+        anchor: &impl IsA<Widget>,
+        title: &str,
+        rows: &[TooltipRow],
+        align: TooltipAlign,
+    ) -> Self {
         let card = Self::build_card(title, rows);
-        let tooltip = Self::new(anchor, PositionType::Bottom);
+        let tooltip = Self::with_align(anchor, PositionType::Bottom, align);
         tooltip.popover.set_child(Some(&card));
         tooltip.attach_hover(anchor, None);
         tooltip

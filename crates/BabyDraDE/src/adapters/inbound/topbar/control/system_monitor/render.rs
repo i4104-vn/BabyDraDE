@@ -3,11 +3,12 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
 use ui_kit::drawing::draw_metric_chart;
+use ui_kit::overlay::popover::{TooltipAlign, TooltipPopover};
 
 pub fn build_sys_monitor(
     parent: &gtk4::Widget,
 ) -> (
-    gtk4::Popover,
+    TooltipPopover,
     gtk4::DrawingArea,
     gtk4::DrawingArea,
     gtk4::DrawingArea,
@@ -16,22 +17,16 @@ pub fn build_sys_monitor(
     gtk4::Label,
     gtk4::Label,
 ) {
-    let popover = gtk4::Popover::builder()
-        .position(gtk4::PositionType::Bottom)
-        .has_arrow(false)
-        .autohide(false)
-        .css_classes(["sys-monitor-popover", "status-popover"])
-        .build();
-    popover.set_offset(0, 8);
-    popover.set_parent(parent);
+    let tooltip =
+        TooltipPopover::with_align(parent, gtk4::PositionType::Bottom, TooltipAlign::Center);
+    tooltip.popover.add_css_class("sys-monitor-popover");
 
-    let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
+    let popover_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     popover_box.set_size_request(230, -1);
 
     let popover_title = gtk4::Label::new(Some("System Resources"));
-    popover_title.add_css_class("tile-title");
+    popover_title.add_css_class("status-popover-header");
     popover_title.set_xalign(0.0);
-    popover_title.set_margin_bottom(4);
 
     let cpu_label = gtk4::Label::new(Some("CPU Usage: 0.0%"));
     cpu_label.set_xalign(0.0);
@@ -77,10 +72,10 @@ pub fn build_sys_monitor(
     popover_box.append(&gpu_label);
     popover_box.append(&gpu_chart);
 
-    popover.set_child(Some(&popover_box));
+    tooltip.popover.set_child(Some(&popover_box));
 
     (
-        popover, cpu_chart, ram_chart, gpu_chart, cpu_label, ram_label, ram_detail, gpu_label,
+        tooltip, cpu_chart, ram_chart, gpu_chart, cpu_label, ram_label, ram_detail, gpu_label,
     )
 }
 

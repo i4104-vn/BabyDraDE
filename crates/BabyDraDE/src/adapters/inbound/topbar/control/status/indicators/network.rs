@@ -1,16 +1,26 @@
 use crate::adapters::inbound::topbar::island::services::poller::spawn_poller;
 use crate::application::ports::TopbarReadPort;
-use crate::domain::island::{NetworkKind, NetworkStatus};
+use crate::domain::island::{NetworkKind, NetworkSnapshot};
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 use ui_kit::drawing::draw_cairo_ethernet_desktop;
-use ui_kit::icons::{get_icon, is_dark_mode, set_image_from_icon};
+use ui_kit::icons::{get_icon, is_dark_mode, set_image_from_icon, wifi_icon_for_strength};
+
+type NetworkIndicatorState = (bool, bool, u8);
+
+fn snapshot_state(snapshot: &NetworkSnapshot) -> NetworkIndicatorState {
+    (
+        snapshot.kind() == NetworkKind::Ethernet,
+        snapshot.connected(),
+        snapshot.strength(),
+    )
+}
 
 fn apply_state(
-    state: (bool, bool),
+    state: NetworkIndicatorState,
     eth_area: &gtk4::DrawingArea,
     wifi_icon: &gtk4::Image,
     connected: &Cell<bool>,
@@ -23,13 +33,18 @@ fn apply_state(
     } else {
         eth_area.set_visible(false);
         wifi_icon.set_visible(true);
-        set_image_from_icon(wifi_icon, "wifi", 14);
+        let icon_name = if state.1 {
+            wifi_icon_for_strength(state.2)
+        } else {
+            "wifi-off"
+        };
+        set_image_from_icon(wifi_icon, icon_name, 14);
         wifi_icon.set_opacity(if state.1 { 1.0 } else { 0.5 });
     }
 }
 
 pub fn create_network_widget(
-    initial: &NetworkStatus,
+    initial: &NetworkSnapshot,
     reader: Arc<dyn TopbarReadPort>,
 ) -> gtk4::Box {
     let container = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
@@ -66,7 +81,7 @@ pub fn create_network_widget(
         );
     });
 
-    let initial_state = (initial.kind == NetworkKind::Ethernet, initial.connected);
+    let initial_state = snapshot_state(initial);
     apply_state(
         initial_state,
         &eth_area,
@@ -83,10 +98,7 @@ pub fn create_network_widget(
     spawn_poller(
         "status-network-indicator",
         Duration::from_secs(2),
-        move || {
-            let net = reader.active_network();
-            (net.kind == NetworkKind::Ethernet, net.connected)
-        },
+        move || snapshot_state(&reader.network_snapshot()),
         move |state| {
             if last_update.get() == Some(state) {
                 return;

@@ -24,3 +24,23 @@ pub fn resolve_icon(name: &str, dark_mode: bool) -> Option<&'static str> {
     let (dark, light) = resolve_icon_pair(name)?;
     Some(if dark_mode { dark } else { light })
 }
+
+/// Built-in icon stem for a volume level (0-100): mute / low / medium / high.
+pub fn volume_icon_for(volume: f64, muted: bool) -> &'static str {
+    match () {
+        _ if muted || volume == 0.0 => "volume-mute",
+        _ if volume <= 33.0 => "volume-low",
+        _ if volume <= 66.0 => "volume-medium",
+        _ => "volume",
+    }
+}
+
+/// Built-in icon stem for a Wi-Fi signal strength percent (0-100):
+/// 1 arc (`wifi-1`) up to 3 arcs (`wifi-3`); disconnected uses `wifi-off`.
+pub fn wifi_icon_for_strength(strength: u8) -> &'static str {
+    match strength {
+        0..=33 => "wifi-1",
+        34..=66 => "wifi-2",
+        _ => "wifi-3",
+    }
+}

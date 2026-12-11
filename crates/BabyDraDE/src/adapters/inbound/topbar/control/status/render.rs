@@ -3,7 +3,7 @@ use crate::application::ports::TopbarReadPort;
 use crate::application::queries::TopbarPreload;
 use gtk4::prelude::*;
 use std::sync::Arc;
-use ui_kit::icons::get_icon;
+use ui_kit::icons::{get_icon, volume_icon_for};
 
 pub fn build_status_row(
     preload: &TopbarPreload,
@@ -29,14 +29,13 @@ pub fn build_status_row(
     vpn_icon.add_css_class("status-icon");
     vpn_icon.set_visible(preload.vpn_active);
 
-    let net_container = create_network_widget(&preload.active_network, reader.clone());
+    let net_container = create_network_widget(&preload.network, reader.clone());
     net_container.add_css_class("status-icon");
 
-    let vol_icon = if preload.volume.muted() {
-        get_icon("volume-mute", 14)
-    } else {
-        get_icon("volume", 14)
-    };
+    let vol_icon = get_icon(
+        volume_icon_for(preload.volume.volume(), preload.volume.muted()),
+        14,
+    );
     vol_icon.add_css_class("status-icon");
 
     inner_layout.append(&vpn_icon);

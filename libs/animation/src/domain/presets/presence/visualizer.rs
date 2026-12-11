@@ -37,7 +37,6 @@ impl AnimationSource for AudioVisualizer {
 
         let mut frame = GpuFrame::identity();
         frame.transform.scale_y = height / VISUALIZER_BASE_BAR_HEIGHT;
-        frame.transform.translate_y = (VISUALIZER_BASE_BAR_HEIGHT - height) / 2.0;
         frame
     }
 

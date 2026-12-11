@@ -33,7 +33,11 @@ pub struct StatusPopoverContext<'a> {
 }
 
 pub fn setup_status_popover(context: StatusPopoverContext<'_>) -> StatusPopovers {
-    let vpn_tooltip = TooltipPopover::new(context.vpn_icon, gtk4::PositionType::Bottom);
+    let vpn_tooltip = TooltipPopover::with_align(
+        context.vpn_icon,
+        gtk4::PositionType::Bottom,
+        TooltipAlign::Center,
+    );
     let net_tooltip = TooltipPopover::with_align(
         context.network_container,
         gtk4::PositionType::Bottom,

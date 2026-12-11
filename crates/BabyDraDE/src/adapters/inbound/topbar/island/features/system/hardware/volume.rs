@@ -13,16 +13,7 @@ use services::i18n::trans;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
-
-fn icon_for(volume: f64, muted: bool) -> &'static str {
-    if muted || volume == 0.0 {
-        "volume-mute"
-    } else if volume <= 45.0 {
-        "volume-low"
-    } else {
-        "volume"
-    }
-}
+use ui_kit::icons::volume_icon_for;
 
 fn label_for(volume: f64, muted: bool) -> String {
     if muted {
@@ -43,7 +34,7 @@ impl VolumeFeature {
     pub fn new(initial: VolumeState, reader: Arc<dyn TopbarReadPort>) -> Self {
         Self {
             widgets: NotchWidget::with_value(
-                icon_for(initial.volume(), initial.muted()),
+                volume_icon_for(initial.volume(), initial.muted()),
                 &trans("volume.title"),
                 &label_for(initial.volume(), initial.muted()),
             ),
@@ -89,7 +80,7 @@ impl IslandFeature for VolumeFeature {
                 {
                     *last.borrow_mut() = state;
                     widgets.update(
-                        icon_for(state.volume(), state.muted()),
+                        volume_icon_for(state.volume(), state.muted()),
                         &label_for(state.volume(), state.muted()),
                     );
                     ctx.override_show_for(VOLUME_SHOW_DURATION);

@@ -53,7 +53,7 @@ pub fn create_monitor_icon(
     icon.set_content_height(16);
     icon.set_size_request(20, 16);
 
-    let (popover, cpu_chart, ram_chart, gpu_chart, cpu_label, ram_label, ram_detail, gpu_label) =
+    let (tooltip, cpu_chart, ram_chart, gpu_chart, cpu_label, ram_label, ram_detail, gpu_label) =
         render::build_sys_monitor(icon.upcast_ref::<gtk4::Widget>());
 
     let cpu_history = Rc::new(RefCell::new(VecDeque::from(vec![initial.cpu_percent; 30])));
@@ -93,7 +93,7 @@ pub fn create_monitor_icon(
 
     let reader = reader.clone();
     let icon_loop = icon.clone();
-    let popover_loop = popover.clone();
+    let popover_loop = tooltip.popover.clone();
     let cpu_chart_loop = cpu_chart.clone();
     let ram_chart_loop = ram_chart.clone();
     let gpu_chart_loop = gpu_chart.clone();
@@ -143,18 +143,15 @@ pub fn create_monitor_icon(
     let cpu_hover = cpu_chart.clone();
     let ram_hover = ram_chart.clone();
     let gpu_hover = gpu_chart.clone();
-    let pop_enter = popover.clone();
-    let motion = gtk4::EventControllerMotion::new();
-    motion.connect_enter(move |_, _, _| {
-        cpu_hover.queue_draw();
-        ram_hover.queue_draw();
-        gpu_hover.queue_draw();
-        dismiss_all();
-        pop_enter.popup();
-    });
-    let pop_leave = popover.clone();
-    motion.connect_leave(move |_| pop_leave.popdown());
-    icon.add_controller(motion);
+    tooltip.attach_hover(
+        &icon,
+        Some(Rc::new(move || {
+            cpu_hover.queue_draw();
+            ram_hover.queue_draw();
+            gpu_hover.queue_draw();
+            dismiss_all();
+        })),
+    );
 
     icon
 }

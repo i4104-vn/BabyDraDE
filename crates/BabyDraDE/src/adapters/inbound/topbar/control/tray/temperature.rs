@@ -6,7 +6,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
-use ui_kit::overlay::popover::{TooltipPopover, TooltipRow};
+use ui_kit::overlay::popover::{TooltipAlign, TooltipPopover, TooltipRow};
 
 fn temperature_rows(readings: &[Temperature]) -> Vec<TooltipRow> {
     if readings.is_empty() {
@@ -37,10 +37,11 @@ pub(crate) fn create_temperature_widget(
     label.add_css_class("status-text");
     button.set_child(Some(&label));
 
-    let tooltip = Rc::new(TooltipPopover::attach_rows(
+    let tooltip = Rc::new(TooltipPopover::attach_rows_aligned(
         &button,
         "Temperatures",
         &temperature_rows(initial_readings),
+        TooltipAlign::Center,
     ));
     let last_text = Rc::new(RefCell::new(initial_text));
     let latest_readings = Rc::new(RefCell::new(initial_readings.to_vec()));

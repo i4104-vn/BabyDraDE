@@ -1,4 +1,4 @@
-use super::{aliases, resolve_icon_pair};
+use super::{aliases, resolve_icon_pair, volume_icon_for, wifi_icon_for_strength};
 
 const CORE_STEMS: &[&str] = &[
     "activity",
@@ -49,6 +49,7 @@ const CORE_STEMS: &[&str] = &[
     "gsconnect",
     "heart",
     "info",
+    "keyboard",
     "line",
     "link",
     "location",
@@ -92,9 +93,14 @@ const CORE_STEMS: &[&str] = &[
     "view-list",
     "volume",
     "volume-low",
+    "volume-medium",
     "volume-mute",
     "webcam",
     "wifi",
+    "wifi-1",
+    "wifi-2",
+    "wifi-3",
+    "wifi-off",
     "zoom-fit",
     "zoom-in",
     "zoom-out",
@@ -126,6 +132,28 @@ fn every_alias_target_resolves() {
             "alias {alias} -> {target} must resolve"
         );
     }
+}
+
+#[test]
+fn volume_icon_for_maps_levels() {
+    assert_eq!(volume_icon_for(50.0, true), "volume-mute");
+    assert_eq!(volume_icon_for(0.0, false), "volume-mute");
+    assert_eq!(volume_icon_for(20.0, false), "volume-low");
+    assert_eq!(volume_icon_for(33.0, false), "volume-low");
+    assert_eq!(volume_icon_for(34.0, false), "volume-medium");
+    assert_eq!(volume_icon_for(66.0, false), "volume-medium");
+    assert_eq!(volume_icon_for(67.0, false), "volume");
+    assert_eq!(volume_icon_for(100.0, false), "volume");
+}
+
+#[test]
+fn wifi_icon_for_strength_maps_levels() {
+    assert_eq!(wifi_icon_for_strength(0), "wifi-1");
+    assert_eq!(wifi_icon_for_strength(33), "wifi-1");
+    assert_eq!(wifi_icon_for_strength(34), "wifi-2");
+    assert_eq!(wifi_icon_for_strength(66), "wifi-2");
+    assert_eq!(wifi_icon_for_strength(67), "wifi-3");
+    assert_eq!(wifi_icon_for_strength(100), "wifi-3");
 }
 
 #[test]

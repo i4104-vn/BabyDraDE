@@ -1,6 +1,6 @@
 # Built-in shell icons — Microsoft Fluent System Icons
 
-97 of the 98 monochrome shell glyphs in `assets/dark` and `assets/light`
+103 of the 104 monochrome shell glyphs in `assets/dark` and `assets/light`
 were converted from [microsoft/fluentui-system-icons](https://github.com/microsoft/fluentui-system-icons)
 (MIT). The remaining stem, `logo`, keeps the original BabyDraDE artwork.
 
@@ -9,8 +9,12 @@ no 24px variant) with the monochrome `#212121` fill recoloured to `#ffffff`
 (dark) / `#1c1c1e` (light), normalised to `width="24" height="24"`, matching
 the recolour step in `get_icon_colored`. Media glyphs (`play`, `pause`,
 `next`, `previous`, `stop`) use the `filled` style so they stay legible at
-14-18px. `wifi` uses `wifi_3` because upstream `wifi_4` currently ships only
-the centre dot. Icon stems keep their existing names, so `resolver/pairs.rs`
+14-18px. `wifi` and the strength levels `wifi-1`/`wifi-2`/`wifi-3` use upstream
+`wifi_3` (1 arc), `wifi_2` (2 arcs) and `wifi_1` (3 arcs) — Fluent numbers
+these by arc count in reverse strength order. Upstream `wifi_4` currently
+ships only the centre dot in every size/style, so the 3-arc glyph backs both
+`wifi-3` and the generic `wifi` stem. Volume levels are `speaker_0`
+(`volume-low`), `speaker_1` (`volume-medium`) and `speaker_2` (`volume`). Icon stems keep their existing names, so `resolver/pairs.rs`
 and `icon_aliases.json` needed no changes (one alias was added:
 `user-desktop` -> `folder-desktop`).
 
@@ -64,6 +68,7 @@ and `icon_aliases.json` needed no changes (one alias was added:
 | `gsconnect` | `ic_fluent_phone_link_setup_24_regular` |
 | `heart` | `ic_fluent_heart_24_regular` |
 | `info` | `ic_fluent_info_24_regular` |
+| `keyboard` | `ic_fluent_keyboard_24_regular` |
 | `line` | `ic_fluent_line_horizontal_1_24_regular` |
 | `link` | `ic_fluent_link_24_regular` |
 | `location` | `ic_fluent_location_24_regular` |
@@ -106,10 +111,15 @@ and `icon_aliases.json` needed no changes (one alias was added:
 | `view-grid` | `ic_fluent_apps_24_regular` |
 | `view-list` | `ic_fluent_list_24_regular` |
 | `volume` | `ic_fluent_speaker_2_24_regular` |
-| `volume-low` | `ic_fluent_speaker_1_24_regular` |
+| `volume-low` | `ic_fluent_speaker_0_24_regular` |
+| `volume-medium` | `ic_fluent_speaker_1_24_regular` |
 | `volume-mute` | `ic_fluent_speaker_mute_24_regular` |
 | `webcam` | `ic_fluent_video_24_regular` |
-| `wifi` | `ic_fluent_wifi_3_24_regular` |
+| `wifi` | `ic_fluent_wifi_1_24_regular` |
+| `wifi-1` | `ic_fluent_wifi_3_24_regular` |
+| `wifi-2` | `ic_fluent_wifi_2_24_regular` |
+| `wifi-3` | `ic_fluent_wifi_1_24_regular` |
+| `wifi-off` | `ic_fluent_wifi_off_24_regular` |
 | `zoom-fit` | `ic_fluent_zoom_fit_24_regular` |
 | `zoom-in` | `ic_fluent_zoom_in_24_regular` |
 | `zoom-out` | `ic_fluent_zoom_out_24_regular` |
