@@ -2,7 +2,9 @@ use super::atspi::{encode_atspi_source, find_atspi_menubar};
 use super::fetch::probe_dbus_menu;
 pub(super) use app_id::{connection_process_id, service_matches_app_id};
 pub(crate) use bus_names::list_bus_names;
-use bus_names::{find_registered_appmenus, LIST_NAMES_TIMEOUT_MS};
+use bus_names::{
+    find_registered_appmenus, find_tray_menu_targets, is_tray_menu_path, LIST_NAMES_TIMEOUT_MS,
+};
 use candidates::{build_candidates, candidate_paths, MenuResult, MAX_SERVICES};
 use paths::find_dbusmenu_paths;
 pub(super) use quality::menu_quality;
@@ -20,6 +22,10 @@ pub fn find_app_menu_service(app_id: &str, process_id: Option<u32>) -> Option<(S
     let conn = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
     let names = list_bus_names(&conn, LIST_NAMES_TIMEOUT_MS);
     let registered = find_registered_appmenus(&conn);
+    let tray_menus = find_tray_menu_targets(&conn);
+    let is_tray_menu = |service: &str, path: &str| {
+        tray_menus.contains(&(service.to_string(), path.to_string())) || is_tray_menu_path(path)
+    };
     let candidates = build_candidates(&names, &registered, app_id, process_id, &conn);
 
     let mut best: Option<MenuResult> = None;
@@ -28,6 +34,9 @@ pub fn find_app_menu_service(app_id: &str, process_id: Option<u32>) -> Option<(S
 
     for candidate in candidates.iter().take(MAX_SERVICES) {
         for path in candidate_paths(candidate) {
+            if is_tray_menu(&candidate.service, path) {
+                continue;
+            }
             let Some(items) = probe_dbus_menu(&candidate.service, path) else {
                 continue;
             };
@@ -53,6 +62,9 @@ pub fn find_app_menu_service(app_id: &str, process_id: Option<u32>) -> Option<(S
 
     for candidate in candidates.iter().take(MAX_SERVICES) {
         for (path, _depth) in find_dbusmenu_paths(&conn, &candidate.service) {
+            if is_tray_menu(&candidate.service, &path) {
+                continue;
+            }
             let Some(items) = probe_dbus_menu(&candidate.service, &path) else {
                 continue;
             };
