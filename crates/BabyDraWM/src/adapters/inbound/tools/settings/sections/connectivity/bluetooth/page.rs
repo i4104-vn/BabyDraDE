@@ -36,6 +36,7 @@ pub(crate) fn build_bluetooth(bluetooth: Arc<dyn BluetoothPort>) -> gtk4::Widget
     header_row.append(&switch);
 
     let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
+    refresh_btn.set_size_request(34, 34);
     header_row.append(&refresh_btn);
 
     main_box.append(&header_row);

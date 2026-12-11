@@ -65,6 +65,7 @@ pub(crate) fn build_hosts() -> gtk4::Widget {
     status_badge.set_valign(gtk4::Align::Center);
 
     let reload_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
+    reload_btn.set_size_request(34, 34);
 
     let save_btn = gtk4::Button::with_label(&trans("settings.save_changes"));
     save_btn.add_css_class("suggested-action");

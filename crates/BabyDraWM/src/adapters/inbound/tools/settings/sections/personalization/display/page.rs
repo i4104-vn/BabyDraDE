@@ -17,6 +17,7 @@ pub(crate) fn build_display(display: Arc<dyn DisplayPort>) -> gtk4::Widget {
 
     let header_row = ui::page_header(&trans("settings.displays_title"));
     let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
+    refresh_btn.set_size_request(34, 34);
     header_row.append(&refresh_btn);
 
     let save_btn = gtk4::Button::with_label(&trans("settings.save"));

@@ -131,6 +131,7 @@ pub(crate) fn build_certificates(certificates: Arc<dyn CertificatePort>) -> gtk4
 
     let header_box = ui::page_header(&trans("settings.cert_title"));
     let add_btn = ui::icon_button("plus", &trans("settings.cert_add_btn"), 16, None);
+    add_btn.set_size_request(34, 34);
     header_box.append(&add_btn);
     container.append(&header_box);
 

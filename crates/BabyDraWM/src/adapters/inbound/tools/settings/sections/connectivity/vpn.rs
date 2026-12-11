@@ -142,6 +142,7 @@ pub(crate) fn build_vpn(vpn: Arc<dyn VpnPort>) -> gtk4::Widget {
 
     let header_row = ui::page_header(&trans("settings.vpn_title"));
     let add_btn = ui::icon_button("plus", &trans("settings.vpn_add_profile"), 16, None);
+    add_btn.set_size_request(34, 34);
     header_row.append(&add_btn);
     main_box.append(&header_row);
 

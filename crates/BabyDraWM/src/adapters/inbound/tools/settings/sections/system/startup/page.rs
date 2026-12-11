@@ -13,6 +13,7 @@ pub(crate) fn build_startup() -> gtk4::Widget {
 
     let header_box = ui::page_header(&trans("settings.startup_title"));
     let add_btn = ui::icon_button("plus", &trans("settings.startup_add"), 16, None);
+    add_btn.set_size_request(34, 34);
     header_box.append(&add_btn);
     container.append(&header_box);
 

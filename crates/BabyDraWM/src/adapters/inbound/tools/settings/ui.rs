@@ -33,9 +33,10 @@ pub(crate) fn icon_button(
     }
     button.set_cursor_from_name(Some("pointer"));
     button.set_valign(gtk4::Align::Center);
-    button.set_size_request(34, 34);
     button.set_child(Some(&ui_kit::get_icon(icon, size)));
-    button.set_tooltip_text(Some(tooltip));
+    if !tooltip.is_empty() {
+        button.set_tooltip_text(Some(tooltip));
+    }
     button
 }
 

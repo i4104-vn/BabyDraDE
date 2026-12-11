@@ -33,6 +33,7 @@ pub(crate) fn build_apps() -> gtk4::Widget {
     search_entry.set_valign(gtk4::Align::Center);
 
     let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
+    refresh_btn.set_size_request(34, 34);
 
     header.append(&title);
     header.append(&search_entry);

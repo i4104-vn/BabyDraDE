@@ -21,6 +21,7 @@ pub(crate) fn build_wifi(wifi: Arc<dyn WifiPort>) -> gtk4::Widget {
     header_row.append(&search_entry);
 
     let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
+    refresh_btn.set_size_request(34, 34);
     header_row.append(&refresh_btn);
 
     let initial_enabled = wifi.enabled();

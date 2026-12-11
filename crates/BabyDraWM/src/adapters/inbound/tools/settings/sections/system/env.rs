@@ -59,6 +59,7 @@ pub(crate) fn build_env() -> gtk4::Widget {
 
     let header_box = ui::page_header(&trans("settings.env_title"));
     let add_btn = ui::icon_button("plus", &trans("settings.startup_add_new"), 16, None);
+    add_btn.set_size_request(34, 34);
 
     let save_btn = gtk4::Button::with_label(&trans("settings.save_changes"));
     save_btn.add_css_class("suggested-action");
