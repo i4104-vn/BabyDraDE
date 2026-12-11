@@ -1,16 +1,13 @@
 use crate::application::ports::{ConfigError, ShortcutRepository};
-use crate::domain::shortcuts::{parse_combo, Shortcut};
+use crate::domain::shortcuts::Shortcut;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
-use std::sync::{Arc, RwLock};
-use std::time::{Duration, SystemTime};
+use std::sync::Arc;
+use std::time::SystemTime;
 
 const DEFAULT_KEYMAP: &str = include_str!("../../../../resources/keymap.toml");
-const WATCH_INTERVAL: Duration = Duration::from_secs(2);
-
-pub(crate) type SharedShortcuts = Arc<RwLock<Vec<Shortcut>>>;
 
 #[derive(Deserialize, Default)]
 pub(super) struct ConfigFile {
@@ -21,13 +18,12 @@ pub(super) struct ConfigFile {
 pub(crate) fn load() -> Vec<Shortcut> {
     let path = services::config::get_keymap_path();
     export_default(&path);
-    let mut shortcuts = Vec::new();
 
     let content = match fs::read_to_string(&path) {
         Ok(content) => content,
         Err(e) => {
             tracing::warn!("cannot read keymap config {}: {}", path.display(), e);
-            return shortcuts;
+            return Vec::new();
         }
     };
 
@@ -35,31 +31,28 @@ pub(crate) fn load() -> Vec<Shortcut> {
         Ok(config) => config,
         Err(e) => {
             tracing::warn!("cannot parse keymap config {}: {}", path.display(), e);
-            return shortcuts;
+            return Vec::new();
         }
     };
 
-    let mut entries: Vec<_> = config.shortcuts.into_iter().collect();
-    entries.sort_by(|a, b| a.0.cmp(&b.0));
-    for (combo, command) in entries {
-        let Some((modifiers, key)) = parse_combo(&combo) else {
-            tracing::warn!("ignoring invalid keymap combo {:?}", combo);
-            continue;
-        };
-        if command.trim().is_empty() {
-            tracing::warn!("ignoring empty command for combo {:?}", combo);
-            continue;
-        }
-        shortcuts.push(Shortcut {
-            modifiers,
-            key,
-            command,
-            enabled: true,
-        });
-    }
-
+    let shortcuts = parse_shortcuts(config);
     tracing::info!("loaded {} keymap shortcut(s)", shortcuts.len());
     shortcuts
+}
+
+fn parse_shortcuts(config: ConfigFile) -> Vec<Shortcut> {
+    let mut entries: Vec<_> = config.shortcuts.into_iter().collect();
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+    entries
+        .into_iter()
+        .filter_map(|(combo, command)| {
+            let shortcut = Shortcut::from_combo(&combo, &command);
+            if shortcut.is_none() {
+                tracing::warn!("ignoring invalid keymap entry {:?}", combo);
+            }
+            shortcut
+        })
+        .collect()
 }
 
 #[derive(Debug, Default)]
@@ -71,17 +64,21 @@ impl ShortcutRepository for KeymapRepository {
     }
 }
 
-pub(crate) fn spawn_watcher(shared: SharedShortcuts) {
+pub(crate) fn spawn_watcher<F>(on_reload: F)
+where
+    F: Fn() + Send + Sync + 'static,
+{
+    let on_reload = Arc::new(on_reload);
     if let Err(e) = common::threading::spawn_registered("babydra-keymap-watch", move |stop| {
         let path = services::config::get_keymap_path();
         let mut last_mtime = file_mtime(&path);
 
-        while !stop.sleep_or_stop(WATCH_INTERVAL) {
+        while !stop.sleep_or_stop(common::constants::application::KEYMAP_WATCH_INTERVAL) {
             let current = file_mtime(&path);
             if current.is_some() && current != last_mtime {
                 last_mtime = current;
                 tracing::info!("keymap config changed, reloading shortcuts");
-                *shared.write().unwrap_or_else(|e| e.into_inner()) = load();
+                on_reload();
             }
         }
     }) {
@@ -134,21 +131,9 @@ mod tests {
         "W-X" = ""
         "#;
         let config: ConfigFile = toml::from_str(raw).unwrap();
-        assert_eq!(config.shortcuts.len(), 4);
 
-        let mut shortcuts = Vec::new();
-        for (combo, command) in config.shortcuts {
-            if let Some((modifiers, key)) = parse_combo(&combo) {
-                if !command.trim().is_empty() {
-                    shortcuts.push(Shortcut {
-                        modifiers,
-                        key,
-                        command,
-                        enabled: true,
-                    });
-                }
-            }
-        }
+        let shortcuts = parse_shortcuts(config);
+
         assert_eq!(shortcuts.len(), 2);
         let combos: Vec<_> = shortcuts
             .iter()

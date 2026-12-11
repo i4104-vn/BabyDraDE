@@ -22,7 +22,8 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
         Arc::new(keymap::KeymapRepository),
         Arc::new(ShortcutCommandLauncher),
     ));
-    keymap::spawn_watcher(shortcuts.shared().clone());
+    let watcher_service = shortcuts.clone();
+    keymap::spawn_watcher(move || watcher_service.reload());
 
     let registry = Arc::new(ShortcutRegistry::new());
 

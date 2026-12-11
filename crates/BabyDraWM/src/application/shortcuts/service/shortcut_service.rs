@@ -27,10 +27,6 @@ impl ShortcutService {
         }
     }
 
-    pub(crate) fn shared(&self) -> &Arc<RwLock<Vec<Shortcut>>> {
-        &self.shortcuts
-    }
-
     pub(crate) fn command_for(&self, mods: Mods, keysym: u32) -> Option<String> {
         let guard = self.shortcuts.read().unwrap_or_else(|e| e.into_inner());
         command_for(mods, keysym, &guard)

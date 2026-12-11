@@ -1,4 +1,4 @@
-use crate::domain::shortcuts::parser::{parse_modifiers, to_keysym};
+use crate::domain::shortcuts::parser::{parse_combo, parse_modifiers, to_keysym};
 
 #[derive(Debug, Clone)]
 pub(crate) struct Shortcut {
@@ -21,6 +21,24 @@ pub(crate) struct ResolvedShortcut {
     pub(crate) mods: Mods,
     pub(crate) keysym: u32,
     pub(crate) command: String,
+}
+
+impl Shortcut {
+    pub(crate) fn from_combo(combo: &str, command: &str) -> Option<Self> {
+        let (modifiers, key) = parse_combo(combo)?;
+        let command = command.trim();
+        if command.is_empty() {
+            return None;
+        }
+        parse_modifiers(&modifiers)?;
+        to_keysym(&key)?;
+        Some(Self {
+            modifiers,
+            key,
+            command: command.to_string(),
+            enabled: true,
+        })
+    }
 }
 
 impl ResolvedShortcut {
