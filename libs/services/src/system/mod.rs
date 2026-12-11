@@ -29,7 +29,9 @@ pub use network::{
     format_speed, get_active_network_info, ActiveNetworkInfo, ActiveNetworkType, InterfaceStats,
     NetworkInfo, NetworkReader,
 };
-pub use resources::{CpuInfo, CpuReader, DiskInfo, DiskReader, MemoryInfo, MemoryReader};
+pub use resources::{
+    CpuInfo, CpuReader, DiskInfo, DiskReader, GpuReader, MemoryInfo, MemoryReader,
+};
 pub use shortcuts::{read_all, ShortcutClient, ShortcutError, ShortcutTarget};
 pub use temperature::{
     get_all_temperatures, get_cpu_temperature, get_important_temperatures, TemperatureReading,
@@ -61,6 +63,7 @@ pub struct SystemSnapshot {
 #[derive(Debug, Clone)]
 pub struct SystemService {
     cpu: CpuReader,
+    gpu: GpuReader,
     memory: MemoryReader,
     battery: BatteryReader,
     backlight: BacklightReader,
@@ -80,6 +83,7 @@ impl SystemService {
     pub fn new() -> Self {
         Self {
             cpu: CpuReader::new(),
+            gpu: GpuReader::new(),
             memory: MemoryReader::new(),
             battery: BatteryReader::new(),
             backlight: BacklightReader::new(),
@@ -96,6 +100,10 @@ impl SystemService {
 
     pub fn cpu_mut(&mut self) -> &mut CpuReader {
         &mut self.cpu
+    }
+
+    pub fn gpu(&self) -> &GpuReader {
+        &self.gpu
     }
 
     pub fn memory(&self) -> &MemoryReader {
