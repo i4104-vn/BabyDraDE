@@ -1,12 +1,13 @@
-use super::{ime, shortcuts, window};
+use super::ime;
 use crate::adapters::inbound::compositor::app::state::BabydraState;
 use crate::adapters::inbound::compositor::modules::input::keyboard::shortcuts::execute_action;
 use crate::adapters::inbound::compositor::modules::wayland::protocols::layer_shell;
+use crate::adapters::inbound::compositor::modules::window::metadata;
 use crate::adapters::inbound::compositor::ports::SystemActions;
 use crate::adapters::inbound::ipc::{
-    Message, MessageId, PointerState, ProtocolError, Request, Response,
+    Message, MessageId, PointerState, ProtocolError, Request, Response, WindowTarget,
 };
-use smithay::{input::pointer::CursorIcon, utils::SERIAL_COUNTER};
+use smithay::{desktop::Window, input::pointer::CursorIcon, utils::SERIAL_COUNTER};
 
 pub(crate) fn dispatch(message: Message, state: &mut BabydraState) {
     let response = match message.decode::<Request>() {
@@ -30,16 +31,19 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
             apply_pointer_state(state, pointer_state, position);
             Response::Ok { request_id: id }
         }
-        Request::WindowAction { action } => window::handle_window(id, action, state),
-        Request::CloseTargeted { target } => window::handle_close_targeted(id, target, state),
+        Request::WindowAction { action } => {
+            BabydraState::handle_window_action(state, action);
+            Response::Ok { request_id: id }
+        }
+        Request::CloseTargeted { target } => handle_close_targeted(id, target, state),
         Request::ShortcutRegister { owner, binding } => {
-            shortcuts::register_shortcut(id, owner, binding, state)
+            register_shortcut(id, owner, binding, state)
         }
         Request::ShortcutUnregister {
             owner,
             id: binding_id,
-        } => shortcuts::unregister_shortcut(id, owner, binding_id, state),
-        Request::ShortcutList => shortcuts::list_shortcuts(id, state),
+        } => unregister_shortcut(id, owner, binding_id, state),
+        Request::ShortcutList => list_shortcuts(id, state),
         Request::RunCommand { command } => {
             state.launch_command(command);
             Response::Ok { request_id: id }
@@ -104,6 +108,77 @@ fn apply_pointer_state(
             state.input.forced_cursor = None;
             state.input.cursor_icon = CursorIcon::Default;
         }
+    }
+}
+
+fn handle_close_targeted(
+    id: MessageId,
+    target: WindowTarget,
+    state: &mut BabydraState,
+) -> Response {
+    match find_target(state, target) {
+        Some(window) => {
+            state.close_window(&window);
+            Response::Ok { request_id: id }
+        }
+        None => Response::Error {
+            request_id: id,
+            error: ProtocolError::NotFound,
+        },
+    }
+}
+
+fn find_target(state: &BabydraState, target: WindowTarget) -> Option<Window> {
+    match target {
+        WindowTarget::Focused => state.active_window(),
+        WindowTarget::AppId(app_id) => state
+            .windows
+            .iter()
+            .find(|window| metadata::get(window).is_some_and(|info| info.app_id == app_id))
+            .cloned(),
+        WindowTarget::Title(title) => state
+            .windows
+            .iter()
+            .find(|window| metadata::get(window).is_some_and(|info| info.title.contains(&title)))
+            .cloned(),
+    }
+}
+
+fn register_shortcut(
+    id: MessageId,
+    owner: String,
+    binding: common::ShortcutBinding,
+    state: &BabydraState,
+) -> Response {
+    match state.config.register_binding(&owner, binding) {
+        Ok(()) => Response::Ok { request_id: id },
+        Err(error) => Response::Error {
+            request_id: id,
+            error: ProtocolError::Failed(error.to_string()),
+        },
+    }
+}
+
+fn unregister_shortcut(
+    id: MessageId,
+    owner: String,
+    binding_id: String,
+    state: &BabydraState,
+) -> Response {
+    if state.config.unregister_binding(&owner, &binding_id) {
+        Response::Ok { request_id: id }
+    } else {
+        Response::Error {
+            request_id: id,
+            error: ProtocolError::NotFound,
+        }
+    }
+}
+
+fn list_shortcuts(id: MessageId, state: &BabydraState) -> Response {
+    Response::Shortcuts {
+        request_id: id,
+        entries: state.config.shortcut_bindings(),
     }
 }
 
