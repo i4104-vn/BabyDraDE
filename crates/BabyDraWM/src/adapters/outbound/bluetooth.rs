@@ -1,13 +1,31 @@
+use crate::application::ports::{BluetoothPort, BtDevice};
 use std::process::Command;
 
-#[derive(Clone, Debug, PartialEq)]
-pub(super) struct BtDevice {
-    pub(super) mac: String,
-    pub(super) name: String,
-    pub(super) connected: bool,
+pub(crate) struct BluetoothAdapter;
+
+impl BluetoothPort for BluetoothAdapter {
+    fn enabled(&self) -> bool {
+        is_bluetooth_enabled()
+    }
+
+    fn set_enabled(&self, enabled: bool) {
+        set_bluetooth_enabled(enabled)
+    }
+
+    fn devices(&self) -> Vec<BtDevice> {
+        get_bt_devices()
+    }
+
+    fn connect(&self, mac: &str) -> bool {
+        connect_device(mac)
+    }
+
+    fn disconnect(&self, mac: &str) -> bool {
+        disconnect_device(mac)
+    }
 }
 
-pub(super) fn is_bluetooth_enabled() -> bool {
+pub(crate) fn is_bluetooth_enabled() -> bool {
     match Command::new("bluetoothctl").arg("show").output() {
         Ok(output) => String::from_utf8_lossy(&output.stdout).contains("Powered: yes"),
         Err(err) => {
@@ -17,14 +35,14 @@ pub(super) fn is_bluetooth_enabled() -> bool {
     }
 }
 
-pub(super) fn set_bluetooth_enabled(enabled: bool) {
+pub(crate) fn set_bluetooth_enabled(enabled: bool) {
     let arg = if enabled { "on" } else { "off" };
     if let Err(err) = Command::new("bluetoothctl").args(["power", arg]).status() {
         tracing::warn!("failed to set bluetooth power: {err}");
     }
 }
 
-pub(super) fn get_bt_devices() -> Vec<BtDevice> {
+pub(crate) fn get_bt_devices() -> Vec<BtDevice> {
     let mut devices: Vec<BtDevice> = match Command::new("bluetoothctl")
         .args(["--timeout", "1", "devices"])
         .output()
@@ -77,7 +95,7 @@ pub(super) fn get_bt_devices() -> Vec<BtDevice> {
     devices
 }
 
-pub(super) fn connect_device(mac: &str) -> bool {
+pub(crate) fn connect_device(mac: &str) -> bool {
     match Command::new("bluetoothctl").args(["connect", mac]).status() {
         Ok(status) => status.success(),
         Err(err) => {
@@ -87,7 +105,7 @@ pub(super) fn connect_device(mac: &str) -> bool {
     }
 }
 
-pub(super) fn disconnect_device(mac: &str) -> bool {
+pub(crate) fn disconnect_device(mac: &str) -> bool {
     match Command::new("bluetoothctl")
         .args(["disconnect", mac])
         .status()

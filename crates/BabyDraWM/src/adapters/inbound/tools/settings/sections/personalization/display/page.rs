@@ -1,14 +1,15 @@
 use super::card::{build_monitor_card, MonitorCardRow};
-use super::service::{apply_monitors, get_monitors, MonitorInfo};
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::{DisplayPort, MonitorInfo};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 use tracing::warn;
 
 /// Builds the display settings page with monitor cards and apply controls.
-pub(crate) fn build_display() -> gtk4::Widget {
+pub(crate) fn build_display(display: Arc<dyn DisplayPort>) -> gtk4::Widget {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
     main_box.set_hexpand(true);
     main_box.set_vexpand(true);
@@ -35,12 +36,14 @@ pub(crate) fn build_display() -> gtk4::Widget {
 
     let flow_c = flow.clone();
     let state_c = state.clone();
+    let display_reload = Arc::clone(&display);
     let reload = Rc::new(move || {
         let flow_r = flow_c.clone();
         let state_r = state_c.clone();
+        let display_r = Arc::clone(&display_reload);
         ui::spawn_and_poll(
             "babydra-display-list",
-            get_monitors,
+            move || display_r.monitors(),
             std::time::Duration::from_millis(60),
             move |monitors| {
                 while let Some(child) = flow_r.first_child() {
@@ -97,9 +100,10 @@ pub(crate) fn build_display() -> gtk4::Widget {
         btn.set_sensitive(false);
         let btn_c = btn.clone();
         let reload_c = reload_s.clone();
+        let display_apply = Arc::clone(&display);
         ui::spawn_and_poll(
             "babydra-display-apply",
-            move || apply_monitors(&updated),
+            move || display_apply.apply(&updated),
             std::time::Duration::from_millis(60),
             move |result| {
                 if let Err(err) = result {

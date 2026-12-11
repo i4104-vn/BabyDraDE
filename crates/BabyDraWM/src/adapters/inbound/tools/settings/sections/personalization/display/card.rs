@@ -1,5 +1,5 @@
-use super::service::MonitorInfo;
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::MonitorInfo;
 use gtk4::prelude::*;
 use services::i18n::trans;
 

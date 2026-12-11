@@ -1,15 +1,15 @@
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::CertificatePort;
 use gtk4::prelude::*;
 use services::i18n::trans;
-use services::system::certificates::{
-    install_ca_certificate, list_ca_certificates, remove_ca_certificate,
-};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 fn build_cert_card(
     name: &str,
     path: PathBuf,
     on_reload: impl Fn() + Clone + 'static,
+    certificates: Arc<dyn CertificatePort>,
 ) -> gtk4::Overlay {
     let card = ui::card(&["device-card", "cert-card"]);
     card.set_hexpand(true);
@@ -72,14 +72,16 @@ fn build_cert_card(
 
     card.append(&bottom_row);
 
+    let cert_remove = Arc::clone(&certificates);
     del_btn.connect_clicked(move |btn| {
         btn.set_sensitive(false);
         let path_c = path.clone();
         let btn_c = btn.clone();
         let reload_c = on_reload.clone();
+        let certs = Arc::clone(&cert_remove);
         ui::spawn_and_poll(
             "babydra-cert-remove",
-            move || remove_ca_certificate(&path_c),
+            move || certs.remove(&path_c),
             std::time::Duration::from_millis(50),
             move |res| {
                 btn_c.set_sensitive(true);
@@ -94,12 +96,12 @@ fn build_cert_card(
     ui_kit::components::wrap_with_spotlight(&card, 16.0)
 }
 
-fn reload_certs(flow: &gtk4::FlowBox, stack: &gtk4::Stack) {
+fn reload_certs(flow: &gtk4::FlowBox, stack: &gtk4::Stack, certificates: Arc<dyn CertificatePort>) {
     while let Some(child) = flow.first_child() {
         flow.remove(&child);
     }
 
-    let certs = list_ca_certificates();
+    let certs = certificates.list();
     if certs.is_empty() {
         stack.set_visible_child_name("empty");
         return;
@@ -108,15 +110,21 @@ fn reload_certs(flow: &gtk4::FlowBox, stack: &gtk4::Stack) {
 
     let flow_c = flow.clone();
     let stack_c = stack.clone();
-    let reload_fn = move || reload_certs(&flow_c, &stack_c);
+    let certs_reload = Arc::clone(&certificates);
+    let reload_fn = move || reload_certs(&flow_c, &stack_c, Arc::clone(&certs_reload));
 
     for cert in certs {
-        let card = build_cert_card(&cert.name, cert.path, reload_fn.clone());
+        let card = build_cert_card(
+            &cert.name,
+            cert.path,
+            reload_fn.clone(),
+            Arc::clone(&certificates),
+        );
         flow.insert(&card, -1);
     }
 }
 
-pub(crate) fn build_certificates() -> gtk4::Widget {
+pub(crate) fn build_certificates(certificates: Arc<dyn CertificatePort>) -> gtk4::Widget {
     let container = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
     container.set_vexpand(true);
     container.set_valign(gtk4::Align::Fill);
@@ -145,13 +153,14 @@ pub(crate) fn build_certificates() -> gtk4::Widget {
     stack.add_named(&empty_box, Some("empty"));
 
     container.append(&stack);
-    reload_certs(&flow, &stack);
+    reload_certs(&flow, &stack, Arc::clone(&certificates));
 
     let flow_c = flow.clone();
     let stack_c = stack.clone();
     add_btn.connect_clicked(move |btn| {
         let flow_in = flow_c.clone();
         let stack_in = stack_c.clone();
+        let certs_pick = Arc::clone(&certificates);
         ui::pick_file(
             btn,
             &trans("settings.cert_add_btn"),
@@ -159,15 +168,17 @@ pub(crate) fn build_certificates() -> gtk4::Widget {
             ["*.crt", "*.pem", "*.cer"],
             "Add",
             move |path| {
+                let certs_work = Arc::clone(&certs_pick);
+                let certs_reload = Arc::clone(&certs_pick);
                 ui::spawn_and_poll(
                     "babydra-cert-install",
-                    move || install_ca_certificate(&path),
+                    move || certs_work.install(&path),
                     std::time::Duration::from_millis(50),
                     move |res| {
                         if let Err(err) = res {
                             tracing::warn!("failed to install certificate: {err}");
                         }
-                        reload_certs(&flow_in, &stack_in);
+                        reload_certs(&flow_in, &stack_in, certs_reload);
                     },
                 );
             },

@@ -1,9 +1,10 @@
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::{WifiNetwork, WifiPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
-use services::system::wifi::{connect_wifi, disconnect_wifi, forget_wifi, WifiNetwork};
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 
 pub(super) fn build_category_header(title: &str) -> gtk4::ListBoxRow {
     let row = gtk4::ListBoxRow::new();
@@ -24,6 +25,7 @@ pub(super) fn build_network_row(
     pw_entry: &gtk4::PasswordEntry,
     pending_ssid: &Rc<RefCell<Option<String>>>,
     on_reload: impl Fn() + Clone + 'static,
+    wifi: Arc<dyn WifiPort>,
 ) -> gtk4::ListBoxRow {
     let row = gtk4::ListBoxRow::new();
     row.set_selectable(false);
@@ -124,13 +126,15 @@ pub(super) fn build_network_row(
         disc_btn.set_child(Some(&ui_kit::get_icon("info", 16)));
         let ssid = net.ssid.clone();
         let reload = on_reload.clone();
+        let wifi_disc = Arc::clone(&wifi);
         disc_btn.connect_clicked(move |btn| {
             btn.set_sensitive(false);
             let ssid_c = ssid.clone();
             let reload_c = reload.clone();
+            let w = Arc::clone(&wifi_disc);
             ui::spawn_and_poll(
                 "babydra-wifi-disconnect",
-                move || disconnect_wifi(&ssid_c),
+                move || w.disconnect(&ssid_c),
                 std::time::Duration::from_millis(50),
                 move |_| reload_c(),
             );
@@ -144,6 +148,7 @@ pub(super) fn build_network_row(
         let pw_entry_c = pw_entry.clone();
         let pending_c = Rc::clone(pending_ssid);
         let reload = on_reload.clone();
+        let wifi_gesture = Arc::clone(&wifi);
         gesture.connect_pressed(move |_, _, _, _| {
             if needs_pw {
                 *pending_c.borrow_mut() = Some(ssid.clone());
@@ -154,9 +159,10 @@ pub(super) fn build_network_row(
             }
             let ssid_c = ssid.clone();
             let reload_c = reload.clone();
+            let w = Arc::clone(&wifi_gesture);
             ui::spawn_and_poll(
                 "babydra-wifi-connect",
-                move || connect_wifi(&ssid_c, None),
+                move || w.connect(&ssid_c, None),
                 std::time::Duration::from_millis(50),
                 move |_| reload_c(),
             );
@@ -173,13 +179,15 @@ pub(super) fn build_network_row(
         if net.saved {
             let ssid_f = net.ssid.clone();
             let reload_f = on_reload;
+            let wifi_forget = Arc::clone(&wifi);
             info_btn.connect_clicked(move |btn| {
                 btn.set_sensitive(false);
                 let ssid_c = ssid_f.clone();
                 let reload_c = reload_f.clone();
+                let w = Arc::clone(&wifi_forget);
                 ui::spawn_and_poll(
                     "babydra-wifi-forget",
-                    move || forget_wifi(&ssid_c),
+                    move || w.forget(&ssid_c),
                     std::time::Duration::from_millis(50),
                     move |_| reload_c(),
                 );

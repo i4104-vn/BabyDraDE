@@ -1,8 +1,9 @@
-use super::service::{connect_device, disconnect_device, BtDevice};
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::{BluetoothPort, BtDevice};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 fn placeholder_row(title: &str, subtitle: &str) -> gtk4::ListBoxRow {
@@ -39,6 +40,7 @@ pub(super) fn render_device_list(
     loading: bool,
     devices: &[BtDevice],
     reload: Rc<dyn Fn()>,
+    bluetooth: Arc<dyn BluetoothPort>,
 ) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
@@ -124,12 +126,14 @@ pub(super) fn render_device_list(
             btn.set_valign(gtk4::Align::Center);
             let mac = dev.mac.clone();
             let reload_c = Rc::clone(&reload);
+            let bt_disconnect = Arc::clone(&bluetooth);
             btn.connect_clicked(move |_| {
                 let mac_c = mac.clone();
                 let reload_cb = Rc::clone(&reload_c);
+                let bt = Arc::clone(&bt_disconnect);
                 ui::spawn_and_poll(
                     "babydra-bt-disconnect",
-                    move || disconnect_device(&mac_c),
+                    move || bt.disconnect(&mac_c),
                     Duration::from_millis(60),
                     move |_| reload_cb(),
                 );
@@ -141,12 +145,14 @@ pub(super) fn render_device_list(
             btn.set_valign(gtk4::Align::Center);
             let mac = dev.mac.clone();
             let reload_c = Rc::clone(&reload);
+            let bt_connect = Arc::clone(&bluetooth);
             btn.connect_clicked(move |_| {
                 let mac_c = mac.clone();
                 let reload_cb = Rc::clone(&reload_c);
+                let bt = Arc::clone(&bt_connect);
                 ui::spawn_and_poll(
                     "babydra-bt-connect",
-                    move || connect_device(&mac_c),
+                    move || bt.connect(&mac_c),
                     Duration::from_millis(60),
                     move |_| reload_cb(),
                 );

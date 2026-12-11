@@ -8,7 +8,7 @@ pub(crate) fn dispatch() -> bool {
     }
 
     if args.len() >= 2 && args[1] == "--settings" {
-        settings::open();
+        settings::open(crate::adapters::outbound::system::system_ports());
         return true;
     }
 

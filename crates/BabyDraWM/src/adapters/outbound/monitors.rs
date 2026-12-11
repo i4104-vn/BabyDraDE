@@ -1,19 +1,20 @@
+use crate::application::ports::{DisplayPort, MonitorInfo};
 use serde::Deserialize;
 use services::config::models::{DisplayMonitorSetting, MonitorOrientation};
 use services::config::{load_display_config, save_display_config};
 use std::process::Command;
 use tracing::warn;
 
-#[derive(Clone, Debug, PartialEq)]
-pub(super) struct MonitorInfo {
-    pub(super) name: String,
-    pub(super) description: String,
-    pub(super) width: u32,
-    pub(super) height: u32,
-    pub(super) refresh_rate: f64,
-    pub(super) orientation: String,
-    pub(super) available_resolutions: Vec<String>,
-    pub(super) available_rates: Vec<f64>,
+pub(crate) struct DisplayAdapter;
+
+impl DisplayPort for DisplayAdapter {
+    fn monitors(&self) -> Vec<MonitorInfo> {
+        get_monitors()
+    }
+
+    fn apply(&self, monitors: &[MonitorInfo]) -> Result<(), String> {
+        apply_monitors(monitors)
+    }
 }
 
 #[derive(Deserialize)]
@@ -170,7 +171,7 @@ fn config_monitors() -> Vec<MonitorInfo> {
         .collect()
 }
 
-pub(super) fn get_monitors() -> Vec<MonitorInfo> {
+pub(crate) fn get_monitors() -> Vec<MonitorInfo> {
     let monitors = Command::new("wlr-randr")
         .arg("--json")
         .output()
@@ -187,7 +188,7 @@ pub(super) fn get_monitors() -> Vec<MonitorInfo> {
     }
 }
 
-pub(super) fn apply_monitors(monitors: &[MonitorInfo]) -> Result<(), String> {
+pub(crate) fn apply_monitors(monitors: &[MonitorInfo]) -> Result<(), String> {
     for monitor in monitors {
         let mode = format!(
             "{}x{}@{}",

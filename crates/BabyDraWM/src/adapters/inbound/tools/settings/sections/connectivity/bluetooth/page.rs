@@ -1,11 +1,12 @@
 use super::rows::render_device_list;
-use super::service::{get_bt_devices, is_bluetooth_enabled, set_bluetooth_enabled, BtDevice};
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::{BluetoothPort, BtDevice};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::mpsc::channel;
+use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -16,7 +17,7 @@ struct BtUiState {
 }
 
 /// Builds the Bluetooth settings page and returns it as a widget.
-pub(crate) fn build_bluetooth() -> gtk4::Widget {
+pub(crate) fn build_bluetooth(bluetooth: Arc<dyn BluetoothPort>) -> gtk4::Widget {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
@@ -70,6 +71,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
         let list_c = list_box.clone();
         let state_c = Rc::clone(&state);
         let slot_c = Rc::clone(&weak_self);
+        let bt_render = Arc::clone(&bluetooth);
         Rc::new(move || {
             let slot = Rc::clone(&slot_c);
             let reload_cb: Rc<dyn Fn()> = Rc::new(move || {
@@ -84,6 +86,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
                 state_ref.loading,
                 &state_ref.devices,
                 reload_cb,
+                Arc::clone(&bt_render),
             );
         })
     };
@@ -93,6 +96,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
         let state_c = Rc::clone(&state);
         let scan_c = Rc::clone(&scan_in_flight);
         let render_c = Rc::clone(&render_devices);
+        let bt_scan_all = Arc::clone(&bluetooth);
         Rc::new(move || {
             if !list_c.is_mapped() {
                 return;
@@ -110,8 +114,9 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
                 render_c();
             }
             let (tx, rx) = channel::<Vec<BtDevice>>();
+            let bt_scan = Arc::clone(&bt_scan_all);
             let _ = common::threading::spawn_named("babydra-bt-scan", move || {
-                let _ = tx.send(get_bt_devices());
+                let _ = tx.send(bt_scan.devices());
             });
             let list_in = list_c.clone();
             let state_in = Rc::clone(&state_c);
@@ -177,9 +182,10 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
 
     let initial_tx = tx_status.clone();
     let initial_guard = Rc::clone(&status_in_flight);
+    let bt_initial = Arc::clone(&bluetooth);
     initial_guard.set(true);
     let _ = common::threading::spawn_named("babydra-bt-status-initial", move || {
-        let _ = initial_tx.send(is_bluetooth_enabled());
+        let _ = initial_tx.send(bt_initial.enabled());
     });
 
     let drain_state = Rc::clone(&state);
@@ -207,12 +213,14 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
     let poll_tx = tx_status.clone();
     let poll_guard = Rc::clone(&status_in_flight);
     let poll_list = list_box.clone();
+    let bt_poll = Arc::clone(&bluetooth);
     glib::timeout_add_local(Duration::from_secs(2), move || {
         if poll_list.is_mapped() && !poll_guard.get() {
             poll_guard.set(true);
             let tx = poll_tx.clone();
+            let bt_status = Arc::clone(&bt_poll);
             let _ = common::threading::spawn_named("babydra-bt-status", move || {
-                let _ = tx.send(is_bluetooth_enabled());
+                let _ = tx.send(bt_status.enabled());
             });
         }
         glib::ControlFlow::Continue
@@ -229,6 +237,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
     let switch_state = Rc::clone(&state);
     let switch_render = Rc::clone(&render_devices);
     let switch_trigger = Rc::clone(&trigger_refresh);
+    let bt_power = Arc::clone(&bluetooth);
     switch.connect_state_set(move |_, active| {
         if switch_guard.get() {
             return glib::Propagation::Proceed;
@@ -238,8 +247,9 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
         } else {
             "settings.off"
         }));
+        let bt_set = Arc::clone(&bt_power);
         let _ = common::threading::spawn_named("babydra-bt-power", move || {
-            set_bluetooth_enabled(active);
+            bt_set.set_enabled(active);
         });
         {
             let mut state_ref = switch_state.borrow_mut();

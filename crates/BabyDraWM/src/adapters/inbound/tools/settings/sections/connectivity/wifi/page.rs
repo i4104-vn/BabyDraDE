@@ -1,14 +1,13 @@
 use super::list::populate_wifi_list;
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::{WifiNetwork, WifiPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
-use services::system::wifi::{
-    connect_wifi, get_wifi_enabled, scan_wifi_networks, set_wifi_enabled, WifiNetwork,
-};
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 
-pub(crate) fn build_wifi() -> gtk4::Widget {
+pub(crate) fn build_wifi(wifi: Arc<dyn WifiPort>) -> gtk4::Widget {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
@@ -24,7 +23,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
     header_row.append(&refresh_btn);
 
-    let initial_enabled = get_wifi_enabled();
+    let initial_enabled = wifi.enabled();
     let status_lbl = gtk4::Label::new(Some(if initial_enabled { "On" } else { "Off" }));
     status_lbl.add_css_class("settings-row-desc");
     status_lbl.set_valign(gtk4::Align::Center);
@@ -78,14 +77,16 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
         let pw_bar_c = pw_bar.clone();
         let pw_entry_c = pw_entry.clone();
         let pending_c = Rc::clone(&pending_ssid);
+        let wifi_scan_all = Arc::clone(&wifi);
         let weak_self: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::new(RefCell::new(None));
         let weak_slot = Rc::clone(&weak_self);
         let f: Rc<dyn Fn()> = Rc::new(move || {
             let (tx, rx) = std::sync::mpsc::channel::<(bool, Vec<WifiNetwork>)>();
+            let wifi_scan = Arc::clone(&wifi_scan_all);
             let _ = common::threading::spawn_named("babydra-wifi-scan", move || {
-                let enabled = get_wifi_enabled();
+                let enabled = wifi_scan.enabled();
                 let nets = if enabled {
-                    scan_wifi_networks()
+                    wifi_scan.scan()
                 } else {
                     Vec::new()
                 };
@@ -100,6 +101,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
             let pw_entry_in = pw_entry_c.clone();
             let pending_in = Rc::clone(&pending_c);
             let slot_in = Rc::clone(&weak_slot);
+            let wifi_list = Arc::clone(&wifi_scan_all);
             ui::poll_channel(
                 rx,
                 std::time::Duration::from_millis(60),
@@ -123,6 +125,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
                         &pw_entry_in,
                         &pending_in,
                         reload_cb,
+                        Arc::clone(&wifi_list),
                     );
                 },
             );
@@ -138,12 +141,14 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
 
     let scan_toggle = Rc::clone(&trigger_scan);
     let status_lbl_c = status_lbl.clone();
+    let wifi_toggle = Arc::clone(&wifi);
     toggle.connect_state_set(move |_, active| {
         status_lbl_c.set_text(if active { "On" } else { "Off" });
         let scan_c = Rc::clone(&scan_toggle);
+        let wifi_set = Arc::clone(&wifi_toggle);
         ui::spawn_and_poll(
             "babydra-wifi-toggle",
-            move || set_wifi_enabled(active),
+            move || wifi_set.set_enabled(active),
             std::time::Duration::from_millis(60),
             move |_| scan_c(),
         );
@@ -157,6 +162,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     let pw_entry_s = pw_entry.clone();
     let pending_s = Rc::clone(&pending_ssid);
     let scan_s = Rc::clone(&trigger_scan);
+    let wifi_search = Arc::clone(&wifi);
     search_entry.connect_changed(move |entry| {
         let scan_cb = Rc::clone(&scan_s);
         populate_wifi_list(
@@ -168,6 +174,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
             &pw_entry_s,
             &pending_s,
             move || scan_cb(),
+            Arc::clone(&wifi_search),
         );
     });
 
@@ -180,6 +187,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     let pw_entry_conn = pw_entry.clone();
     let pending_conn = Rc::clone(&pending_ssid);
     let scan_conn = Rc::clone(&trigger_scan);
+    let wifi_pw = Arc::clone(&wifi);
     pw_connect_btn.connect_clicked(move |_| {
         let Some(ssid) = pending_conn.borrow().clone() else {
             return;
@@ -187,9 +195,10 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
         let password = pw_entry_conn.text().to_string();
         pw_bar_conn.set_visible(false);
         let scan_c = Rc::clone(&scan_conn);
+        let wifi_connect = Arc::clone(&wifi_pw);
         ui::spawn_and_poll(
             "babydra-wifi-pw-connect",
-            move || connect_wifi(&ssid, Some(&password)),
+            move || wifi_connect.connect(&ssid, Some(&password)),
             std::time::Duration::from_millis(60),
             move |_| scan_c(),
         );

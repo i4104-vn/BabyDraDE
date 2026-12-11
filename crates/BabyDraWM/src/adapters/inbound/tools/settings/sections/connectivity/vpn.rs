@@ -1,11 +1,14 @@
 use crate::adapters::inbound::tools::settings::ui;
+use crate::application::ports::{VpnConnection, VpnPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
-use services::system::vpn::{
-    delete_vpn, import_vpn_profile, list_vpn_connections, set_vpn_active, VpnConnection,
-};
+use std::sync::Arc;
 
-fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) -> gtk4::Overlay {
+fn build_vpn_card(
+    conn: &VpnConnection,
+    on_reload: impl Fn() + Clone + 'static,
+    vpn: Arc<dyn VpnPort>,
+) -> gtk4::Overlay {
     let card = ui::card(&["device-card"]);
     card.set_hexpand(true);
     card.set_halign(gtk4::Align::Fill);
@@ -67,12 +70,14 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
 
     let uuid_t = conn.uuid.clone();
     let reload_t = on_reload.clone();
+    let vpn_toggle = Arc::clone(&vpn);
     toggle.connect_state_set(move |_, active| {
         let uuid_c = uuid_t.clone();
         let reload_c = reload_t.clone();
+        let vpn_t = Arc::clone(&vpn_toggle);
         ui::spawn_and_poll(
             "babydra-vpn-toggle",
-            move || set_vpn_active(&uuid_c, active),
+            move || vpn_t.set_active(&uuid_c, active),
             std::time::Duration::from_millis(60),
             move |_| reload_c(),
         );
@@ -81,13 +86,15 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
 
     let uuid_d = conn.uuid.clone();
     let reload_d = on_reload;
+    let vpn_delete = Arc::clone(&vpn);
     del_btn.connect_clicked(move |btn| {
         btn.set_sensitive(false);
         let uuid_c = uuid_d.clone();
         let reload_c = reload_d.clone();
+        let vpn_d = Arc::clone(&vpn_delete);
         ui::spawn_and_poll(
             "babydra-vpn-delete",
-            move || delete_vpn(&uuid_c),
+            move || vpn_d.delete(&uuid_c),
             std::time::Duration::from_millis(60),
             move |_| reload_c(),
         );
@@ -96,12 +103,13 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
     ui_kit::components::wrap_with_spotlight(&card, 16.0)
 }
 
-fn reload_vpn_list(flow: &gtk4::FlowBox, stack: &gtk4::Stack) {
+fn reload_vpn_list(flow: &gtk4::FlowBox, stack: &gtk4::Stack, vpn: Arc<dyn VpnPort>) {
     let flow_c = flow.clone();
     let stack_c = stack.clone();
+    let vpn_cb = Arc::clone(&vpn);
     ui::spawn_and_poll(
         "babydra-vpn-list",
-        list_vpn_connections,
+        move || vpn.list(),
         std::time::Duration::from_millis(50),
         move |conns| {
             while let Some(child) = flow_c.first_child() {
@@ -113,16 +121,21 @@ fn reload_vpn_list(flow: &gtk4::FlowBox, stack: &gtk4::Stack) {
                 stack_c.set_visible_child_name("cards");
                 let flow_in = flow_c.clone();
                 let stack_in = stack_c.clone();
-                let reload_cb = move || reload_vpn_list(&flow_in, &stack_in);
+                let vpn_reload = Arc::clone(&vpn_cb);
+                let reload_cb =
+                    move || reload_vpn_list(&flow_in, &stack_in, Arc::clone(&vpn_reload));
                 for conn in conns {
-                    flow_c.insert(&build_vpn_card(&conn, reload_cb.clone()), -1);
+                    flow_c.insert(
+                        &build_vpn_card(&conn, reload_cb.clone(), Arc::clone(&vpn_cb)),
+                        -1,
+                    );
                 }
             }
         },
     );
 }
 
-pub(crate) fn build_vpn() -> gtk4::Widget {
+pub(crate) fn build_vpn(vpn: Arc<dyn VpnPort>) -> gtk4::Widget {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
@@ -160,13 +173,14 @@ pub(crate) fn build_vpn() -> gtk4::Widget {
     stack.set_visible_child_name("loading");
     main_box.append(&stack);
 
-    reload_vpn_list(&flow, &stack);
+    reload_vpn_list(&flow, &stack, Arc::clone(&vpn));
 
     let flow_c = flow.clone();
     let stack_c = stack.clone();
     add_btn.connect_clicked(move |btn| {
         let flow_in = flow_c.clone();
         let stack_in = stack_c.clone();
+        let vpn_pick = Arc::clone(&vpn);
         ui::pick_file(
             btn,
             &trans("settings.vpn_add_profile"),
@@ -174,15 +188,17 @@ pub(crate) fn build_vpn() -> gtk4::Widget {
             ["*.ovpn", "*.conf"],
             "Import",
             move |path| {
+                let vpn_work = Arc::clone(&vpn_pick);
+                let vpn_reload = Arc::clone(&vpn_pick);
                 ui::spawn_and_poll(
                     "babydra-vpn-import",
-                    move || import_vpn_profile(&path),
+                    move || vpn_work.import(&path),
                     std::time::Duration::from_millis(50),
                     move |res| {
                         if let Err(err) = res {
                             tracing::warn!("failed to import VPN profile: {err}");
                         }
-                        reload_vpn_list(&flow_in, &stack_in);
+                        reload_vpn_list(&flow_in, &stack_in, vpn_reload);
                     },
                 );
             },

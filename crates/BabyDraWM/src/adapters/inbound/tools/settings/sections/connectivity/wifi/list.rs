@@ -1,10 +1,12 @@
 use super::rows::{build_category_header, build_network_row};
+use crate::application::ports::{WifiNetwork, WifiPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
-use services::system::wifi::WifiNetwork;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn populate_wifi_list(
     list_box: &gtk4::ListBox,
     networks: &[WifiNetwork],
@@ -14,6 +16,7 @@ pub(super) fn populate_wifi_list(
     pw_entry: &gtk4::PasswordEntry,
     pending_ssid: &Rc<RefCell<Option<String>>>,
     on_reload: impl Fn() + Clone + 'static,
+    wifi: Arc<dyn WifiPort>,
 ) {
     while let Some(child) = list_box.first_child() {
         list_box.remove(&child);
@@ -70,6 +73,7 @@ pub(super) fn populate_wifi_list(
                 pw_entry,
                 pending_ssid,
                 on_reload.clone(),
+                Arc::clone(&wifi),
             ));
         }
     }
@@ -82,6 +86,7 @@ pub(super) fn populate_wifi_list(
                 pw_entry,
                 pending_ssid,
                 on_reload.clone(),
+                Arc::clone(&wifi),
             ));
         }
     }
@@ -94,6 +99,7 @@ pub(super) fn populate_wifi_list(
                 pw_entry,
                 pending_ssid,
                 on_reload.clone(),
+                Arc::clone(&wifi),
             ));
         }
     }

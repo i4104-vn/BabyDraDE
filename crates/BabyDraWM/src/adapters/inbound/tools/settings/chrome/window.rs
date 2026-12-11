@@ -1,6 +1,7 @@
 use super::sidebar;
 use crate::adapters::inbound::tools::settings::models::SystemInfo;
 use crate::adapters::inbound::tools::settings::sections;
+use crate::application::ports::SystemPorts;
 use animation::gtk::{play_source, PlayOptions};
 use animation::PanelMotion;
 use common::constants::visual::window::{SETTINGS_PANEL_MARGIN, SETTINGS_PANEL_WIDTH};
@@ -17,19 +18,19 @@ struct PanelAnimation {
     generation: u64,
 }
 
-pub(crate) fn open() {
+pub(crate) fn open(ports: SystemPorts) {
     let app = gtk4::Application::builder()
         .application_id("org.babydra.settings")
         .flags(gio::ApplicationFlags::NON_UNIQUE)
         .build();
-    app.connect_activate(|app| {
+    app.connect_activate(move |app| {
         ui_kit::init_theme();
-        build_window(app);
+        build_window(app, &ports);
     });
     let _ = app.run_with_args::<&str>(&[]);
 }
 
-fn build_window(app: &gtk4::Application) {
+fn build_window(app: &gtk4::Application, ports: &SystemPorts) {
     let window = gtk4::ApplicationWindow::new(app);
     window.set_decorated(false);
     window.add_css_class("panel-window");
@@ -59,7 +60,7 @@ fn build_window(app: &gtk4::Application) {
     content.set_hexpand(true);
     content.set_vexpand(true);
 
-    let stack = build_stack();
+    let stack = build_stack(ports);
     content.append(&stack);
 
     let on_select: Rc<dyn Fn(&str)> = {
@@ -184,7 +185,7 @@ fn build_window(app: &gtk4::Application) {
     start_tick();
 }
 
-fn build_stack() -> gtk4::Stack {
+fn build_stack(ports: &SystemPorts) -> gtk4::Stack {
     let stack = gtk4::Stack::new();
     stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
     stack.set_transition_duration(160);
@@ -200,16 +201,17 @@ fn build_stack() -> gtk4::Stack {
     ]);
     stack.add_named(&about_page, Some("about"));
 
-    let wifi_page = wrap_scroll_page(&[sections::build_wifi()]);
+    let wifi_page = wrap_scroll_page(&[sections::build_wifi(ports.wifi.clone())]);
     stack.add_named(&wifi_page, Some("wifi"));
 
-    let vpn_page = wrap_scroll_page(&[sections::build_vpn()]);
+    let vpn_page = wrap_scroll_page(&[sections::build_vpn(ports.vpn.clone())]);
     stack.add_named(&vpn_page, Some("vpn"));
 
-    let bluetooth_page = wrap_scroll_page(&[sections::build_bluetooth()]);
+    let bluetooth_page = wrap_scroll_page(&[sections::build_bluetooth(ports.bluetooth.clone())]);
     stack.add_named(&bluetooth_page, Some("bluetooth"));
 
-    let certificates_page = wrap_scroll_page(&[sections::build_certificates()]);
+    let certificates_page =
+        wrap_scroll_page(&[sections::build_certificates(ports.certificates.clone())]);
     stack.add_named(&certificates_page, Some("certificates"));
 
     let hosts_page = wrap_scroll_page(&[sections::build_hosts()]);
@@ -227,7 +229,7 @@ fn build_stack() -> gtk4::Stack {
     let appearance_page = wrap_scroll_page(&[sections::build_appearance()]);
     stack.add_named(&appearance_page, Some("appearance"));
 
-    let display_page = wrap_scroll_page(&[sections::build_display()]);
+    let display_page = wrap_scroll_page(&[sections::build_display(ports.display.clone())]);
     stack.add_named(&display_page, Some("display"));
 
     let general_page =
