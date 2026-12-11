@@ -11,7 +11,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use ui_kit::PillBox;
+use ui_kit::{PillBox, VerticalSeparator};
 
 pub struct LeftPill {
     container: Box,
@@ -78,6 +78,11 @@ impl LeftPill {
             .css_classes(["app-title"])
             .build();
 
+        let usage_separator = VerticalSeparator::new();
+        usage_separator
+            .widget()
+            .set_visible(preload.process_usage.is_some());
+
         let app_title_content = Box::builder()
             .orientation(Orientation::Horizontal)
             .spacing(10)
@@ -85,6 +90,7 @@ impl LeftPill {
             .build();
         app_title_content.append(&app_title_icon);
         app_title_content.append(&app_title_label);
+        app_title_content.append(usage_separator.widget());
         app_title_content.append(&usage_label);
         app_title_btn.set_child(Some(&app_title_content));
         app_box.append(&app_title_btn);
@@ -151,6 +157,7 @@ impl LeftPill {
         let label_poll = app_title_label.clone();
         let usage_poll = usage_label.clone();
         let box_poll = app_box.clone();
+        let separator_poll = usage_separator.widget().clone();
         let reader_poll = reader.clone();
         let last_usage_poll = Rc::new(RefCell::new(Some(Instant::now())));
         glib::timeout_add_local(Duration::from_millis(150), move || {
@@ -167,11 +174,12 @@ impl LeftPill {
                     let display_name = reader_poll.app_display_name(&latest);
                     update_app_icon(&icon_poll, &latest.app_id, &latest.title, latest.process_id);
                     label_poll.set_label(&display_name);
-                    refresh_usage_label(&reader_poll, &usage_poll, &latest);
+                    refresh_usage_label(&reader_poll, &usage_poll, &separator_poll, &latest);
                     *last_usage_poll.borrow_mut() = Some(Instant::now());
                 } else {
                     label_poll.set_label("");
                     usage_poll.set_label("");
+                    separator_poll.set_visible(false);
                     *last_usage_poll.borrow_mut() = None;
                 }
             } else if title_changed {
@@ -188,7 +196,7 @@ impl LeftPill {
                     .borrow()
                     .is_none_or(|at| at.elapsed() >= Duration::from_secs(2));
                 if usage_due {
-                    refresh_usage_label(&reader_poll, &usage_poll, &latest);
+                    refresh_usage_label(&reader_poll, &usage_poll, &separator_poll, &latest);
                     *last_usage_poll.borrow_mut() = Some(Instant::now());
                 }
             }
@@ -207,16 +215,18 @@ impl LeftPill {
 fn refresh_usage_label(
     reader: &Arc<dyn TopbarReadPort>,
     usage_label: &Label,
+    usage_separator: &Label,
     info: &ActiveWindowInfo,
 ) {
     let usage = info.process_id.and_then(|pid| reader.process_usage(pid));
+    usage_separator.set_visible(usage.is_some());
     usage_label.set_label(&usage_text(usage));
 }
 
 fn usage_text(usage: Option<ProcessUsage>) -> String {
     match usage {
         Some(usage) => format!(
-            "{:.0}% CPU · {}",
+            "CPU: {:.0}% - RAM: {}",
             usage.cpu_percent,
             format_ram_bytes(usage.ram_bytes)
         ),
@@ -337,14 +347,14 @@ mod tests {
                 cpu_percent: 12.4,
                 ram_bytes: 512 * 1024 * 1024,
             })),
-            "12% CPU · 512 MB"
+            "CPU: 12% - RAM: 512 MB"
         );
         assert_eq!(
             usage_text(Some(ProcessUsage {
                 cpu_percent: 3.6,
                 ram_bytes: 1536 * 1024 * 1024,
             })),
-            "4% CPU · 1.5 GB"
+            "CPU: 4% - RAM: 1.5 GB"
         );
     }
 }
