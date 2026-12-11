@@ -29,7 +29,8 @@ pub(crate) struct WindowMetadata {
 
 impl WindowMetadata {
     pub(crate) fn is_picture_in_picture(&self) -> bool {
-        self.title.to_lowercase().contains("picture-in-picture")
+        let title = self.title.to_lowercase();
+        title.contains("picture-in-picture") || title.contains("picture in picture")
     }
 
     pub(crate) fn is_always_on_top_kind(&self) -> bool {
@@ -54,6 +55,7 @@ mod tests {
     fn picture_in_picture_titles_are_detected_case_insensitively() {
         assert!(metadata("Picture-in-picture", false).is_picture_in_picture());
         assert!(metadata("Picture-in-Picture", false).is_picture_in_picture());
+        assert!(metadata("Picture in Picture", false).is_picture_in_picture());
         assert!(!metadata("YouTube - Chromium", false).is_picture_in_picture());
         assert!(!metadata("", false).is_picture_in_picture());
     }
