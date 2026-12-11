@@ -59,6 +59,7 @@ impl WindowCommandPort for InMemoryTopbarAdapter {
     fn close_window(&self, _app_id: &str, _title: &str) {}
     fn request_window_action(&self, _action: WindowAction) {}
     fn cycle_windows(&self, _backwards: bool) {}
+    fn commit_window_cycle(&self) {}
 }
 
 impl AudioReadPort for InMemoryTopbarAdapter {

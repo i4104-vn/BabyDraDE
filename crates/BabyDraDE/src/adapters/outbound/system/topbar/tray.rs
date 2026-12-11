@@ -49,6 +49,12 @@ impl WindowCommandPort for SystemTopbarAdapter {
             target: ShortcutTarget::Action(KeyboardAction::AltTabStep { backwards }),
         });
     }
+
+    fn commit_window_cycle(&self) {
+        send_wm_request(&Request::SystemAction {
+            target: ShortcutTarget::Action(KeyboardAction::AltTabCommit),
+        });
+    }
 }
 
 impl TrayReadPort for SystemTopbarAdapter {

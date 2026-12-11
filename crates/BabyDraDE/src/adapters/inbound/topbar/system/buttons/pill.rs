@@ -7,7 +7,7 @@ use common::protocol::{ActiveWindowInfo, WindowAction};
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, GestureClick, Image, Label, Orientation};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -80,7 +80,7 @@ impl LeftPill {
 
         let app_title_content = Box::builder()
             .orientation(Orientation::Horizontal)
-            .spacing(6)
+            .spacing(10)
             .valign(gtk4::Align::Center)
             .build();
         app_title_content.append(&app_title_icon);
@@ -117,17 +117,32 @@ impl LeftPill {
         app_box.set_visible(has_active_window);
 
         let scroll_commands = commands.clone();
+        let commit_commands = commands.clone();
+        let scroll_generation = Rc::new(Cell::new(0u64));
+        let last_scroll_step = Rc::new(RefCell::new(None::<Instant>));
         let scroll = gtk4::EventControllerScroll::new(gtk4::EventControllerScrollFlags::VERTICAL);
         scroll.connect_scroll(move |_, _dx, dy| {
-            if dy > 0.0 {
-                scroll_commands.cycle_windows(false);
-                glib::Propagation::Stop
-            } else if dy < 0.0 {
-                scroll_commands.cycle_windows(true);
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
+            if dy == 0.0 {
+                return glib::Propagation::Proceed;
             }
+            let now = Instant::now();
+            let step_due = last_scroll_step
+                .borrow()
+                .is_none_or(|at| at.elapsed() >= Duration::from_millis(80));
+            if step_due {
+                scroll_commands.cycle_windows(dy < 0.0);
+                *last_scroll_step.borrow_mut() = Some(now);
+            }
+            let generation = scroll_generation.get().wrapping_add(1);
+            scroll_generation.set(generation);
+            let generation_cell = scroll_generation.clone();
+            let commit_commands = commit_commands.clone();
+            glib::timeout_add_local_once(Duration::from_millis(1000), move || {
+                if generation_cell.get() == generation {
+                    commit_commands.commit_window_cycle();
+                }
+            });
+            glib::Propagation::Stop
         });
         container.add_controller(scroll);
 

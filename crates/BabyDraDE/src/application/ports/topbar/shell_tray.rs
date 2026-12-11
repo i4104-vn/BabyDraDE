@@ -11,6 +11,7 @@ pub trait WindowCommandPort: Send + Sync {
     fn close_window(&self, app_id: &str, title: &str);
     fn request_window_action(&self, action: WindowAction);
     fn cycle_windows(&self, backwards: bool);
+    fn commit_window_cycle(&self);
 }
 
 pub trait TrayReadPort: Send + Sync {
