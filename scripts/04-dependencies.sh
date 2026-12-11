@@ -117,7 +117,7 @@ install_packages_for_distro() {
             local pkgs=(
                 base-devel pkgconf clang rust wayland wayland-protocols
                 libxkbcommon systemd-libs libinput seatd libdrm mesa gtk4
-                gtk4-layer-shell pipewire pipewire-pulse wireplumber wl-clipboard
+                gtk4-layer-shell pipewire pipewire-pulse wireplumber wl-clipboard gnome-keyring
             )
             run_privileged pacman -S --needed --noconfirm "${pkgs[@]}"
             ;;
@@ -127,7 +127,7 @@ install_packages_for_distro() {
                 libwayland-dev wayland-protocols libxkbcommon-dev libudev-dev
                 libinput-dev libseat-dev libdrm-dev libgbm-dev libegl1-mesa-dev
                 libgles2-mesa-dev libgtk-4-dev libgtk4-layer-shell-dev
-                pipewire pipewire-pulse wireplumber wl-clipboard
+                pipewire pipewire-pulse wireplumber wl-clipboard gnome-keyring
             )
             run_privileged apt-get update
             run_privileged apt-get install -y --no-install-recommends "${pkgs[@]}"
@@ -139,7 +139,7 @@ install_packages_for_distro() {
                 systemd-devel libinput-devel libseat-devel libdrm-devel
                 mesa-libgbm-devel mesa-libEGL-devel mesa-libGLES-devel
                 gtk4-devel gtk4-layer-shell-devel pipewire pipewire-pulseaudio
-                wireplumber wl-clipboard
+                wireplumber wl-clipboard gnome-keyring
             )
             if command -v dnf5 >/dev/null 2>&1; then
                 run_privileged dnf5 install -y "${pkgs[@]}"
@@ -156,7 +156,7 @@ install_packages_for_distro() {
                 libudev-devel libinput-devel libseat-devel libdrm-devel
                 Mesa-libgbm-devel Mesa-libEGL-devel Mesa-libGLESv2-devel
                 gtk4-devel gtk4-layer-shell-devel pipewire pipewire-pulse
-                wireplumber wl-clipboard
+                wireplumber wl-clipboard gnome-keyring
             )
             run_privileged zypper install -y --no-recommends "${pkgs[@]}"
             ;;
@@ -165,7 +165,7 @@ install_packages_for_distro() {
                 build-base pkgconf clang clang-dev rust cargo wayland-dev
                 wayland-protocols libxkbcommon-dev eudev-dev libinput-dev
                 seatd-dev libdrm-dev mesa-dev gtk4.0-dev gtk4-layer-shell-dev
-                pipewire pipewire-pulse wireplumber wl-clipboard
+                pipewire pipewire-pulse wireplumber wl-clipboard gnome-keyring
             )
             run_privileged apk add --no-cache "${pkgs[@]}"
             ;;
@@ -174,7 +174,7 @@ install_packages_for_distro() {
                 base-devel pkg-config rust cargo wayland-devel wayland-protocols
                 libxkbcommon-devel eudev-libudev-devel libinput-devel libseat-devel
                 libdrm-devel MesaLib-devel gtk4-devel gtk4-layer-shell-devel
-                pipewire pipewire-pulse wireplumber wl-clipboard
+                pipewire pipewire-pulse wireplumber wl-clipboard gnome-keyring
             )
             run_privileged xbps-install -Sy "${pkgs[@]}"
             ;;
@@ -241,6 +241,35 @@ install_login_manager_packages() {
     esac
 }
 
+setup_keyring_pam() {
+    step "Configuring PAM for automatic GNOME Keyring unlock..."
+    local auth_line='auth       optional    pam_gnome_keyring.so'
+    local session_line='session    optional    pam_gnome_keyring.so'
+    local pam_file tmp
+    for pam_file in /etc/pam.d/greetd /etc/pam.d/login; do
+        [ -f "$pam_file" ] || continue
+        if grep -q 'pam_gnome_keyring' "$pam_file"; then
+            continue
+        fi
+        tmp="$(mktemp)"
+        awk -v auth="$auth_line" -v sess="$session_line" '
+            /^auth[[:space:]]/ && /system-local-login|pam_unix\.so/ && !auth_done { print; print auth; auth_done = 1; next }
+            /^session[[:space:]]/ && /system-local-login|pam_unix\.so/ && !sess_done { print; print sess; sess_done = 1; next }
+            { print }
+            END { if (!auth_done) print auth; if (!sess_done) print sess }
+        ' "$pam_file" > "$tmp"
+        if run_privileged install -m 644 "$tmp" "$pam_file"; then
+            echo "[✓] $pam_file: pam_gnome_keyring configured."
+        else
+            echo "[!] Could not update $pam_file for pam_gnome_keyring." >&2
+        fi
+        rm -f "$tmp"
+    done
+    if [ -f /usr/share/dbus-1/services/org.kde.secretservicecompat.service ]; then
+        echo "[!] KWallet's Secret Service provider is also present; remove kwallet or disable org.kde.secretservicecompat.service so gnome-keyring is the sole provider." >&2
+    fi
+}
+
 if [ "$SKIP_DEPS" -eq 0 ]; then
     detect_os
     step "Detected operating system: $OS_NAME (family: $DISTRO_FAMILY)"
@@ -278,4 +307,5 @@ if [ "$SKIP_DEPS" -eq 0 ]; then
     fi
 
     install_login_manager_packages "$DISTRO_FAMILY"
+    setup_keyring_pam
 fi
