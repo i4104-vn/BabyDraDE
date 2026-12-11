@@ -75,7 +75,7 @@ impl LeftPill {
 
         let usage_label = Label::builder()
             .label(usage_text(preload.process_usage))
-            .css_classes(["app-title"])
+            .css_classes(["app-usage"])
             .build();
 
         let usage_separator = VerticalSeparator::new();

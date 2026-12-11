@@ -92,6 +92,13 @@ window.desktop-window
 }
 
 
+.left-cluster .left-app-pill label.app-usage
+{
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+
 .separator
 {
     font-size: 9px;

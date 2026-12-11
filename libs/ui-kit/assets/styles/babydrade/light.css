@@ -117,6 +117,12 @@ button.func-btn,
 }
 
 
+.left-cluster .left-app-pill label.app-usage
+{
+    color: rgba(17, 24, 39, 0.60);
+}
+
+
 .shortcut-label
 {
     color: rgba(0, 0, 0, 0.45);
