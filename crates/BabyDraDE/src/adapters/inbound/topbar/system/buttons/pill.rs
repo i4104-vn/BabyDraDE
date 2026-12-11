@@ -79,19 +79,31 @@ impl LeftPill {
             .build();
 
         let usage_separator = VerticalSeparator::new();
-        usage_separator
-            .widget()
-            .set_visible(preload.process_usage.is_some());
 
-        let app_title_content = Box::builder()
+        let title_box = Box::builder()
             .orientation(Orientation::Horizontal)
             .spacing(10)
             .valign(gtk4::Align::Center)
             .build();
-        app_title_content.append(&app_title_icon);
-        app_title_content.append(&app_title_label);
-        app_title_content.append(usage_separator.widget());
-        app_title_content.append(&usage_label);
+        title_box.append(&app_title_icon);
+        title_box.append(&app_title_label);
+
+        let usage_box = Box::builder()
+            .orientation(Orientation::Horizontal)
+            .spacing(4)
+            .valign(gtk4::Align::Center)
+            .build();
+        usage_box.append(usage_separator.widget());
+        usage_box.append(&usage_label);
+        usage_box.set_visible(preload.process_usage.is_some());
+
+        let app_title_content = Box::builder()
+            .orientation(Orientation::Horizontal)
+            .spacing(6)
+            .valign(gtk4::Align::Center)
+            .build();
+        app_title_content.append(&title_box);
+        app_title_content.append(&usage_box);
         app_title_btn.set_child(Some(&app_title_content));
         app_box.append(&app_title_btn);
 
@@ -157,7 +169,7 @@ impl LeftPill {
         let label_poll = app_title_label.clone();
         let usage_poll = usage_label.clone();
         let box_poll = app_box.clone();
-        let separator_poll = usage_separator.widget().clone();
+        let usage_box_poll = usage_box.clone();
         let reader_poll = reader.clone();
         let last_usage_poll = Rc::new(RefCell::new(Some(Instant::now())));
         glib::timeout_add_local(Duration::from_millis(150), move || {
@@ -174,12 +186,12 @@ impl LeftPill {
                     let display_name = reader_poll.app_display_name(&latest);
                     update_app_icon(&icon_poll, &latest.app_id, &latest.title, latest.process_id);
                     label_poll.set_label(&display_name);
-                    refresh_usage_label(&reader_poll, &usage_poll, &separator_poll, &latest);
+                    refresh_usage_label(&reader_poll, &usage_poll, &usage_box_poll, &latest);
                     *last_usage_poll.borrow_mut() = Some(Instant::now());
                 } else {
                     label_poll.set_label("");
                     usage_poll.set_label("");
-                    separator_poll.set_visible(false);
+                    usage_box_poll.set_visible(false);
                     *last_usage_poll.borrow_mut() = None;
                 }
             } else if title_changed {
@@ -196,7 +208,7 @@ impl LeftPill {
                     .borrow()
                     .is_none_or(|at| at.elapsed() >= Duration::from_secs(2));
                 if usage_due {
-                    refresh_usage_label(&reader_poll, &usage_poll, &separator_poll, &latest);
+                    refresh_usage_label(&reader_poll, &usage_poll, &usage_box_poll, &latest);
                     *last_usage_poll.borrow_mut() = Some(Instant::now());
                 }
             }
@@ -215,11 +227,11 @@ impl LeftPill {
 fn refresh_usage_label(
     reader: &Arc<dyn TopbarReadPort>,
     usage_label: &Label,
-    usage_separator: &Label,
+    usage_box: &Box,
     info: &ActiveWindowInfo,
 ) {
     let usage = info.process_id.and_then(|pid| reader.process_usage(pid));
-    usage_separator.set_visible(usage.is_some());
+    usage_box.set_visible(usage.is_some());
     usage_label.set_label(&usage_text(usage));
 }
 
