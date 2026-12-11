@@ -30,6 +30,7 @@ pub(crate) fn refresh(window: &Window) {
         app_id,
         title,
         app_name,
+        transient: toplevel.parent().is_some(),
     };
     with_states(toplevel.wl_surface(), |states| {
         let cell = states

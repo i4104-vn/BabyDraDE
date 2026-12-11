@@ -48,6 +48,12 @@ impl XdgShellHandler for BabydraState {
             }
         });
         self.update_active_window(Some(&window));
+        self.restack_always_on_top_windows();
+    }
+
+    fn parent_changed(&mut self, surface: ToplevelSurface) {
+        refresh_window_metadata(self, &surface);
+        self.restack_always_on_top_windows();
     }
 
     fn title_changed(&mut self, surface: ToplevelSurface) {

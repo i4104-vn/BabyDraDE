@@ -24,4 +24,44 @@ pub(crate) struct WindowMetadata {
     pub(crate) app_id: String,
     pub(crate) title: String,
     pub(crate) app_name: String,
+    pub(crate) transient: bool,
+}
+
+impl WindowMetadata {
+    pub(crate) fn is_picture_in_picture(&self) -> bool {
+        self.title.to_lowercase().contains("picture-in-picture")
+    }
+
+    pub(crate) fn is_always_on_top_kind(&self) -> bool {
+        self.transient || self.is_picture_in_picture()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn metadata(title: &str, transient: bool) -> WindowMetadata {
+        WindowMetadata {
+            app_id: "chromium".to_string(),
+            title: title.to_string(),
+            app_name: String::new(),
+            transient,
+        }
+    }
+
+    #[test]
+    fn picture_in_picture_titles_are_detected_case_insensitively() {
+        assert!(metadata("Picture-in-picture", false).is_picture_in_picture());
+        assert!(metadata("Picture-in-Picture", false).is_picture_in_picture());
+        assert!(!metadata("YouTube - Chromium", false).is_picture_in_picture());
+        assert!(!metadata("", false).is_picture_in_picture());
+    }
+
+    #[test]
+    fn transient_and_pip_windows_are_always_on_top_kinds() {
+        assert!(metadata("Document - LibreOffice", true).is_always_on_top_kind());
+        assert!(metadata("Picture-in-picture", false).is_always_on_top_kind());
+        assert!(!metadata("Terminal", false).is_always_on_top_kind());
+    }
 }

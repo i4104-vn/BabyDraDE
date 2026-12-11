@@ -12,6 +12,20 @@ use smithay::{
 use std::time::Duration;
 
 impl BabydraState {
+    pub(crate) fn restack_always_on_top_windows(&mut self) {
+        let always_on_top: Vec<Window> = self
+            .windows
+            .iter()
+            .filter(|window| {
+                metadata::get(window).is_some_and(|metadata| metadata.is_always_on_top_kind())
+            })
+            .cloned()
+            .collect();
+        for window in &always_on_top {
+            self.windows.space.raise_element(window, false);
+        }
+    }
+
     pub(crate) fn cleanup_windows(&mut self) {
         let before = self.windows.len();
         for window in self

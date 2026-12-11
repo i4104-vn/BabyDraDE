@@ -1,4 +1,5 @@
 use super::super::InputContext;
+use crate::adapters::inbound::compositor::modules::window::metadata;
 use smithay::{desktop::Window, utils::Serial};
 
 pub(crate) fn cycle_window_focus<C: InputContext>(
@@ -7,11 +8,19 @@ pub(crate) fn cycle_window_focus<C: InputContext>(
     serial: Serial,
 ) -> bool {
     state.cleanup_windows();
-    if state.windows().is_empty() {
+
+    let windows: Vec<Window> = state
+        .windows()
+        .iter()
+        .filter(|window| {
+            !metadata::get(window).is_some_and(|metadata| metadata.is_always_on_top_kind())
+        })
+        .cloned()
+        .collect();
+    if windows.is_empty() {
         return false;
     }
 
-    let windows = state.windows();
     let next_window = match (windows.len() == 1, forward) {
         (true, _) => windows.first().cloned(),
         (false, true) => windows.iter().rev().nth(1).cloned(),

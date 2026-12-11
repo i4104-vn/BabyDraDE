@@ -107,6 +107,9 @@ impl BabydraState {
             .iter()
             .rev()
             .filter(|w| !is_window_exiting(w))
+            .filter(|window| {
+                !metadata::get(window).is_some_and(|metadata| metadata.is_always_on_top_kind())
+            })
             .filter_map(|window| {
                 let metadata = metadata::get(window)?;
                 let process_id = window

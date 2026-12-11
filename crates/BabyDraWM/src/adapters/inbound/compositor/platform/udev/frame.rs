@@ -5,6 +5,7 @@ use std::time::Duration;
 pub(crate) fn begin_frame(state: &mut BabydraState) {
     state.update_window_animations();
     state.update_clipboard();
+    state.restack_always_on_top_windows();
 }
 
 pub(crate) fn send_frames(state: &mut BabydraState, output: &Output) {
