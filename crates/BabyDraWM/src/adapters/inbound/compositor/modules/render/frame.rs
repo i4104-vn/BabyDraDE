@@ -1,7 +1,11 @@
 use super::elements::{render_layer_surfaces, render_window, CustomRenderElements};
 use crate::adapters::inbound::compositor::modules::blur::BlurEngine;
 pub(crate) use crate::adapters::inbound::compositor::modules::render::models::FrameContext;
-use smithay::{backend::renderer::glow::GlowRenderer, wayland::shell::wlr_layer::Layer};
+use smithay::{
+    backend::renderer::glow::GlowRenderer,
+    reexports::wayland_protocols::xdg::shell::server::xdg_toplevel,
+    wayland::shell::wlr_layer::Layer,
+};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 pub(crate) fn lock_blur_engine(lock: &Arc<Mutex<BlurEngine>>) -> MutexGuard<'_, BlurEngine> {
@@ -34,11 +38,31 @@ pub(crate) fn compose_frame(
         elements.push(cursor);
     }
 
+    let fullscreen_active = space.elements_for_output(output).any(|window| {
+        window.toplevel().is_some_and(|toplevel| {
+            toplevel
+                .current_state()
+                .states
+                .contains(xdg_toplevel::State::Fullscreen)
+        })
+    });
+    let (top_layers, bottom_layers): (&[Layer], &[Layer]) = if fullscreen_active {
+        (
+            &[Layer::Overlay],
+            &[Layer::Top, Layer::Bottom, Layer::Background],
+        )
+    } else {
+        (
+            &[Layer::Overlay, Layer::Top],
+            &[Layer::Bottom, Layer::Background],
+        )
+    };
+
     elements.extend(render_layer_surfaces(
         renderer,
         output,
         scale,
-        &[Layer::Overlay, Layer::Top],
+        top_layers,
         blur,
         blur_engine,
     ));
@@ -65,7 +89,7 @@ pub(crate) fn compose_frame(
         renderer,
         output,
         scale,
-        &[Layer::Bottom, Layer::Background],
+        bottom_layers,
         blur,
         blur_engine,
     ));

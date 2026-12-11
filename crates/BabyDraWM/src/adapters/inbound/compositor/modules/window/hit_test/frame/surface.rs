@@ -2,6 +2,7 @@ use crate::adapters::inbound::compositor::app::state::BabydraState;
 use crate::adapters::inbound::compositor::modules::window::ops::is_window_exiting;
 use smithay::{
     desktop::{layer_map_for_output, WindowSurfaceType},
+    reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State as ToplevelState,
     reexports::wayland_server::protocol::wl_surface::WlSurface,
     utils::{Logical, Point},
     wayland::shell::wlr_layer::Layer,
@@ -18,8 +19,14 @@ impl BabydraState {
             }
         }
 
-        if let Some(surface) = self.surface_under_layers(position, &[Layer::Overlay, Layer::Top]) {
+        if let Some(surface) = self.surface_under_layers(position, &[Layer::Overlay]) {
             return Some(surface);
+        }
+
+        if !self.has_fullscreen_window() {
+            if let Some(surface) = self.surface_under_layers(position, &[Layer::Top]) {
+                return Some(surface);
+            }
         }
 
         if let Some((window, location)) = self.windows.space.element_under(position) {
@@ -62,10 +69,25 @@ impl BabydraState {
         None
     }
 
+    fn has_fullscreen_window(&self) -> bool {
+        self.windows.space.elements().any(|window| {
+            window.toplevel().is_some_and(|toplevel| {
+                toplevel
+                    .current_state()
+                    .states
+                    .contains(ToplevelState::Fullscreen)
+            })
+        })
+    }
+
     pub(crate) fn layer_under(&self, position: Point<f64, Logical>) -> Option<Layer> {
+        let fullscreen_active = self.has_fullscreen_window();
         for output in self.windows.space.outputs() {
             let layer_map = layer_map_for_output(output);
             for layer in layer_map.layers().rev() {
+                if fullscreen_active && layer.layer() == Layer::Top {
+                    continue;
+                }
                 if let Some(geo) = layer_map.layer_geometry(layer) {
                     let mut bbox = layer.bbox_with_popups();
                     bbox.loc += geo.loc;
