@@ -1,7 +1,9 @@
 use super::super::config::BlurParams;
-use super::super::models::GlStateSnapshot;
+use super::super::models::{
+    alloc_rgba_texture, attach_texture_to_fbo, pass_dimensions, GlStateSnapshot,
+};
 use super::super::shaders::{
-    compile_composite, compile_downsample, compile_upsample, setup_tex_params, CompositeProgram,
+    compile_composite, compile_downsample, compile_upsample, CompositeProgram,
     DownsampleProgram, UpsampleProgram, QUAD_VERTICES,
 };
 use super::projection::project_rect_to_gl;
@@ -67,32 +69,10 @@ impl BlurPipeline {
             let mut framebuffers_complete = true;
             for (index, target) in self.pass_targets.iter().enumerate() {
                 let divisor = 1_i32 << (index + 1);
-                let width = (new_w / divisor).max(1);
-                let height = (new_h / divisor).max(1);
-                gl.bind_texture(glow::TEXTURE_2D, Some(target.texture));
-                gl.tex_image_2d(
-                    glow::TEXTURE_2D,
-                    0,
-                    glow::RGBA as i32,
-                    width,
-                    height,
-                    0,
-                    glow::RGBA,
-                    glow::UNSIGNED_BYTE,
-                    glow::PixelUnpackData::Slice(None),
-                );
-                setup_tex_params(gl);
-
-                gl.bind_framebuffer(glow::FRAMEBUFFER, Some(target.framebuffer));
-                gl.framebuffer_texture_2d(
-                    glow::FRAMEBUFFER,
-                    glow::COLOR_ATTACHMENT0,
-                    glow::TEXTURE_2D,
-                    Some(target.texture),
-                    0,
-                );
+                let (width, height) = pass_dimensions(new_w, new_h, divisor);
+                alloc_rgba_texture(gl, target.texture, width, height);
                 framebuffers_complete &=
-                    gl.check_framebuffer_status(glow::FRAMEBUFFER) == glow::FRAMEBUFFER_COMPLETE;
+                    attach_texture_to_fbo(gl, target.framebuffer, target.texture);
             }
 
             gl.bind_texture(glow::TEXTURE_2D, None);

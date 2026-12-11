@@ -1,4 +1,4 @@
-pub(crate) use cache::BlurCache;
+pub(crate) use cache::{alloc_rgba_texture, attach_texture_to_fbo, pass_dimensions, BlurCache};
 pub(crate) use element::BlurRenderElement;
 pub(crate) use engine::BlurEngine;
 pub(crate) use gl_state::GlStateSnapshot;

@@ -79,51 +79,15 @@ impl BlurCache {
             return false;
         }
 
-        let result_width = (width / 2).max(1);
-        let result_height = (height / 2).max(1);
+        let (result_width, result_height) = pass_dimensions(width, height, 2);
         let complete = unsafe {
             let previous_framebuffer =
                 std::num::NonZeroU32::new(gl.get_parameter_i32(glow::FRAMEBUFFER_BINDING) as u32)
                     .map(glow::NativeFramebuffer);
 
-            gl.bind_texture(glow::TEXTURE_2D, Some(self.backdrop));
-            gl.tex_image_2d(
-                glow::TEXTURE_2D,
-                0,
-                glow::RGBA as i32,
-                width,
-                height,
-                0,
-                glow::RGBA,
-                glow::UNSIGNED_BYTE,
-                glow::PixelUnpackData::Slice(None),
-            );
-            setup_tex_params(gl);
-
-            gl.bind_texture(glow::TEXTURE_2D, Some(self.blurred));
-            gl.tex_image_2d(
-                glow::TEXTURE_2D,
-                0,
-                glow::RGBA as i32,
-                result_width,
-                result_height,
-                0,
-                glow::RGBA,
-                glow::UNSIGNED_BYTE,
-                glow::PixelUnpackData::Slice(None),
-            );
-            setup_tex_params(gl);
-
-            gl.bind_framebuffer(glow::FRAMEBUFFER, Some(self.blurred_fbo));
-            gl.framebuffer_texture_2d(
-                glow::FRAMEBUFFER,
-                glow::COLOR_ATTACHMENT0,
-                glow::TEXTURE_2D,
-                Some(self.blurred),
-                0,
-            );
-            let complete =
-                gl.check_framebuffer_status(glow::FRAMEBUFFER) == glow::FRAMEBUFFER_COMPLETE;
+            alloc_rgba_texture(gl, self.backdrop, width, height);
+            alloc_rgba_texture(gl, self.blurred, result_width, result_height);
+            let complete = attach_texture_to_fbo(gl, self.blurred_fbo, self.blurred);
             gl.bind_framebuffer(glow::FRAMEBUFFER, previous_framebuffer);
             gl.bind_texture(glow::TEXTURE_2D, None);
             complete
@@ -141,4 +105,49 @@ impl BlurCache {
         self.size = (width, height);
         true
     }
+}
+
+pub(crate) unsafe fn alloc_rgba_texture(
+    gl: &glow::Context,
+    texture: glow::Texture,
+    width: i32,
+    height: i32,
+) {
+    unsafe {
+        gl.bind_texture(glow::TEXTURE_2D, Some(texture));
+        gl.tex_image_2d(
+            glow::TEXTURE_2D,
+            0,
+            glow::RGBA as i32,
+            width,
+            height,
+            0,
+            glow::RGBA,
+            glow::UNSIGNED_BYTE,
+            glow::PixelUnpackData::Slice(None),
+        );
+        setup_tex_params(gl);
+    }
+}
+
+pub(crate) unsafe fn attach_texture_to_fbo(
+    gl: &glow::Context,
+    framebuffer: glow::Framebuffer,
+    texture: glow::Texture,
+) -> bool {
+    unsafe {
+        gl.bind_framebuffer(glow::FRAMEBUFFER, Some(framebuffer));
+        gl.framebuffer_texture_2d(
+            glow::FRAMEBUFFER,
+            glow::COLOR_ATTACHMENT0,
+            glow::TEXTURE_2D,
+            Some(texture),
+            0,
+        );
+        gl.check_framebuffer_status(glow::FRAMEBUFFER) == glow::FRAMEBUFFER_COMPLETE
+    }
+}
+
+pub(crate) fn pass_dimensions(width: i32, height: i32, divisor: i32) -> (i32, i32) {
+    ((width / divisor).max(1), (height / divisor).max(1))
 }
