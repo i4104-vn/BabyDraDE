@@ -1,4 +1,5 @@
-use super::state::{Pending, Retained, Router, State, RETAINED_TTL};
+use super::state::{Pending, Retained, Router, State};
+use common::constants::protocol::RETAINED_MESSAGE_TTL;
 use common::protocol::{
     BusError, BusErrorCode, Control, Envelope, Kind, PeerId, PeerName, Target, Topic,
 };
@@ -182,7 +183,7 @@ impl Router {
         let ttl = envelope
             .ttl_ms
             .map(Duration::from_millis)
-            .unwrap_or(RETAINED_TTL);
+            .unwrap_or(RETAINED_MESSAGE_TTL);
         self.retained.insert(
             topic,
             Retained {

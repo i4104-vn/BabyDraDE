@@ -1,8 +1,6 @@
 use super::common::{connect, errors, frame};
-use crate::adapters::inbound::ipc::{
-    router::{OFFLINE_LIMIT, PEERS_TOPIC},
-    Router,
-};
+use crate::adapters::inbound::ipc::{router::PEERS_TOPIC, Router};
+use common::constants::protocol::PEER_OFFLINE_LIMIT;
 use common::protocol::{
     BusError, BusErrorCode, Control, Envelope, Kind, Message, MessageId, Target,
 };
@@ -183,7 +181,7 @@ fn expires_queued_offline_events_on_tick() {
 fn evicts_the_oldest_offline_event_when_the_queue_is_full() {
     let mut router = Router::new();
     let sender = connect(&mut router, "sender");
-    for id in 1..=OFFLINE_LIMIT + 1 {
+    for id in 1..=PEER_OFFLINE_LIMIT + 1 {
         router.route(
             sender,
             frame(

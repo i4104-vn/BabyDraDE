@@ -1,5 +1,8 @@
 use crate::domain::window::geometry::Point;
-use common::{Action, CORNER_RADIUS, TITLEBAR_BUTTON_RADIUS, TITLEBAR_HEIGHT};
+use common::{
+    Action, CORNER_RADIUS, TITLEBAR_BUTTON_RADIUS, TITLEBAR_BUTTON_SPACING, TITLEBAR_CLOSE_INSET,
+    TITLEBAR_HEIGHT,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct FrameInput {
@@ -27,9 +30,9 @@ pub(crate) struct TitlebarLayout {
 impl TitlebarLayout {
     pub(crate) fn new(width: f64, _maximized: bool) -> Self {
         let cy = TITLEBAR_HEIGHT as f64 / 2.0;
-        let close_x = width - 22.0;
-        let max_x = close_x - 24.0;
-        let min_x = max_x - 24.0;
+        let close_x = width - TITLEBAR_CLOSE_INSET;
+        let max_x = close_x - TITLEBAR_BUTTON_SPACING;
+        let min_x = max_x - TITLEBAR_BUTTON_SPACING;
 
         Self {
             height: TITLEBAR_HEIGHT,

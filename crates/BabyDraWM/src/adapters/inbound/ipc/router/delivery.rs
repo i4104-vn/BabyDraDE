@@ -1,4 +1,4 @@
-use super::state::{Offline, Router, State, OFFLINE_LIMIT, OFFLINE_TTL, ROUTER_SOURCE};
+use super::state::{Offline, Router, State, PEER_OFFLINE_LIMIT, PEER_OFFLINE_TTL, ROUTER_SOURCE};
 use common::protocol::{
     BusError, BusErrorCode, Control, Envelope, Kind, MessageId, PeerId, PeerName, Target, Topic,
     REQUEST_TIMEOUT,
@@ -153,11 +153,11 @@ impl Router {
         let ttl = envelope
             .ttl_ms
             .map(Duration::from_millis)
-            .unwrap_or(OFFLINE_TTL);
+            .unwrap_or(PEER_OFFLINE_TTL);
         let expires_at = now.checked_add(ttl).unwrap_or(now);
         let queue = self.offline.entry(name).or_default();
         queue.retain(|entry| entry.expires_at > now);
-        if queue.len() >= OFFLINE_LIMIT {
+        if queue.len() >= PEER_OFFLINE_LIMIT {
             queue.remove(0);
         }
         queue.push(Offline {

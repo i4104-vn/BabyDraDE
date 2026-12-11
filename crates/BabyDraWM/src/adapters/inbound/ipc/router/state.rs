@@ -1,11 +1,7 @@
+pub(super) use common::constants::protocol::{PEER_OFFLINE_LIMIT, PEER_OFFLINE_TTL, ROUTER_SOURCE};
 use common::protocol::{Envelope, MessageId, PeerId, PeerName, Topic};
 use std::collections::{HashMap, HashSet};
-use std::time::{Duration, Instant};
-
-pub(super) const OFFLINE_TTL: Duration = Duration::from_secs(30);
-pub(super) const RETAINED_TTL: Duration = Duration::from_secs(30);
-pub(crate) const OFFLINE_LIMIT: usize = 32;
-pub(super) const ROUTER_SOURCE: &str = "router";
+use std::time::Instant;
 
 pub(crate) use common::protocol::PEERS_TOPIC;
 
