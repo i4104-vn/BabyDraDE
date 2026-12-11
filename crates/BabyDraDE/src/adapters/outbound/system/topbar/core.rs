@@ -5,6 +5,7 @@ use common::constants::topbar::{ISLAND_BUS_NAME, ISLAND_INTERFACE, ISLAND_OBJECT
 use common::protocol::Request;
 use gtk4::glib;
 use services::config;
+use services::system::monitor::MonitorReader;
 use services::system::network::NetworkReader;
 use services::system::shortcuts::{ShortcutClient, ShortcutTarget};
 use services::tray::start_tray_host;
@@ -16,12 +17,14 @@ static SHORTCUTS_REGISTERED: AtomicBool = AtomicBool::new(false);
 
 pub struct SystemTopbarAdapter {
     pub(super) network_reader: Mutex<NetworkReader>,
+    pub(super) monitor_reader: Mutex<MonitorReader>,
 }
 
 impl Default for SystemTopbarAdapter {
     fn default() -> Self {
         Self {
             network_reader: Mutex::new(NetworkReader::new()),
+            monitor_reader: Mutex::new(MonitorReader::new()),
         }
     }
 }

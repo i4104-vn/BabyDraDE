@@ -7,9 +7,7 @@ use crate::domain::island::ClipboardEntry;
 use crate::domain::topbar::{HostDetails, StorageUsage, SystemMetrics, Temperature};
 use services::config::load_clipboard_config;
 use services::system::resources::disk::DiskReader;
-use services::system::{
-    get_cpu_temperature, get_important_temperatures, HostInfoReader, MonitorReader,
-};
+use services::system::{get_cpu_temperature, get_important_temperatures, HostInfoReader};
 use std::process::Command;
 
 impl ClipboardReadPort for SystemTopbarAdapter {
@@ -54,7 +52,10 @@ impl MediaCommandPort for SystemTopbarAdapter {
 
 impl MetricsReadPort for SystemTopbarAdapter {
     fn system_metrics(&self) -> SystemMetrics {
-        let mut reader = MonitorReader::new();
+        let mut reader = self
+            .monitor_reader
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
         let snapshot = reader.read();
         SystemMetrics {
             cpu_percent: snapshot.cpu_percent,
