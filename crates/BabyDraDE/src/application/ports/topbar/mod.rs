@@ -14,6 +14,5 @@ pub use media_clipboard::{
 };
 pub use metrics_battery::{BatteryReadPort, MetricsReadPort};
 pub use shell_tray::{
-    AppMenuCommandPort, AppMenuReadPort, SettingsCommandPort, TrayCommandPort, TrayReadPort,
-    WindowCommandPort, WindowReadPort,
+    SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort, WindowReadPort,
 };

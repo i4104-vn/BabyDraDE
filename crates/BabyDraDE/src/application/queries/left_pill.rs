@@ -1,5 +1,5 @@
 use crate::application::ports::{MetricsReadPort, WindowReadPort};
-use crate::domain::topbar::HostDetails;
+use crate::domain::topbar::{HostDetails, ProcessUsage};
 use common::protocol::ActiveWindowInfo;
 use std::sync::Arc;
 
@@ -7,6 +7,7 @@ use std::sync::Arc;
 pub struct LeftPillPreload {
     pub active_window: Option<ActiveWindowInfo>,
     pub active_app_name: String,
+    pub process_usage: Option<ProcessUsage>,
     pub host_details: HostDetails,
 }
 
@@ -25,9 +26,14 @@ impl LeftPillQueryHandler {
         let active_app_name = active_window
             .as_ref()
             .map_or_else(String::new, |window| self.windows.app_display_name(window));
+        let process_usage = active_window
+            .as_ref()
+            .and_then(|window| window.process_id)
+            .and_then(|pid| self.windows.process_usage(pid));
         LeftPillPreload {
             active_window,
             active_app_name,
+            process_usage,
             host_details: self.metrics.host_details(),
         }
     }

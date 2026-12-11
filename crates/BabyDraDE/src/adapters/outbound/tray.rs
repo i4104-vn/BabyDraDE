@@ -1,7 +1,5 @@
 use crate::domain::topbar::{MenuAction, MenuItem, TrayItem};
-use services::system::dbus_menu::{
-    activate_app_menu_item, fetch_app_menu, DbusMenuItem, MenuActionRef,
-};
+use services::system::dbus_menu::DbusMenuItem;
 use services::system::fetch_dbus_menu_with_prepared_submenus;
 use services::tray::{activate_item, get_tray_items};
 
@@ -57,16 +55,4 @@ pub fn menu(service: &str, path: &str) -> Option<Vec<MenuItem>> {
     fetch_dbus_menu_with_prepared_submenus(service, path)
         .map(map_menu)
         .filter(|items| !items.is_empty())
-}
-
-pub fn app_menu(service: &str, path: &str) -> Option<Vec<MenuItem>> {
-    fetch_app_menu(service, path).map(map_menu)
-}
-
-pub fn activate_app_menu(service: &str, path: &str, id: i32, action: Option<&MenuAction>) {
-    let action = action.map(|action| MenuActionRef {
-        bus_name: action.bus_name.clone(),
-        object_path: action.object_path.clone(),
-    });
-    activate_app_menu_item(service, path, id, action);
 }

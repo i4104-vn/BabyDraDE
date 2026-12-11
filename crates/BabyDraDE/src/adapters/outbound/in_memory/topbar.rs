@@ -1,15 +1,15 @@
 use crate::application::ports::{
-    AppMenuCommandPort, AppMenuReadPort, AudioCommandPort, AudioReadPort, BatteryReadPort,
-    BluetoothCommandPort, BluetoothReadPort, BrightnessCommandPort, BrightnessReadPort,
-    ClipboardCommandPort, ClipboardReadPort, ImeCommandPort, MediaCommandPort, MediaReadPort,
-    MetricsReadPort, NetworkReadPort, NightLightCommandPort, NightLightReadPort,
-    SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort, WindowReadPort,
+    AudioCommandPort, AudioReadPort, BatteryReadPort, BluetoothCommandPort, BluetoothReadPort,
+    BrightnessCommandPort, BrightnessReadPort, ClipboardCommandPort, ClipboardReadPort,
+    ImeCommandPort, MediaCommandPort, MediaReadPort, MetricsReadPort, NetworkReadPort,
+    NightLightCommandPort, NightLightReadPort, SettingsCommandPort, TrayCommandPort, TrayReadPort,
+    WindowCommandPort, WindowReadPort,
 };
 use crate::domain::island::{
     BatteryReading, ClipboardEntry, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
 };
 use crate::domain::topbar::{
-    HostDetails, MenuAction, MenuItem, StorageUsage, SystemMetrics, Temperature, TrayItem,
+    HostDetails, MenuItem, ProcessUsage, StorageUsage, SystemMetrics, Temperature, TrayItem,
 };
 use common::protocol::{ActiveWindowInfo, WindowAction};
 use std::sync::{Mutex, MutexGuard};
@@ -49,11 +49,16 @@ impl WindowReadPort for InMemoryTopbarAdapter {
     fn app_display_name(&self, window: &ActiveWindowInfo) -> String {
         window.app_id.clone()
     }
+
+    fn process_usage(&self, _pid: u32) -> Option<ProcessUsage> {
+        None
+    }
 }
 
 impl WindowCommandPort for InMemoryTopbarAdapter {
     fn close_window(&self, _app_id: &str, _title: &str) {}
     fn request_window_action(&self, _action: WindowAction) {}
+    fn cycle_windows(&self, _backwards: bool) {}
 }
 
 impl AudioReadPort for InMemoryTopbarAdapter {
@@ -274,31 +279,6 @@ impl TrayReadPort for InMemoryTopbarAdapter {
 impl TrayCommandPort for InMemoryTopbarAdapter {
     fn activate_tray_item(&self, _item: &TrayItem, _x: i32, _y: i32, _button: u32) {}
     fn activate_tray_menu_item(&self, _service: &str, _path: &str, _item_id: i32) {}
-}
-
-impl AppMenuReadPort for InMemoryTopbarAdapter {
-    fn find_app_menu_service(
-        &self,
-        _app_id: &str,
-        _process_id: Option<u32>,
-    ) -> Option<(String, String)> {
-        None
-    }
-
-    fn app_menu_items(&self, _service: &str, _path: &str) -> Option<Vec<MenuItem>> {
-        None
-    }
-}
-
-impl AppMenuCommandPort for InMemoryTopbarAdapter {
-    fn activate_app_menu_item(
-        &self,
-        _service: &str,
-        _path: &str,
-        _item_id: i32,
-        _action: Option<&MenuAction>,
-    ) {
-    }
 }
 
 impl SettingsCommandPort for InMemoryTopbarAdapter {

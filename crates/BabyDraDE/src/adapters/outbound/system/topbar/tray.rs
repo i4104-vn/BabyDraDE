@@ -1,13 +1,13 @@
 use super::core::{send_wm_request, SystemTopbarAdapter};
 use crate::adapters::outbound::tray;
 use crate::application::ports::{
-    AppMenuCommandPort, AppMenuReadPort, SettingsCommandPort, TrayCommandPort, TrayReadPort,
-    WindowCommandPort, WindowReadPort,
+    SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort, WindowReadPort,
 };
-use crate::domain::topbar::{MenuAction, MenuItem, TrayItem};
+use crate::domain::topbar::{MenuItem, ProcessUsage, TrayItem};
 use common::protocol::{ActiveWindowInfo, Request, WindowAction};
 use common::threading;
-use services::system::dbus_menu::find_app_menu_service;
+use common::{KeyboardAction, ShortcutTarget};
+use services::system::window::process_usage;
 use services::system::{
     activate_dbus_menu_item, close_window_by_app, get_active_window, get_app_display_name_with_pid,
 };
@@ -26,6 +26,13 @@ impl WindowReadPort for SystemTopbarAdapter {
     fn app_display_name(&self, window: &ActiveWindowInfo) -> String {
         get_app_display_name_with_pid(&window.app_id, &window.title, window.process_id)
     }
+
+    fn process_usage(&self, pid: u32) -> Option<ProcessUsage> {
+        process_usage(pid).map(|usage| ProcessUsage {
+            cpu_percent: usage.cpu_percent,
+            ram_bytes: usage.ram_bytes,
+        })
+    }
 }
 
 impl WindowCommandPort for SystemTopbarAdapter {
@@ -35,6 +42,12 @@ impl WindowCommandPort for SystemTopbarAdapter {
 
     fn request_window_action(&self, action: WindowAction) {
         send_wm_request(&Request::WindowAction { action });
+    }
+
+    fn cycle_windows(&self, backwards: bool) {
+        send_wm_request(&Request::SystemAction {
+            target: ShortcutTarget::Action(KeyboardAction::AltTabStep { backwards }),
+        });
     }
 }
 
@@ -55,32 +68,6 @@ impl TrayCommandPort for SystemTopbarAdapter {
 
     fn activate_tray_menu_item(&self, service: &str, path: &str, item_id: i32) {
         activate_dbus_menu_item(service, path, item_id);
-    }
-}
-
-impl AppMenuReadPort for SystemTopbarAdapter {
-    fn find_app_menu_service(
-        &self,
-        app_id: &str,
-        process_id: Option<u32>,
-    ) -> Option<(String, String)> {
-        find_app_menu_service(app_id, process_id)
-    }
-
-    fn app_menu_items(&self, service: &str, path: &str) -> Option<Vec<MenuItem>> {
-        tray::app_menu(service, path)
-    }
-}
-
-impl AppMenuCommandPort for SystemTopbarAdapter {
-    fn activate_app_menu_item(
-        &self,
-        service: &str,
-        path: &str,
-        item_id: i32,
-        action: Option<&MenuAction>,
-    ) {
-        tray::activate_app_menu(service, path, item_id, action);
     }
 }
 

@@ -1,7 +1,7 @@
 use crate::application::ports::topbar::{
-    AppMenuReadPort, AudioReadPort, BatteryReadPort, BluetoothReadPort, BrightnessReadPort,
-    ClipboardReadPort, MediaReadPort, MetricsReadPort, NetworkReadPort, NightLightReadPort,
-    TrayReadPort, WindowReadPort,
+    AudioReadPort, BatteryReadPort, BluetoothReadPort, BrightnessReadPort, ClipboardReadPort,
+    MediaReadPort, MetricsReadPort, NetworkReadPort, NightLightReadPort, TrayReadPort,
+    WindowReadPort,
 };
 
 pub trait TopbarReadPort:
@@ -14,7 +14,6 @@ pub trait TopbarReadPort:
     + ClipboardReadPort
     + MetricsReadPort
     + BatteryReadPort
-    + AppMenuReadPort
     + TrayReadPort
     + WindowReadPort
     + Send
@@ -32,7 +31,6 @@ impl<T> TopbarReadPort for T where
         + ClipboardReadPort
         + MetricsReadPort
         + BatteryReadPort
-        + AppMenuReadPort
         + TrayReadPort
         + WindowReadPort
         + Send

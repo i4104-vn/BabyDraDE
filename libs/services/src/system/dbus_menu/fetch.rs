@@ -1,11 +1,9 @@
-use super::atspi::{activate_atspi_action, atspi_bus_name, fetch_atspi_menu};
 use super::parse::parse_layout_variant;
-use super::{DbusMenuItem, MenuActionRef};
+use super::DbusMenuItem;
 use gio::glib::Variant;
 use std::borrow::Cow;
 
 const SUBMENU_PREPARE_LIMIT: usize = 48;
-const PROBE_TIMEOUT_MS: i32 = 180;
 const FETCH_TIMEOUT_MS: i32 = 400;
 const ABOUT_TO_SHOW_TIMEOUT_MS: i32 = 300;
 const ACTIVATE_TIMEOUT_MS: i32 = 500;
@@ -46,11 +44,6 @@ pub fn fetch_dbus_menu_with_prepared_submenus(
     }
 
     fetch_with_conn(&conn, &target, FETCH_TIMEOUT_MS).or(Some(initial_items))
-}
-
-pub(super) fn probe_dbus_menu(service: &str, path: &str) -> Option<Vec<DbusMenuItem>> {
-    let conn = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
-    fetch_with_conn(&conn, &MenuTarget::new(service, path), PROBE_TIMEOUT_MS)
 }
 
 fn fetch_with_conn(
@@ -101,29 +94,6 @@ fn parse_layout_reply(reply: &Variant) -> Option<Vec<DbusMenuItem>> {
     };
     let root_item = parse_layout_variant(&root_layout)?;
     Some(root_item.children)
-}
-
-pub fn fetch_app_menu(service: &str, path: &str) -> Option<Vec<DbusMenuItem>> {
-    if let Some(bus_name) = atspi_bus_name(service) {
-        fetch_atspi_menu(bus_name, path)
-    } else {
-        fetch_dbus_menu_with_prepared_submenus(service, path)
-    }
-}
-
-pub fn activate_app_menu_item(
-    service: &str,
-    path: &str,
-    item_id: i32,
-    action: Option<MenuActionRef>,
-) {
-    if atspi_bus_name(service).is_some() {
-        if let Some(action) = action {
-            activate_atspi_action(action);
-        }
-    } else {
-        activate_dbus_menu_item(service, path, item_id);
-    }
 }
 
 fn about_to_show_with_connection(
