@@ -115,3 +115,43 @@ fn read_graphics() -> String {
     }
     UNKNOWN.to_string()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn vendor_names_cover_known_pci_vendors() {
+        assert_eq!(vendor_name(0x8086), "Intel Corporation");
+        assert_eq!(vendor_name(0x1002), "AMD");
+        assert_eq!(vendor_name(0x10de), "NVIDIA");
+        assert_eq!(vendor_name(0x9999), UNKNOWN);
+    }
+
+    #[test]
+    fn device_names_cover_known_gpus_only() {
+        assert_eq!(
+            device_name(0x3e92),
+            Some("CoffeeLake-S GT2 [UHD Graphics 630]")
+        );
+        assert_eq!(device_name(0x0000), None);
+    }
+
+    #[test]
+    fn format_memory_renders_gibibytes_with_one_decimal() {
+        assert_eq!(format_memory(0), "0.0 GB");
+        assert_eq!(format_memory(1_610_612_736), "1.5 GB");
+        assert_eq!(format_memory(8_589_934_592), "8.0 GB");
+    }
+
+    #[test]
+    fn read_hex_id_parses_prefixed_and_bare_ids() {
+        let path = std::env::temp_dir().join(format!("babydra-test-hex-id-{}", std::process::id()));
+        std::fs::write(&path, "0x10DE\n").unwrap();
+        assert_eq!(read_hex_id(&path), Some(0x10de));
+        std::fs::write(&path, "8086").unwrap();
+        assert_eq!(read_hex_id(&path), Some(0x8086));
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(read_hex_id(&path), None);
+    }
+}

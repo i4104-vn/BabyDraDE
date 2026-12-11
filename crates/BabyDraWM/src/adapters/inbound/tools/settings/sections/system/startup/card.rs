@@ -137,3 +137,22 @@ pub(super) fn build_startup_card(
 
     ui_kit::components::wrap_with_spotlight(&card, 16.0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::extract_command_title;
+
+    #[test]
+    fn titles_empty_and_export_commands() {
+        assert_eq!(extract_command_title("  "), "Command");
+        assert_eq!(extract_command_title("export EDITOR=nvim"), "export EDITOR");
+        assert_eq!(extract_command_title("export"), "export");
+    }
+
+    #[test]
+    fn titles_use_the_binary_basename() {
+        assert_eq!(extract_command_title("/usr/bin/kitty --hold"), "kitty");
+        assert_eq!(extract_command_title("nm-applet &"), "nm-applet");
+        assert_eq!(extract_command_title("bluetoothctl"), "bluetoothctl");
+    }
+}

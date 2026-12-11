@@ -72,3 +72,28 @@ pub(super) fn build_cover_thumbnail(path: &Path, target_w: i32, target_h: i32) -
     }
     gtk4::Picture::for_file(&gio::File::for_path(path))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::is_image_file;
+    use std::path::PathBuf;
+
+    #[test]
+    fn accepts_known_image_extensions_case_insensitively() {
+        let dir =
+            std::env::temp_dir().join(format!("babydra-test-pictures-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for name in ["wallpaper.jpg", "photo.PNG", "image.webp"] {
+            let path: PathBuf = dir.join(name);
+            std::fs::write(&path, b"x").unwrap();
+            assert!(is_image_file(&path), "{name} should be accepted");
+        }
+        for name in ["notes.txt", "archive.zip", "no-extension"] {
+            let path: PathBuf = dir.join(name);
+            std::fs::write(&path, b"x").unwrap();
+            assert!(!is_image_file(&path), "{name} should be rejected");
+        }
+        assert!(!is_image_file(&dir.join("missing.jpg")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
