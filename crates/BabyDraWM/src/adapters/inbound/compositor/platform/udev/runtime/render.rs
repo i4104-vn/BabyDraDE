@@ -8,9 +8,9 @@ use crate::{
         capture::{capture_screen, take_requested},
         SwitcherOverlay,
     },
-    adapters::inbound::compositor::platform::{
-        render,
-        udev::models::{FrameRenderContext, UdevState},
+    adapters::inbound::compositor::platform::udev::{
+        frame,
+        models::{FrameRenderContext, UdevState},
     },
 };
 use common::FRAME_INTERVAL;
@@ -63,7 +63,7 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
     }
 
     let state = &mut data.state;
-    render::begin_frame(state);
+    frame::begin_frame(state);
     let display_handle = &mut data.display_handle;
     let scale = Scale::from(1.0);
 
@@ -157,10 +157,10 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
             screenshot_requested = false;
         }
 
-        render::send_frames(state, output);
+        frame::send_frames(state, output);
     }
 
-    render::end_frame(state, display_handle);
+    frame::end_frame(state, display_handle);
 }
 
 pub(crate) fn setup_render_loop(

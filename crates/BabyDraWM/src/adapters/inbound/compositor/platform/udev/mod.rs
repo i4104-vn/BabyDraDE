@@ -1,3 +1,4 @@
+pub(crate) mod frame;
 pub(crate) mod gpu;
 pub(crate) mod models;
 pub(crate) mod runtime;
