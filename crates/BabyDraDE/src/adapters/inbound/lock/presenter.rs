@@ -1,8 +1,7 @@
 use super::transition::{reverse_lock_transition, LockTransition};
 use super::window::create_lock_window;
 use crate::application::commands::lock::AuthenticateHandler;
-use crate::application::ports::{CapturePort, DesktopPort, LockScreenPresenter};
-use crate::domain::ports::PasswordVerifier;
+use crate::application::ports::{CapturePort, DesktopPort, LockScreenPresenter, PasswordVerifier};
 use common::constants::lock::LOCK_FADE_OUT_DURATION;
 use common::enums::LockKeyboardRole;
 use gtk4::prelude::*;

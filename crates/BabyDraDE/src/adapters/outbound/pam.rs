@@ -1,4 +1,4 @@
-use crate::domain::ports::PasswordVerifier;
+use crate::application::ports::PasswordVerifier;
 use services::auth::verify_password;
 
 pub struct PamPasswordVerifier;

@@ -2,7 +2,7 @@ mod security;
 mod system;
 mod topbar;
 
-pub use security::{LockScreenPresenter, PowerActionPort, RecordingPort};
+pub use security::{LockScreenPresenter, PasswordVerifier, PowerActionPort, RecordingPort};
 pub use system::{CapturePort, DesktopPort, TopbarCommandPort, TopbarReadPort};
 pub use topbar::{
     AppMenuCommandPort, AppMenuReadPort, AudioCommandPort, AudioReadPort, BatteryReadPort,

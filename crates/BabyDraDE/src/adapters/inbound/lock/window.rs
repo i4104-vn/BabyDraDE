@@ -5,8 +5,7 @@ use super::widgets::{
 };
 use crate::adapters::inbound::preload;
 use crate::application::commands::lock::{AuthenticateCommand, AuthenticateHandler};
-use crate::application::ports::DesktopPort;
-use crate::domain::ports::PasswordVerifier;
+use crate::application::ports::{DesktopPort, PasswordVerifier};
 use animation::gtk::{play, AnimationGeneration, PlayOptions};
 use common::constants::lock::{LOCK_NAMESPACE, LOCK_STATUS_RESET};
 use common::enums::{LockAuthenticationOutcome, LockKeyboardRole};

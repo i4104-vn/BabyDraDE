@@ -1,4 +1,4 @@
-use crate::domain::ports::PasswordVerifier;
+use crate::application::ports::PasswordVerifier;
 use common::enums::LockAuthenticationOutcome;
 
 pub struct AuthenticateCommand {
