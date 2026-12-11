@@ -1,4 +1,1 @@
-mod fullscreen;
-mod implementation;
-mod maximize;
-mod minimize;
+pub(crate) mod implementation;
