@@ -85,6 +85,17 @@ fn export_local_bin() {
 
 pub(crate) fn export_wayland_display(socket_name: &OsStr) {
     std::env::set_var("WAYLAND_DISPLAY", socket_name);
+    import_user_environment();
+}
+
+fn import_user_environment() {
+    let mut args = vec!["--user", "import-environment", "WAYLAND_DISPLAY"];
+    if std::env::var_os("DISPLAY").is_some() {
+        args.push("DISPLAY");
+    }
+    if let Err(err) = std::process::Command::new("systemctl").args(&args).status() {
+        warn!("cannot import session environment into systemd user manager: {err}");
+    }
 }
 
 pub(crate) fn init_gtk() {
