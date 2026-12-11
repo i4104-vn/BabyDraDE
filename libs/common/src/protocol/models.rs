@@ -94,6 +94,7 @@ pub enum Request {
     LockTransition {
         exiting: bool,
     },
+    ActiveWindow,
     Ping,
 }
 

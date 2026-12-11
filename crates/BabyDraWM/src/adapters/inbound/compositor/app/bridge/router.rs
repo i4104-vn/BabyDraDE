@@ -58,6 +58,15 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
             }
             Response::Ok { request_id: id }
         }
+        Request::ActiveWindow => {
+            let info = state
+                .active_window()
+                .map(|window| state.active_window_info(Some(&window)));
+            Response::ActiveWindow {
+                request_id: id,
+                info,
+            }
+        }
         Request::Ping => Response::Ok { request_id: id },
     }
 }

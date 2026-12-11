@@ -57,7 +57,7 @@ impl BabydraState {
         self.windows.find_window(surface, &self.windows.space)
     }
 
-    fn active_window_info(&self, window: Option<&Window>) -> ActiveWindowInfo {
+    pub(crate) fn active_window_info(&self, window: Option<&Window>) -> ActiveWindowInfo {
         let Some(window) = window else {
             return ActiveWindowInfo::default();
         };
