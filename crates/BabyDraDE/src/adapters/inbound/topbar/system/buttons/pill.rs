@@ -143,7 +143,7 @@ impl LeftPill {
             scroll_generation.set(generation);
             let generation_cell = scroll_generation.clone();
             let commit_commands = commit_commands.clone();
-            glib::timeout_add_local_once(Duration::from_millis(1000), move || {
+            glib::timeout_add_local_once(Duration::from_millis(200), move || {
                 if generation_cell.get() == generation {
                     commit_commands.commit_window_cycle();
                 }
