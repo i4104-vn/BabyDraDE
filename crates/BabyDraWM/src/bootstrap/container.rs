@@ -6,7 +6,7 @@ use crate::{
     },
     adapters::outbound::configuration::{gesture_policy, keymap},
     adapters::outbound::process::ShortcutCommandLauncher,
-    application::shortcuts::{ShortcutRegistry, ShortcutService},
+    application::shortcuts::ShortcutService,
 };
 use smithay::reexports::{calloop::EventLoop, wayland_server::Display};
 use std::error::Error;
@@ -25,8 +25,6 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
     let watcher_service = shortcuts.clone();
     keymap::spawn_watcher(move || watcher_service.reload());
 
-    let registry = Arc::new(ShortcutRegistry::new());
-
     let mut event_loop: EventLoop<'a, CalloopData> = EventLoop::try_new()?;
     let display: Display<BabydraState> = Display::new()?;
     let display_handle = display.handle();
@@ -37,7 +35,6 @@ pub(crate) fn build_state<'a>() -> Result<Wiring<'a>, Box<dyn Error>> {
         display,
         gesture_policy,
         shortcuts.clone(),
-        registry.clone(),
         bus_sender,
     )?;
 

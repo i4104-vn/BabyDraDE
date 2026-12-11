@@ -12,10 +12,11 @@ use crate::adapters::inbound::compositor::overlays::{
     launcher::LauncherState, switcher::models::AltTabSwitcher, EdgeGestureOverlay,
 };
 use crate::application::ports::LoadGesturePolicy;
-use crate::application::shortcuts::{ShortcutRegistry, ShortcutService};
+use crate::application::shortcuts::registry::RegistrationError;
+use crate::application::shortcuts::ShortcutService;
 use crate::domain::shortcuts::Mods;
 use crate::domain::GesturePolicy;
-use common::ShortcutTarget;
+use common::{ShortcutBinding, ShortcutTarget};
 use smithay::{
     backend::input::TouchSlot,
     desktop::Window,
@@ -113,14 +114,12 @@ pub(crate) struct ConfigSnapshot {
     pub(crate) gesture_config: GesturePolicy,
     load_gesture_policy: LoadGesturePolicy,
     shortcuts: Arc<ShortcutService>,
-    registry: Arc<ShortcutRegistry>,
 }
 
 impl ConfigSnapshot {
     pub(crate) fn new(
         load_gesture_policy: LoadGesturePolicy,
         shortcuts: Arc<ShortcutService>,
-        registry: Arc<ShortcutRegistry>,
     ) -> Self {
         Self {
             touchpad_natural_scroll: services::config::load_touchpad_config().natural_scroll,
@@ -128,7 +127,6 @@ impl ConfigSnapshot {
             gesture_config: load_gesture_policy(),
             load_gesture_policy,
             shortcuts,
-            registry,
         }
     }
 
@@ -156,11 +154,23 @@ impl ConfigSnapshot {
     }
 
     pub(crate) fn registered_target(&self, mods: Mods, keysym: u32) -> Option<ShortcutTarget> {
-        self.registry.target_for(mods, keysym)
+        self.shortcuts.target_for(mods, keysym)
     }
 
-    pub(crate) fn registry(&self) -> &ShortcutRegistry {
-        &self.registry
+    pub(crate) fn register_binding(
+        &self,
+        owner: &str,
+        binding: ShortcutBinding,
+    ) -> Result<(), RegistrationError> {
+        self.shortcuts.register(owner, binding)
+    }
+
+    pub(crate) fn unregister_binding(&self, owner: &str, binding_id: &str) -> bool {
+        self.shortcuts.unregister(owner, binding_id)
+    }
+
+    pub(crate) fn shortcut_bindings(&self) -> Vec<(String, ShortcutBinding)> {
+        self.shortcuts.bindings()
     }
 
     pub(crate) fn reload_shortcuts(&self) {

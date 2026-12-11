@@ -1,9 +1,12 @@
 use crate::application::ports::{CommandLauncher, ShortcutRepository};
+use crate::application::shortcuts::registry::{RegistrationError, ShortcutRegistry};
 use crate::domain::shortcuts::{command_for, Mods, Shortcut};
+use common::{ShortcutBinding, ShortcutTarget};
 use std::sync::{Arc, RwLock};
 
 pub(crate) struct ShortcutService {
     shortcuts: Arc<RwLock<Vec<Shortcut>>>,
+    registry: Arc<ShortcutRegistry>,
     repository: Arc<dyn ShortcutRepository + Send + Sync>,
     launcher: Arc<dyn CommandLauncher + Send + Sync>,
 }
@@ -22,9 +25,30 @@ impl ShortcutService {
         };
         Self {
             shortcuts: Arc::new(RwLock::new(initial)),
+            registry: Arc::new(ShortcutRegistry::new()),
             repository,
             launcher,
         }
+    }
+
+    pub(crate) fn target_for(&self, mods: Mods, keysym: u32) -> Option<ShortcutTarget> {
+        self.registry.target_for(mods, keysym)
+    }
+
+    pub(crate) fn register(
+        &self,
+        owner: &str,
+        binding: ShortcutBinding,
+    ) -> Result<(), RegistrationError> {
+        self.registry.register(owner, binding)
+    }
+
+    pub(crate) fn unregister(&self, owner: &str, id: &str) -> bool {
+        self.registry.unregister(owner, id)
+    }
+
+    pub(crate) fn bindings(&self) -> Vec<(String, ShortcutBinding)> {
+        self.registry.bindings()
     }
 
     pub(crate) fn command_for(&self, mods: Mods, keysym: u32) -> Option<String> {

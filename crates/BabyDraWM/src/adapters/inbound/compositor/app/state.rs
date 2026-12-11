@@ -11,10 +11,7 @@ pub(crate) use crate::adapters::inbound::compositor::modules::window::ops::{
 use crate::adapters::inbound::compositor::overlays::capture::CaptureState;
 use crate::adapters::inbound::ipc::{BusSender, Event, CONFIG_RELOAD_TOPIC};
 use crate::adapters::inbound::tools::settings::SettingsLauncher;
-use crate::application::{
-    ports::LoadGesturePolicy,
-    shortcuts::{ShortcutRegistry, ShortcutService},
-};
+use crate::application::{ports::LoadGesturePolicy, shortcuts::ShortcutService};
 use smithay::backend::input::{InputBackend, InputEvent};
 use smithay::{
     desktop::PopupManager,
@@ -40,14 +37,13 @@ impl BabydraState {
         display: Display<Self>,
         load_gesture_policy: LoadGesturePolicy,
         shortcuts: Arc<ShortcutService>,
-        registry: Arc<ShortcutRegistry>,
         bus: BusSender,
     ) -> Result<Self, Box<dyn Error>> {
         let display_handle = display.handle();
         let wayland = WaylandRuntime::new(&display_handle);
 
         let socket_name = Self::init_wayland_listener(display, event_loop)?;
-        let config = ConfigSnapshot::new(load_gesture_policy, shortcuts, registry);
+        let config = ConfigSnapshot::new(load_gesture_policy, shortcuts);
 
         Ok(Self {
             bus,

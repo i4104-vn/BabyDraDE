@@ -7,7 +7,7 @@ pub(super) fn register_shortcut(
     binding: common::ShortcutBinding,
     state: &BabydraState,
 ) -> Response {
-    match state.config.registry().register(&owner, binding) {
+    match state.config.register_binding(&owner, binding) {
         Ok(()) => Response::Ok { request_id: id },
         Err(error) => Response::Error {
             request_id: id,
@@ -22,7 +22,7 @@ pub(super) fn unregister_shortcut(
     binding_id: String,
     state: &BabydraState,
 ) -> Response {
-    if state.config.registry().unregister(&owner, &binding_id) {
+    if state.config.unregister_binding(&owner, &binding_id) {
         Response::Ok { request_id: id }
     } else {
         Response::Error {
@@ -35,6 +35,6 @@ pub(super) fn unregister_shortcut(
 pub(super) fn list_shortcuts(id: MessageId, state: &BabydraState) -> Response {
     Response::Shortcuts {
         request_id: id,
-        entries: state.config.registry().bindings(),
+        entries: state.config.shortcut_bindings(),
     }
 }
