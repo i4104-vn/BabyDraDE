@@ -78,6 +78,29 @@ Script dùng `sudo` hoặc `doas` khi cần quyền root (`scripts/common.sh`).
 `install.sh` không tự đăng nhập hay khởi động compositor; sau khi cài xong,
 khởi động lại máy hoặc dịch vụ greetd để phiên mới dùng binary vừa cài.
 
+### Icon theme cho app/folder (Fluent, ngoài repo)
+
+Icon app, folder và MIME trong launcher/file dialog lấy từ icon theme hệ
+thống của GTK (`gtk-icon-theme-name`), không nhúng trong binary. Cấu hình
+GTK do `02-gtk-theme.sh` đồng bộ (`assets/gtk/{dark,light}/settings.ini`)
+chỉ sẵn `Fluent-dark`/`Fluent` — cài thêm icon theme
+[Fluent của vinceliuice](https://github.com/vinceliuice/Fluent-icon-theme)
+(GPL-3.0, cài ngoài repo MIT này) vào `~/.local/share/icons`:
+
+```sh
+git clone https://github.com/vinceliuice/Fluent-icon-theme.git
+cd Fluent-icon-theme && ./install.sh
+```
+
+Lệnh trên cài cả `Fluent` và `Fluent-dark` (folder vàng chuẩn Windows 11).
+Chưa cài thì GTK tự rơi về theme kế thừa (thường là Adwaita/hicolor).
+Đổi theme khác (Colloid, Win11/Papirus...) trong
+Settings → Appearance → BỘ ICON; lựa chọn được ghi vào
+`gtk-icon-theme-name` trong `~/.config/gtk-{3,4}.0/settings.ini` và áp dụng
+ngay. Icon shell built-in (97 glyph đơn sắc trong `libs/ui-kit/assets`)
+là Microsoft Fluent System Icons (MIT), xem
+`libs/ui-kit/assets/FLUENT-ICONS.md`.
+
 ## 4. Cấu hình greetd
 
 File mẫu trong repository là `packaging/greetd/config.toml`:

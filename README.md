@@ -54,6 +54,7 @@ BabyDraDE is distributed under the MIT license; see [LICENSE](LICENSE). Each dep
 | `bamboo-core` | 0.6.1 | MIT | [bamboo-vi/bamboo-core][bamboo-core] |
 | `gtk4-layer-shell` | 0.8.1 | MIT | [gtk4-layer-shell-gir][gtk4-layer-shell] |
 | `wayland-protocols-wlr` | 0.3.12 | MIT | [smithay/wayland-rs][wayland-rs] |
+| `fluentui-system-icons` (vendored SVG glyphs in `libs/ui-kit/assets`) | — | MIT | [microsoft/fluentui-system-icons][fluent-icons] |
 
 ## Contributing
 
@@ -68,3 +69,4 @@ Repository: https://github.com/i4104-vn/BabyDraDE
 [bamboo-core]: https://github.com/bamboo-vi/bamboo-core
 [gtk4-layer-shell]: https://github.com/pentamassiv/gtk4-layer-shell-gir
 [wayland-rs]: https://github.com/smithay/wayland-rs
+[fluent-icons]: https://github.com/microsoft/fluentui-system-icons

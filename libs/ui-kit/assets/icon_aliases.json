@@ -84,6 +84,7 @@
     "edit-delete": "user-trash",
     "trash-symbolic": "user-trash",
     "folder_desktop": "folder-desktop",
+    "user-desktop": "folder-desktop",
     "folder_videos": "folder-videos",
     "drive_harddisk": "drive-harddisk",
     "calendar-symbolic": "calendar",

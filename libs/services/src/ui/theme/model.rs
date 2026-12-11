@@ -15,7 +15,7 @@ impl Default for GtkThemeConfig {
     fn default() -> Self {
         Self {
             theme_name: "Adwaita".to_string(),
-            icon_theme: "Adwaita".to_string(),
+            icon_theme: "Fluent-dark".to_string(),
             cursor_theme: "Adwaita".to_string(),
             cursor_size: 24,
             font_name: "Sans 11".to_string(),

@@ -7,6 +7,7 @@ use services::config::load_lockscreen_config;
 use services::i18n::trans;
 use services::ui::theme::{
     list_available_cursor_themes, list_available_icon_themes, read_active_cursor_theme,
+    read_gtk_settings, set_gtk_icon_theme,
 };
 use services::wallpaper::get_wallpaper;
 use std::cell::Cell;
@@ -131,9 +132,25 @@ pub(crate) fn build_appearance() -> gtk4::Widget {
 
     let mut icon_themes = list_available_icon_themes();
     if icon_themes.is_empty() {
-        icon_themes.push("Adwaita".to_string());
+        icon_themes.push("Fluent-dark".to_string());
     }
-    let (icon_col, _) = build_dropdown_field("settings.icon_theme", &icon_themes, None);
+    let current_icon_theme = read_gtk_settings().icon_theme;
+    let (icon_col, icon_dropdown) = build_dropdown_field(
+        "settings.icon_theme",
+        &icon_themes,
+        Some(&current_icon_theme),
+    );
+    let icon_themes_for_change = icon_themes.clone();
+    icon_dropdown.connect_selected_notify(move |dropdown| {
+        let Some(name) = icon_themes_for_change.get(dropdown.selected() as usize) else {
+            return;
+        };
+        if set_gtk_icon_theme(name) {
+            if let Some(settings) = gtk4::Settings::default() {
+                settings.set_gtk_icon_theme_name(Some(name));
+            }
+        }
+    });
     theme_grid.attach(&icon_col, 1, 0, 1, 1);
 
     let active_cursor = read_active_cursor_theme();

@@ -123,7 +123,7 @@ libs/services/
         ├── theme/             # Đọc theme hệ thống
         │   ├── mod.rs         # GtkThemeReader, re-export các nhóm con
         │   ├── model.rs       # GtkThemeConfig, DesktopTheme
-        │   ├── gtk/           # css.rs, reader.rs (settings.ini GTK4)
+        │   ├── gtk/           # css.rs, reader.rs, writer.rs (settings.ini GTK4)
         │   ├── cursor/        # reader.rs, loader.rs, xcursor.rs, mod.rs
         │   └── icons/         # reader.rs: danh sách theme/path icon
         └── tray/              # System tray (StatusNotifier)
