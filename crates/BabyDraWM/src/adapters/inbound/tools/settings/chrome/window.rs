@@ -1,7 +1,6 @@
 use super::sidebar;
 use crate::adapters::inbound::tools::settings::models::SystemInfo;
 use crate::adapters::inbound::tools::settings::sections;
-use crate::adapters::inbound::tools::settings::ui;
 use animation::gtk::{play_source, PlayOptions};
 use animation::PanelMotion;
 use common::constants::visual::window::{SETTINGS_PANEL_MARGIN, SETTINGS_PANEL_WIDTH};
@@ -246,7 +245,9 @@ fn build_stack() -> gtk4::Stack {
     )];
 
     for &(id, icon, title, subtitle) in PLACEHOLDERS {
-        let page = wrap_scroll_page(&[build_placeholder_page(icon, title, subtitle)]);
+        let page = wrap_scroll_page(&[super::placeholder::build_placeholder_page(
+            icon, title, subtitle,
+        )]);
         stack.add_named(&page, Some(id));
     }
 
@@ -267,38 +268,4 @@ fn wrap_scroll_page(children: &[gtk4::Widget]) -> gtk4::ScrolledWindow {
     }
     scroll.set_child(Some(&view));
     scroll
-}
-
-fn build_placeholder_page(icon: &str, title: &str, subtitle: &str) -> gtk4::Widget {
-    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
-
-    let heading = gtk4::Label::new(Some(title));
-    heading.add_css_class("settings-page-title");
-    heading.set_xalign(0.0);
-    section.append(&heading);
-
-    let card = ui::card(&["settings-placeholder-card"]);
-    card.set_valign(gtk4::Align::Start);
-
-    let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
-    row.set_valign(gtk4::Align::Center);
-    row.append(&ui_kit::get_icon(icon, 24));
-
-    let text_box = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
-    let title_label = gtk4::Label::new(Some(title));
-    title_label.add_css_class("settings-about-name");
-    title_label.set_xalign(0.0);
-    text_box.append(&title_label);
-
-    let subtitle_label = gtk4::Label::new(Some(subtitle));
-    subtitle_label.add_css_class("settings-about-meta");
-    subtitle_label.set_xalign(0.0);
-    subtitle_label.set_wrap(true);
-    text_box.append(&subtitle_label);
-
-    row.append(&text_box);
-    card.append(&row);
-    section.append(&card);
-
-    section.upcast()
 }
