@@ -11,12 +11,38 @@ use smithay::{
     },
 };
 
+fn is_picture_in_picture(window: &Window) -> bool {
+    metadata::get(window).is_some_and(|metadata| metadata.is_picture_in_picture())
+}
+
 fn refresh_window_metadata(state: &mut BabydraState, surface: &ToplevelSurface) {
-    metadata::refresh(&Window::new_wayland_window(surface.clone()));
+    let window = Window::new_wayland_window(surface.clone());
+    metadata::refresh(&window);
     if let Some(active) = state.active_window() {
         if active.toplevel() == Some(surface) {
             state.update_active_window(Some(&active));
         }
+    }
+
+    if is_picture_in_picture(&window)
+        && state
+            .active_window()
+            .is_some_and(|active| active.toplevel() == Some(surface))
+    {
+        let replacement = state
+            .windows
+            .space
+            .elements()
+            .rev()
+            .find(|candidate| **candidate != window && !is_picture_in_picture(candidate))
+            .cloned();
+        if let Some(keyboard) = state.wayland.seat().get_keyboard() {
+            let target_surface = replacement
+                .as_ref()
+                .and_then(|target| target.toplevel().map(|t| t.wl_surface().clone()));
+            keyboard.set_focus(state, target_surface, SERIAL_COUNTER.next_serial());
+        }
+        state.update_active_window(replacement.as_ref());
     }
 }
 
@@ -28,18 +54,21 @@ impl XdgShellHandler for BabydraState {
     fn new_toplevel(&mut self, surface: ToplevelSurface) {
         let window = Window::new_wayland_window(surface.clone());
         metadata::refresh(&window);
+        let pip = is_picture_in_picture(&window);
         let count = self.windows.space.elements().count() as i32;
         let offset = (count * 36) % 288;
         let loc = (48 + offset, 48 + offset);
-        self.windows.space.map_element(window.clone(), loc, true);
+        self.windows.space.map_element(window.clone(), loc, !pip);
         self.cleanup_windows();
         self.windows.push(window.clone());
-        if let Some(keyboard) = self.wayland.seat().get_keyboard() {
-            keyboard.set_focus(
-                self,
-                Some(surface.wl_surface().clone()),
-                SERIAL_COUNTER.next_serial(),
-            );
+        if !pip {
+            if let Some(keyboard) = self.wayland.seat().get_keyboard() {
+                keyboard.set_focus(
+                    self,
+                    Some(surface.wl_surface().clone()),
+                    SERIAL_COUNTER.next_serial(),
+                );
+            }
         }
         surface.send_configure();
         self.windows.space.elements().for_each(|w| {
@@ -47,7 +76,9 @@ impl XdgShellHandler for BabydraState {
                 toplevel.send_pending_configure();
             }
         });
-        self.update_active_window(Some(&window));
+        if !pip {
+            self.update_active_window(Some(&window));
+        }
         self.restack_always_on_top_windows();
     }
 
