@@ -1,9 +1,14 @@
-<svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="#ffffff"
->
-  <path d="M18.407 16.993l.01 .01a1 1 0 0 1 -1.32 1.497l-.104 -.093a1 1 0 0 1 1.414 -1.414m-11.4 0l.01 .01a1 1 0 0 1 -1.32 1.497l-.104 -.093a1 1 0 0 1 1.414 -1.414m4.993 -9.993a5 5 0 1 1 -5 5l.005 -.217a5 5 0 0 1 4.995 -4.783m-4.993 -1.407l.01 .01a1 1 0 0 1 -1.32 1.497l-.104 -.093a1 1 0 0 1 1.414 -1.414m11.4 0l.01 .01a1 1 0 0 1 -1.32 1.497l-.104 -.093a1 1 0 1 1 1.414 -1.414m-14.397 5.407a1 1 0 0 1 .117 1.993l-.127 .007a1 1 0 0 1 -.117 -1.993zm7.99 -8a1 1 0 0 1 .993 .883l.007 .127a1 1 0 0 1 -1.993 .117l-.007 -.127a1 1 0 0 1 1 -1m8.01 8a1 1 0 0 1 .117 1.993l-.127 .007a1 1 0 0 1 -.117 -1.993zm-8.01 8a1 1 0 0 1 .993 .883l.007 .127a1 1 0 0 1 -1.993 .117l-.007 -.127a1 1 0 0 1 1 -1" />
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="-1.715 -1.715 48 48" id="Brightness-1--Streamline-Core" height="48" width="48">
+  <g id="brightness-1--bright-adjust-brightness-adjustment-sun-raise-controls">
+    <path id="Vector" fill="#ffffff" fill-opacity="0.35" d="M22.284968164285715 28.645871221428568c3.512911892857143 0 6.360712042857142 -2.84780015 6.360712042857142 -6.360712042857142s-2.84780015 -6.360680207142857 -6.360712042857142 -6.360680207142857 -6.360712042857142 2.8477683142857138 -6.360712042857142 6.360680207142857 2.84780015 6.360712042857142 6.360712042857142 6.360712042857142Z" stroke-width="3.43"></path>
+    <path id="Vector_2" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M22.284968164285715 28.645489192857138c3.512911892857143 0 6.360712042857142 -2.84780015 6.360712042857142 -6.360712042857142s-2.84780015 -6.360712042857142 -6.360712042857142 -6.360712042857142 -6.360712042857142 2.84780015 -6.360712042857142 6.360712042857142 2.84780015 6.360712042857142 6.360712042857142 6.360712042857142Z" stroke-width="3.43"></path>
+    <path id="Vector_3" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M22.284999999999997 1.5917857142857141v3.1835714285714283" stroke-width="3.43"></path>
+    <path id="Vector_4" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M22.284999999999997 39.794642857142854v3.1835714285714283" stroke-width="3.43"></path>
+    <path id="Vector_5" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M42.97821428571428 22.284999999999997h-3.1835714285714283" stroke-width="3.43"></path>
+    <path id="Vector_6" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M4.775357142857143 22.284999999999997h-3.1835714285714283" stroke-width="3.43"></path>
+    <path id="Vector_7" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="m36.929428571428566 7.640635099999999 -2.260335714285714 2.260335714285714" stroke-width="3.43"></path>
+    <path id="Vector_8" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="m9.900970814285714 34.66909285714286 -2.260335714285714 2.260335714285714" stroke-width="3.43"></path>
+    <path id="Vector_9" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="m36.929428571428566 36.929428571428566 -2.260335714285714 -2.260335714285714" stroke-width="3.43"></path>
+    <path id="Vector_10" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="m9.900970814285714 9.900970814285714 -2.260335714285714 -2.260335714285714" stroke-width="3.43"></path>
+  </g>
 </svg>

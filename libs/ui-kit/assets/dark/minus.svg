@@ -1,9 +1,5 @@
-<svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="#ffffff"
->
-  <path d="M19 2a3 3 0 0 1 3 3v14a3 3 0 0 1 -3 3h-14a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3zm-4 9h-6l-.117 .007a1 1 0 0 0 .117 1.993h6l.117 -.007a1 1 0 0 0 -.117 -1.993z" />
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="-1.715 -1.715 48 48" id="Subtract-1--Streamline-Core" height="48" width="48">
+  <g id="subtract-1--button-delete-buttons-subtract-horizontal-remove-line-add-mathematics-math-minus">
+    <path id="Vector" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M1.5917857142857141 22.284999999999997h41.38642857142857" stroke-width="3.43"></path>
+  </g>
 </svg>

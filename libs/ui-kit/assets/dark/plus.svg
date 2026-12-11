@@ -1,9 +1,6 @@
-<svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="#ffffff"
->
-  <path d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 0 1 0 2h-6v6a1 1 0 0 1 -2 0v-6h-6a1 1 0 0 1 0 -2h6v-6a1 1 0 0 1 1 -1" />
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="-1.715 -1.715 48 48" id="Add-1--Streamline-Core" height="48" width="48">
+  <g id="add-1--expand-cross-buttons-button-more-remove-plus-add-+-mathematics-math">
+    <path id="Vector" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M22.284999999999997 3.1835714285714283v38.20285714285714" stroke-width="3.43"></path>
+    <path id="Vector_2" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" d="M3.1835714285714283 22.157529799999995h38.20285714285714" stroke-width="3.43"></path>
+  </g>
 </svg>
