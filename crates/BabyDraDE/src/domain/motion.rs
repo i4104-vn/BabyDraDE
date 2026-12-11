@@ -38,25 +38,18 @@ pub fn island_expand(width: i32, height: i32) -> AnimationSpec {
     spec
 }
 
-pub fn island_collapse(start_width: i32, start_height: i32) -> AnimationSpec {
+pub fn island_collapse_width(start_width: i32, start_height: i32, elapsed: Duration) -> i32 {
     let duration = Duration::from_millis(MOTION_EXPAND_MS);
-    let mut spec = resize_size(
-        start_width,
-        start_height,
-        start_height,
-        start_height,
-        duration,
-    );
-    fade_layer(
-        &mut spec,
-        SlotId::CONTENT,
-        1.0,
-        0.0,
-        Duration::ZERO,
-        duration / 2,
-        Easing::EaseOutCubic,
-    );
-    spec
+    let t = (elapsed.as_secs_f64() / duration.as_secs_f64()).clamp(0.0, 1.0);
+    let eased = 1.0 - (1.0 - t).powi(3);
+    let width = start_width as f64 + (start_height - start_width) as f64 * eased;
+    width.round() as i32
+}
+
+pub fn island_collapse_content_opacity(elapsed: Duration) -> f64 {
+    let half = Duration::from_millis(MOTION_EXPAND_MS / 2);
+    let t = (elapsed.as_secs_f64() / half.as_secs_f64()).clamp(0.0, 1.0);
+    (1.0 - t).powi(3)
 }
 
 pub fn island_resize(
@@ -116,49 +109,42 @@ pub fn lock_shake() -> AnimationSpec {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Instant;
 
     #[test]
-    fn island_collapse_reverses_island_expand() {
-        let width = 180;
-        let height = 30;
+    fn island_collapse_width_shrinks_from_pill_to_circle() {
         let duration = Duration::from_millis(MOTION_EXPAND_MS);
-        let now = Instant::now();
-
-        let expand_main = island_expand(width, height)
-            .animator_at(SlotId::MAIN, now)
-            .expect("expand main layer");
-        let collapse_main = island_collapse(width, height)
-            .animator_at(SlotId::MAIN, now)
-            .expect("collapse main layer");
-        let collapse_content = island_collapse(width, height)
-            .animator_at(SlotId::CONTENT, now)
-            .expect("collapse content layer");
 
         assert_eq!(
-            expand_main.frame_at(now).transform.scale_x,
-            collapse_main.frame_at(now + duration).transform.scale_x,
-            "collapse should end where expand starts"
+            island_collapse_width(180, 30, Duration::ZERO),
+            180,
+            "collapse starts at the pill width"
         );
         assert_eq!(
-            collapse_main.frame_at(now + duration).transform.scale_y,
-            1.0,
-            "collapse keeps height"
+            island_collapse_width(180, 30, duration),
+            30,
+            "collapse ends at the circular width (height)"
         );
         assert_eq!(
-            collapse_main.frame_at(now + duration).opacity,
-            1.0,
-            "collapse keeps main opacity until hidden"
+            island_collapse_width(180, 30, duration * 2),
+            30,
+            "width clamps at the circle once the duration elapses"
         );
-        assert_eq!(
-            collapse_content.frame_at(now).opacity,
-            1.0,
-            "content starts visible"
-        );
-        assert_eq!(
-            collapse_content.frame_at(now + duration / 2).opacity,
-            0.0,
-            "content fades out in the first half"
-        );
+
+        let mut previous = 180;
+        for step in 0..=10 {
+            let elapsed = duration * step / 10;
+            let width = island_collapse_width(180, 30, elapsed);
+            assert!(width <= previous, "width must shrink monotonically");
+            previous = width;
+        }
+    }
+
+    #[test]
+    fn island_collapse_content_fades_out_in_the_first_half() {
+        let duration = Duration::from_millis(MOTION_EXPAND_MS);
+
+        assert_eq!(island_collapse_content_opacity(Duration::ZERO), 1.0);
+        assert_eq!(island_collapse_content_opacity(duration / 2), 0.0);
+        assert_eq!(island_collapse_content_opacity(duration), 0.0);
     }
 }
