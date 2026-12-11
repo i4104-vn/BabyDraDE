@@ -62,7 +62,7 @@ bước thất bại:
 |---|---|
 | `01-environment.sh` | Đặt locale hệ thống về `en_US.UTF-8`, keymap console `us` nếu file cấu hình còn trống/giá trị cũ |
 | `02-gtk-theme.sh` | Chọn biến thể theme `dark`/`light` (biến môi trường `BABYDRADE_GTK_THEME`, hoặc `settings.ini` hiện có, mặc định dark) và đồng bộ cấu hình GTK 3/4 |
-| `04-dependencies.sh` | Nhận diện Arch/Debian/Fedora/... và cài gói hệ thống cần thiết; bỏ qua bước này nếu truyền `--skip-deps` |
+| `04-dependencies.sh` | Cài gói hệ thống cần thiết bằng pacman (chỉ hỗ trợ Arch Linux và các bản dẫn xuất dùng pacman); bỏ qua bước này nếu truyền `--skip-deps` |
 | `05-session.sh` | Thêm user vào nhóm `video/render/seat/input`, khởi chạy `seatd` nếu có; bỏ qua trên máy đã có phiên đồ họa |
 | `06-build-install.sh` | `cargo build --release --workspace`, xóa binary cũ cùng tên đã đổi trước đây, cài ba binary vào thư mục hệ thống có quyền ghi và `~/.local/bin`, tạo liên kết `window-manager` và shim `xdg-open` trỏ vào `BabyDraWM` |
 | `07-services.sh` | Tạo user hệ thống `greeter` nếu chưa có, cài cấu hình greetd vào `/etc/greetd/config.toml` từ `packaging/greetd/config.toml` |

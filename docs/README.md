@@ -166,7 +166,7 @@ BabyDraDE/
 │   ├── common.sh               # Hàm dùng chung (sudo/doas, thư mục, biến môi trường)
 │   ├── 01-environment.sh       # Locale hệ thống về en_US.UTF-8, keymap us
 │   ├── 02-gtk-theme.sh         # Đồng bộ theme GTK 3/4 theo lựa chọn dark/light
-│   ├── 04-dependencies.sh      # Cài gói hệ thống theo họ distro (Arch/Debian/Fedora/...)
+│   ├── 04-dependencies.sh      # Cài gói hệ thống bằng pacman (Arch-only), cấu hình PAM keyring
 │   ├── 05-session.sh           # Nhóm video/render/seat/input, seatd, quyền TTY
 │   ├── 06-build-install.sh     # cargo build --release, cài 3 binary, xdg-open shim
 │   └── 07-services.sh          # Tạo user greeter, cài /etc/greetd/config.toml
