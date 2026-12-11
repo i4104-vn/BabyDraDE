@@ -2,6 +2,9 @@ use super::{gesture_state, overlay};
 use crate::adapters::inbound::compositor::modules::input::dispatch::{
     dismiss_popups, raise_and_focus,
 };
+use crate::adapters::inbound::compositor::modules::input::touch::gesture::{
+    on_touch_down, on_touch_motion, on_touch_up,
+};
 use crate::adapters::inbound::compositor::modules::input::{
     touch::drag, transform_absolute_position, InputContext, MoveState, ResizeState,
 };
@@ -32,7 +35,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
         return;
     }
 
-    gesture_state::track_down(state, event.slot(), position, event.time_msec() as u64);
+    on_touch_down(state, event.slot(), position, event.time_msec() as u64);
 
     let serial = SERIAL_COUNTER.next_serial();
 
@@ -130,7 +133,7 @@ pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
     state.set_pointer_location(position);
     state.set_cursor_visible(false);
 
-    gesture_state::track_motion(state, event.slot(), position);
+    on_touch_motion(state, event.slot(), position);
 
     if overlay::handle_overlay_motion(state, event.slot(), position) {
         return;
@@ -161,7 +164,7 @@ pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
     state: &mut impl InputContext,
     event: T,
 ) {
-    gesture_state::track_up(state, event.slot(), event.time_msec() as u64);
+    on_touch_up(state, event.slot(), event.time_msec() as u64);
 
     gesture_state::end_contact(state, event.slot());
 

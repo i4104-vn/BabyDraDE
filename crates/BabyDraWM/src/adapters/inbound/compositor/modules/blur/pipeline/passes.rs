@@ -176,7 +176,6 @@ pub(crate) unsafe fn run_composite(
     pipeline: &BlurPipeline,
     saved_fbo: Option<glow::NativeFramebuffer>,
     region: GlRect,
-    dirty: GlRect,
     corner_radius: f32,
     params: &BlurParams,
     cache: &BlurCache,
@@ -188,7 +187,7 @@ pub(crate) unsafe fn run_composite(
         gl.viewport(x0, y0, region_w, region_h);
 
         gl.enable(glow::SCISSOR_TEST);
-        gl.scissor(dirty.0, dirty.1, dirty.2, dirty.3);
+        gl.scissor(x0, y0, region_w, region_h);
 
         gl.enable(glow::BLEND);
         gl.blend_func(glow::ONE, glow::ONE_MINUS_SRC_ALPHA);

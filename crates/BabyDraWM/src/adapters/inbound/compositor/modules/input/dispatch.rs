@@ -9,6 +9,24 @@ use smithay::{
     utils::{Serial, SERIAL_COUNTER},
 };
 
+fn is_pointer_event<I: InputBackend>(event: &InputEvent<I>) -> bool {
+    matches!(
+        event,
+        InputEvent::PointerMotion { .. }
+            | InputEvent::PointerMotionAbsolute { .. }
+            | InputEvent::PointerButton { .. }
+            | InputEvent::PointerAxis { .. }
+            | InputEvent::GestureSwipeBegin { .. }
+            | InputEvent::GestureSwipeUpdate { .. }
+            | InputEvent::GestureSwipeEnd { .. }
+            | InputEvent::GesturePinchBegin { .. }
+            | InputEvent::GesturePinchUpdate { .. }
+            | InputEvent::GesturePinchEnd { .. }
+            | InputEvent::GestureHoldBegin { .. }
+            | InputEvent::GestureHoldEnd { .. }
+    )
+}
+
 fn with_active_window<C: WindowControl>(
     state: &mut C,
     apply: impl FnOnce(&mut C, &Window),
@@ -108,22 +126,7 @@ pub(crate) fn process_input_event<C: InputContext, I: InputBackend>(
 ) where
     I::Device: 'static,
 {
-    let is_pointer_event = matches!(
-        &event,
-        InputEvent::PointerMotion { .. }
-            | InputEvent::PointerMotionAbsolute { .. }
-            | InputEvent::PointerButton { .. }
-            | InputEvent::PointerAxis { .. }
-            | InputEvent::GestureSwipeBegin { .. }
-            | InputEvent::GestureSwipeUpdate { .. }
-            | InputEvent::GestureSwipeEnd { .. }
-            | InputEvent::GesturePinchBegin { .. }
-            | InputEvent::GesturePinchUpdate { .. }
-            | InputEvent::GesturePinchEnd { .. }
-            | InputEvent::GestureHoldBegin { .. }
-            | InputEvent::GestureHoldEnd { .. }
-    );
-    if is_pointer_event && state.pointer_input_locked() {
+    if state.pointer_input_locked() && is_pointer_event(&event) {
         return;
     }
 

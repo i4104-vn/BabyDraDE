@@ -1,13 +1,11 @@
 use super::{
     flush::flush_peers,
     host::{Client, ClientSource},
+    peer::{drain_peer, PeerReadError},
 };
 use crate::{
     adapters::inbound::compositor::app::state::CalloopData,
-    adapters::inbound::ipc::{
-        connection::{Connection, ReadResult},
-        verify_peer, PeerId,
-    },
+    adapters::inbound::ipc::{connection::Connection, verify_peer, PeerId},
 };
 use smithay::reexports::calloop::{
     generic::{Generic, NoIoDrop},
@@ -94,25 +92,16 @@ fn client_callback(
     data: &mut CalloopData,
 ) -> io::Result<PostAction> {
     let conn = source.conn.clone();
-    loop {
-        let result = conn.borrow_mut().read_available();
-        match result {
-            Ok(ReadResult::Messages(messages)) => {
-                for envelope in messages {
-                    data.bus.router.route(id, envelope);
-                }
-            }
-            Ok(ReadResult::WouldBlock) => break,
-            Ok(ReadResult::Closed) => {
-                remove_client(handle, id, data, "closed");
-                return Ok(PostAction::Remove);
-            }
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
-            Err(error) => {
-                warn!("protocol client {id} read failed: {error}");
-                remove_client(handle, id, data, "error");
-                return Ok(PostAction::Remove);
-            }
+    match drain_peer(&conn, id, data) {
+        Ok(()) => {}
+        Err(PeerReadError::Closed) => {
+            remove_client(handle, id, data, "closed");
+            return Ok(PostAction::Remove);
+        }
+        Err(PeerReadError::Failed(error)) => {
+            warn!("protocol client {id} read failed: {error}");
+            remove_client(handle, id, data, "error");
+            return Ok(PostAction::Remove);
         }
     }
 

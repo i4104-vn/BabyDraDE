@@ -197,7 +197,6 @@ impl BlurPipeline {
                 self,
                 saved_fbo,
                 (x0, y0, region_w, region_h),
-                (x0, y0, region_w, region_h),
                 corner_radius,
                 params,
                 cache,

@@ -1,7 +1,10 @@
-use super::{flush::flush_peers, host::WmSource};
+use super::{
+    flush::flush_peers,
+    host::WmSource,
+    peer::{drain_peer, PeerReadError},
+};
 use crate::{
-    adapters::inbound::compositor::app::state::CalloopData,
-    adapters::inbound::ipc::{connection::ReadResult, PeerId},
+    adapters::inbound::compositor::app::state::CalloopData, adapters::inbound::ipc::PeerId,
 };
 use smithay::reexports::calloop::{generic::NoIoDrop, LoopHandle, PostAction};
 use std::io;
@@ -14,26 +17,17 @@ pub(super) fn wm_callback(
     data: &mut CalloopData,
 ) -> io::Result<PostAction> {
     let conn = source.conn.clone();
-    loop {
-        let result = conn.borrow_mut().read_available();
-        match result {
-            Ok(ReadResult::Messages(messages)) => {
-                for envelope in messages {
-                    data.bus.router.route(wm_id, envelope);
-                }
-            }
-            Ok(ReadResult::WouldBlock) => break,
-            Ok(ReadResult::Closed) => {
-                warn!("protocol wm endpoint disconnected");
-                drop_wm(handle, wm_id, data);
-                return Ok(PostAction::Remove);
-            }
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
-            Err(error) => {
-                error!("protocol wm endpoint read failed: {error}");
-                drop_wm(handle, wm_id, data);
-                return Ok(PostAction::Remove);
-            }
+    match drain_peer(&conn, wm_id, data) {
+        Ok(()) => {}
+        Err(PeerReadError::Closed) => {
+            warn!("protocol wm endpoint disconnected");
+            drop_wm(handle, wm_id, data);
+            return Ok(PostAction::Remove);
+        }
+        Err(PeerReadError::Failed(error)) => {
+            error!("protocol wm endpoint read failed: {error}");
+            drop_wm(handle, wm_id, data);
+            return Ok(PostAction::Remove);
         }
     }
 

@@ -1,4 +1,4 @@
-pub(crate) use super::models::BlurParams;
+pub(crate) type BlurParams = services::models::BlurConfig;
 
 pub(crate) fn load() -> BlurParams {
     let mut params = services::config::load_blur_config();
