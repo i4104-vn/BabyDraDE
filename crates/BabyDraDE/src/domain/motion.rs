@@ -4,13 +4,11 @@ use animation::{
 };
 use common::constants::topbar::{
     ICON_REVEAL_ANIMATION_MS, ICON_REVEAL_BASE_DELAY_MS, ICON_REVEAL_STAGGER_MS, MOTION_EXPAND_MS,
-    TRAY_COLLAPSE_DURATION_MS, TRAY_EXPAND_DURATION_MS,
+    POPOVER_SLIDE_DISTANCE, TRAY_COLLAPSE_DURATION_MS, TRAY_EXPAND_DURATION_MS,
 };
 use common::constants::visual::desktop::WALLPAPER_REVEAL_DURATION_US;
 use common::{Easing, SlideDirection};
 use std::time::Duration;
-
-const POPOVER_SLIDE_DISTANCE: i32 = 15;
 
 pub fn popover_enter(duration: Duration) -> AnimationSpec {
     slide_in(SlideDirection::Down, POPOVER_SLIDE_DISTANCE, duration)

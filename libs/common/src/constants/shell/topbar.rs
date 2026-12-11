@@ -30,6 +30,7 @@ pub const ISLAND_RESTORE_DELAY: Duration = Duration::from_millis(200);
 pub const ISLAND_GAP: f64 = 4.0;
 
 pub const MOTION_EXPAND_MS: u64 = 220;
+pub const POPOVER_SLIDE_DISTANCE: i32 = 15;
 
 pub const ISLAND_BUS_NAME: &str = "org.babydra.Island";
 pub const ISLAND_OBJECT_PATH: &str = "/org/babydra/Island";
