@@ -15,33 +15,6 @@ pub(super) fn sanitize_ssid(raw: &str) -> Option<String> {
     }
 }
 
-fn run_ssid_command<F>(program: &str, args: &[&str], parse: F) -> Option<String>
-where
-    F: Fn(&str) -> Option<String>,
-{
-    let output = Command::new(program).args(args).output().ok()?;
-    if !output.status.success() {
-        return None;
-    }
-    parse(&String::from_utf8_lossy(&output.stdout))
-}
-
-pub(super) fn parse_iwgetid_output(output: &str) -> Option<String> {
-    output.lines().find_map(sanitize_ssid)
-}
-
-pub(super) fn parse_iw_link_ssid(output: &str) -> Option<String> {
-    for line in output.lines() {
-        let Some(value) = line.trim().strip_prefix("SSID:") else {
-            continue;
-        };
-        if let Some(ssid) = sanitize_ssid(value) {
-            return Some(ssid);
-        }
-    }
-    None
-}
-
 pub(super) fn parse_nmcli_active_ssid(output: &str) -> Option<String> {
     for line in output.lines() {
         let mut fields = line.splitn(2, ':');
@@ -61,16 +34,14 @@ pub(super) fn parse_nmcli_active_ssid(output: &str) -> Option<String> {
     None
 }
 
-pub(super) fn wifi_ssid(iface: &str) -> Option<String> {
-    if let Some(ssid) = run_ssid_command("iwgetid", &["-r", iface], parse_iwgetid_output) {
-        return Some(ssid);
+pub(super) fn wifi_ssid() -> Option<String> {
+    let output = Command::new("nmcli")
+        .env("LC_ALL", "C")
+        .args(["-t", "-f", "active,ssid", "dev", "wifi"])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
     }
-    if let Some(ssid) = run_ssid_command("iw", &["dev", iface, "link"], parse_iw_link_ssid) {
-        return Some(ssid);
-    }
-    run_ssid_command(
-        "nmcli",
-        &["-t", "-f", "active,ssid", "dev", "wifi"],
-        parse_nmcli_active_ssid,
-    )
+    parse_nmcli_active_ssid(&String::from_utf8_lossy(&output.stdout))
 }

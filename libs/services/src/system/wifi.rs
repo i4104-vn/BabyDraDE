@@ -57,6 +57,17 @@ fn saved_wifi_ssids() -> HashSet<String> {
     saved
 }
 
+fn parse_scan_line(line: &str) -> Option<(bool, String, u8, String)> {
+    let (in_use, rest) = line.split_once(':')?;
+    let (ssid_and_signal, security) = rest.rsplit_once(':')?;
+    let (ssid, signal) = ssid_and_signal.rsplit_once(':')?;
+    let signal: u8 = signal.trim().parse().ok()?;
+    let in_use = in_use.trim();
+    let active = in_use == "*" || in_use.eq_ignore_ascii_case("yes");
+    let ssid = ssid.replace("\\:", ":").trim().to_string();
+    Some((active, ssid, signal, security.trim().to_string()))
+}
+
 pub fn scan_wifi_networks() -> Vec<WifiNetwork> {
     if !get_wifi_enabled() {
         return Vec::new();
@@ -80,17 +91,12 @@ pub fn scan_wifi_networks() -> Vec<WifiNetwork> {
     let mut seen = HashSet::new();
     let mut networks = Vec::new();
     for line in String::from_utf8_lossy(&output.stdout).lines() {
-        let parts: Vec<&str> = line.split(':').collect();
-        if parts.len() < 4 {
+        let Some((active, ssid, signal, security)) = parse_scan_line(line) else {
             continue;
-        }
-        let active = parts[0].trim() == "*" || parts[0].trim().eq_ignore_ascii_case("yes");
-        let ssid = parts[1].trim().to_string();
+        };
         if ssid.is_empty() || !seen.insert(ssid.clone()) {
             continue;
         }
-        let signal = parts[2].trim().parse::<u8>().unwrap_or(0);
-        let security = parts[3..].join(":");
         let saved = saved_set.contains(&ssid);
         networks.push(WifiNetwork {
             ssid,
@@ -152,5 +158,46 @@ pub fn forget_wifi(ssid: &str) -> Result<(), String> {
         Ok(())
     } else {
         Err(String::from_utf8_lossy(&output.stderr).trim().to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_scan_line;
+
+    #[test]
+    fn scan_line_parses_active_network() {
+        assert_eq!(
+            parse_scan_line("*:Cloud_Wi-Fi5:61:WPA2"),
+            Some((true, "Cloud_Wi-Fi5".to_string(), 61, "WPA2".to_string()))
+        );
+    }
+
+    #[test]
+    fn scan_line_handles_colons_in_the_ssid() {
+        assert_eq!(
+            parse_scan_line(":Cafe\\: Wifi:5G:73:WPA1 WPA2"),
+            Some((
+                false,
+                "Cafe: Wifi:5G".to_string(),
+                73,
+                "WPA1 WPA2".to_string()
+            ))
+        );
+    }
+
+    #[test]
+    fn scan_line_handles_open_networks_without_security() {
+        assert_eq!(
+            parse_scan_line(":Guest Net:82:"),
+            Some((false, "Guest Net".to_string(), 82, String::new()))
+        );
+    }
+
+    #[test]
+    fn scan_line_rejects_malformed_rows() {
+        assert_eq!(parse_scan_line(""), None);
+        assert_eq!(parse_scan_line("no-fields-here"), None);
+        assert_eq!(parse_scan_line(":SSID:not-a-number:WPA2"), None);
     }
 }

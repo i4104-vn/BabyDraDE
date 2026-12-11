@@ -1,31 +1,6 @@
-use super::ssid::{
-    parse_iw_link_ssid, parse_iwgetid_output, parse_nmcli_active_ssid, sanitize_ssid,
-};
+use super::ssid::{parse_nmcli_active_ssid, sanitize_ssid};
 use super::{is_virtual_interface, is_wifi_interface};
 use std::fs;
-
-#[test]
-fn iw_link_output_yields_the_associated_ssid() {
-    let output = "Connected to 12:34:56:78:9a:bc (on wlp2s0)\n\
-                  \tSSID: My Home Network\n\
-                  \tfreq: 2412\n\
-                  \tsignal: -48 dBm\n";
-    assert_eq!(parse_iw_link_ssid(output), Some("My Home Network".into()));
-}
-
-#[test]
-fn iw_link_output_without_ssid_is_ignored() {
-    assert_eq!(parse_iw_link_ssid("Not connected.\n"), None);
-    assert_eq!(parse_iw_link_ssid(""), None);
-    assert_eq!(parse_iw_link_ssid("command failed: No such device\n"), None);
-}
-
-#[test]
-fn iwgetid_output_skips_blank_lines() {
-    let output = "\n\nHome-5G\n";
-    assert_eq!(parse_iwgetid_output(output), Some("Home-5G".into()));
-    assert_eq!(parse_iwgetid_output("\n"), None);
-}
 
 #[test]
 fn nmcli_only_uses_the_active_row() {

@@ -1134,9 +1134,11 @@ chữ.
   gammastep`. Lưu ý điểm không đối xứng: `wl-gammarelay` được tính là đang
   bật nhưng không được lệnh tắt này dừng.
 - `network/adapter.rs`: trạng thái mạng từ `get_active_network_info` của
-  services, gồm cả địa chỉ IP. Độ mạnh của wifi lấy bằng cách chạy
-  `iw dev <tên giao diện> link` và phân tích dòng `signal:` theo dBm, rồi đổi
-  sang phần trăm bằng quy tắc ở domain. Không phải wifi thì độ mạnh là 0.
+  services, gồm cả địa chỉ IP và tên giao diện. Độ mạnh của wifi lấy từ cột
+  `SIGNAL` của dòng đang kết nối trong `nmcli dev wifi list ifname <giao diện>`
+  (không rescan); khi nmcli không trả được thì đọc mức dBm từ
+  `/proc/net/wireless` rồi đổi sang phần trăm bằng quy tắc ở domain. Không
+  phải wifi thì độ mạnh là 0.
 
 ### 8.5 Nguồn điện máy: `system/power.rs`
 

@@ -23,6 +23,7 @@ pub enum ActiveNetworkType {
 pub struct ActiveNetworkInfo {
     pub network_type: ActiveNetworkType,
     pub name: String,
+    pub interface: String,
     pub ip_address: String,
     pub is_connected: bool,
     pub icon_name: String,
@@ -76,6 +77,7 @@ pub fn get_active_network_info() -> ActiveNetworkInfo {
         return ActiveNetworkInfo {
             network_type: ActiveNetworkType::Disconnected,
             name: "Disconnected".to_string(),
+            interface: String::new(),
             ip_address: "".to_string(),
             is_connected: false,
             icon_name: "wifi".to_string(),
@@ -84,10 +86,11 @@ pub fn get_active_network_info() -> ActiveNetworkInfo {
 
     let ip = interface_ip(&iface).unwrap_or_else(|| "127.0.0.1".to_string());
     if is_wifi {
-        let ssid = wifi_ssid(&iface).unwrap_or_else(|| "Wi-Fi".to_string());
+        let ssid = wifi_ssid().unwrap_or_else(|| "Wi-Fi".to_string());
         ActiveNetworkInfo {
             network_type: ActiveNetworkType::Wifi,
             name: ssid,
+            interface: iface,
             ip_address: ip,
             is_connected: true,
             icon_name: "wifi".to_string(),
@@ -96,6 +99,7 @@ pub fn get_active_network_info() -> ActiveNetworkInfo {
         ActiveNetworkInfo {
             network_type: ActiveNetworkType::Ethernet,
             name: "Ethernet".to_string(),
+            interface: iface,
             ip_address: ip,
             is_connected: true,
             icon_name: "ethernet".to_string(),

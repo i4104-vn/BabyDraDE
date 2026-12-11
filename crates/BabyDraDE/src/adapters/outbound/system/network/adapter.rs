@@ -20,28 +20,117 @@ pub fn status() -> NetworkStatus {
     }
 }
 
+fn parse_nmcli_active_signal(output: &str) -> Option<u8> {
+    output.lines().find_map(|line| {
+        let rest = line.strip_prefix('*')?;
+        let (_, signal) = rest.rsplit_once(':')?;
+        signal.trim().parse::<u8>().ok()
+    })
+}
+
+fn nmcli_signal_percent(interface: &str) -> Option<u8> {
+    let output = Command::new("nmcli")
+        .env("LC_ALL", "C")
+        .args([
+            "-t",
+            "-f",
+            "IN-USE,SSID,SIGNAL",
+            "dev",
+            "wifi",
+            "list",
+            "ifname",
+            interface,
+            "--rescan",
+            "no",
+        ])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    parse_nmcli_active_signal(&String::from_utf8_lossy(&output.stdout))
+}
+
+fn parse_proc_wireless_level(output: &str, interface: &str) -> Option<i32> {
+    for line in output.lines() {
+        let Some((iface, rest)) = line.split_once(':') else {
+            continue;
+        };
+        if iface.trim() != interface {
+            continue;
+        }
+        // Columns after the interface name: sta_tus, link, level, noise, ...
+        let level = rest.split_whitespace().nth(2)?;
+        let dbm: i32 = level.trim_end_matches('.').parse().ok()?;
+        return (dbm < 0).then_some(dbm);
+    }
+    None
+}
+
+fn proc_wireless_dbm(interface: &str) -> Option<i32> {
+    let output = std::fs::read_to_string("/proc/net/wireless").ok()?;
+    parse_proc_wireless_level(&output, interface)
+}
+
 fn wifi_strength(interface: &str) -> u8 {
-    let Ok(output) = Command::new("iw").args(["dev", interface, "link"]).output() else {
+    if interface.is_empty() {
         return 0;
-    };
-    let text = String::from_utf8_lossy(&output.stdout);
-    let Some(dbm) = text.lines().find_map(|line| {
-        line.split("signal:")
-            .nth(1)
-            .and_then(|rest| rest.split_whitespace().next())
-            .and_then(|value| value.parse::<i32>().ok())
-    }) else {
-        return 0;
-    };
-    signal_strength_percent(dbm)
+    }
+    if let Some(percent) = nmcli_signal_percent(interface) {
+        return percent;
+    }
+    proc_wireless_dbm(interface).map_or(0, signal_strength_percent)
 }
 
 pub fn snapshot() -> NetworkSnapshot {
-    let status = status();
-    let strength = if status.kind == NetworkKind::Wifi {
-        wifi_strength(&status.name)
+    let active = get_active_network_info();
+    let kind = kind_from(active.network_type);
+    let strength = if kind == NetworkKind::Wifi {
+        wifi_strength(&active.interface)
     } else {
         0
     };
-    NetworkSnapshot::new(status.connected, status.kind, status.name, strength)
+    NetworkSnapshot::new(active.is_connected, kind, active.name, strength)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nmcli_active_row_yields_its_signal_percent() {
+        let output = ":Neighbor AP:85\n*:Cloud_Wi-Fi5:61\n:Other:40\n";
+        assert_eq!(parse_nmcli_active_signal(output), Some(61));
+    }
+
+    #[test]
+    fn nmcli_signal_tolerates_colons_in_the_ssid() {
+        let output = "*:Cafe\\: Wifi:5G:73\n";
+        assert_eq!(parse_nmcli_active_signal(output), Some(73));
+    }
+
+    #[test]
+    fn nmcli_signal_is_none_without_an_active_row() {
+        assert_eq!(parse_nmcli_active_signal(":Neighbor:85\n"), None);
+        assert_eq!(parse_nmcli_active_signal(""), None);
+        assert_eq!(parse_nmcli_active_signal("*:SSID:not-a-number\n"), None);
+    }
+
+    #[test]
+    fn proc_wireless_level_yields_the_interface_dbm() {
+        let output = "Inter-| sta-|   Quality        |   Discarded packets               | Missed | WE\n\
+                      \x20face | tus | link level noise |  nwid  crypt   frag  retry   misc | beacon | 22\n\
+                      \x20wlan0: 0000   47.  -63.  -256        0      0      0      2    112        0\n";
+        assert_eq!(parse_proc_wireless_level(output, "wlan0"), Some(-63));
+        assert_eq!(parse_proc_wireless_level(output, "wlan1"), None);
+    }
+
+    #[test]
+    fn proc_wireless_level_rejects_non_dbm_readings() {
+        let positive =
+            " wlan0: 0000   47.   63.  -256        0      0      0      2    112        0\n";
+        assert_eq!(parse_proc_wireless_level(positive, "wlan0"), None);
+        assert_eq!(parse_proc_wireless_level("", "wlan0"), None);
+    }
+
 }
