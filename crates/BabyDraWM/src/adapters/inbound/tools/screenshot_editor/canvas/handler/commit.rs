@@ -1,7 +1,6 @@
 use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
-use crate::domain::screenshot_editor::{Drawing, Tool};
+use crate::domain::screenshot_editor::{SelectionFinish, Tool};
 use animation::gtk::{play, AnimationGeneration, PlayOptions};
-use common::constants::screenshot::MIN_SHAPE_SIZE;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -16,69 +15,12 @@ pub(super) fn finish_drag(
     let mut s_mut = state.borrow_mut();
     let s = &mut *s_mut;
     let had_selection_before = s.has_selection;
-    match s.current_tool {
-        Tool::Select => {
-            s.is_selecting = false;
-            if s.crop_w > MIN_SHAPE_SIZE && s.crop_h > MIN_SHAPE_SIZE {
-                s.current_tool = Tool::Pen;
-                btn_pen.add_css_class("selected");
-            } else {
-                s.has_selection = false;
-                s.crop_x = 0.0;
-                s.crop_y = 0.0;
-                s.crop_w = 0.0;
-                s.crop_h = 0.0;
-            }
+    if s.current_tool == Tool::Select {
+        if s.finish_selection() == SelectionFinish::Kept {
+            btn_pen.add_css_class("selected");
         }
-        Tool::Pen => {
-            if let Some(points) = s.active_stroke.take() {
-                if let Some(drawing) = Drawing::stroke(points, s.current_color, s.current_width) {
-                    s.drawings.push(drawing);
-                }
-            }
-        }
-        Tool::Rect => {
-            if let Some((x, y, w, h)) = s.active_rect.take() {
-                if let Some(drawing) = Drawing::rect(x, y, w, h, s.current_color, s.current_width) {
-                    s.drawings.push(drawing);
-                }
-            }
-        }
-        Tool::Ellipse => {
-            if let Some((x, y, w, h)) = s.active_rect.take() {
-                if let Some(drawing) =
-                    Drawing::ellipse(x, y, w, h, s.current_color, s.current_width)
-                {
-                    s.drawings.push(drawing);
-                }
-            }
-        }
-        Tool::Blur => {
-            if let Some((x, y, w, h)) = s.active_rect.take() {
-                if let Some(drawing) = Drawing::blur(x, y, w, h) {
-                    s.drawings.push(drawing);
-                }
-            }
-        }
-        Tool::Line => {
-            if let Some((x1, y1, x2, y2)) = s.active_line.take() {
-                if let Some(drawing) =
-                    Drawing::line(x1, y1, x2, y2, s.current_color, s.current_width)
-                {
-                    s.drawings.push(drawing);
-                }
-            }
-        }
-        Tool::Arrow => {
-            if let Some((x1, y1, x2, y2)) = s.active_line.take() {
-                if let Some(drawing) =
-                    Drawing::arrow(x1, y1, x2, y2, s.current_color, s.current_width)
-                {
-                    s.drawings.push(drawing);
-                }
-            }
-        }
-        Tool::Eraser => {}
+    } else {
+        s.commit_active();
     }
 
     let has_selection = s.has_selection;

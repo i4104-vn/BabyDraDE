@@ -1,9 +1,6 @@
 use super::commit::finish_drag;
-use super::selection::erase_at;
 use crate::adapters::inbound::tools::screenshot_editor::models::EditorState;
-use crate::domain::screenshot_editor::Tool;
 use animation::gtk::AnimationGeneration;
-use common::constants::screenshot::STROKE_POINT_SPACING_SQUARED;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -50,49 +47,13 @@ fn begin_drag(
 ) {
     let mut s_mut = state.borrow_mut();
     let s = &mut *s_mut;
-
-    if !s.has_selection {
-        s.current_tool = Tool::Select;
+    if !s.begin_interaction(start_x, start_y) {
+        return;
     }
-
-    if s.has_selection && s.current_tool != Tool::Select {
-        let inside_crop = start_x >= s.crop_x
-            && start_x <= s.crop_x + s.crop_w
-            && start_y >= s.crop_y
-            && start_y <= s.crop_y + s.crop_h;
-        if !inside_crop {
-            return;
-        }
+    if s.is_selecting {
+        toolbar.set_visible(false);
     }
-
-    s.selected_drawing = None;
-
-    s.drag_start_x = start_x;
-    s.drag_start_y = start_y;
-
-    match s.current_tool {
-        Tool::Select => {
-            s.is_selecting = true;
-            s.has_selection = true;
-            s.crop_x = start_x;
-            s.crop_y = start_y;
-            s.crop_w = 0.0;
-            s.crop_h = 0.0;
-            toolbar.set_visible(false);
-        }
-        Tool::Pen => {
-            s.active_stroke = Some(vec![(start_x, start_y)]);
-        }
-        Tool::Rect | Tool::Ellipse | Tool::Blur => {
-            s.active_rect = Some((start_x, start_y, 0.0, 0.0));
-        }
-        Tool::Line | Tool::Arrow => {
-            s.active_line = Some((start_x, start_y, start_x, start_y));
-        }
-        Tool::Eraser => {
-            erase_at(s, start_x, start_y);
-        }
-    }
+    drop(s_mut);
     canvas.queue_draw();
 }
 
@@ -102,48 +63,6 @@ fn update_drag(
     offset_x: f64,
     offset_y: f64,
 ) {
-    let mut s_mut = state.borrow_mut();
-    let s = &mut *s_mut;
-    match s.current_tool {
-        Tool::Select => {
-            if s.is_selecting {
-                let rx = s.drag_start_x.min(s.drag_start_x + offset_x);
-                let ry = s.drag_start_y.min(s.drag_start_y + offset_y);
-                let rw = offset_x.abs();
-                let rh = offset_y.abs();
-                s.crop_x = rx;
-                s.crop_y = ry;
-                s.crop_w = rw;
-                s.crop_h = rh;
-            }
-        }
-        Tool::Pen => {
-            let start_x = s.drag_start_x;
-            let start_y = s.drag_start_y;
-            if let Some(points) = &mut s.active_stroke {
-                let last = points.last().copied().unwrap_or((0.0, 0.0));
-                let next = (start_x + offset_x, start_y + offset_y);
-                if (last.0 - next.0).powi(2) + (last.1 - next.1).powi(2)
-                    > STROKE_POINT_SPACING_SQUARED
-                {
-                    points.push(next);
-                }
-            }
-        }
-        Tool::Rect | Tool::Ellipse | Tool::Blur => {
-            let rx = s.drag_start_x.min(s.drag_start_x + offset_x);
-            let ry = s.drag_start_y.min(s.drag_start_y + offset_y);
-            let rw = offset_x.abs();
-            let rh = offset_y.abs();
-            s.active_rect = Some((rx, ry, rw, rh));
-        }
-        Tool::Line | Tool::Arrow => {
-            if let Some(line) = &mut s.active_line {
-                line.2 = s.drag_start_x + offset_x;
-                line.3 = s.drag_start_y + offset_y;
-            }
-        }
-        _ => {}
-    }
+    state.borrow_mut().update_interaction(offset_x, offset_y);
     canvas.queue_draw();
 }

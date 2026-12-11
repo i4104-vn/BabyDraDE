@@ -3,7 +3,6 @@ use super::{color, tools};
 use super::{ToolbarContext, ToolbarParts};
 use crate::adapters::inbound::tools::screenshot_editor::handle::clipboard::copy_to_clipboard;
 use crate::adapters::inbound::tools::screenshot_editor::handle::drawing_handler::trigger_save;
-use crate::domain::screenshot_editor::Tool;
 use animation::gtk::{play, PlayOptions};
 use gtk4::prelude::*;
 
@@ -14,17 +13,7 @@ fn wire_reset(ctx: &ToolbarContext, button: &gtk4::Button) {
     let gen = ctx.anim_generation.clone();
     button.connect_clicked(move |_| {
         let mut s = state_reset.borrow_mut();
-        s.has_selection = false;
-        s.crop_x = 0.0;
-        s.crop_y = 0.0;
-        s.crop_w = 0.0;
-        s.crop_h = 0.0;
-        s.drawings.clear();
-        s.selected_drawing = None;
-        s.active_stroke = None;
-        s.active_rect = None;
-        s.active_line = None;
-        s.current_tool = Tool::Select;
+        s.reset_annotations();
         drop(s);
 
         let guard = gen.begin();
