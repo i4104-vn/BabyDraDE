@@ -1,6 +1,7 @@
 use super::dialog::PasswordDialog;
 use super::rows::{self, PendingAction};
 use super::service::{self, AppAction, AppItem, PkgItem};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
@@ -69,26 +70,6 @@ pub(super) fn fetch_apps_and_pkgs_async(
     pending: &Rc<RefCell<Option<PendingAction>>>,
     on_action: Rc<dyn Fn(AppAction, String, gtk4::Box, gtk4::ListBox)>,
 ) {
-    let (tx, rx) = std::sync::mpsc::channel::<(Vec<AppItem>, Vec<PkgItem>)>();
-    let _ = common::threading::spawn_named("babydra-apps-scan", move || {
-        let apps = service::scan_desktop_apps()
-            .into_iter()
-            .map(|mut app| {
-                app.can_downgrade = service::find_cached_pkg(&app.pkg_name).is_some();
-                app
-            })
-            .collect::<Vec<_>>();
-        let pkgs = service::get_installed_pkgs()
-            .into_iter()
-            .take(250)
-            .map(|mut pkg| {
-                pkg.can_downgrade = service::find_cached_pkg(&pkg.name).is_some();
-                pkg
-            })
-            .collect::<Vec<_>>();
-        let _ = tx.send((apps, pkgs));
-    });
-
     let apps_list = widgets.apps_list.clone();
     let pkgs_list = widgets.pkgs_list.clone();
     let search_entry = widgets.search_entry.clone();
@@ -96,24 +77,42 @@ pub(super) fn fetch_apps_and_pkgs_async(
     let pending_c = Rc::clone(pending);
     let apps_data_c = Rc::clone(apps_data);
     let pkgs_data_c = Rc::clone(pkgs_data);
-    let _ = glib::timeout_add_local(Duration::from_millis(60), move || {
-        let Ok((apps, pkgs)) = rx.try_recv() else {
-            return glib::ControlFlow::Continue;
-        };
-        *apps_data_c.borrow_mut() = apps.clone();
-        *pkgs_data_c.borrow_mut() = pkgs.clone();
+    ui::spawn_and_poll(
+        "babydra-apps-scan",
+        || {
+            let apps = service::scan_desktop_apps()
+                .into_iter()
+                .map(|mut app| {
+                    app.can_downgrade = service::find_cached_pkg(&app.pkg_name).is_some();
+                    app
+                })
+                .collect::<Vec<_>>();
+            let pkgs = service::get_installed_pkgs()
+                .into_iter()
+                .take(250)
+                .map(|mut pkg| {
+                    pkg.can_downgrade = service::find_cached_pkg(&pkg.name).is_some();
+                    pkg
+                })
+                .collect::<Vec<_>>();
+            (apps, pkgs)
+        },
+        Duration::from_millis(60),
+        move |(apps, pkgs)| {
+            *apps_data_c.borrow_mut() = apps.clone();
+            *pkgs_data_c.borrow_mut() = pkgs.clone();
 
-        rows::render_apps_list(&apps_list, &apps, false, &pending_c, on_action.clone());
-        rows::render_pkgs_list(&pkgs_list, &pkgs, false, &pending_c, on_action.clone());
+            rows::render_apps_list(&apps_list, &apps, false, &pending_c, on_action.clone());
+            rows::render_pkgs_list(&pkgs_list, &pkgs, false, &pending_c, on_action.clone());
 
-        let query = search_entry.text();
-        if !query.is_empty() {
-            filter_list_box(&apps_list, &query);
-            filter_list_box(&pkgs_list, &query);
-        }
-        refresh_btn.set_sensitive(true);
-        glib::ControlFlow::Break
-    });
+            let query = search_entry.text();
+            if !query.is_empty() {
+                filter_list_box(&apps_list, &query);
+                filter_list_box(&pkgs_list, &query);
+            }
+            refresh_btn.set_sensitive(true);
+        },
+    );
 }
 
 pub(super) fn wire_actions(

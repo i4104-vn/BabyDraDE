@@ -1,3 +1,4 @@
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
@@ -86,26 +87,13 @@ pub(super) fn build_startup_card(
     let actions_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
     actions_box.set_valign(gtk4::Align::Center);
 
-    let edit_btn = gtk4::Button::new();
-    edit_btn.add_css_class("icon-btn");
-    edit_btn.add_css_class("circular");
-    edit_btn.set_valign(gtk4::Align::Center);
-    edit_btn.set_cursor_from_name(Some("pointer"));
-    edit_btn.set_tooltip_text(Some(&trans("settings.startup_edit")));
-    let edit_icon = ui_kit::get_icon("edit", 15);
-    edit_icon.set_pixel_size(15);
-    edit_btn.set_child(Some(&edit_icon));
-
-    let del_btn = gtk4::Button::new();
-    del_btn.add_css_class("icon-btn");
-    del_btn.add_css_class("circular");
-    del_btn.add_css_class("delete-btn");
-    del_btn.set_valign(gtk4::Align::Center);
-    del_btn.set_cursor_from_name(Some("pointer"));
-    del_btn.set_tooltip_text(Some(&trans("settings.startup_remove")));
-    let del_icon = ui_kit::get_icon("edit-delete", 15);
-    del_icon.set_pixel_size(15);
-    del_btn.set_child(Some(&del_icon));
+    let edit_btn = ui::icon_button("edit", &trans("settings.startup_edit"), 15, None);
+    let del_btn = ui::icon_button(
+        "edit-delete",
+        &trans("settings.startup_remove"),
+        15,
+        Some("delete-btn"),
+    );
 
     actions_box.append(&edit_btn);
     actions_box.append(&del_btn);

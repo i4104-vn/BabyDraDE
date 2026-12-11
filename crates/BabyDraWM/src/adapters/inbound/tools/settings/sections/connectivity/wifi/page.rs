@@ -1,4 +1,5 @@
 use super::list::populate_wifi_list;
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::wifi::{
@@ -12,14 +13,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
 
-    let header_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    header_row.set_margin_bottom(4);
-
-    let page_title = gtk4::Label::new(Some(&trans("settings.wifi_title")));
-    page_title.add_css_class("settings-page-title");
-    page_title.set_halign(gtk4::Align::Start);
-    page_title.set_hexpand(true);
-    header_row.append(&page_title);
+    let header_row = ui::page_header(&trans("settings.wifi_title"));
 
     let search_entry = gtk4::Entry::new();
     search_entry.set_placeholder_text(Some(&trans("settings.wifi_search_placeholder")));
@@ -27,13 +21,7 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     search_entry.set_width_request(200);
     header_row.append(&search_entry);
 
-    let refresh_btn = gtk4::Button::new();
-    refresh_btn.add_css_class("icon-btn");
-    refresh_btn.add_css_class("circular");
-    refresh_btn.set_cursor_from_name(Some("pointer"));
-    refresh_btn.set_valign(gtk4::Align::Center);
-    refresh_btn.set_size_request(34, 34);
-    refresh_btn.set_child(Some(&ui_kit::get_icon("refresh", 16)));
+    let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
     header_row.append(&refresh_btn);
 
     let initial_enabled = get_wifi_enabled();
@@ -112,8 +100,10 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
             let pw_entry_in = pw_entry_c.clone();
             let pending_in = Rc::clone(&pending_c);
             let slot_in = Rc::clone(&weak_slot);
-            glib::timeout_add_local(std::time::Duration::from_millis(60), move || {
-                if let Ok((enabled, nets)) = rx.try_recv() {
+            ui::poll_channel(
+                rx,
+                std::time::Duration::from_millis(60),
+                move |(enabled, nets)| {
                     *enabled_in.borrow_mut() = enabled;
                     *cache_in.borrow_mut() = nets;
                     let reload_cb = {
@@ -134,11 +124,8 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
                         &pending_in,
                         reload_cb,
                     );
-                    glib::ControlFlow::Break
-                } else {
-                    glib::ControlFlow::Continue
-                }
-            });
+                },
+            );
         });
         *weak_self.borrow_mut() = Some(Rc::clone(&f));
         f
@@ -154,19 +141,12 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
     toggle.connect_state_set(move |_, active| {
         status_lbl_c.set_text(if active { "On" } else { "Off" });
         let scan_c = Rc::clone(&scan_toggle);
-        let (tx, rx) = std::sync::mpsc::channel::<()>();
-        let _ = common::threading::spawn_named("babydra-wifi-toggle", move || {
-            let _ = set_wifi_enabled(active);
-            let _ = tx.send(());
-        });
-        glib::timeout_add_local(std::time::Duration::from_millis(60), move || {
-            if rx.try_recv().is_ok() {
-                scan_c();
-                glib::ControlFlow::Break
-            } else {
-                glib::ControlFlow::Continue
-            }
-        });
+        ui::spawn_and_poll(
+            "babydra-wifi-toggle",
+            move || set_wifi_enabled(active),
+            std::time::Duration::from_millis(60),
+            move |_| scan_c(),
+        );
         glib::Propagation::Proceed
     });
 
@@ -206,19 +186,13 @@ pub(crate) fn build_wifi() -> gtk4::Widget {
         };
         let password = pw_entry_conn.text().to_string();
         pw_bar_conn.set_visible(false);
-        let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = common::threading::spawn_named("babydra-wifi-pw-connect", move || {
-            let _ = tx.send(connect_wifi(&ssid, Some(&password)));
-        });
         let scan_c = Rc::clone(&scan_conn);
-        glib::timeout_add_local(std::time::Duration::from_millis(60), move || {
-            if rx.try_recv().is_ok() {
-                scan_c();
-                glib::ControlFlow::Break
-            } else {
-                glib::ControlFlow::Continue
-            }
-        });
+        ui::spawn_and_poll(
+            "babydra-wifi-pw-connect",
+            move || connect_wifi(&ssid, Some(&password)),
+            std::time::Duration::from_millis(60),
+            move |_| scan_c(),
+        );
     });
 
     main_box.upcast()

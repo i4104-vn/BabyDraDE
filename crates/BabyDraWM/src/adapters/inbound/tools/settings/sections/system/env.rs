@@ -1,3 +1,4 @@
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::env::{load_env_vars, save_env_vars, EnvVar};
@@ -30,15 +31,7 @@ fn create_env_row(
     val_entry.set_hexpand(true);
     val_entry.add_css_class("sidebar-search-entry");
 
-    let delete_btn = gtk4::Button::new();
-    delete_btn.add_css_class("icon-btn");
-    delete_btn.add_css_class("circular");
-    delete_btn.add_css_class("delete-btn");
-    delete_btn.set_valign(gtk4::Align::Center);
-    delete_btn.set_cursor_from_name(Some("pointer"));
-    let del_icon = ui_kit::get_icon("edit-delete", 16);
-    del_icon.set_pixel_size(16);
-    delete_btn.set_child(Some(&del_icon));
+    let delete_btn = ui::icon_button("edit-delete", "", 16, Some("delete-btn"));
 
     rows.borrow_mut()
         .push((row.clone(), key_entry.clone(), val_entry.clone()));
@@ -64,31 +57,14 @@ pub(crate) fn build_env() -> gtk4::Widget {
     container.set_vexpand(true);
     container.set_valign(gtk4::Align::Fill);
 
-    let header_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    header_box.set_margin_bottom(4);
-
-    let title_label = gtk4::Label::new(Some(&trans("settings.env_title")));
-    title_label.add_css_class("settings-page-title");
-    title_label.set_halign(gtk4::Align::Start);
-    title_label.set_hexpand(true);
-
-    let add_btn = gtk4::Button::new();
-    add_btn.add_css_class("icon-btn");
-    add_btn.add_css_class("circular");
-    add_btn.set_cursor_from_name(Some("pointer"));
-    add_btn.set_valign(gtk4::Align::Center);
-    add_btn.set_size_request(34, 34);
-    let add_icon = ui_kit::get_icon("plus", 16);
-    add_icon.set_pixel_size(16);
-    add_btn.set_child(Some(&add_icon));
-    add_btn.set_tooltip_text(Some(&trans("settings.startup_add_new")));
+    let header_box = ui::page_header(&trans("settings.env_title"));
+    let add_btn = ui::icon_button("plus", &trans("settings.startup_add_new"), 16, None);
 
     let save_btn = gtk4::Button::with_label(&trans("settings.save_changes"));
     save_btn.add_css_class("suggested-action");
     save_btn.set_cursor_from_name(Some("pointer"));
     save_btn.set_valign(gtk4::Align::Center);
 
-    header_box.append(&title_label);
     header_box.append(&add_btn);
     header_box.append(&save_btn);
     container.append(&header_box);

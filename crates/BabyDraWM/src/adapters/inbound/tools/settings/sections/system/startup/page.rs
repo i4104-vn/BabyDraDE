@@ -1,4 +1,5 @@
 use super::editor::reload_startup;
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::config::{load_autostart_config, save_autostart_config};
 use services::i18n::trans;
@@ -10,25 +11,8 @@ pub(crate) fn build_startup() -> gtk4::Widget {
     container.set_vexpand(true);
     container.set_valign(gtk4::Align::Fill);
 
-    let header_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    header_box.set_margin_bottom(4);
-
-    let title_lbl = gtk4::Label::new(Some(&trans("settings.startup_title")));
-    title_lbl.add_css_class("settings-page-title");
-    title_lbl.set_halign(gtk4::Align::Start);
-    title_lbl.set_hexpand(true);
-    header_box.append(&title_lbl);
-
-    let add_btn = gtk4::Button::new();
-    add_btn.add_css_class("icon-btn");
-    add_btn.add_css_class("circular");
-    add_btn.set_cursor_from_name(Some("pointer"));
-    add_btn.set_valign(gtk4::Align::Center);
-    add_btn.set_size_request(34, 34);
-    let add_icon = ui_kit::get_icon("plus", 16);
-    add_icon.set_pixel_size(16);
-    add_btn.set_child(Some(&add_icon));
-    add_btn.set_tooltip_text(Some(&trans("settings.startup_add")));
+    let header_box = ui::page_header(&trans("settings.startup_title"));
+    let add_btn = ui::icon_button("plus", &trans("settings.startup_add"), 16, None);
     header_box.append(&add_btn);
     container.append(&header_box);
 

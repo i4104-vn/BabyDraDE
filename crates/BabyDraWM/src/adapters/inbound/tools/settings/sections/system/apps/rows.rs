@@ -1,4 +1,5 @@
 use super::service::{AppAction, AppItem, PkgItem};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
@@ -31,17 +32,7 @@ fn placeholder_row(text: &str) -> gtk4::ListBoxRow {
 }
 
 fn action_button(icon: &str, tooltip: &str, kind: &str) -> gtk4::Button {
-    let button = gtk4::Button::new();
-    button.add_css_class("icon-btn");
-    button.add_css_class("circular");
-    button.add_css_class(kind);
-    button.set_valign(gtk4::Align::Center);
-    button.set_cursor_from_name(Some("pointer"));
-    button.set_tooltip_text(Some(tooltip));
-    let image = ui_kit::get_icon(icon, 16);
-    image.set_pixel_size(16);
-    button.set_child(Some(&image));
-    button
+    ui::icon_button(icon, tooltip, 16, Some(kind))
 }
 
 fn wire_action_button(

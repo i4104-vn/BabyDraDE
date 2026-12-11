@@ -1,3 +1,4 @@
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::vpn::{
@@ -35,13 +36,7 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
     toggle.set_cursor_from_name(Some("pointer"));
     top_row.append(&toggle);
 
-    let del_btn = gtk4::Button::new();
-    del_btn.add_css_class("icon-btn");
-    del_btn.add_css_class("circular");
-    del_btn.add_css_class("delete-btn");
-    del_btn.set_valign(gtk4::Align::Center);
-    del_btn.set_cursor_from_name(Some("pointer"));
-    del_btn.set_child(Some(&ui_kit::get_icon("edit-delete", 15)));
+    let del_btn = ui::icon_button("edit-delete", "", 15, Some("delete-btn"));
     top_row.append(&del_btn);
 
     card.append(&top_row);
@@ -76,19 +71,13 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
     let reload_t = on_reload.clone();
     toggle.connect_state_set(move |_, active| {
         let uuid_c = uuid_t.clone();
-        let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = common::threading::spawn_named("babydra-vpn-toggle", move || {
-            let _ = tx.send(set_vpn_active(&uuid_c, active));
-        });
         let reload_c = reload_t.clone();
-        glib::timeout_add_local(std::time::Duration::from_millis(60), move || {
-            if rx.try_recv().is_ok() {
-                reload_c();
-                glib::ControlFlow::Break
-            } else {
-                glib::ControlFlow::Continue
-            }
-        });
+        ui::spawn_and_poll(
+            "babydra-vpn-toggle",
+            move || set_vpn_active(&uuid_c, active),
+            std::time::Duration::from_millis(60),
+            move |_| reload_c(),
+        );
         glib::Propagation::Proceed
     });
 
@@ -97,52 +86,42 @@ fn build_vpn_card(conn: &VpnConnection, on_reload: impl Fn() + Clone + 'static) 
     del_btn.connect_clicked(move |btn| {
         btn.set_sensitive(false);
         let uuid_c = uuid_d.clone();
-        let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = common::threading::spawn_named("babydra-vpn-delete", move || {
-            let _ = tx.send(delete_vpn(&uuid_c));
-        });
         let reload_c = reload_d.clone();
-        glib::timeout_add_local(std::time::Duration::from_millis(60), move || {
-            if rx.try_recv().is_ok() {
-                reload_c();
-                glib::ControlFlow::Break
-            } else {
-                glib::ControlFlow::Continue
-            }
-        });
+        ui::spawn_and_poll(
+            "babydra-vpn-delete",
+            move || delete_vpn(&uuid_c),
+            std::time::Duration::from_millis(60),
+            move |_| reload_c(),
+        );
     });
 
     ui_kit::components::wrap_with_spotlight(&card, 16.0)
 }
 
 fn reload_vpn_list(flow: &gtk4::FlowBox, stack: &gtk4::Stack) {
-    let (tx, rx) = std::sync::mpsc::channel::<Vec<VpnConnection>>();
-    let _ = common::threading::spawn_named("babydra-vpn-list", move || {
-        let _ = tx.send(list_vpn_connections());
-    });
-
     let flow_c = flow.clone();
     let stack_c = stack.clone();
-    glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-        let Ok(conns) = rx.try_recv() else {
-            return glib::ControlFlow::Continue;
-        };
-        while let Some(child) = flow_c.first_child() {
-            flow_c.remove(&child);
-        }
-        if conns.is_empty() {
-            stack_c.set_visible_child_name("empty");
-        } else {
-            stack_c.set_visible_child_name("cards");
-            let flow_in = flow_c.clone();
-            let stack_in = stack_c.clone();
-            let reload_cb = move || reload_vpn_list(&flow_in, &stack_in);
-            for conn in conns {
-                flow_c.insert(&build_vpn_card(&conn, reload_cb.clone()), -1);
+    ui::spawn_and_poll(
+        "babydra-vpn-list",
+        list_vpn_connections,
+        std::time::Duration::from_millis(50),
+        move |conns| {
+            while let Some(child) = flow_c.first_child() {
+                flow_c.remove(&child);
             }
-        }
-        glib::ControlFlow::Break
-    });
+            if conns.is_empty() {
+                stack_c.set_visible_child_name("empty");
+            } else {
+                stack_c.set_visible_child_name("cards");
+                let flow_in = flow_c.clone();
+                let stack_in = stack_c.clone();
+                let reload_cb = move || reload_vpn_list(&flow_in, &stack_in);
+                for conn in conns {
+                    flow_c.insert(&build_vpn_card(&conn, reload_cb.clone()), -1);
+                }
+            }
+        },
+    );
 }
 
 pub(crate) fn build_vpn() -> gtk4::Widget {
@@ -150,23 +129,8 @@ pub(crate) fn build_vpn() -> gtk4::Widget {
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
 
-    let header_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    header_row.set_margin_bottom(4);
-
-    let title_lbl = gtk4::Label::new(Some(&trans("settings.vpn_title")));
-    title_lbl.add_css_class("settings-page-title");
-    title_lbl.set_halign(gtk4::Align::Start);
-    title_lbl.set_hexpand(true);
-    header_row.append(&title_lbl);
-
-    let add_btn = gtk4::Button::new();
-    add_btn.add_css_class("icon-btn");
-    add_btn.add_css_class("circular");
-    add_btn.set_cursor_from_name(Some("pointer"));
-    add_btn.set_valign(gtk4::Align::Center);
-    add_btn.set_size_request(34, 34);
-    add_btn.set_child(Some(&ui_kit::get_icon("plus", 16)));
-    add_btn.set_tooltip_text(Some(&trans("settings.vpn_add_profile")));
+    let header_row = ui::page_header(&trans("settings.vpn_title"));
+    let add_btn = ui::icon_button("plus", &trans("settings.vpn_add_profile"), 16, None);
     header_row.append(&add_btn);
     main_box.append(&header_row);
 
@@ -214,52 +178,28 @@ pub(crate) fn build_vpn() -> gtk4::Widget {
     let flow_c = flow.clone();
     let stack_c = stack.clone();
     add_btn.connect_clicked(move |btn| {
-        let filter = gtk4::FileFilter::new();
-        filter.set_name(Some(&trans("settings.vpn_filter")));
-        filter.add_pattern("*.ovpn");
-        filter.add_pattern("*.conf");
-
-        let parent_win = btn.root().and_then(|r| r.downcast::<gtk4::Window>().ok());
-        #[allow(deprecated)]
-        let dialog = gtk4::FileChooserNative::new(
-            Some(&trans("settings.vpn_add_profile")),
-            parent_win.as_ref(),
-            gtk4::FileChooserAction::Open,
-            Some("Import"),
-            Some("Cancel"),
-        );
-        #[allow(deprecated)]
-        dialog.add_filter(&filter);
-
         let flow_in = flow_c.clone();
         let stack_in = stack_c.clone();
-        #[allow(deprecated)]
-        dialog.connect_response(move |dlg, resp| {
-            if resp == gtk4::ResponseType::Accept {
-                if let Some(path) = dlg.file().and_then(|f| f.path()) {
-                    let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-                    let _ = common::threading::spawn_named("babydra-vpn-import", move || {
-                        let _ = tx.send(import_vpn_profile(&path));
-                    });
-                    let flow_r = flow_in.clone();
-                    let stack_r = stack_in.clone();
-                    glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-                        if let Ok(res) = rx.try_recv() {
-                            if let Err(err) = res {
-                                tracing::warn!("failed to import VPN profile: {err}");
-                            }
-                            reload_vpn_list(&flow_r, &stack_r);
-                            glib::ControlFlow::Break
-                        } else {
-                            glib::ControlFlow::Continue
+        ui::pick_file(
+            btn,
+            &trans("settings.vpn_add_profile"),
+            &trans("settings.vpn_filter"),
+            ["*.ovpn", "*.conf"],
+            "Import",
+            move |path| {
+                ui::spawn_and_poll(
+                    "babydra-vpn-import",
+                    move || import_vpn_profile(&path),
+                    std::time::Duration::from_millis(50),
+                    move |res| {
+                        if let Err(err) = res {
+                            tracing::warn!("failed to import VPN profile: {err}");
                         }
-                    });
-                }
-            }
-            dlg.destroy();
-        });
-        #[allow(deprecated)]
-        dialog.show();
+                        reload_vpn_list(&flow_in, &stack_in);
+                    },
+                );
+            },
+        );
     });
 
     main_box.upcast()

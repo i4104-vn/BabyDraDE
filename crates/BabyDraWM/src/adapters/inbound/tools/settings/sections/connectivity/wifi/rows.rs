@@ -1,3 +1,4 @@
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::wifi::{connect_wifi, disconnect_wifi, forget_wifi, WifiNetwork};
@@ -126,19 +127,13 @@ pub(super) fn build_network_row(
         disc_btn.connect_clicked(move |btn| {
             btn.set_sensitive(false);
             let ssid_c = ssid.clone();
-            let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-            let _ = common::threading::spawn_named("babydra-wifi-disconnect", move || {
-                let _ = tx.send(disconnect_wifi(&ssid_c));
-            });
             let reload_c = reload.clone();
-            glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-                if rx.try_recv().is_ok() {
-                    reload_c();
-                    glib::ControlFlow::Break
-                } else {
-                    glib::ControlFlow::Continue
-                }
-            });
+            ui::spawn_and_poll(
+                "babydra-wifi-disconnect",
+                move || disconnect_wifi(&ssid_c),
+                std::time::Duration::from_millis(50),
+                move |_| reload_c(),
+            );
         });
         box_row.append(&disc_btn);
     } else {
@@ -158,19 +153,13 @@ pub(super) fn build_network_row(
                 return;
             }
             let ssid_c = ssid.clone();
-            let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-            let _ = common::threading::spawn_named("babydra-wifi-connect", move || {
-                let _ = tx.send(connect_wifi(&ssid_c, None));
-            });
             let reload_c = reload.clone();
-            glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-                if rx.try_recv().is_ok() {
-                    reload_c();
-                    glib::ControlFlow::Break
-                } else {
-                    glib::ControlFlow::Continue
-                }
-            });
+            ui::spawn_and_poll(
+                "babydra-wifi-connect",
+                move || connect_wifi(&ssid_c, None),
+                std::time::Duration::from_millis(50),
+                move |_| reload_c(),
+            );
         });
         click_box.add_controller(gesture);
 
@@ -187,19 +176,13 @@ pub(super) fn build_network_row(
             info_btn.connect_clicked(move |btn| {
                 btn.set_sensitive(false);
                 let ssid_c = ssid_f.clone();
-                let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-                let _ = common::threading::spawn_named("babydra-wifi-forget", move || {
-                    let _ = tx.send(forget_wifi(&ssid_c));
-                });
                 let reload_c = reload_f.clone();
-                glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-                    if rx.try_recv().is_ok() {
-                        reload_c();
-                        glib::ControlFlow::Break
-                    } else {
-                        glib::ControlFlow::Continue
-                    }
-                });
+                ui::spawn_and_poll(
+                    "babydra-wifi-forget",
+                    move || forget_wifi(&ssid_c),
+                    std::time::Duration::from_millis(50),
+                    move |_| reload_c(),
+                );
             });
         }
         box_row.append(&info_btn);

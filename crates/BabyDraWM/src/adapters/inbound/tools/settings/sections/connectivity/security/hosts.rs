@@ -1,3 +1,4 @@
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::fs;
@@ -55,9 +56,7 @@ pub(crate) fn build_hosts() -> gtk4::Widget {
     let header_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
     header_box.set_margin_bottom(4);
 
-    let title_label = gtk4::Label::new(Some(&trans("settings.hosts_title")));
-    title_label.add_css_class("settings-page-title");
-    title_label.set_halign(gtk4::Align::Start);
+    let title_label = ui::page_title(&trans("settings.hosts_title"));
 
     let status_badge = gtk4::Label::new(Some("/etc/hosts"));
     status_badge.add_css_class("update-count-badge");
@@ -65,16 +64,7 @@ pub(crate) fn build_hosts() -> gtk4::Widget {
     status_badge.set_halign(gtk4::Align::Start);
     status_badge.set_valign(gtk4::Align::Center);
 
-    let reload_btn = gtk4::Button::new();
-    reload_btn.add_css_class("icon-btn");
-    reload_btn.add_css_class("circular");
-    reload_btn.set_cursor_from_name(Some("pointer"));
-    reload_btn.set_valign(gtk4::Align::Center);
-    reload_btn.set_size_request(34, 34);
-    let reload_icon = ui_kit::get_icon("refresh", 16);
-    reload_icon.set_pixel_size(16);
-    reload_btn.set_child(Some(&reload_icon));
-    reload_btn.set_tooltip_text(Some(&trans("settings.refresh")));
+    let reload_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
 
     let save_btn = gtk4::Button::with_label(&trans("settings.save_changes"));
     save_btn.add_css_class("suggested-action");
@@ -128,24 +118,19 @@ pub(crate) fn build_hosts() -> gtk4::Widget {
         badge.set_text("Saving /etc/hosts...");
         btn.set_sensitive(false);
 
-        let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = common::threading::spawn_named("babydra-hosts-save", move || {
-            let _ = tx.send(save_hosts_file(&content));
-        });
-
         let btn_c = btn.clone();
-        glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-            if let Ok(res) = rx.try_recv() {
+        ui::spawn_and_poll(
+            "babydra-hosts-save",
+            move || save_hosts_file(&content),
+            std::time::Duration::from_millis(50),
+            move |res| {
                 match res {
                     Ok(()) => badge.set_text("/etc/hosts saved successfully!"),
                     Err(err) => badge.set_text(&format!("Save failed: {err}")),
                 }
                 btn_c.set_sensitive(true);
-                glib::ControlFlow::Break
-            } else {
-                glib::ControlFlow::Continue
-            }
-        });
+            },
+        );
     });
 
     container.upcast()

@@ -1,3 +1,4 @@
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::certificates::{
@@ -38,16 +39,12 @@ fn build_cert_card(
     spacer.set_hexpand(true);
     top_row.append(&spacer);
 
-    let del_btn = gtk4::Button::new();
-    del_btn.add_css_class("icon-btn");
-    del_btn.add_css_class("circular");
-    del_btn.add_css_class("delete-btn");
-    del_btn.set_valign(gtk4::Align::Center);
-    del_btn.set_cursor_from_name(Some("pointer"));
-    del_btn.set_tooltip_text(Some(&trans("settings.cert_delete")));
-    let del_icon = ui_kit::get_icon("edit-delete", 16);
-    del_icon.set_pixel_size(16);
-    del_btn.set_child(Some(&del_icon));
+    let del_btn = ui::icon_button(
+        "edit-delete",
+        &trans("settings.cert_delete"),
+        16,
+        Some("delete-btn"),
+    );
     top_row.append(&del_btn);
 
     card.append(&top_row);
@@ -81,24 +78,20 @@ fn build_cert_card(
     del_btn.connect_clicked(move |btn| {
         btn.set_sensitive(false);
         let path_c = path.clone();
-        let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = common::threading::spawn_named("babydra-cert-remove", move || {
-            let _ = tx.send(remove_ca_certificate(&path_c));
-        });
         let btn_c = btn.clone();
         let reload_c = on_reload.clone();
-        glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-            if let Ok(res) = rx.try_recv() {
+        ui::spawn_and_poll(
+            "babydra-cert-remove",
+            move || remove_ca_certificate(&path_c),
+            std::time::Duration::from_millis(50),
+            move |res| {
                 btn_c.set_sensitive(true);
                 if let Err(err) = res {
                     tracing::warn!("failed to remove certificate: {err}");
                 }
                 reload_c();
-                glib::ControlFlow::Break
-            } else {
-                glib::ControlFlow::Continue
-            }
-        });
+            },
+        );
     });
 
     ui_kit::components::wrap_with_spotlight(&card, 16.0)
@@ -131,25 +124,8 @@ pub(crate) fn build_certificates() -> gtk4::Widget {
     container.set_vexpand(true);
     container.set_valign(gtk4::Align::Fill);
 
-    let header_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    header_box.set_margin_bottom(4);
-
-    let title_lbl = gtk4::Label::new(Some(&trans("settings.cert_title")));
-    title_lbl.add_css_class("settings-page-title");
-    title_lbl.set_halign(gtk4::Align::Start);
-    title_lbl.set_hexpand(true);
-    header_box.append(&title_lbl);
-
-    let add_btn = gtk4::Button::new();
-    add_btn.add_css_class("icon-btn");
-    add_btn.add_css_class("circular");
-    add_btn.set_cursor_from_name(Some("pointer"));
-    add_btn.set_valign(gtk4::Align::Center);
-    add_btn.set_size_request(34, 34);
-    let add_icon = ui_kit::get_icon("plus", 16);
-    add_icon.set_pixel_size(16);
-    add_btn.set_child(Some(&add_icon));
-    add_btn.set_tooltip_text(Some(&trans("settings.cert_add_btn")));
+    let header_box = ui::page_header(&trans("settings.cert_title"));
+    let add_btn = ui::icon_button("plus", &trans("settings.cert_add_btn"), 16, None);
     header_box.append(&add_btn);
     container.append(&header_box);
 
@@ -188,53 +164,28 @@ pub(crate) fn build_certificates() -> gtk4::Widget {
     let flow_c = flow.clone();
     let stack_c = stack.clone();
     add_btn.connect_clicked(move |btn| {
-        let filter = gtk4::FileFilter::new();
-        filter.set_name(Some("CA Certificates (*.crt, *.pem, *.cer)"));
-        filter.add_pattern("*.crt");
-        filter.add_pattern("*.pem");
-        filter.add_pattern("*.cer");
-
-        let parent_win = btn.root().and_then(|r| r.downcast::<gtk4::Window>().ok());
-        #[allow(deprecated)]
-        let dialog = gtk4::FileChooserNative::new(
-            Some(&trans("settings.cert_add_btn")),
-            parent_win.as_ref(),
-            gtk4::FileChooserAction::Open,
-            Some("Add"),
-            Some("Cancel"),
-        );
-        #[allow(deprecated)]
-        dialog.add_filter(&filter);
-
         let flow_in = flow_c.clone();
         let stack_in = stack_c.clone();
-        #[allow(deprecated)]
-        dialog.connect_response(move |dlg, resp| {
-            if resp == gtk4::ResponseType::Accept {
-                if let Some(path) = dlg.file().and_then(|f| f.path()) {
-                    let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-                    let _ = common::threading::spawn_named("babydra-cert-install", move || {
-                        let _ = tx.send(install_ca_certificate(&path));
-                    });
-                    let flow_r = flow_in.clone();
-                    let stack_r = stack_in.clone();
-                    glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
-                        if let Ok(install_res) = rx.try_recv() {
-                            if let Err(err) = install_res {
-                                tracing::warn!("failed to install certificate: {err}");
-                            }
-                            reload_certs(&flow_r, &stack_r);
-                            glib::ControlFlow::Break
-                        } else {
-                            glib::ControlFlow::Continue
+        ui::pick_file(
+            btn,
+            &trans("settings.cert_add_btn"),
+            "CA Certificates (*.crt, *.pem, *.cer)",
+            ["*.crt", "*.pem", "*.cer"],
+            "Add",
+            move |path| {
+                ui::spawn_and_poll(
+                    "babydra-cert-install",
+                    move || install_ca_certificate(&path),
+                    std::time::Duration::from_millis(50),
+                    move |res| {
+                        if let Err(err) = res {
+                            tracing::warn!("failed to install certificate: {err}");
                         }
-                    });
-                }
-            }
-            dlg.destroy();
-        });
-        #[allow(deprecated)]
-        dialog.show();
+                        reload_certs(&flow_in, &stack_in);
+                    },
+                );
+            },
+        );
     });
 
     container.upcast()

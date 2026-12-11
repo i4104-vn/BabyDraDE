@@ -1,6 +1,7 @@
 use super::battery::{build_battery_card, Profile};
 use super::performance::build_performance_section;
 use super::saver::build_saver_section;
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::BatteryReader;
@@ -11,9 +12,7 @@ pub(crate) fn build_power() -> gtk4::Widget {
     container.set_vexpand(false);
     container.set_valign(gtk4::Align::Start);
 
-    let title_lbl = gtk4::Label::new(Some(&trans("settings.power_title")));
-    title_lbl.add_css_class("settings-page-title");
-    title_lbl.set_halign(gtk4::Align::Start);
+    let title_lbl = ui::page_title(&trans("settings.power_title"));
     title_lbl.set_margin_bottom(4);
     container.append(&title_lbl);
 

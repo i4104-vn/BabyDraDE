@@ -1,8 +1,8 @@
 use super::service::{connect_device, disconnect_device, BtDevice};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::rc::Rc;
-use std::sync::mpsc::channel;
 use std::time::Duration;
 
 fn placeholder_row(title: &str, subtitle: &str) -> gtk4::ListBoxRow {
@@ -125,20 +125,14 @@ pub(super) fn render_device_list(
             let mac = dev.mac.clone();
             let reload_c = Rc::clone(&reload);
             btn.connect_clicked(move |_| {
-                let (tx, rx) = channel::<bool>();
                 let mac_c = mac.clone();
-                let _ = common::threading::spawn_named("babydra-bt-disconnect", move || {
-                    let _ = tx.send(disconnect_device(&mac_c));
-                });
                 let reload_cb = Rc::clone(&reload_c);
-                glib::timeout_add_local(Duration::from_millis(60), move || {
-                    if rx.try_recv().is_ok() {
-                        reload_cb();
-                        glib::ControlFlow::Break
-                    } else {
-                        glib::ControlFlow::Continue
-                    }
-                });
+                ui::spawn_and_poll(
+                    "babydra-bt-disconnect",
+                    move || disconnect_device(&mac_c),
+                    Duration::from_millis(60),
+                    move |_| reload_cb(),
+                );
             });
             hbox.append(&btn);
         } else {
@@ -148,20 +142,14 @@ pub(super) fn render_device_list(
             let mac = dev.mac.clone();
             let reload_c = Rc::clone(&reload);
             btn.connect_clicked(move |_| {
-                let (tx, rx) = channel::<bool>();
                 let mac_c = mac.clone();
-                let _ = common::threading::spawn_named("babydra-bt-connect", move || {
-                    let _ = tx.send(connect_device(&mac_c));
-                });
                 let reload_cb = Rc::clone(&reload_c);
-                glib::timeout_add_local(Duration::from_millis(60), move || {
-                    if rx.try_recv().is_ok() {
-                        reload_cb();
-                        glib::ControlFlow::Break
-                    } else {
-                        glib::ControlFlow::Continue
-                    }
-                });
+                ui::spawn_and_poll(
+                    "babydra-bt-connect",
+                    move || connect_device(&mac_c),
+                    Duration::from_millis(60),
+                    move |_| reload_cb(),
+                );
             });
             hbox.append(&btn);
         }

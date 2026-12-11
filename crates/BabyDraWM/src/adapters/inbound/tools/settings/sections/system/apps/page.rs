@@ -2,6 +2,7 @@ use super::dialog::PasswordDialog;
 use super::handler::{self, AppsWidgets};
 use super::rows::{self, PendingAction};
 use super::service::{self, AppAction, AppItem, PkgItem};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
@@ -21,9 +22,7 @@ pub(crate) fn build_apps() -> gtk4::Widget {
     let header = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
     header.set_margin_bottom(4);
 
-    let title = gtk4::Label::new(Some(&trans("settings.apps_title")));
-    title.add_css_class("settings-page-title");
-    title.set_halign(gtk4::Align::Start);
+    let title = ui::page_title(&trans("settings.apps_title"));
     title.set_hexpand(true);
     title.set_ellipsize(gtk4::pango::EllipsizeMode::End);
 
@@ -33,16 +32,7 @@ pub(crate) fn build_apps() -> gtk4::Widget {
     search_entry.set_width_request(260);
     search_entry.set_valign(gtk4::Align::Center);
 
-    let refresh_btn = gtk4::Button::new();
-    refresh_btn.add_css_class("icon-btn");
-    refresh_btn.add_css_class("circular");
-    refresh_btn.set_cursor_from_name(Some("pointer"));
-    refresh_btn.set_valign(gtk4::Align::Center);
-    refresh_btn.set_size_request(34, 34);
-    let refresh_icon = ui_kit::get_icon("refresh", 16);
-    refresh_icon.set_pixel_size(16);
-    refresh_btn.set_child(Some(&refresh_icon));
-    refresh_btn.set_tooltip_text(Some(&trans("settings.refresh")));
+    let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
 
     header.append(&title);
     header.append(&search_entry);

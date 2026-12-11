@@ -1,5 +1,6 @@
 use super::rows::render_device_list;
 use super::service::{get_bt_devices, is_bluetooth_enabled, set_bluetooth_enabled, BtDevice};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::{Cell, RefCell};
@@ -20,14 +21,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
 
-    let header_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    header_row.set_margin_bottom(4);
-
-    let title_lbl = gtk4::Label::new(Some(&trans("settings.bt_title")));
-    title_lbl.add_css_class("settings-page-title");
-    title_lbl.set_halign(gtk4::Align::Start);
-    title_lbl.set_hexpand(true);
-    header_row.append(&title_lbl);
+    let header_row = ui::page_header(&trans("settings.bt_title"));
 
     let status_lbl = gtk4::Label::new(Some(&trans("settings.off")));
     status_lbl.add_css_class("settings-row-desc");
@@ -40,14 +34,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
     switch.set_cursor_from_name(Some("pointer"));
     header_row.append(&switch);
 
-    let refresh_btn = gtk4::Button::new();
-    refresh_btn.add_css_class("icon-btn");
-    refresh_btn.add_css_class("circular");
-    refresh_btn.set_cursor_from_name(Some("pointer"));
-    refresh_btn.set_valign(gtk4::Align::Center);
-    refresh_btn.set_size_request(34, 34);
-    refresh_btn.set_child(Some(&ui_kit::get_icon("refresh", 16)));
-    refresh_btn.set_tooltip_text(Some(&trans("settings.refresh")));
+    let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
     header_row.append(&refresh_btn);
 
     main_box.append(&header_row);
@@ -130,10 +117,7 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
             let state_in = Rc::clone(&state_c);
             let scan_in = Rc::clone(&scan_c);
             let render_in = Rc::clone(&render_c);
-            glib::timeout_add_local(Duration::from_millis(60), move || {
-                let Ok(devs) = rx.try_recv() else {
-                    return glib::ControlFlow::Continue;
-                };
+            ui::poll_channel(rx, Duration::from_millis(60), move |devs| {
                 scan_in.set(false);
                 let mut state_ref = state_in.borrow_mut();
                 let changed = state_ref.devices != devs || state_ref.loading;
@@ -143,7 +127,6 @@ pub(crate) fn build_bluetooth() -> gtk4::Widget {
                 if changed && list_in.is_mapped() {
                     render_in();
                 }
-                glib::ControlFlow::Break
             });
         })
     };

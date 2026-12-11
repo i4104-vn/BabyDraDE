@@ -1,4 +1,5 @@
 use crate::adapters::inbound::tools::settings::models::SystemInfo;
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
@@ -6,8 +7,7 @@ pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
     let section = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
     section.add_css_class("settings-about-section");
 
-    let page_title = gtk4::Label::new(Some(&trans("settings.about_title")));
-    page_title.add_css_class("settings-page-title");
+    let page_title = ui::page_title(&trans("settings.about_title"));
     page_title.set_xalign(0.0);
     page_title.set_margin_bottom(4);
     section.append(&page_title);

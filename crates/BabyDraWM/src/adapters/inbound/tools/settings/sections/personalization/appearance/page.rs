@@ -1,6 +1,7 @@
 use super::grid::{build_dropdown_field, populate_static_grid};
 use super::pickers::{connect_avatar_button, connect_pick_button};
 use super::pictures::{set_avatar_from_path, set_picture_from_path};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::config::load_lockscreen_config;
 use services::i18n::trans;
@@ -18,9 +19,7 @@ pub(crate) fn build_appearance() -> gtk4::Widget {
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
 
-    let page_title = gtk4::Label::new(Some(&trans("settings.appearance_title")));
-    page_title.add_css_class("settings-page-title");
-    page_title.set_halign(gtk4::Align::Start);
+    let page_title = ui::page_title(&trans("settings.appearance_title"));
     page_title.set_margin_bottom(4);
     main_box.append(&page_title);
 

@@ -1,5 +1,6 @@
 use super::card::{build_monitor_card, MonitorCardRow};
 use super::service::{apply_monitors, get_monitors, MonitorInfo};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;
@@ -13,23 +14,8 @@ pub(crate) fn build_display() -> gtk4::Widget {
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
 
-    let header_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-    header_row.set_margin_bottom(4);
-
-    let title_lbl = gtk4::Label::new(Some(&trans("settings.displays_title")));
-    title_lbl.add_css_class("settings-page-title");
-    title_lbl.set_halign(gtk4::Align::Start);
-    title_lbl.set_hexpand(true);
-    header_row.append(&title_lbl);
-
-    let refresh_btn = gtk4::Button::new();
-    refresh_btn.add_css_class("icon-btn");
-    refresh_btn.add_css_class("circular");
-    refresh_btn.set_cursor_from_name(Some("pointer"));
-    refresh_btn.set_valign(gtk4::Align::Center);
-    refresh_btn.set_size_request(34, 34);
-    refresh_btn.set_child(Some(&ui_kit::get_icon("refresh", 16)));
-    refresh_btn.set_tooltip_text(Some(&trans("settings.refresh")));
+    let header_row = ui::page_header(&trans("settings.displays_title"));
+    let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
     header_row.append(&refresh_btn);
 
     let save_btn = gtk4::Button::with_label(&trans("settings.save"));
@@ -60,29 +46,26 @@ pub(crate) fn build_display() -> gtk4::Widget {
     let flow_c = flow.clone();
     let state_c = state.clone();
     let reload = Rc::new(move || {
-        let (tx, rx) = std::sync::mpsc::channel::<Vec<MonitorInfo>>();
-        let _ = common::threading::spawn_named("babydra-display-list", move || {
-            let _ = tx.send(get_monitors());
-        });
         let flow_r = flow_c.clone();
         let state_r = state_c.clone();
-        glib::timeout_add_local(std::time::Duration::from_millis(60), move || {
-            let Ok(monitors) = rx.try_recv() else {
-                return glib::ControlFlow::Continue;
-            };
-            while let Some(child) = flow_r.first_child() {
-                flow_r.remove(&child);
-            }
-            let mut cards = Vec::with_capacity(monitors.len());
-            for monitor in &monitors {
-                let row = build_monitor_card(monitor);
-                let overlay = ui_kit::components::wrap_with_spotlight(&row.container, 16.0);
-                flow_r.insert(&overlay, -1);
-                cards.push(row);
-            }
-            *state_r.borrow_mut() = (monitors, cards);
-            glib::ControlFlow::Break
-        });
+        ui::spawn_and_poll(
+            "babydra-display-list",
+            get_monitors,
+            std::time::Duration::from_millis(60),
+            move |monitors| {
+                while let Some(child) = flow_r.first_child() {
+                    flow_r.remove(&child);
+                }
+                let mut cards = Vec::with_capacity(monitors.len());
+                for monitor in &monitors {
+                    let row = build_monitor_card(monitor);
+                    let overlay = ui_kit::components::wrap_with_spotlight(&row.container, 16.0);
+                    flow_r.insert(&overlay, -1);
+                    cards.push(row);
+                }
+                *state_r.borrow_mut() = (monitors, cards);
+            },
+        );
     });
 
     reload();
@@ -122,23 +105,20 @@ pub(crate) fn build_display() -> gtk4::Widget {
         }
 
         btn.set_sensitive(false);
-        let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-        let _ = common::threading::spawn_named("babydra-display-apply", move || {
-            let _ = tx.send(apply_monitors(&updated));
-        });
         let btn_c = btn.clone();
         let reload_c = reload_s.clone();
-        glib::timeout_add_local(std::time::Duration::from_millis(60), move || {
-            let Ok(result) = rx.try_recv() else {
-                return glib::ControlFlow::Continue;
-            };
-            if let Err(err) = result {
-                warn!("failed to apply display settings: {err}");
-            }
-            btn_c.set_sensitive(true);
-            reload_c();
-            glib::ControlFlow::Break
-        });
+        ui::spawn_and_poll(
+            "babydra-display-apply",
+            move || apply_monitors(&updated),
+            std::time::Duration::from_millis(60),
+            move |result| {
+                if let Err(err) = result {
+                    warn!("failed to apply display settings: {err}");
+                }
+                btn_c.set_sensitive(true);
+                reload_c();
+            },
+        );
     });
 
     main_box.upcast()
