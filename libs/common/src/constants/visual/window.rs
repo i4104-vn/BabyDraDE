@@ -4,6 +4,8 @@ pub const CORNER_RADIUS_F32: f32 = 14.0;
 pub const TITLEBAR_HEIGHT: i32 = 34;
 
 pub const TITLEBAR_BUTTON_RADIUS: f64 = 12.0;
+pub const TITLEBAR_CLOSE_INSET: f64 = 22.0;
+pub const TITLEBAR_BUTTON_SPACING: f64 = 24.0;
 
 pub const BORDER_MARGIN: f64 = 8.0;
 
