@@ -75,7 +75,7 @@ impl LeftPill {
 
         let usage_label = Label::builder()
             .label(usage_text(preload.process_usage))
-            .css_classes(["tile-subtitle"])
+            .css_classes(["app-title"])
             .build();
 
         let app_title_content = Box::builder()
@@ -171,7 +171,7 @@ impl LeftPill {
             if has_app {
                 let usage_due = last_usage_poll
                     .borrow()
-                    .is_none_or(|at| at.elapsed() >= Duration::from_secs(1));
+                    .is_none_or(|at| at.elapsed() >= Duration::from_secs(2));
                 if usage_due {
                     refresh_usage_label(&reader_poll, &usage_poll, &latest);
                     *last_usage_poll.borrow_mut() = Some(Instant::now());
