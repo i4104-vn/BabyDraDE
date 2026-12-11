@@ -1,8 +1,6 @@
 use super::toolbar;
 use super::ToolbarContext;
-use crate::adapters::inbound::tools::screenshot::canvas::{
-    draw_editor_canvas, setup_editor_gest,
-};
+use crate::adapters::inbound::tools::screenshot::canvas::{draw_editor_canvas, setup_editor_gest};
 use crate::adapters::inbound::tools::screenshot::models::EditorState;
 use crate::adapters::inbound::tools::screenshot::setup_editor_keys;
 use animation::gtk::AnimationGeneration;
