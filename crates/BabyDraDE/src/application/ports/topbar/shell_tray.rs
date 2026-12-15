@@ -1,5 +1,5 @@
 use crate::domain::topbar::{MenuItem, ProcessUsage, TrayItem};
-use common::protocol::{ActiveWindowInfo, WindowAction};
+use common::protocol::ActiveWindowInfo;
 
 pub trait WindowReadPort: Send + Sync {
     fn active_window(&self) -> Option<ActiveWindowInfo>;
@@ -13,7 +13,6 @@ pub trait WindowCommandPort: Send + Sync {
     fn activate_window(&self, app_id: &str, title: &str);
     fn close_all_windows(&self, app_id: &str);
     fn new_window(&self, app_id: &str, title: &str, process_id: Option<u32>);
-    fn request_window_action(&self, action: WindowAction);
     fn cycle_windows(&self, backwards: bool);
     fn commit_window_cycle(&self);
 }

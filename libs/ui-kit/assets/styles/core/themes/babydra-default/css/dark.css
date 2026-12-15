@@ -1469,6 +1469,7 @@ window.lock-window {
 }
 
 .lock-avatar {
+    border-radius: 9999px;
     color: #ffffff;
 }
 
@@ -1477,7 +1478,19 @@ window.lock-window {
 }
 
 .lock-input {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
     color: #ffffff;
+}
+
+entry.lock-input:focus-within {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+entry.lock-input placeholder {
+    color: rgba(255, 255, 255, 0.45);
 }
 
 .lock-status {

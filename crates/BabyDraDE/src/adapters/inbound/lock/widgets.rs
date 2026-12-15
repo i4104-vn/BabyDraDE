@@ -31,18 +31,26 @@ pub(super) fn build_primary_card(
     card_box.set_halign(gtk4::Align::Center);
 
     let avatar_widget = build_avatar_widget(LOCK_AVATAR_SIZE, desktop);
+    avatar_widget.set_margin_top(20);
 
     let username = std::env::var("USER").unwrap_or_else(|_| "user".to_string());
     let user_label = gtk4::Label::new(Some(&username));
     user_label.add_css_class("lock-username");
+    user_label.set_margin_top(14);
 
     let entry = gtk4::PasswordEntry::new();
     entry.set_placeholder_text(Some(&trans("lock.placeholder")));
     entry.add_css_class("lock-input");
     entry.set_halign(gtk4::Align::Center);
+    entry.set_margin_top(10);
 
     let status_label = gtk4::Label::new(Some(&trans("lock.status")));
     status_label.add_css_class("lock-status");
+    status_label.set_margin_top(10);
+    status_label.set_margin_bottom(32);
+
+    clock_label.set_margin_top(36);
+    date_label.set_margin_top(4);
 
     card_box.append(clock_label);
     card_box.append(date_label);

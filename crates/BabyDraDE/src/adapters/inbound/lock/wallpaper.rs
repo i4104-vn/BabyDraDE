@@ -22,7 +22,7 @@ struct CachedWallpaper {
 struct CachedAvatar {
     path: PathBuf,
     size: i32,
-    texture: gdk::Texture,
+    pixbuf: Pixbuf,
 }
 
 struct DecodedRgba {
@@ -120,29 +120,36 @@ pub(super) fn load_or_cached_wallpaper(
 pub(super) fn build_avatar_widget(size: i32, desktop: &dyn DesktopPort) -> gtk4::Widget {
     let Some(avatar_path) = desktop.avatar_path() else {
         let avatar_icon = get_icon("avatar-default", size);
+        avatar_icon.set_size_request(size, size);
+        avatar_icon.set_hexpand(false);
+        avatar_icon.set_vexpand(false);
         avatar_icon.add_css_class("lock-avatar");
         avatar_icon.set_halign(gtk4::Align::Center);
         avatar_icon.set_valign(gtk4::Align::Center);
         return avatar_icon.upcast();
     };
 
-    let pic = gtk4::Picture::new();
-    pic.set_size_request(size, size);
-    pic.set_can_shrink(true);
-    pic.add_css_class("lock-avatar");
+    let image = gtk4::Image::new();
+    image.set_pixel_size(size);
+    image.set_size_request(size, size);
+    image.set_hexpand(false);
+    image.set_vexpand(false);
+    image.set_halign(gtk4::Align::Center);
+    image.set_valign(gtk4::Align::Center);
+    image.add_css_class("lock-avatar");
 
-    if let Some(texture) = AVATAR_CACHE.with(|cache| {
+    if let Some(pixbuf) = AVATAR_CACHE.with(|cache| {
         cache
             .borrow()
             .as_ref()
             .filter(|entry| entry.path == avatar_path && entry.size == size)
-            .map(|entry| entry.texture.clone())
+            .map(|entry| entry.pixbuf.clone())
     }) {
-        pic.set_paintable(Some(&texture));
-        return pic.upcast();
+        image.set_from_pixbuf(Some(&pixbuf));
+        return image.upcast();
     }
 
-    let pic_target = pic.clone();
+    let image_target = image.clone();
     preload::spawn_preload(
         "babydra-lock-avatar",
         move || decode_scaled_avatar(&avatar_path, size).map(|data| (avatar_path, data)),
@@ -150,24 +157,34 @@ pub(super) fn build_avatar_widget(size: i32, desktop: &dyn DesktopPort) -> gtk4:
             let Some((path, (rgba, width, height))) = result else {
                 return;
             };
-            let texture = rgba_to_texture(rgba, width, height);
+            let bytes = glib::Bytes::from_owned(rgba);
+            let pixbuf = Pixbuf::from_bytes(
+                &bytes,
+                gdk_pixbuf::Colorspace::Rgb,
+                true,
+                8,
+                width,
+                height,
+                width * 4,
+            );
             AVATAR_CACHE.with(|cache| {
                 *cache.borrow_mut() = Some(CachedAvatar {
                     path,
                     size,
-                    texture: texture.clone(),
+                    pixbuf: pixbuf.clone(),
                 });
             });
-            pic_target.set_paintable(Some(&texture));
+            image_target.set_from_pixbuf(Some(&pixbuf));
         },
     );
 
-    pic.upcast()
+    image.upcast()
 }
 
 fn decode_scaled_avatar(path: &PathBuf, size: i32) -> Option<(Vec<u8>, i32, i32)> {
-    let pixbuf = Pixbuf::from_file_at_scale(path, size, size, true).ok()?;
-    pixbuf_to_rgba(&pixbuf)
+    let bytes = std::fs::read(path).ok()?;
+    let circular = ui_kit::drawing::crop_circle(&bytes, size)?;
+    pixbuf_to_rgba(&circular)
 }
 
 fn decode_and_blur_wallpaper(

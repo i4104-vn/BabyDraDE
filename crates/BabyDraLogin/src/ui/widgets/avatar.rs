@@ -3,14 +3,21 @@ use gtk4::prelude::*;
 
 pub(crate) fn create_avatar_img(size: i32, user: Option<&str>) -> gtk4::Widget {
     if let Some(avatar_path) = user.and_then(crate::config::avatar_for_user) {
-        let picture = gtk4::Picture::for_filename(&avatar_path);
-        picture.set_size_request(size, size);
-        picture.set_can_shrink(true);
-        picture.add_css_class("avatar-img");
-        return picture.upcast();
+        if let Ok(bytes) = std::fs::read(&avatar_path) {
+            if let Some(circular) = ui_kit::drawing::crop_circle(&bytes, size) {
+                let image = gtk4::Image::from_pixbuf(Some(&circular));
+                image.set_pixel_size(size);
+                image.set_size_request(size, size);
+                image.set_halign(gtk4::Align::Center);
+                image.set_valign(gtk4::Align::Center);
+                image.add_css_class("avatar-img");
+                return image.upcast();
+            }
+        }
     }
 
     let logo = ui_kit::icons::get_logo_png(size);
+    logo.set_size_request(size, size);
     logo.add_css_class("avatar-img");
     logo.upcast()
 }

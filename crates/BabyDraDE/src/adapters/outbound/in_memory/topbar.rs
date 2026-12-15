@@ -11,7 +11,7 @@ use crate::domain::island::{
 use crate::domain::topbar::{
     HostDetails, MenuItem, ProcessUsage, StorageUsage, SystemMetrics, Temperature, TrayItem,
 };
-use common::protocol::{ActiveWindowInfo, WindowAction};
+use common::protocol::ActiveWindowInfo;
 use std::sync::{Mutex, MutexGuard};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -65,7 +65,6 @@ impl WindowCommandPort for InMemoryTopbarAdapter {
     fn activate_window(&self, _app_id: &str, _title: &str) {}
     fn close_all_windows(&self, _app_id: &str) {}
     fn new_window(&self, _app_id: &str, _title: &str, _process_id: Option<u32>) {}
-    fn request_window_action(&self, _action: WindowAction) {}
     fn cycle_windows(&self, _backwards: bool) {}
     fn commit_window_cycle(&self) {}
 }

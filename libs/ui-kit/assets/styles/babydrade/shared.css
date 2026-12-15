@@ -78,7 +78,7 @@ window.desktop-window
 {
     background-image: none;
     border-radius: 9999px;
-    padding: 2px 8px;
+    padding: 2px;
     min-height: 26px;
     box-shadow: none;
 }
@@ -127,6 +127,7 @@ button.func-btn,
     background-color: transparent;
     background-image: none;
     border: none;
+    border-radius: 9999px;
     box-shadow: none;
     outline: none;
 }
@@ -329,14 +330,48 @@ button.color-dot-btn.color-dot-black
 }
 
 
+.lock-clock
+{
+    font-size: 56px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+
+.lock-date
+{
+    font-size: 15px;
+    margin-top: 2px;
+}
+
+
+.lock-input
+{
+    min-height: 40px;
+}
+
+
+.lock-avatar
+{
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+
+.lock-username
+{
+    font-size: 17px;
+    font-weight: 600;
+}
+
+
 .lock-card
 {
     background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    padding: 28px 40px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    padding: 0;
     min-width: 360px;
-    box-shadow: none;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
     font-family: 'Quicksand', 'Segoe UI Variable Static Text', 'Segoe UI', 'Inter', system-ui, sans-serif;
 }
 
@@ -352,6 +387,12 @@ button.color-dot-btn.color-dot-black
 {
     border-color: #ff6b6b;
     background-color: rgba(255, 107, 107, 0.05);
+}
+
+
+.shake-error entry.lock-input:focus-within
+{
+    border-color: #ff6b6b;
 }
 
 

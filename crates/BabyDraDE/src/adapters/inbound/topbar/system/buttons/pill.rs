@@ -3,7 +3,7 @@ use crate::application::commands::power::ExecutePowerActionHandler;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::LeftPillPreload;
 use crate::domain::topbar::ProcessUsage;
-use common::protocol::{ActiveWindowInfo, WindowAction};
+use common::protocol::ActiveWindowInfo;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, GestureClick, Image, Label, Orientation};
@@ -72,6 +72,8 @@ impl LeftPill {
             .label(&initial_name)
             .css_classes(["app-title"])
             .build();
+        app_title_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+        app_title_label.set_max_width_chars(20);
 
         let usage_label = Label::builder()
             .label(usage_text(preload.process_usage))
@@ -327,15 +329,17 @@ fn window_row(
     let title = window.title.clone();
 
     let content = menu_row();
-    if is_current {
-        content.append(&ui_kit::overlay::context_menu::resolve_icon("check", 14));
-    } else {
-        let spacer = Label::new(None);
-        spacer.set_width_request(14);
-        content.append(&spacer);
-    }
+    let app_icon = Image::new();
+    app_icon.set_valign(gtk4::Align::Center);
+    update_app_icon(&app_icon, &window.app_id, &window.title, window.process_id);
+    content.append(&app_icon);
     let title_label = menu_label(label);
     title_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+    title_label.set_max_width_chars(18);
+    if is_current {
+        let escaped = glib::markup_escape_text(label);
+        title_label.set_markup(&format!("<b>{escaped}</b>"));
+    }
     content.append(&title_label);
     let title_button = build_menu_button(content, false, true);
     title_button.set_hexpand(true);
@@ -379,7 +383,7 @@ fn show_window_action_menu(
 
     let mut menu = ui_kit::overlay::context_menu::ContextMenu::new(anchor);
     if multiple {
-        menu = menu.with_width(280);
+        menu = menu.with_width(200);
         for window in &app_windows {
             let label = if window.title.trim().is_empty() {
                 reader.app_display_name(window)
@@ -410,10 +414,7 @@ fn show_window_action_menu(
     let close_title = info.title.clone();
     let close_commands = commands.clone();
     let close_all_app_id = info.app_id.clone();
-    let close_all_commands = commands.clone();
-    let minimize_commands = commands.clone();
-    let maximize_commands = commands.clone();
-    let fullscreen_commands = commands;
+    let close_all_commands = commands;
 
     let menu = menu
         .item("New Window", "plus", move || {
@@ -424,16 +425,6 @@ fn show_window_action_menu(
         })
         .destructive_item("Close All Windows", "close", move || {
             close_all_commands.close_all_windows(&close_all_app_id);
-        })
-        .separator()
-        .item("Minimize Window", "eye-off", move || {
-            minimize_commands.request_window_action(WindowAction::Minimize);
-        })
-        .item("Maximize Window", "square", move || {
-            maximize_commands.request_window_action(WindowAction::Maximize);
-        })
-        .item("Toggle Fullscreen", "display", move || {
-            fullscreen_commands.request_window_action(WindowAction::Fullscreen);
         });
     menu.popup();
 }

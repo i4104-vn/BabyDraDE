@@ -2,7 +2,7 @@ use std::time::Duration;
 
 pub const LOCK_NAMESPACE: &str = "babydra-lock";
 pub const LOCK_CLOCK_INTERVAL_SECONDS: u32 = 1;
-pub const LOCK_AVATAR_SIZE: i32 = 110;
+pub const LOCK_AVATAR_SIZE: i32 = 150;
 pub const LOCK_STATUS_RESET: Duration = Duration::from_millis(1600);
 pub const LOCK_FOCUS_DELAY: Duration = Duration::from_millis(100);
 pub const LOCK_STACK_TRANSITION: Duration = Duration::from_millis(60);

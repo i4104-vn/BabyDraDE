@@ -4,7 +4,7 @@ use crate::application::ports::{
     SettingsCommandPort, TrayCommandPort, TrayReadPort, WindowCommandPort, WindowReadPort,
 };
 use crate::domain::topbar::{MenuItem, ProcessUsage, TrayItem};
-use common::protocol::{ActiveWindowInfo, Request, WindowAction};
+use common::protocol::{ActiveWindowInfo, Request};
 use common::threading;
 use common::{KeyboardAction, ShortcutTarget};
 use services::system::window::process_usage;
@@ -62,10 +62,6 @@ impl WindowCommandPort for SystemTopbarAdapter {
 
     fn new_window(&self, app_id: &str, title: &str, process_id: Option<u32>) {
         launch_app_window(app_id, title, process_id);
-    }
-
-    fn request_window_action(&self, action: WindowAction) {
-        send_wm_request(&Request::WindowAction { action });
     }
 
     fn cycle_windows(&self, backwards: bool) {
