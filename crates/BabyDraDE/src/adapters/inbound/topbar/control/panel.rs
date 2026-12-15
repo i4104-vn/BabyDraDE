@@ -82,7 +82,7 @@ pub(crate) fn create_status_section(
 pub(crate) fn attach_tray(
     container: &gtk4::Box,
     window: &gtk4::ApplicationWindow,
-    island: gtk4::Widget,
+    island: gtk4::Stack,
     island_open: Rc<dyn Fn() -> bool>,
     health: &TopbarHealth,
     preload: &TopbarPreload,

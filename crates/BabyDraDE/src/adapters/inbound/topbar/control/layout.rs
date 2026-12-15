@@ -14,19 +14,24 @@ fn projected_left_edge(current_x: f64, current_width: i32, target_width: i32) ->
     current_x - (target_width - current_width) as f64
 }
 
+fn tray_reaches_island(projected_left: f64, island_right: f64) -> bool {
+    projected_left <= island_right + ISLAND_GAP
+}
+
 type Signature = (usize, i32, i32, i32);
 
 struct Inner {
     tray: TrayController,
     container: gtk4::Box,
     panel: gtk4::ApplicationWindow,
-    island: gtk4::Widget,
+    island: gtk4::Stack,
     island_open: Rc<dyn Fn() -> bool>,
     pointer_in_tray: Cell<bool>,
     expanded: Cell<bool>,
     generation: Cell<u64>,
     island_generation: Cell<u64>,
     island_hidden: Cell<bool>,
+    last_island_right: Cell<Option<f64>>,
     last_target: Cell<Option<i32>>,
     last_signature: Cell<Signature>,
     was_menu_open: Cell<bool>,
@@ -45,7 +50,7 @@ impl LayoutCoordinator {
         tray: TrayController,
         container: gtk4::Box,
         panel: gtk4::ApplicationWindow,
-        island: gtk4::Widget,
+        island: gtk4::Stack,
         island_open: Rc<dyn Fn() -> bool>,
         reader: Arc<dyn TopbarReadPort>,
     ) -> Rc<Self> {
@@ -61,6 +66,7 @@ impl LayoutCoordinator {
             generation: Cell::new(0),
             island_generation: Cell::new(0),
             island_hidden: Cell::new(false),
+            last_island_right: Cell::new(None),
             last_target: Cell::new(None),
             last_signature: Cell::new((usize::MAX, -1, -1, -1)),
             was_menu_open: Cell::new(false),
@@ -197,6 +203,18 @@ impl LayoutCoordinator {
         }
     }
 
+    fn island_right_edge(&self) -> Option<f64> {
+        let measured = self.inner.island.visible_child().and_then(|child| {
+            let (x, _) = child.translate_coordinates(&self.inner.panel, 0.0, 0.0)?;
+            (child.width() > 0).then_some(x + f64::from(child.width()))
+        });
+        if let Some(right) = measured {
+            self.inner.last_island_right.set(Some(right));
+            return Some(right);
+        }
+        self.inner.last_island_right.get()
+    }
+
     fn tray_touches_island(&self) -> bool {
         let tray_widget = self.inner.tray.widget();
         let (tray_x, _) = match tray_widget.translate_coordinates(&self.inner.panel, 0.0, 0.0) {
@@ -204,23 +222,13 @@ impl LayoutCoordinator {
             None => return false,
         };
         let left = projected_left_edge(tray_x, tray_widget.width(), self.inner.tray.full_width());
-        let (island_x, _) =
-            match self
-                .inner
-                .island
-                .translate_coordinates(&self.inner.panel, 0.0, 0.0)
-            {
-                Some(position) => position,
-                None => return false,
-            };
-        let island_right = island_x + self.inner.island.width() as f64;
-        left <= island_right + ISLAND_GAP
+        self.island_right_edge()
+            .is_some_and(|right| tray_reaches_island(left, right))
     }
 
     fn apply_island(&self) {
-        let hide = self.inner.expanded.get()
-            && (self.inner.island_open)()
-            && (self.inner.island_hidden.get() || self.tray_touches_island());
+        let hide =
+            self.inner.expanded.get() && (self.inner.island_open)() && self.tray_touches_island();
         if hide == self.inner.island_hidden.get() {
             return;
         }
@@ -258,5 +266,17 @@ mod tests {
     fn projected_left_handles_zero_and_negative_delta() {
         assert_eq!(projected_left_edge(0.0, 0, 0), 0.0);
         assert_eq!(projected_left_edge(12.5, 30, 10), 32.5);
+    }
+
+    #[test]
+    fn tray_far_from_island_does_not_reach_it() {
+        assert!(!tray_reaches_island(1490.0, 1064.0));
+        assert!(!tray_reaches_island(1064.0 + ISLAND_GAP + 0.5, 1064.0));
+    }
+
+    #[test]
+    fn tray_left_at_island_right_edge_reaches_it() {
+        assert!(tray_reaches_island(1000.0, 1064.0));
+        assert!(tray_reaches_island(1064.0 + ISLAND_GAP, 1064.0));
     }
 }

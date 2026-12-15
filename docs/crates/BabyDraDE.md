@@ -894,7 +894,10 @@ Tray (`control/tray/`):
   ân hạn hover nếu không có menu đang mở. Việc thu gọn bị hoãn khi có menu.
   Mỗi nhịp kiểm tra, nếu tray mở rộng mà mép trái chiếu ra của nó chạm vào
   Dynamic Island đang mở thì island bị ẩn, và được khôi phục sau một độ trễ
-  khi không còn chạm nữa. Mục được hiển thị trong tray được tính theo bề
+  khi không còn chạm nữa. Mép phải của island được đo trên widget con đang
+  hiển thị của stack trung tâm (chính capsule), không phải trên toàn bộ
+  bề ngang ngăn giữa của `CenterBox`; mép đo được gần nhất được nhớ lại để
+  vẫn so sánh được trong lúc island đang bị ẩn. Mục được hiển thị trong tray được tính theo bề
   ngang đích thu gọn/đầy đủ trừ đi bề ngang cố định của nút IME và nút nhiệt độ.
 
 ### 7.7 Trung tâm điều khiển: `control/control_center/`
