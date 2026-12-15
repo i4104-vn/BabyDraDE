@@ -8,7 +8,7 @@ pub use common::enums::NetworkKind;
 pub use device::{format_speed, signal_strength_percent};
 pub use device::{
     BatteryNotice, BatteryReading, BatteryWatch, ConnectedDevice, ImeSnapshot, NetworkSnapshot,
-    NetworkStatus, VolumeState,
+    NetworkStatus, VolumeState, WifiSignalLevel,
 };
 pub use feature::{
     format_time, merge_transient_metadata, parse_metadata, ClipboardEntry, PlayerMetadata,

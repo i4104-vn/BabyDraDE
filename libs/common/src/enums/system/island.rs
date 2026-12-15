@@ -11,6 +11,25 @@ pub enum NetworkKind {
     Ethernet,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum WifiSignalLevel {
+    #[default]
+    Low,
+    Normal,
+    High,
+}
+
+impl WifiSignalLevel {
+    #[must_use]
+    pub fn from_percent(percent: u8) -> Self {
+        match percent {
+            0..=33 => Self::Low,
+            34..=66 => Self::Normal,
+            _ => Self::High,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum RecordingMode {
     #[default]

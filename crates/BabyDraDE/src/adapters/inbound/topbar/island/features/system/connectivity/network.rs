@@ -11,7 +11,7 @@ use services::i18n::trans;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
-use ui_kit::icons::wifi_icon_for_strength;
+use ui_kit::icons::wifi_icon_for_level;
 
 fn presentation(snapshot: &NetworkSnapshot) -> (&'static str, String, String) {
     if !snapshot.connected() {
@@ -19,7 +19,7 @@ fn presentation(snapshot: &NetworkSnapshot) -> (&'static str, String, String) {
     }
     match snapshot.kind() {
         NetworkKind::Wifi => (
-            wifi_icon_for_strength(snapshot.strength()),
+            wifi_icon_for_level(snapshot.signal_level()),
             snapshot.name().to_string(),
             format!("{}%", snapshot.strength()),
         ),
@@ -69,14 +69,22 @@ impl IslandFeature for NetworkFeature {
             NETWORK_POLL_INTERVAL,
             move || reader.network_snapshot(),
             move |snapshot: NetworkSnapshot| {
-                if snapshot == *last.borrow() {
+                let previous = last.borrow().clone();
+                if snapshot == previous {
                     return;
                 }
+                let connection_changed = snapshot.has_connection_changed_from(&previous);
+                let tier_changed = snapshot.signal_level() != previous.signal_level();
                 *last.borrow_mut() = snapshot.clone();
+                if !connection_changed && !tier_changed {
+                    return;
+                }
                 let (icon, title, value) = presentation(&snapshot);
                 widgets.update_all(icon, &title, &value);
-                ctx.override_show_for(NETWORK_SHOW_DURATION);
-                ctx.tick();
+                if connection_changed {
+                    ctx.override_show_for(NETWORK_SHOW_DURATION);
+                    ctx.tick();
+                }
             },
         );
 

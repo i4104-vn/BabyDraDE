@@ -8,7 +8,7 @@ use ui_kit::components::{
     create_color_btn, create_popover, create_toggle_tile, update_toggle_state, ColorButtonContext,
     ToggleTileContext,
 };
-use ui_kit::icons::{get_icon_colored, wifi_icon_for_strength};
+use ui_kit::icons::{get_icon_colored, wifi_icon_for_level};
 
 fn setup_wifi_popover(popover: &gtk4::Popover, reader: &dyn TopbarReadPort) {
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
@@ -29,7 +29,7 @@ fn setup_wifi_popover(popover: &gtk4::Popover, reader: &dyn TopbarReadPort) {
         let icon_name = if is_eth {
             "desktop"
         } else {
-            wifi_icon_for_strength(reader.network_snapshot().strength())
+            wifi_icon_for_level(reader.network_snapshot().signal_level())
         };
 
         let item_btn = gtk4::Button::new();

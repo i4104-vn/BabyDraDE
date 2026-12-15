@@ -36,7 +36,7 @@ pub use icons::{
     pixbuf_from_gicon, resolve_app_gicon, resolve_app_gicon_for_window,
     resolve_app_gicon_for_window_pid, resolve_app_icon_name, resolve_app_icon_name_for_window,
     resolve_app_icon_name_for_window_pid, set_fallback_icon, set_image_from_icon, volume_icon_for,
-    wifi_icon_for_strength,
+    wifi_icon_for_level, wifi_icon_for_strength,
 };
 pub use locale::watch_locale_change;
 pub use services::i18n;

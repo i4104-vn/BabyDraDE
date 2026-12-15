@@ -1,3 +1,4 @@
+use common::enums::WifiSignalLevel;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 mod pairs;
@@ -35,12 +36,22 @@ pub fn volume_icon_for(volume: f64, muted: bool) -> &'static str {
     }
 }
 
-/// Built-in icon stem for a Wi-Fi signal strength percent (0-100):
-/// 1 arc (`wifi-1`) up to 3 arcs (`wifi-3`); disconnected uses `wifi-off`.
-pub fn wifi_icon_for_strength(strength: u8) -> &'static str {
-    match strength {
-        0..=33 => "wifi-1",
-        34..=66 => "wifi-2",
-        _ => "wifi-3",
+/// Built-in icon stem for a Wi-Fi signal tier: 1 arc (`wifi-1`) for
+/// [`WifiSignalLevel::Low`] up to 3 arcs (`wifi-3`) for
+/// [`WifiSignalLevel::High`]; disconnected uses `wifi-off`.
+#[must_use]
+pub fn wifi_icon_for_level(level: WifiSignalLevel) -> &'static str {
+    match level {
+        WifiSignalLevel::Low => "wifi-1",
+        WifiSignalLevel::Normal => "wifi-2",
+        WifiSignalLevel::High => "wifi-3",
     }
+}
+
+/// Built-in icon stem for a Wi-Fi signal strength percent (0-100), quantized
+/// to a [`WifiSignalLevel`] first so percent jitter inside a tier keeps the
+/// same icon.
+#[must_use]
+pub fn wifi_icon_for_strength(strength: u8) -> &'static str {
+    wifi_icon_for_level(WifiSignalLevel::from_percent(strength))
 }

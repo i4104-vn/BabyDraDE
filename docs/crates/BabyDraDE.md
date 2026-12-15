@@ -485,7 +485,13 @@ Smithay hay D-Bus. Ba file ở gốc là `lock.rs` (máy trạng thái khóa),
   địa chỉ IP. `NetworkSnapshot` nhẹ hơn cho island: đã kết nối, loại mạng,
   tên và độ mạnh tín hiệu dạng phần trăm. `signal_strength_percent` đổi
   dBm của wifi thành phần trăm theo khoảng hằng số dùng chung và kẹp
-  0–100. `format_speed` định dạng byte/giây thành B/s, KB/s hoặc MB/s.
+  0–100. `signal_level()` lượng tử hóa phần trăm thành ba tầng
+  `WifiSignalLevel` (Low/Normal/High) của enum dùng chung để vẽ icon và
+  chỉ cập nhật giao diện khi tầng đổi, nên phần trăm dao động trong cùng
+  một tầng không gây vẽ lại. `has_connection_changed_from` chỉ đúng khi
+  trạng thái kết nối, loại mạng hoặc tên mạng đổi so với ảnh chụp trước,
+  dùng để island chỉ hiện khi vừa kết nối, ngắt kết nối hoặc chuyển mạng.
+  `format_speed` định dạng byte/giây thành B/s, KB/s hoặc MB/s.
 - `device/volume.rs`: `VolumeState` gồm mức âm lượng và cờ tắt tiếng.
   Tầng application kẹp mức âm lượng khi đặt, không phải tầng domain này.
 - `feature/clipboard.rs`: `ClipboardEntry` gồm mime, dữ liệu, bản xem trước
@@ -830,7 +836,8 @@ Chỉ báo trạng thái (`control/status/`):
   system monitor và chỉ báo pin nếu thiết bị có pin.
 - `indicators/network.rs`: một poller riêng mỗi 2 giây đổi qua lại giữa
   icon wifi và biểu tượng ethernet vẽ bằng cairo tùy loại mạng và trạng thái
-  kết nối.
+  kết nối. Icon wifi được chọn theo tầng `WifiSignalLevel` và chỉ vẽ lại
+  khi loại mạng, trạng thái kết nối hoặc tầng tín hiệu đổi.
 - `indicators/battery.rs`: nếu lần nạp đầu không có pin thì không tạo widget;
   nếu có, một poller mỗi 10 giây đọc lại và chỉ vẽ lại khi số đọc đổi. Vẽ
   bằng `ui-kit::drawing::draw_cairo_battery` theo phần trăm và trạng thái sạc.
@@ -1031,7 +1038,7 @@ Các feature (`features/`, thứ tự đăng ký trong `registry.rs`):
 | Volume | (trong `system/hardware/volume.rs`) | Poller đọc `AudioReadPort` | Capsule âm lượng hiện khi mức hoặc tắt tiếng đổi |
 | Brightness | (trong `system/hardware/brightness.rs`) | Poller đọc `BrightnessReadPort` | Capsule độ sáng khi giá trị đổi |
 | Ime | `system_ime` | Sự kiện `ImeStateChanged` qua bridge | Hiện tiêu đề rút gọn của trạng thái bộ gõ mới khi khác trạng thái trước |
-| Network | (trong `system/connectivity/network.rs`) | Poller ảnh chụp mạng | Capsule mạng khi kết nối hoặc loại mạng đổi |
+| Network | (trong `system/connectivity/network.rs`) | Poller ảnh chụp mạng | Capsule mạng khi vừa kết nối, ngắt kết nối hoặc chuyển mạng/loại mạng; dao động phần trăm tín hiệu chỉ lặng lẽ cập nhật icon theo tầng khi tầng đổi, không mở capsule |
 | Bluetooth | (trong `system/connectivity/bluetooth.rs`) | Poller thiết bị đã kết nối | Capsule bluetooth khi tập thiết bị đổi |
 | Battery | (trong `system/hardware/battery.rs`) | Poller pin và AC qua nút đọc | Capsule pin, với thông báo bắt đầu sạc và pin yếu do `BatteryWatch` quyết định |
 | Clipboard | (trong `clipboard/feature.rs`) | Đọc revision trong nhịp tick của engine và trigger D-Bus | Popover lịch sử clipboard; điều khiển bàn phím và con trỏ chọn và chép mục về clipboard hệ thống |

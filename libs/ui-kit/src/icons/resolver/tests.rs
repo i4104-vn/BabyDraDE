@@ -1,4 +1,7 @@
-use super::{aliases, resolve_icon_pair, volume_icon_for, wifi_icon_for_strength};
+use super::{
+    aliases, resolve_icon_pair, volume_icon_for, wifi_icon_for_level, wifi_icon_for_strength,
+};
+use common::enums::WifiSignalLevel;
 
 const CORE_STEMS: &[&str] = &[
     "activity",
@@ -154,6 +157,13 @@ fn wifi_icon_for_strength_maps_levels() {
     assert_eq!(wifi_icon_for_strength(66), "wifi-2");
     assert_eq!(wifi_icon_for_strength(67), "wifi-3");
     assert_eq!(wifi_icon_for_strength(100), "wifi-3");
+}
+
+#[test]
+fn wifi_icon_for_level_maps_tiers() {
+    assert_eq!(wifi_icon_for_level(WifiSignalLevel::Low), "wifi-1");
+    assert_eq!(wifi_icon_for_level(WifiSignalLevel::Normal), "wifi-2");
+    assert_eq!(wifi_icon_for_level(WifiSignalLevel::High), "wifi-3");
 }
 
 #[test]

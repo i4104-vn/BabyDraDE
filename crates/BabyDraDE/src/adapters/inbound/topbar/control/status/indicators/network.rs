@@ -1,21 +1,21 @@
 use crate::adapters::inbound::topbar::island::services::poller::spawn_poller;
 use crate::application::ports::TopbarReadPort;
-use crate::domain::island::{NetworkKind, NetworkSnapshot};
+use crate::domain::island::{NetworkKind, NetworkSnapshot, WifiSignalLevel};
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 use ui_kit::drawing::draw_cairo_ethernet_desktop;
-use ui_kit::icons::{get_icon, is_dark_mode, set_image_from_icon, wifi_icon_for_strength};
+use ui_kit::icons::{get_icon, is_dark_mode, set_image_from_icon, wifi_icon_for_level};
 
-type NetworkIndicatorState = (bool, bool, u8);
+type NetworkIndicatorState = (bool, bool, WifiSignalLevel);
 
 fn snapshot_state(snapshot: &NetworkSnapshot) -> NetworkIndicatorState {
     (
         snapshot.kind() == NetworkKind::Ethernet,
         snapshot.connected(),
-        snapshot.strength(),
+        snapshot.signal_level(),
     )
 }
 
@@ -34,7 +34,7 @@ fn apply_state(
         eth_area.set_visible(false);
         wifi_icon.set_visible(true);
         let icon_name = if state.1 {
-            wifi_icon_for_strength(state.2)
+            wifi_icon_for_level(state.2)
         } else {
             "wifi-off"
         };

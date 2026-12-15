@@ -12,5 +12,5 @@ pub use system::{island, lock, power};
 pub use system::{
     ApplicationError, BatteryNotice, IslandIpcCommand, LockAuthenticationOutcome, LockError,
     LockKeyboardRole, LockState, NetworkKind, PowerAction, RecordingArea, RecordingError,
-    RecordingMode, TraySyncMode,
+    RecordingMode, TraySyncMode, WifiSignalLevel,
 };

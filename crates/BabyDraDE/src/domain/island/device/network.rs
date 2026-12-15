@@ -1,5 +1,5 @@
 use common::constants::island::{WIFI_STRENGTH_MIN_DBM, WIFI_STRENGTH_RANGE_DBM};
-pub use common::enums::NetworkKind;
+pub use common::enums::{NetworkKind, WifiSignalLevel};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NetworkStatus {
@@ -74,6 +74,18 @@ impl NetworkSnapshot {
     pub fn strength(&self) -> u8 {
         self.strength
     }
+
+    #[must_use]
+    pub fn signal_level(&self) -> WifiSignalLevel {
+        WifiSignalLevel::from_percent(self.strength)
+    }
+
+    #[must_use]
+    pub fn has_connection_changed_from(&self, previous: &Self) -> bool {
+        self.connected != previous.connected
+            || self.kind != previous.kind
+            || self.name != previous.name
+    }
 }
 
 pub fn signal_strength_percent(dbm: i32) -> u8 {
@@ -109,5 +121,42 @@ mod tests {
         assert!(!snapshot.connected());
         assert_eq!(snapshot.kind(), NetworkKind::Disconnected);
         assert_eq!(snapshot.strength(), 0);
+    }
+
+    #[test]
+    fn signal_level_quantizes_strength_percent() {
+        let low = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 20);
+        let normal = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 50);
+        let high = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 90);
+
+        assert_eq!(low.signal_level(), WifiSignalLevel::Low);
+        assert_eq!(normal.signal_level(), WifiSignalLevel::Normal);
+        assert_eq!(high.signal_level(), WifiSignalLevel::High);
+    }
+
+    #[test]
+    fn connection_change_covers_connect_disconnect_and_network_switch() {
+        let disconnected = NetworkSnapshot::disconnected();
+        let connected = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 50);
+        let other_network = NetworkSnapshot::new(true, NetworkKind::Wifi, "Cafe", 50);
+        let ethernet = NetworkSnapshot::new(true, NetworkKind::Ethernet, "Ethernet", 0);
+
+        assert!(connected.has_connection_changed_from(&disconnected));
+        assert!(disconnected.has_connection_changed_from(&connected));
+        assert!(other_network.has_connection_changed_from(&connected));
+        assert!(ethernet.has_connection_changed_from(&connected));
+    }
+
+    #[test]
+    fn signal_only_change_is_not_a_connection_change() {
+        let before = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 61);
+        let jittered = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 64);
+        let tier_changed = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 80);
+        let identical = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 61);
+
+        assert!(!jittered.has_connection_changed_from(&before));
+        assert!(!tier_changed.has_connection_changed_from(&before));
+        assert!(!identical.has_connection_changed_from(&before));
+        assert_ne!(jittered.signal_level(), tier_changed.signal_level());
     }
 }

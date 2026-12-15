@@ -134,8 +134,9 @@ không cần truyền chuỗi tự do. Ví dụ `PowerAction::from_index` và
 `systemctl_arg` nối thứ tự hiển thị trên giao diện với tên hành động của hệ
 thống; `LockState`, `LockAuthenticationOutcome`, `LockError` dùng cho màn
 hình khóa; `IslandIpcCommand` và các loại thông báo island
-(`BatteryNotice`, `NetworkKind`, `RecordingMode`, ...) dùng cho Dynamic
-Island trong shell.
+(`BatteryNotice`, `NetworkKind`, `WifiSignalLevel`, `RecordingMode`, ...)
+dùng cho Dynamic Island trong shell; `WifiSignalLevel::from_percent`
+chia phần trăm tín hiệu wifi thành ba tầng Low/Normal/High.
 
 `GpuProperty` liệt kê các thuộc tính hình ảnh mà hệ thống animation ghi
 (opacity, các thành phần transform, ...). Thêm thuộc tính mới ở đây, đồng bộ
