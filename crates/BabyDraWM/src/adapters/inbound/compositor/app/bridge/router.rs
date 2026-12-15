@@ -7,7 +7,11 @@ use crate::adapters::inbound::compositor::ports::SystemActions;
 use crate::adapters::inbound::ipc::{
     Message, MessageId, PointerState, ProtocolError, Request, Response, WindowTarget,
 };
-use smithay::{desktop::Window, input::pointer::CursorIcon, utils::SERIAL_COUNTER};
+use smithay::{
+    desktop::Window,
+    input::pointer::CursorIcon,
+    utils::{IsAlive, SERIAL_COUNTER},
+};
 
 pub(crate) fn dispatch(message: Message, state: &mut BabydraState) {
     let response = match message.decode::<Request>() {
@@ -36,6 +40,8 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
             Response::Ok { request_id: id }
         }
         Request::CloseTargeted { target } => handle_close_targeted(id, target, state),
+        Request::ActivateTargeted { target } => handle_activate_targeted(id, target, state),
+        Request::CloseAllByApp { app_id } => handle_close_all_by_app(id, app_id, state),
         Request::ShortcutRegister { owner, binding } => {
             register_shortcut(id, owner, binding, state)
         }
@@ -67,6 +73,19 @@ fn handle(id: MessageId, request: Request, state: &mut BabydraState) -> Response
                 info,
             }
         }
+        Request::WindowList => Response::WindowList {
+            request_id: id,
+            windows: state
+                .windows
+                .iter()
+                .rev()
+                .filter(|window| {
+                    window.alive()
+                        && metadata::get(window).is_some_and(|info| !info.is_always_on_top_kind())
+                })
+                .map(|window| state.active_window_info(Some(window)))
+                .collect(),
+        },
         Request::Ping => Response::Ok { request_id: id },
     }
 }
@@ -137,6 +156,56 @@ fn handle_close_targeted(
     }
 }
 
+fn handle_activate_targeted(
+    id: MessageId,
+    target: WindowTarget,
+    state: &mut BabydraState,
+) -> Response {
+    use crate::adapters::inbound::compositor::modules::input::keyboard::focus;
+
+    match find_target(state, target) {
+        Some(window) => {
+            state.unminimize_window(&window);
+            focus::focus_window(state, window, SERIAL_COUNTER.next_serial());
+            Response::Ok { request_id: id }
+        }
+        None => Response::Error {
+            request_id: id,
+            error: ProtocolError::NotFound,
+        },
+    }
+}
+
+fn handle_close_all_by_app(id: MessageId, app_id: String, state: &mut BabydraState) -> Response {
+    let app_id = if app_id.is_empty() {
+        state
+            .active_window()
+            .and_then(|window| metadata::get(&window))
+            .map(|info| info.app_id)
+            .unwrap_or_default()
+    } else {
+        app_id
+    };
+    let windows: Vec<Window> = state
+        .windows
+        .iter()
+        .filter(|window| {
+            metadata::get(window).is_some_and(|info| info.app_id == app_id && !app_id.is_empty())
+        })
+        .cloned()
+        .collect();
+    if windows.is_empty() {
+        return Response::Error {
+            request_id: id,
+            error: ProtocolError::NotFound,
+        };
+    }
+    for window in &windows {
+        state.close_window(window);
+    }
+    Response::Ok { request_id: id }
+}
+
 fn find_target(state: &BabydraState, target: WindowTarget) -> Option<Window> {
     match target {
         WindowTarget::Focused => state.active_window(),
@@ -148,8 +217,17 @@ fn find_target(state: &BabydraState, target: WindowTarget) -> Option<Window> {
         WindowTarget::Title(title) => state
             .windows
             .iter()
-            .find(|window| metadata::get(window).is_some_and(|info| info.title.contains(&title)))
-            .cloned(),
+            .find(|window| metadata::get(window).is_some_and(|info| info.title == title))
+            .cloned()
+            .or_else(|| {
+                state
+                    .windows
+                    .iter()
+                    .find(|window| {
+                        metadata::get(window).is_some_and(|info| info.title.contains(&title))
+                    })
+                    .cloned()
+            }),
     }
 }
 

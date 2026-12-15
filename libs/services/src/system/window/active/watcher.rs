@@ -41,6 +41,8 @@ fn watcher_loop() {
         return;
     }
     let _ = bus.request("wm", &Request::ActiveWindow);
+    let _ = bus.request("wm", &Request::WindowList);
+    let mut windows_requested_at = Instant::now();
     loop {
         match bus.recv_timeout(Duration::from_secs(1)) {
             Some(Incoming::Event(message)) if message.topic.as_deref() == Some("window.active") => {
@@ -49,13 +51,21 @@ fn watcher_loop() {
                 }
             }
             Some(Incoming::Response(message)) => {
-                if let Ok(Response::ActiveWindow { info, .. }) = message.decode::<Response>() {
-                    set_bus_info(info);
+                if let Ok(response) = message.decode::<Response>() {
+                    match response {
+                        Response::ActiveWindow { info, .. } => set_bus_info(info),
+                        Response::WindowList { windows, .. } => set_windows(windows),
+                        _ => {}
+                    }
                 }
             }
             Some(Incoming::Disconnected) => {
                 watcher_stopped();
                 break;
+            }
+            None if windows_requested_at.elapsed() >= Duration::from_secs(2) => {
+                windows_requested_at = Instant::now();
+                let _ = bus.request("wm", &Request::WindowList);
             }
             _ => {}
         }
@@ -70,6 +80,15 @@ fn set_bus_info(info: Option<ActiveWindowInfo>) {
     state.bus_info = info;
 }
 
+fn set_windows(windows: Vec<ActiveWindowInfo>) {
+    let mut state = active_state().lock().unwrap_or_else(|err| {
+        tracing::warn!("active window state lock poisoned; recovering");
+        err.into_inner()
+    });
+    state.windows = windows;
+    state.windows_at = Some(Instant::now());
+}
+
 fn watcher_stopped() {
     let mut state = active_state().lock().unwrap_or_else(|err| {
         tracing::warn!("active window state lock poisoned; recovering");
@@ -77,6 +96,8 @@ fn watcher_stopped() {
     });
     state.watcher_pending = false;
     state.bus_info = None;
+    state.windows.clear();
+    state.windows_at = None;
 }
 
 pub(crate) fn send_request(request: &Request) {

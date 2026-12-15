@@ -283,6 +283,87 @@ fn has_stable_identity(info: &ActiveWindowInfo) -> bool {
     !info.app_id.trim().is_empty() || info.process_id.is_some()
 }
 
+fn is_same_app(first: &ActiveWindowInfo, second: &ActiveWindowInfo) -> bool {
+    let (first_id, second_id) = (first.app_id.trim(), second.app_id.trim());
+    if !first_id.is_empty() && !second_id.is_empty() {
+        return first_id == second_id;
+    }
+    match (first.process_id, second.process_id) {
+        (Some(first_pid), Some(second_pid)) => first_pid == second_pid,
+        _ => !first.title.trim().is_empty() && first.title == second.title,
+    }
+}
+
+fn same_app_windows(
+    current: &ActiveWindowInfo,
+    windows: &[ActiveWindowInfo],
+) -> Vec<ActiveWindowInfo> {
+    let mut result: Vec<ActiveWindowInfo> = windows
+        .iter()
+        .filter(|window| is_same_app(current, window))
+        .cloned()
+        .collect();
+    let contains_current = result
+        .iter()
+        .any(|window| window.app_id == current.app_id && window.title == current.title);
+    if !contains_current {
+        result.insert(0, current.clone());
+    }
+    result
+}
+
+fn window_row(
+    window: &ActiveWindowInfo,
+    label: &str,
+    is_current: bool,
+    popover: &gtk4::Popover,
+    commands: Arc<dyn TopbarCommandPort>,
+) -> Box {
+    use ui_kit::overlay::context_menu::{
+        build_menu_button, create_footer_btn, menu_label, menu_row,
+    };
+
+    let app_id = window.app_id.clone();
+    let title = window.title.clone();
+
+    let content = menu_row();
+    if is_current {
+        content.append(&ui_kit::overlay::context_menu::resolve_icon("check", 14));
+    } else {
+        let spacer = Label::new(None);
+        spacer.set_width_request(14);
+        content.append(&spacer);
+    }
+    let title_label = menu_label(label);
+    title_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+    content.append(&title_label);
+    let title_button = build_menu_button(content, false, true);
+    title_button.set_hexpand(true);
+    let activate_commands = commands.clone();
+    let activate_popover = popover.clone();
+    let activate_app_id = app_id.clone();
+    let activate_title = title.clone();
+    title_button.connect_clicked(move |_| {
+        activate_popover.popdown();
+        activate_commands.activate_window(&activate_app_id, &activate_title);
+    });
+
+    let close_button = create_footer_btn("close", "Close Window");
+    let close_popover = popover.clone();
+    close_button.connect_clicked(move |_| {
+        close_popover.popdown();
+        commands.close_window(&app_id, &title);
+    });
+
+    let row = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(2)
+        .build();
+    row.append(&title_button);
+    row.append(&close_button);
+    row
+}
+
 fn show_window_action_menu(
     anchor: &Button,
     info: &ActiveWindowInfo,
@@ -293,16 +374,57 @@ fn show_window_action_menu(
         return;
     }
 
-    let display_title = reader.app_display_name(info);
-    let app_id_close = info.app_id.clone();
-    let title_close = info.title.clone();
+    let app_windows = same_app_windows(info, &reader.windows());
+    let multiple = app_windows.len() >= 2;
+
+    let mut menu = ui_kit::overlay::context_menu::ContextMenu::new(anchor);
+    if multiple {
+        menu = menu.with_width(280);
+        for window in &app_windows {
+            let label = if window.title.trim().is_empty() {
+                reader.app_display_name(window)
+            } else {
+                window.title.clone()
+            };
+            let is_current = window.app_id == info.app_id && window.title == info.title;
+            let row_commands = commands.clone();
+            let row_window = window.clone();
+            menu = menu.custom_items(move |vbox, popover| {
+                vbox.append(&window_row(
+                    &row_window,
+                    &label,
+                    is_current,
+                    popover,
+                    row_commands,
+                ));
+            });
+        }
+        menu = menu.separator();
+    }
+
+    let new_app_id = info.app_id.clone();
+    let new_title = info.title.clone();
+    let new_pid = info.process_id;
+    let new_commands = commands.clone();
+    let close_app_id = info.app_id.clone();
+    let close_title = info.title.clone();
+    let close_commands = commands.clone();
+    let close_all_app_id = info.app_id.clone();
+    let close_all_commands = commands.clone();
     let minimize_commands = commands.clone();
     let maximize_commands = commands.clone();
-    let fullscreen_commands = commands.clone();
-    let close_commands = commands;
+    let fullscreen_commands = commands;
 
-    let menu = ui_kit::overlay::context_menu::ContextMenu::new(anchor)
-        .item_sensitive(&display_title, "info", false, || {})
+    let menu = menu
+        .item("New Window", "plus", move || {
+            new_commands.new_window(&new_app_id, &new_title, new_pid);
+        })
+        .item("Close Window", "close", move || {
+            close_commands.close_window(&close_app_id, &close_title);
+        })
+        .destructive_item("Close All Windows", "close", move || {
+            close_all_commands.close_all_windows(&close_all_app_id);
+        })
         .separator()
         .item("Minimize Window", "eye-off", move || {
             minimize_commands.request_window_action(WindowAction::Minimize);
@@ -312,10 +434,6 @@ fn show_window_action_menu(
         })
         .item("Toggle Fullscreen", "display", move || {
             fullscreen_commands.request_window_action(WindowAction::Fullscreen);
-        })
-        .separator()
-        .item("Close Window", "close", move || {
-            close_commands.close_window(&app_id_close, &title_close);
         });
     menu.popup();
 }
@@ -349,6 +467,48 @@ mod tests {
         assert!(has_stable_identity(&info("firefox", "", None)));
         assert!(has_stable_identity(&info("", "", Some(42))));
         assert!(!has_stable_identity(&info("", "Firefox", None)));
+    }
+
+    #[test]
+    fn same_app_windows_groups_by_app_id() {
+        let current = info("code", "main.rs - Code", Some(42));
+        let windows = vec![
+            info("code", "main.rs - Code", Some(42)),
+            info("code", "lib.rs - Code", Some(42)),
+            info("firefox", "Inbox - Firefox", Some(7)),
+        ];
+
+        assert_eq!(
+            same_app_windows(&current, &windows)
+                .iter()
+                .map(|window| window.title.as_str())
+                .collect::<Vec<_>>(),
+            vec!["main.rs - Code", "lib.rs - Code"]
+        );
+    }
+
+    #[test]
+    fn same_app_windows_falls_back_to_process_id_without_app_id() {
+        let current = info("", "Terminal", Some(9));
+        let windows = vec![
+            info("", "Terminal", Some(9)),
+            info("", "Terminal", Some(10)),
+            info("", "Editor", Some(9)),
+        ];
+
+        let grouped = same_app_windows(&current, &windows);
+        assert_eq!(grouped.len(), 2);
+        assert!(grouped.iter().all(|window| window.process_id == Some(9)));
+    }
+
+    #[test]
+    fn same_app_windows_inserts_current_when_missing_from_the_list() {
+        let current = info("code", "new.rs - Code", Some(42));
+        let windows = vec![info("code", "main.rs - Code", Some(42))];
+
+        let grouped = same_app_windows(&current, &windows);
+        assert_eq!(grouped.len(), 2);
+        assert_eq!(grouped[0], current);
     }
 
     #[test]

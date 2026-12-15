@@ -41,7 +41,8 @@ pub use volume::{
 };
 pub use vpn::is_vpn_active;
 pub use window::{
-    close_window_by_app, get_active_window, get_app_display_name, get_app_display_name_with_pid,
+    activate_window_by_app, close_all_windows_by_app, close_window_by_app, get_active_window,
+    get_app_display_name, get_app_display_name_with_pid, get_windows, launch_app_window,
     maximize_active_window, minimize_active_window, send_window_action,
     toggle_fullscreen_active_window, ActiveWindowInfo,
 };

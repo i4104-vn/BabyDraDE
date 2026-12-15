@@ -23,6 +23,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 #[derive(Default)]
 pub struct InMemoryTopbarAdapter {
     pub active_window: Mutex<Option<ActiveWindowInfo>>,
+    pub windows: Mutex<Vec<ActiveWindowInfo>>,
     pub host_details: Mutex<HostDetails>,
     pub volume: Mutex<VolumeState>,
     pub brightness: Mutex<f64>,
@@ -46,6 +47,10 @@ impl WindowReadPort for InMemoryTopbarAdapter {
         lock(&self.active_window).clone()
     }
 
+    fn windows(&self) -> Vec<ActiveWindowInfo> {
+        lock(&self.windows).clone()
+    }
+
     fn app_display_name(&self, window: &ActiveWindowInfo) -> String {
         window.app_id.clone()
     }
@@ -57,6 +62,9 @@ impl WindowReadPort for InMemoryTopbarAdapter {
 
 impl WindowCommandPort for InMemoryTopbarAdapter {
     fn close_window(&self, _app_id: &str, _title: &str) {}
+    fn activate_window(&self, _app_id: &str, _title: &str) {}
+    fn close_all_windows(&self, _app_id: &str) {}
+    fn new_window(&self, _app_id: &str, _title: &str, _process_id: Option<u32>) {}
     fn request_window_action(&self, _action: WindowAction) {}
     fn cycle_windows(&self, _backwards: bool) {}
     fn commit_window_cycle(&self) {}

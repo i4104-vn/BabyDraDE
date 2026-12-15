@@ -67,6 +67,13 @@ pub enum Request {
     CloseTargeted {
         target: WindowTarget,
     },
+    ActivateTargeted {
+        target: WindowTarget,
+    },
+    CloseAllByApp {
+        app_id: String,
+    },
+    WindowList,
     ShortcutRegister {
         owner: String,
         binding: ShortcutBinding,
@@ -129,6 +136,10 @@ pub enum Response {
         request_id: MessageId,
         info: Option<ActiveWindowInfo>,
     },
+    WindowList {
+        request_id: MessageId,
+        windows: Vec<ActiveWindowInfo>,
+    },
     Error {
         request_id: MessageId,
         error: ProtocolError,
@@ -141,6 +152,7 @@ impl Response {
             Self::Ok { request_id }
             | Self::Shortcuts { request_id, .. }
             | Self::ActiveWindow { request_id, .. }
+            | Self::WindowList { request_id, .. }
             | Self::Error { request_id, .. } => *request_id,
         }
     }
@@ -219,6 +231,37 @@ mod tests {
         let encoded = serde_json::to_string(&request).expect("pointer request serializes");
         let decoded: Request = serde_json::from_str(&encoded).expect("pointer request decodes");
         assert_eq!(decoded, request);
+    }
+
+    #[test]
+    fn window_management_requests_round_trip() {
+        let activate = Request::ActivateTargeted {
+            target: WindowTarget::Title("main.rs - Code".to_string()),
+        };
+        let decoded: Request =
+            serde_json::from_str(&serde_json::to_string(&activate).expect("serialize")).unwrap();
+        assert_eq!(decoded, activate);
+
+        let close_all = Request::CloseAllByApp {
+            app_id: "code".to_string(),
+        };
+        let decoded: Request =
+            serde_json::from_str(&serde_json::to_string(&close_all).expect("serialize")).unwrap();
+        assert_eq!(decoded, close_all);
+
+        let list_response = Response::WindowList {
+            request_id: 7,
+            windows: vec![ActiveWindowInfo {
+                app_id: "code".to_string(),
+                title: "main.rs - Code".to_string(),
+                process_id: Some(42),
+            }],
+        };
+        let decoded: Response =
+            serde_json::from_str(&serde_json::to_string(&list_response).expect("serialize"))
+                .unwrap();
+        assert_eq!(decoded, list_response);
+        assert_eq!(decoded.request_id(), list_response.request_id());
     }
 
     #[test]

@@ -9,7 +9,8 @@ use common::threading;
 use common::{KeyboardAction, ShortcutTarget};
 use services::system::window::process_usage;
 use services::system::{
-    activate_dbus_menu_item, close_window_by_app, get_active_window, get_app_display_name_with_pid,
+    activate_dbus_menu_item, activate_window_by_app, close_all_windows_by_app, close_window_by_app,
+    get_active_window, get_app_display_name_with_pid, get_windows, launch_app_window,
 };
 use std::process::Command;
 use std::{env, path::PathBuf};
@@ -21,6 +22,17 @@ impl WindowReadPort for SystemTopbarAdapter {
             title: window.title,
             process_id: window.process_id,
         })
+    }
+
+    fn windows(&self) -> Vec<ActiveWindowInfo> {
+        get_windows()
+            .into_iter()
+            .map(|window| ActiveWindowInfo {
+                app_id: window.app_id,
+                title: window.title,
+                process_id: window.process_id,
+            })
+            .collect()
     }
 
     fn app_display_name(&self, window: &ActiveWindowInfo) -> String {
@@ -38,6 +50,18 @@ impl WindowReadPort for SystemTopbarAdapter {
 impl WindowCommandPort for SystemTopbarAdapter {
     fn close_window(&self, app_id: &str, title: &str) {
         close_window_by_app(app_id, title);
+    }
+
+    fn activate_window(&self, app_id: &str, title: &str) {
+        activate_window_by_app(app_id, title);
+    }
+
+    fn close_all_windows(&self, app_id: &str) {
+        close_all_windows_by_app(app_id);
+    }
+
+    fn new_window(&self, app_id: &str, title: &str, process_id: Option<u32>) {
+        launch_app_window(app_id, title, process_id);
     }
 
     fn request_window_action(&self, action: WindowAction) {

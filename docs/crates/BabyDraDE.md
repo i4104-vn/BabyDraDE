@@ -798,7 +798,13 @@ Các lớp phủ tương tác được điều phối ở ba chỗ:
   khởi động lại, ngủ và đăng xuất, đi qua `ExecutePowerActionHandler`.
 - `buttons/pill.rs`: `LeftPill` gồm nút logo và một pill chứa `AppMenu`.
   Khả năng hiển thị của pill được ràng buộc với khả năng hiển thị của
-  app-menu, nên không có cửa sổ đang hoạt động thì pill biến mất.
+  app-menu, nên không có cửa sổ đang hoạt động thì pill biến mất. Chuột
+  phải vào pill mở menu cửa sổ: khi ứng dụng đang hoạt động có từ hai cửa
+  sổ trở lên, danh sách cửa sổ của cùng ứng dụng hiện trên cùng kèm nút
+  đóng từng cửa sổ ở cuối hàng và dấu kiểm ở cửa sổ đang hoạt động, bấm
+  vào hàng thì chuyển tới cửa sổ đó; bên dưới ngăn cách là New Window,
+  Close Window (cửa sổ đang hoạt động), Close All Windows, rồi thu nhỏ,
+  phóng to và toàn màn hình như trước.
 - `app_menu/widget.rs`: hiển thị ứng dụng đang hoạt động và menu của ứng
   dụng đó. Một timeout 150 ms kiểm tra cửa sổ đang hoạt động qua
   `WindowReadPort`. Đổi danh tính ứng dụng (app id cộng trạng thái ổn định
