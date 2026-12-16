@@ -35,6 +35,7 @@ pub(super) fn move_request(state: &mut BabydraState, surface: ToplevelSurface) {
             .copied()
             .next()
             .unwrap_or(272);
+        state.input.resize_state = None;
         state.input.move_state = Some(MoveState {
             window,
             initial_window_location: loc,
@@ -74,6 +75,7 @@ pub(super) fn resize_request(
             .next()
             .unwrap_or(272);
         let size = window.geometry().size;
+        state.input.move_state = None;
         state.input.resize_state = Some(ResizeState {
             window,
             initial_window_location: loc,

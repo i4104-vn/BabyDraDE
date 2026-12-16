@@ -43,6 +43,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
         raise_and_focus(state, &window, serial, false);
         state.update_active_window(Some(&window));
         let size = window.geometry().size;
+        *state.move_state_mut() = None;
         *state.resize_state_mut() = Some(ResizeState {
             window,
             initial_window_location: loc,
@@ -92,6 +93,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
                         state.toggle_maximize(&window);
                     } else {
                         *state.last_titlebar_click_mut() = Some((now, position, window.clone()));
+                        *state.resize_state_mut() = None;
                         *state.move_state_mut() = Some(MoveState {
                             window: window.clone(),
                             initial_window_location: location,

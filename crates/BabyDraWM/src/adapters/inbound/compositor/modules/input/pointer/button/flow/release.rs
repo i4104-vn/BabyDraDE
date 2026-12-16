@@ -31,6 +31,5 @@ pub(super) fn release<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
 
     if compositor_interaction {
         focus::clear(ctx);
-        ctx.consume();
     }
 }

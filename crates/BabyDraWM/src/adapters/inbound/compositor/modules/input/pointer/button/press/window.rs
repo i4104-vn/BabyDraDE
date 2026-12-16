@@ -18,6 +18,7 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
             focus::clear(ctx);
             ctx.consume();
             let size = window.geometry().size;
+            *ctx.state.move_state_mut() = None;
             *ctx.state.resize_state_mut() = Some(ResizeState {
                 window,
                 initial_window_location: loc,
@@ -74,6 +75,7 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
                     } else {
                         *ctx.state.last_titlebar_click_mut() =
                             Some((now, ctx.state.pointer_location(), window.clone()));
+                        *ctx.state.resize_state_mut() = None;
                         *ctx.state.move_state_mut() = Some(MoveState {
                             window: window.clone(),
                             initial_window_location: location,
@@ -95,6 +97,7 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
             ctx.consume();
             if ctx.button_code == common::BTN_RIGHT {
                 let size = window.geometry().size;
+                *ctx.state.move_state_mut() = None;
                 *ctx.state.resize_state_mut() = Some(ResizeState {
                     window: window.clone(),
                     initial_window_location: location,
@@ -104,6 +107,7 @@ pub(super) fn pointer<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
                     button: ctx.button_code,
                 });
             } else {
+                *ctx.state.resize_state_mut() = None;
                 *ctx.state.move_state_mut() = Some(MoveState {
                     window: window.clone(),
                     initial_window_location: location,
