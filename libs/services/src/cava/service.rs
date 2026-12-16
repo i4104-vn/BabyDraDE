@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 
+#[must_use]
 pub fn is_program_available(program: &str) -> bool {
     if program.trim().is_empty() {
         return false;
@@ -21,6 +22,7 @@ pub fn is_program_available(program: &str) -> bool {
         .is_ok_and(|output| output.status.success())
 }
 
+#[must_use]
 pub fn is_available() -> bool {
     is_program_available(CAVA_PROGRAM)
 }
@@ -39,7 +41,7 @@ impl CavaService {
     pub fn spawn(config: CavaConfig) -> Result<Self, CavaError> {
         config.validate()?;
         let config_path = config.resolved_config_path()?;
-        let mut child = Command::new(&config.program)
+        let mut child = Command::new(config.program())
             .arg("-p")
             .arg(&config_path)
             .stdin(Stdio::null())
@@ -52,20 +54,20 @@ impl CavaService {
             let _ = child.wait();
             return Err(CavaError::Io("cava stdout was not captured".to_string()));
         };
-        let expected_bars = if config.config_path.is_some() {
+        let expected_bars = if config.config_path().is_some() {
             None
         } else {
-            Some(config.bars)
+            Some(config.bars())
         };
         let options = ReaderOptions {
-            bar_delimiter: config.bar_delimiter,
-            ascii_max_range: config.ascii_max_range,
+            bar_delimiter: config.bar_delimiter(),
+            ascii_max_range: config.ascii_max_range(),
             expected_bars,
         };
         let (sender, frames) = mpsc::channel();
         let finished = Arc::new(AtomicBool::new(false));
         let reader_finished = Arc::clone(&finished);
-        let frame_delimiter = config.frame_delimiter;
+        let frame_delimiter = config.frame_delimiter();
         let worker = match spawn_worker("babydra-cava", move |stop| {
             run_reader(
                 BufReader::new(stdout),
@@ -97,22 +99,27 @@ impl CavaService {
         Self::spawn(CavaConfig::default())
     }
 
+    #[must_use]
     pub fn config(&self) -> &CavaConfig {
         &self.config
     }
 
+    #[must_use]
     pub fn pid(&self) -> u32 {
         self.pid
     }
 
+    #[must_use]
     pub fn is_running(&self) -> bool {
         !self.finished.load(Ordering::SeqCst)
     }
 
+    #[must_use]
     pub fn try_recv(&self) -> Option<SpectrumFrame> {
         self.frames.try_recv().ok()
     }
 
+    #[must_use]
     pub fn latest(&self) -> Option<SpectrumFrame> {
         let mut latest = None;
         while let Ok(frame) = self.frames.try_recv() {

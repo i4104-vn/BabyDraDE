@@ -8,15 +8,15 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CavaConfig {
-    pub program: String,
-    pub bars: usize,
-    pub framerate: u32,
-    pub ascii_max_range: u32,
-    pub input_method: Option<CavaInputMethod>,
-    pub input_source: Option<String>,
-    pub config_path: Option<PathBuf>,
-    pub bar_delimiter: u8,
-    pub frame_delimiter: u8,
+    program: String,
+    bars: usize,
+    framerate: u32,
+    ascii_max_range: u32,
+    input_method: Option<CavaInputMethod>,
+    input_source: Option<String>,
+    config_path: Option<PathBuf>,
+    bar_delimiter: u8,
+    frame_delimiter: u8,
 }
 
 impl Default for CavaConfig {
@@ -38,6 +38,55 @@ impl Default for CavaConfig {
 impl CavaConfig {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn builder() -> CavaConfigBuilder {
+        CavaConfigBuilder::new()
+    }
+
+    #[must_use]
+    pub fn program(&self) -> &str {
+        &self.program
+    }
+
+    #[must_use]
+    pub fn bars(&self) -> usize {
+        self.bars
+    }
+
+    #[must_use]
+    pub fn framerate(&self) -> u32 {
+        self.framerate
+    }
+
+    #[must_use]
+    pub fn ascii_max_range(&self) -> u32 {
+        self.ascii_max_range
+    }
+
+    #[must_use]
+    pub fn input_method(&self) -> Option<CavaInputMethod> {
+        self.input_method
+    }
+
+    #[must_use]
+    pub fn input_source(&self) -> Option<&str> {
+        self.input_source.as_deref()
+    }
+
+    #[must_use]
+    pub fn config_path(&self) -> Option<&Path> {
+        self.config_path.as_deref()
+    }
+
+    #[must_use]
+    pub fn bar_delimiter(&self) -> u8 {
+        self.bar_delimiter
+    }
+
+    #[must_use]
+    pub fn frame_delimiter(&self) -> u8 {
+        self.frame_delimiter
     }
 
     pub fn validate(&self) -> Result<(), CavaError> {
@@ -128,6 +177,7 @@ impl CavaConfig {
         Ok(path.to_path_buf())
     }
 
+    #[must_use]
     pub fn generated_config_path() -> PathBuf {
         let base = dirs::cache_dir()
             .unwrap_or_else(std::env::temp_dir)
@@ -140,6 +190,75 @@ impl CavaConfig {
             return Ok(path.clone());
         }
         self.write_to(&Self::generated_config_path())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CavaConfigBuilder {
+    config: CavaConfig,
+}
+
+impl Default for CavaConfigBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl CavaConfigBuilder {
+    pub fn new() -> Self {
+        Self {
+            config: CavaConfig::default(),
+        }
+    }
+
+    pub fn program(&mut self, program: impl Into<String>) -> &mut Self {
+        self.config.program = program.into();
+        self
+    }
+
+    pub fn bars(&mut self, bars: usize) -> &mut Self {
+        self.config.bars = bars;
+        self
+    }
+
+    pub fn framerate(&mut self, framerate: u32) -> &mut Self {
+        self.config.framerate = framerate;
+        self
+    }
+
+    pub fn ascii_max_range(&mut self, ascii_max_range: u32) -> &mut Self {
+        self.config.ascii_max_range = ascii_max_range;
+        self
+    }
+
+    pub fn input_method(&mut self, input_method: Option<CavaInputMethod>) -> &mut Self {
+        self.config.input_method = input_method;
+        self
+    }
+
+    pub fn input_source(&mut self, input_source: Option<String>) -> &mut Self {
+        self.config.input_source = input_source;
+        self
+    }
+
+    pub fn config_path(&mut self, config_path: Option<PathBuf>) -> &mut Self {
+        self.config.config_path = config_path;
+        self
+    }
+
+    pub fn bar_delimiter(&mut self, bar_delimiter: u8) -> &mut Self {
+        self.config.bar_delimiter = bar_delimiter;
+        self
+    }
+
+    pub fn frame_delimiter(&mut self, frame_delimiter: u8) -> &mut Self {
+        self.config.frame_delimiter = frame_delimiter;
+        self
+    }
+
+    pub fn build(&self) -> Result<CavaConfig, CavaError> {
+        self.config.validate()?;
+        Ok(self.config.clone())
     }
 }
 

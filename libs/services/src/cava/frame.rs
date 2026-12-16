@@ -19,22 +19,27 @@ impl SpectrumFrame {
         }
     }
 
+    #[must_use]
     pub fn bars(&self) -> &[f32] {
         &self.bars
     }
 
+    #[must_use]
     pub fn len(&self) -> usize {
         self.bars.len()
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.bars.is_empty()
     }
 
+    #[must_use]
     pub fn level(&self, index: usize) -> f32 {
         self.bars.get(index).copied().unwrap_or(0.0)
     }
 
+    #[must_use]
     pub fn downsampled(&self, target: usize) -> Vec<f32> {
         if target == 0 || self.bars.is_empty() {
             return Vec::new();

@@ -11,6 +11,6 @@ pub use interaction::{CaretSelection, CaretUnit, TouchEdge};
 pub use system::{island, lock, power};
 pub use system::{
     ApplicationError, BatteryNotice, CavaInputMethod, IslandIpcCommand, LockAuthenticationOutcome,
-    LockError, LockKeyboardRole, LockState, NetworkKind, PowerAction, RecordingArea,
+    LockError, LockKeyboardRole, LockState, NetworkKind, PlaybackState, PowerAction, RecordingArea,
     RecordingError, RecordingMode, TraySyncMode, WifiSignalLevel,
 };

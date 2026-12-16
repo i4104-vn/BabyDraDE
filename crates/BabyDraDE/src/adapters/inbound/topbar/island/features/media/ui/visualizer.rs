@@ -1,9 +1,10 @@
-use super::super::cava::{spawn_cava_source, CavaSource};
+use super::super::cava::CavaSource;
 use animation::gtk::run_audio_visualizer_with_levels;
 use common::constants::visual::animation::{
     VISUALIZER_BAR_COUNT, VISUALIZER_BAR_WIDTH, VISUALIZER_BASE_BAR_HEIGHT,
     VISUALIZER_MAX_BAR_HEIGHT,
 };
+use common::enums::PlaybackState;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -29,7 +30,7 @@ pub fn create_visualizer() -> (gtk4::Box, Rc<Cell<bool>>, Rc<RefCell<CavaSource>
     }
 
     let is_playing = Rc::new(Cell::new(false));
-    let source = spawn_cava_source();
+    let source = Rc::new(RefCell::new(CavaSource::new()));
     let tick_source = Rc::clone(&source);
     let animation_targets = bars
         .iter()
@@ -40,7 +41,14 @@ pub fn create_visualizer() -> (gtk4::Box, Rc<Cell<bool>>, Rc<RefCell<CavaSource>
         animation_targets,
         is_playing.clone(),
         move |playing| {
-            tick_source.borrow_mut().poll(playing, VISUALIZER_BAR_COUNT);
+            let playback = if playing {
+                PlaybackState::Playing
+            } else {
+                PlaybackState::Paused
+            };
+            tick_source
+                .borrow_mut()
+                .poll(playback, VISUALIZER_BAR_COUNT);
             tick_source.borrow().cached_levels()
         },
     );

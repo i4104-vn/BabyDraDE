@@ -1,9 +1,7 @@
+use common::constants::shell::cava::CAVA_SPAWN_RETRY_DELAY;
+use common::enums::PlaybackState;
 use services::cava::{is_program_available, CavaConfig, CavaService};
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::{Duration, Instant};
-
-const SPAWN_RETRY_DELAY: Duration = Duration::from_secs(1);
+use std::time::Instant;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum CavaMode {
@@ -49,14 +47,14 @@ impl CavaSource {
         }
     }
 
-    pub fn poll(&mut self, playing: bool, target_bars: usize) {
-        if !playing {
+    pub fn poll(&mut self, playback: PlaybackState, target_bars: usize) {
+        if playback == PlaybackState::Paused {
             self.stop();
             return;
         }
         match self.mode {
             CavaMode::Undecided => {
-                if is_program_available(&self.config.program) {
+                if is_program_available(self.config.program()) {
                     self.mode = CavaMode::Cava;
                 } else {
                     tracing::warn!(
@@ -75,7 +73,7 @@ impl CavaSource {
         if self.service.is_none() {
             let due = self
                 .last_spawn_attempt
-                .is_none_or(|attempt| attempt.elapsed() >= SPAWN_RETRY_DELAY);
+                .is_none_or(|attempt| attempt.elapsed() >= CAVA_SPAWN_RETRY_DELAY);
             if due {
                 self.last_spawn_attempt = Some(Instant::now());
                 match CavaService::spawn(self.config.clone()) {
@@ -103,6 +101,7 @@ impl CavaSource {
         }
     }
 
+    #[must_use]
     pub fn cached_levels(&self) -> Option<Vec<f32>> {
         match self.mode {
             CavaMode::Cava => Some(self.levels.clone()),
@@ -118,13 +117,10 @@ impl CavaSource {
     }
 }
 
-pub fn spawn_cava_source() -> Rc<RefCell<CavaSource>> {
-    Rc::new(RefCell::new(CavaSource::new()))
-}
-
 #[cfg(test)]
 mod tests {
     use super::{CavaMode, CavaSource};
+    use common::enums::PlaybackState;
     use services::cava::CavaConfig;
     #[cfg(unix)]
     use std::io::Write;
@@ -136,26 +132,25 @@ mod tests {
     #[test]
     fn stopped_source_reports_no_levels() {
         let mut source = CavaSource::new();
-        source.poll(false, 4);
+        source.poll(PlaybackState::Paused, 4);
         assert_eq!(source.cached_levels(), None);
         assert_eq!(source.mode, CavaMode::Undecided);
     }
 
     #[test]
     fn missing_cava_selects_fallback_until_playback_stops() {
-        let config = CavaConfig {
-            program: "/nonexistent/babydra-cava-missing".to_string(),
-            ..CavaConfig::default()
-        };
+        let mut builder = CavaConfig::builder();
+        builder.program("/nonexistent/babydra-cava-missing");
+        let config = builder.build().expect("build config");
         let mut source = CavaSource::with_config(config);
-        source.poll(true, 4);
+        source.poll(PlaybackState::Playing, 4);
         assert_eq!(
             source.mode,
             CavaMode::Fallback,
             "missing cava must select the fallback animation"
         );
         assert_eq!(source.cached_levels(), None);
-        source.poll(false, 4);
+        source.poll(PlaybackState::Paused, 4);
         assert_eq!(
             source.mode,
             CavaMode::Undecided,
@@ -208,15 +203,15 @@ mod tests {
         let dir = fake_cava_dir("exits");
         let script_path =
             write_fake_cava(&dir, &["if [ \"$1\" = \"-v\" ]; then exit 0; fi", "exit 1"]);
-        let config = CavaConfig {
-            program: script_path.to_string_lossy().into_owned(),
-            bars: 3,
-            config_path: Some(dir.join("cava.conf")),
-            ..CavaConfig::default()
-        };
+        let mut builder = CavaConfig::builder();
+        builder
+            .program(script_path.to_string_lossy().into_owned())
+            .bars(3)
+            .config_path(Some(dir.join("cava.conf")));
+        let config = builder.build().expect("build config");
         let mut source = CavaSource::with_config(config);
 
-        source.poll(true, 3);
+        source.poll(PlaybackState::Playing, 3);
         assert_eq!(
             source.mode,
             CavaMode::Cava,
@@ -225,11 +220,11 @@ mod tests {
         assert_eq!(source.cached_levels(), Some(vec![0.0, 0.0, 0.0]));
 
         std::thread::sleep(Duration::from_millis(50));
-        source.poll(true, 3);
+        source.poll(PlaybackState::Playing, 3);
         assert_eq!(source.mode, CavaMode::Cava);
         assert_eq!(source.cached_levels(), Some(vec![0.0, 0.0, 0.0]));
 
-        source.poll(false, 3);
+        source.poll(PlaybackState::Paused, 3);
         assert_eq!(source.cached_levels(), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -239,22 +234,22 @@ mod tests {
     fn source_downsamples_frames_from_fake_cava() {
         let dir = fake_cava_dir("frames");
         let script_path = write_fake_cava(&dir, &["printf '0;250;500;1000;\\n'"]);
-        let config = CavaConfig {
-            program: script_path.to_string_lossy().into_owned(),
-            bars: 4,
-            config_path: Some(dir.join("cava.conf")),
-            ..CavaConfig::default()
-        };
+        let mut builder = CavaConfig::builder();
+        builder
+            .program(script_path.to_string_lossy().into_owned())
+            .bars(4)
+            .config_path(Some(dir.join("cava.conf")));
+        let config = builder.build().expect("build config");
         let mut source = CavaSource::with_config(config);
 
         let deadline = Instant::now() + Duration::from_secs(5);
         while source.cached_levels() != Some(vec![0.125, 0.75]) && Instant::now() < deadline {
-            source.poll(true, 2);
+            source.poll(PlaybackState::Playing, 2);
             std::thread::sleep(Duration::from_millis(10));
         }
         assert_eq!(source.cached_levels(), Some(vec![0.125, 0.75]));
 
-        source.poll(false, 2);
+        source.poll(PlaybackState::Paused, 2);
         assert_eq!(source.cached_levels(), None);
         let _ = std::fs::remove_dir_all(&dir);
     }

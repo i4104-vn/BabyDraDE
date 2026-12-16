@@ -7,6 +7,7 @@ use crate::domain::island::{
 };
 use common::constants::island::CAPSULE_HEIGHT;
 use common::constants::visual::animation::VISUALIZER_BAR_COUNT;
+use common::enums::PlaybackState;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -71,9 +72,14 @@ impl MediaFeature {
 
         let playing = self.player_active && self.cached.playing;
         self.playing_state.set(playing);
+        let playback = if playing {
+            PlaybackState::Playing
+        } else {
+            PlaybackState::Paused
+        };
         self.cava_source
             .borrow_mut()
-            .poll(playing, VISUALIZER_BAR_COUNT);
+            .poll(playback, VISUALIZER_BAR_COUNT);
 
         if self.player_active {
             ctx.show();
