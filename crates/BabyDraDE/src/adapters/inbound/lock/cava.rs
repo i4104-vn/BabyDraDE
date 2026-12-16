@@ -1,6 +1,6 @@
 use common::constants::lock::{
-    LOCK_CAVA_BAR_SLOT_WIDTH, LOCK_CAVA_MAX_BARS, LOCK_CAVA_MIN_BARS, LOCK_CAVA_OPACITY,
-    LOCK_CAVA_POLL_INTERVAL, LOCK_CAVA_STARTUP_TIMEOUT,
+    LOCK_CAVA_BAR_SLOT_WIDTH, LOCK_CAVA_FRAMERATE, LOCK_CAVA_MAX_BARS, LOCK_CAVA_MIN_BARS,
+    LOCK_CAVA_OPACITY, LOCK_CAVA_POLL_INTERVAL, LOCK_CAVA_STARTUP_TIMEOUT,
 };
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -95,7 +95,7 @@ fn draw_bars(
 
     let slots = bars_for_width(width);
     let slot_width = width as f64 / slots as f64;
-    let bar_width = (slot_width * 0.62).max(1.0);
+    let bar_width = (slot_width * 0.7).max(1.0);
     let bottom = height as f64;
     ctx.set_source_rgba(1.0, 1.0, 1.0, 0.9);
     for slot in 0..slots {
@@ -153,6 +153,7 @@ pub(super) fn build_lock_cava(card: &gtk4::Box, monitor_width: i32) -> Option<gt
 
     let mut builder = CavaConfig::builder();
     builder.bars(bars_for_width(monitor_width));
+    builder.framerate(LOCK_CAVA_FRAMERATE);
     let config = builder.build().ok()?;
     let service = CavaService::spawn(config).ok()?;
 
@@ -185,9 +186,10 @@ mod tests {
     fn bars_for_width_clamps_to_supported_range() {
         assert_eq!(bars_for_width(0), LOCK_CAVA_MIN_BARS);
         assert_eq!(bars_for_width(-10), LOCK_CAVA_MIN_BARS);
-        assert_eq!(bars_for_width(800), 100);
-        assert_eq!(bars_for_width(1920), 240);
-        assert_eq!(bars_for_width(4000), LOCK_CAVA_MAX_BARS);
+        assert_eq!(bars_for_width(800), 50);
+        assert_eq!(bars_for_width(1920), 120);
+        assert_eq!(bars_for_width(4000), 250);
+        assert_eq!(bars_for_width(8000), LOCK_CAVA_MAX_BARS);
     }
 
     #[test]
