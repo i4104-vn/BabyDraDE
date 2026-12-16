@@ -71,7 +71,11 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 
     fn wallpaper_path(&self) -> Option<PathBuf> {
-        configured_file(&load_lockscreen_config().background).or_else(get_wallpaper)
+        get_wallpaper()
+    }
+
+    fn lock_wallpaper_path(&self) -> Option<PathBuf> {
+        configured_file(&load_lockscreen_config().background).or_else(|| self.wallpaper_path())
     }
 
     fn wallpaper_bytes(&self, path: Option<&Path>) -> Vec<u8> {

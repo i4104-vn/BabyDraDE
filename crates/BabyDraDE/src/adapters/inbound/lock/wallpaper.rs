@@ -39,7 +39,7 @@ thread_local! {
 }
 
 pub fn preload_wallpaper(desktop: Arc<dyn DesktopPort>) {
-    let target_path = desktop.wallpaper_path();
+    let target_path = desktop.lock_wallpaper_path();
     let is_cached = WALLPAPER_CACHE.with(|cache| {
         cache
             .borrow()
@@ -86,7 +86,7 @@ pub(super) fn load_or_cached_wallpaper(
     desktop: Arc<dyn DesktopPort>,
     on_ready: impl FnOnce(gdk::Texture) + 'static,
 ) -> Option<gdk::Texture> {
-    let target_path = desktop.wallpaper_path();
+    let target_path = desktop.lock_wallpaper_path();
     if let Some(texture) = WALLPAPER_CACHE.with(|cache| {
         cache
             .borrow()

@@ -14,6 +14,9 @@ pub trait DesktopPort: Send + Sync {
     fn open_target(&self, path: &Path);
     fn move_to_trash(&self, path: &Path);
     fn wallpaper_path(&self) -> Option<PathBuf>;
+    fn lock_wallpaper_path(&self) -> Option<PathBuf> {
+        self.wallpaper_path()
+    }
     fn wallpaper_bytes(&self, path: Option<&Path>) -> Vec<u8>;
     fn set_wallpaper(&self, path: &Path) -> Result<(), std::io::Error>;
     fn avatar_path(&self) -> Option<PathBuf>;
