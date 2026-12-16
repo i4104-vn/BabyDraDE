@@ -1,13 +1,24 @@
-use services::cava::{CavaConfig, CavaService};
+use services::cava::{is_program_available, CavaConfig, CavaService};
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+const SPAWN_RETRY_DELAY: Duration = Duration::from_secs(1);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CavaMode {
+    Undecided,
+    Cava,
+    Fallback,
+}
 
 #[derive(Debug)]
 pub struct CavaSource {
     config: CavaConfig,
+    mode: CavaMode,
     service: Option<CavaService>,
     levels: Vec<f32>,
-    unavailable: bool,
+    last_spawn_attempt: Option<Instant>,
 }
 
 impl Default for CavaSource {
@@ -20,9 +31,10 @@ impl CavaSource {
     pub fn new() -> Self {
         Self {
             config: CavaConfig::default(),
+            mode: CavaMode::Undecided,
             service: None,
             levels: Vec::new(),
-            unavailable: false,
+            last_spawn_attempt: None,
         }
     }
 
@@ -30,9 +42,10 @@ impl CavaSource {
     pub fn with_config(config: CavaConfig) -> Self {
         Self {
             config,
+            mode: CavaMode::Undecided,
             service: None,
             levels: Vec::new(),
-            unavailable: false,
+            last_spawn_attempt: None,
         }
     }
 
@@ -41,14 +54,37 @@ impl CavaSource {
             self.stop();
             return;
         }
-        if self.service.is_none() && !self.unavailable {
-            match CavaService::spawn(self.config.clone()) {
-                Ok(service) => self.service = Some(service),
-                Err(error) => {
+        match self.mode {
+            CavaMode::Undecided => {
+                if is_program_available(&self.config.program) {
+                    self.mode = CavaMode::Cava;
+                } else {
                     tracing::warn!(
-                        "cava visualizer unavailable; using fallback animation: {error}"
+                        "cava is not installed; using fallback animation for the island music visualizer"
                     );
-                    self.unavailable = true;
+                    self.mode = CavaMode::Fallback;
+                    return;
+                }
+            }
+            CavaMode::Fallback => return,
+            CavaMode::Cava => {}
+        }
+        if self.levels.len() != target_bars {
+            self.levels = vec![0.0; target_bars];
+        }
+        if self.service.is_none() {
+            let due = self
+                .last_spawn_attempt
+                .is_none_or(|attempt| attempt.elapsed() >= SPAWN_RETRY_DELAY);
+            if due {
+                self.last_spawn_attempt = Some(Instant::now());
+                match CavaService::spawn(self.config.clone()) {
+                    Ok(service) => self.service = Some(service),
+                    Err(error) => {
+                        tracing::warn!(
+                            "failed to start installed cava; visualizer bars stay idle until retry: {error}"
+                        );
+                    }
                 }
             }
         }
@@ -63,23 +99,22 @@ impl CavaSource {
             .is_some_and(|service| !service.is_running())
         {
             self.service = None;
-            self.levels.clear();
-            self.unavailable = true;
+            self.levels.fill(0.0);
         }
     }
 
     pub fn cached_levels(&self) -> Option<Vec<f32>> {
-        if self.levels.is_empty() {
-            None
-        } else {
-            Some(self.levels.clone())
+        match self.mode {
+            CavaMode::Cava => Some(self.levels.clone()),
+            CavaMode::Undecided | CavaMode::Fallback => None,
         }
     }
 
     fn stop(&mut self) {
         self.service = None;
         self.levels.clear();
-        self.unavailable = false;
+        self.mode = CavaMode::Undecided;
+        self.last_spawn_attempt = None;
     }
 }
 
@@ -89,12 +124,13 @@ pub fn spawn_cava_source() -> Rc<RefCell<CavaSource>> {
 
 #[cfg(test)]
 mod tests {
-    use super::CavaSource;
+    use super::{CavaMode, CavaSource};
     use services::cava::CavaConfig;
     #[cfg(unix)]
     use std::io::Write;
     #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
+    use std::path::PathBuf;
     use std::time::{Duration, Instant};
 
     #[test]
@@ -102,46 +138,107 @@ mod tests {
         let mut source = CavaSource::new();
         source.poll(false, 4);
         assert_eq!(source.cached_levels(), None);
-        assert!(!source.unavailable);
+        assert_eq!(source.mode, CavaMode::Undecided);
     }
 
     #[test]
-    fn missing_cava_marks_unavailable_until_playback_stops() {
+    fn missing_cava_selects_fallback_until_playback_stops() {
         let config = CavaConfig {
             program: "/nonexistent/babydra-cava-missing".to_string(),
             ..CavaConfig::default()
         };
         let mut source = CavaSource::with_config(config);
         source.poll(true, 4);
-        assert!(
-            source.unavailable,
-            "missing cava must be marked unavailable"
+        assert_eq!(
+            source.mode,
+            CavaMode::Fallback,
+            "missing cava must select the fallback animation"
         );
         assert_eq!(source.cached_levels(), None);
         source.poll(false, 4);
-        assert!(
-            !source.unavailable,
-            "stopping playback must retry next time"
+        assert_eq!(
+            source.mode,
+            CavaMode::Undecided,
+            "stopping playback must re-detect cava next time"
         );
     }
 
     #[cfg(unix)]
-    #[test]
-    fn source_downsamples_frames_from_fake_cava() {
-        let dir =
-            std::env::temp_dir().join(format!("babydra-cava-source-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("create fake cava dir");
+    fn write_fake_cava(dir: &std::path::Path, lines: &[&str]) -> PathBuf {
         let script_path = dir.join("fake-cava");
         let mut script = std::fs::File::create(&script_path).expect("create fake cava");
         writeln!(script, "#!/bin/sh").expect("write fake cava");
-        writeln!(script, "printf '0;250;500;1000;\\n'").expect("write fake cava");
+        for line in lines {
+            writeln!(script, "{line}").expect("write fake cava");
+        }
         drop(script);
         let mut permissions = std::fs::metadata(&script_path)
             .expect("fake cava metadata")
             .permissions();
         permissions.set_mode(0o755);
         std::fs::set_permissions(&script_path, permissions).expect("chmod fake cava");
+        for _ in 0..100 {
+            let warmed = std::process::Command::new(&script_path)
+                .arg("-v")
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status()
+                .is_ok_and(|status| status.success());
+            if warmed {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        script_path
+    }
 
+    #[cfg(unix)]
+    fn fake_cava_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "babydra-cava-source-{name}-test-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).expect("create fake cava dir");
+        dir
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn installed_cava_reports_idle_levels_instead_of_fallback_when_it_exits() {
+        let dir = fake_cava_dir("exits");
+        let script_path =
+            write_fake_cava(&dir, &["if [ \"$1\" = \"-v\" ]; then exit 0; fi", "exit 1"]);
+        let config = CavaConfig {
+            program: script_path.to_string_lossy().into_owned(),
+            bars: 3,
+            config_path: Some(dir.join("cava.conf")),
+            ..CavaConfig::default()
+        };
+        let mut source = CavaSource::with_config(config);
+
+        source.poll(true, 3);
+        assert_eq!(
+            source.mode,
+            CavaMode::Cava,
+            "installed cava must stay selected even when it fails to run"
+        );
+        assert_eq!(source.cached_levels(), Some(vec![0.0, 0.0, 0.0]));
+
+        std::thread::sleep(Duration::from_millis(50));
+        source.poll(true, 3);
+        assert_eq!(source.mode, CavaMode::Cava);
+        assert_eq!(source.cached_levels(), Some(vec![0.0, 0.0, 0.0]));
+
+        source.poll(false, 3);
+        assert_eq!(source.cached_levels(), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn source_downsamples_frames_from_fake_cava() {
+        let dir = fake_cava_dir("frames");
+        let script_path = write_fake_cava(&dir, &["printf '0;250;500;1000;\\n'"]);
         let config = CavaConfig {
             program: script_path.to_string_lossy().into_owned(),
             bars: 4,
@@ -151,7 +248,7 @@ mod tests {
         let mut source = CavaSource::with_config(config);
 
         let deadline = Instant::now() + Duration::from_secs(5);
-        while source.cached_levels().is_none() && Instant::now() < deadline {
+        while source.cached_levels() != Some(vec![0.125, 0.75]) && Instant::now() < deadline {
             source.poll(true, 2);
             std::thread::sleep(Duration::from_millis(10));
         }

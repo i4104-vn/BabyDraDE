@@ -244,8 +244,11 @@ và đọc stdout của nó trên thread nền `babydra-cava` (qua
 `cava::is_available()`; khi không có, `spawn` trả `CavaError::Unavailable`.
 Visualizer của island (`media/service/cava.rs` trong `BabyDraDE`) dùng nó ở
 chế độ vòng đời theo trạng thái phát: chỉ chạy tiến trình khi nhạc đang
-phát, dừng khi tạm dừng/dừng hẳn, và tự rơi về animation sóng giả lập của
-`libs/animation` khi không có `cava` hoặc tiến trình kết thúc giữa chừng.
+phát, dừng khi tạm dừng/dừng hẳn. Chỉ khi nhị phân `cava` không được cài
+(is_program_available trả false) visualizer mới rơi về animation sóng giả
+lập của `libs/animation` cho phiên phát đó; khi đã cài, nó luôn dùng cava —
+kể cả lúc đang khởi động hay tiến trình kết thúc giữa chừng (thanh đứng ở
+mức tối thiểu và thử khởi động lại sau khoảng giãn cách).
 
 `CavaConfig` sinh file cấu hình khi caller không đưa đường dẫn riêng:
 `method = raw`, `data_format = ascii`, `channels = mono` (trung bình hai
