@@ -48,6 +48,7 @@ libs/common/
     │   │   └── protocol.rs    # Phiên bản giao thức, timeout, topic, giới hạn tin
     │   ├── shell/
     │   │   ├── mod.rs
+    │   │   ├── cava.rs        # Mặc định raw ASCII của visualizer CAVA (`CAVA_*`)
     │   │   ├── island.rs      # Kích thước capsule và độ ưu tiên Dynamic Island
     │   │   └── topbar.rs      # Namespace layer, chiều cao topbar, icon tray
     │   └── visual/
@@ -83,6 +84,7 @@ libs/common/
     │   │   └── keyboard.rs    # KeyboardAction
     │   └── system/
     │       ├── mod.rs
+    │       ├── cava.rs        # CavaInputMethod: phương thức lấy âm thanh của CAVA
     │       ├── error.rs       # ApplicationError dùng bởi shell
     │       ├── island.rs      # Loại thông báo island, lệnh IPC riêng của island
     │       ├── lock.rs        # LockState, kết quả xác thực, lỗi khóa màn hình

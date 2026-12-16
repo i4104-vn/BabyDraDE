@@ -94,7 +94,7 @@ libs/animation/
             ├── runner.rs      # Router thread-local + tick driver theo frame clock
             ├── target.rs      # GtkGpuTarget: áp GpuFrame lên widget (CSS opacity/transform)
             ├── generation.rs  # AnimationGeneration/GenerationGuard để hủy thế hệ cũ
-            └── visualizer.rs  # run_audio_visualizer: chạy cột sóng âm thanh
+            └── visualizer.rs  # run_audio_visualizer(_with_levels): cột sóng âm, mức thật hoặc giả lập
 ```
 
 ## 3. Mô hình khai báo animation

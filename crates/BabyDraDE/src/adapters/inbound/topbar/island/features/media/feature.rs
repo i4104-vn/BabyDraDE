@@ -1,3 +1,4 @@
+use super::cava::CavaSource;
 use super::ui;
 use crate::adapters::inbound::topbar::island::{IslandCtx, IslandFeature, PLAYER_CAPSULE_WIDTH};
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
@@ -5,6 +6,7 @@ use crate::domain::island::{
     merge_transient_metadata, parse_metadata, PlayerMetadata as PlayerMeta,
 };
 use common::constants::island::CAPSULE_HEIGHT;
+use common::constants::visual::animation::VISUALIZER_BAR_COUNT;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -26,6 +28,7 @@ pub struct MediaFeature {
     pub(super) song_key: String,
     pub(super) art_loaded: Cell<bool>,
     pub(super) playing_state: Rc<Cell<bool>>,
+    pub(super) cava_source: Rc<RefCell<CavaSource>>,
     pub(super) play_state: Cell<Option<bool>>,
     pub(super) pos_base: Cell<f64>,
     pub(super) pos_at: Cell<Instant>,
@@ -68,6 +71,9 @@ impl MediaFeature {
 
         let playing = self.player_active && self.cached.playing;
         self.playing_state.set(playing);
+        self.cava_source
+            .borrow_mut()
+            .poll(playing, VISUALIZER_BAR_COUNT);
 
         if self.player_active {
             ctx.show();

@@ -10,7 +10,7 @@ pub use interaction::{Action, DockSide, KeyboardAction, SwipeDirection, WindowIn
 pub use interaction::{CaretSelection, CaretUnit, TouchEdge};
 pub use system::{island, lock, power};
 pub use system::{
-    ApplicationError, BatteryNotice, IslandIpcCommand, LockAuthenticationOutcome, LockError,
-    LockKeyboardRole, LockState, NetworkKind, PowerAction, RecordingArea, RecordingError,
-    RecordingMode, TraySyncMode, WifiSignalLevel,
+    ApplicationError, BatteryNotice, CavaInputMethod, IslandIpcCommand, LockAuthenticationOutcome,
+    LockError, LockKeyboardRole, LockState, NetworkKind, PowerAction, RecordingArea,
+    RecordingError, RecordingMode, TraySyncMode, WifiSignalLevel,
 };

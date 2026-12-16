@@ -30,6 +30,7 @@ BabyDraDE is a version 0.1.0 Wayland compositor built on Smithay. Its Vietnamese
 - Stable Rust as specified in `rust-toolchain.toml`.
 - System libraries: Wayland, XKB common, EGL, GLES, DRM, GBM, libinput, libseat, GTK4, cairo, Pango, and PipeWire.
 - greetd for the login screen; wl-clipboard for clipboard support.
+- cava for the island music visualizer's real spectrum levels (optional at runtime; the visualizer falls back to a simulated animation without it). `install.sh` installs it via pacman.
 
 ## Build and Run
 

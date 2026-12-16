@@ -212,6 +212,7 @@ crates/BabyDraDE/
     │   │   │   │   │   ├── media/
     │   │   │   │   │   │   ├── service/
     │   │   │   │   │   │   │   ├── mod.rs
+    │   │   │   │   │   │   │   ├── cava.rs      # Mức phổ âm thanh thật từ tiến trình cava
     │   │   │   │   │   │   │   └── polling.rs
     │   │   │   │   │   │   ├── ui/
     │   │   │   │   │   │   │   ├── mod.rs
@@ -1052,7 +1053,7 @@ Các feature (`features/`, thứ tự đăng ký trong `registry.rs`):
 | Battery | (trong `system/hardware/battery.rs`) | Poller pin và AC qua nút đọc | Capsule pin, với thông báo bắt đầu sạc và pin yếu do `BatteryWatch` quyết định |
 | Clipboard | (trong `clipboard/feature.rs`) | Đọc revision trong nhịp tick của engine và trigger D-Bus | Popover lịch sử clipboard; điều khiển bàn phím và con trỏ chọn và chép mục về clipboard hệ thống |
 | Recording | `recording` | Poller trạng thái ghi có cache | Capsule và popover ghi hình; xem mục 11 về backend chưa triển khai |
-| Media | (trong `media/feature.rs`) | Poller metadata trình phát có cache | Tên bài hát, nghệ sĩ, điều khiển phát/dừng/chuyển bài và hàng sóng âm của visualizer |
+| Media | (trong `media/feature.rs`) | Poller metadata trình phát có cache | Tên bài hát, nghệ sĩ, điều khiển phát/dừng/chuyển bài và hàng sóng âm của visualizer (mức thật từ CAVA khi có nhị phân `cava`, sóng giả lập khi không) |
 
 Một feature hoàn chỉnh thường gồm `feature.rs` nối engine, thư mục `ui/`
 cho bề mặt của nó, thư mục `controller/` khi cần xử lý bàn phím/con trỏ,

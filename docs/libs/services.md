@@ -29,6 +29,13 @@ libs/services/
     ├── lib.rs                 # Re-export: config models, desktop, i18n trans,
     │                          #   hệ thống filedialog, ui (theme/tray/i18n)
     ├── auth.rs                # verify_password bằng PAM (màn hình khóa)
+    ├── cava/                  # Visualizer phổ âm thanh CAVA cho nhạc
+    │   ├── mod.rs             # Re-export API công khai của module
+    │   ├── service.rs         # CavaService: chạy tiến trình cava, đọc frame nền
+    │   ├── config.rs          # CavaConfig: sinh file cấu hình raw ASCII
+    │   ├── frame.rs           # SpectrumFrame: mức đã chuẩn hóa 0..=1, downsample
+    │   ├── error.rs           # CavaError
+    │   └── tests.rs
     ├── config/                # Cấu hình người dùng trong ~/.babydra/
     │   ├── mod.rs             # Đường dẫn + hàm load/save các nhóm cấu hình
     │   ├── desktop_layout.rs  # Vị trí biểu tượng desktop (đọc/ghi theo entry)
@@ -229,7 +236,37 @@ vẽ khi cảm biến chưa sẵn sàng. Xem
 - `tray/`: host StatusNotifier — khám phá ứng dụng tray, duy trì danh sách
   mục, đăng ký với watcher và kích hoạt mục khi người dùng bấm.
 
-### 3.7 Xác thực (`auth.rs`)
+### 3.7 Visualizer CAVA cho âm nhạc (`cava/`)
+
+`CavaService::spawn(config)` chạy tiến trình ngoài `cava -p <file cấu hình>`
+và đọc stdout của nó trên thread nền `babydra-cava` (qua
+`common::threading`). Đây là nhị phân tùy chọn ở runtime: kiểm tra bằng
+`cava::is_available()`; khi không có, `spawn` trả `CavaError::Unavailable`.
+Visualizer của island (`media/service/cava.rs` trong `BabyDraDE`) dùng nó ở
+chế độ vòng đời theo trạng thái phát: chỉ chạy tiến trình khi nhạc đang
+phát, dừng khi tạm dừng/dừng hẳn, và tự rơi về animation sóng giả lập của
+`libs/animation` khi không có `cava` hoặc tiến trình kết thúc giữa chừng.
+
+`CavaConfig` sinh file cấu hình khi caller không đưa đường dẫn riêng:
+`method = raw`, `data_format = ascii`, `channels = mono` (trung bình hai
+kênh), `sleep_timer = 0`, ghi vào `~/.cache/babydra/cava.conf` (dự phòng
+thư mục tạm) — file `~/.config/cava/config` của người dùng không bị ghi đè.
+Đặt `config_path` thì file đó được dùng nguyên trạng; service chỉ phân tích
+theo delimiter/max range đã cấu hình. Phương thức lấy âm thanh
+(`CavaInputMethod`: pulse, pipewire, alsa, fifo, jack, ...) và `source`
+tùy chọn; để trống thì CAVA dùng mặc định theo bản dựng.
+
+Mỗi frame stdout là một hàng số nguyên cách nhau bởi `bar_delimiter`
+(mặc định `;`), kết thúc bằng `frame_delimiter` (mặc định newline).
+`SpectrumFrame` chuẩn hóa chúng về mức `0.0..=1.0` theo
+`ascii_max_range`, có `level(index)` cho từng cột và
+`downsampled(target)` chia đều số cột cho các visualizer ít cột (ví dụ
+5 cột của island). Caller lấy frame mới nhất không chặn bằng
+`latest()` (bỏ các frame cũ trong hàng đợi) hoặc từng frame bằng
+`try_recv()`; dừng bằng `stop()` hoặc thả service, tiến trình con sẽ bị
+dừng và thu hồi.
+
+### 3.8 Xác thực (`auth.rs`)
 
 `verify_password(user, password)` dùng PAM để kiểm tra mật khẩu cho màn
 hình khóa của shell. Đây là ranh giới duy nhất của crate này tiếp xúc PAM;
@@ -244,9 +281,9 @@ Crate này không sở hữu vòng lặp sự kiện chính. Hai loại hành vi
    `/proc`, `/sys`, D-Bus hoặc chạy lệnh hệ thống ngay tại thời điểm gọi.
    Shell gọi chúng theo nhịp làm tươi (polling) hoặc khi có sự kiện.
 2. Theo dõi nền có chu kỳ: reader thread của bus, worker cảm biến, watcher
-   file cấu hình (`notify`) và watcher tray/window chạy trên thread do
-   `common::threading` quản lý, đẩy dữ liệu mới về hàng đợi để luồng giao
-   diện xử lý.
+   file cấu hình (`notify`), watcher tray/window và reader của CAVA chạy
+   trên thread do `common::threading` quản lý, đẩy dữ liệu mới về hàng đợi
+   để luồng giao diện xử lý.
 
 Hầu hết hàm truy vấn trả giá trị mặc định an toàn (âm lượng 0, pin rỗng,
 mạng disconnected) khi hệ thống không cung cấp thông tin, thay vì trả lỗi

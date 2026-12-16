@@ -27,7 +27,7 @@ pub use input::{
     TEXT_MIME_ALIASES, TOUCH_EDGE_SWIPE_ZONE, VISIBLE_SLOTS,
 };
 pub use runtime::{application, protocol};
-pub use shell::{island, topbar};
+pub use shell::{cava, island, topbar};
 pub use visual::{animation, desktop, lock, rendering, screenshot, window};
 pub use visual::{
     SpringConfig, BLUR_CACHE_LIFETIME, BORDER_MARGIN, CORNER_RADIUS, CORNER_RADIUS_F32,

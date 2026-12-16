@@ -45,7 +45,7 @@ impl MediaFeature {
             .build();
         center_box.set_center_widget(Some(&track_label));
 
-        let (visualizer, playing_state) = create_visualizer();
+        let (visualizer, playing_state, cava_source) = create_visualizer();
         visualizer.set_halign(gtk4::Align::End);
         visualizer.set_valign(gtk4::Align::Center);
         visualizer.set_margin_end(2);
@@ -66,6 +66,7 @@ impl MediaFeature {
             song_key: String::new(),
             art_loaded: Cell::new(false),
             playing_state,
+            cava_source,
             play_state: Cell::new(None),
             pos_base: Cell::new(0.0),
             pos_at: Cell::new(Instant::now()),

@@ -1,4 +1,5 @@
 pub mod auth;
+pub mod cava;
 pub mod config;
 pub mod desktop;
 pub mod protocol;

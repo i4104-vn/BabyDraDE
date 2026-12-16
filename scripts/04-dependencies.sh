@@ -77,6 +77,24 @@ install_login_manager_packages() {
     fi
 }
 
+# CAVA feeds the real spectrum levels of the island music visualizer. It is a
+# runtime-only dependency (the visualizer falls back to a simulated animation
+# without it), so it is installed independently and a failure never aborts the
+# rest of the setup.
+install_cava() {
+    if command -v cava >/dev/null 2>&1; then
+        echo "[✓] cava already installed; skipping."
+        return 0
+    fi
+    step "Installing cava (island music visualizer)..."
+    if run_privileged pacman -S --needed --noconfirm cava; then
+        echo "[✓] cava installed."
+    else
+        echo "[!] Could not install cava via pacman; the island music visualizer will use the fallback animation." >&2
+        echo "[!] Install it manually with: pacman -S cava" >&2
+    fi
+}
+
 setup_keyring_pam() {
     step "Configuring PAM for automatic GNOME Keyring unlock..."
     local auth_line='auth       optional    pam_gnome_keyring.so'
@@ -142,5 +160,6 @@ if [ "$SKIP_DEPS" -eq 0 ]; then
     fi
 
     install_login_manager_packages
+    install_cava
     setup_keyring_pam
 fi
