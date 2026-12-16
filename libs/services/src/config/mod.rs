@@ -5,16 +5,14 @@ mod store;
 pub use settings::{
     babydra_dir, blur_config_path, clipboard_config_path, conf_path, config_dir,
     cursor_config_path, cursor_dir, desktop_config_path, display_config_path, home_dir,
-    input_config_path, keymap_path, legacy_keymap_path, lockscreen_config_path, logs_dir,
-    wallpaper_dir,
+    input_config_path, keymap_path, legacy_keymap_path, logs_dir, wallpaper_dir,
 };
 pub use settings::{
     ensure_babydra_dirs, get_babydra_dir, get_babydra_dir_for_home, get_blur_config_path,
     get_clipboard_config_path, get_conf_path, get_conf_path_for_home, get_config_dir,
     get_config_dir_for_home, get_cursor_config_path, get_cursor_dir, get_desktop_config_path,
     get_display_config_path, get_display_config_path_for_home, get_home_dir, get_input_config_path,
-    get_keymap_path, get_legacy_keymap_path, get_lockscreen_config_path,
-    get_lockscreen_config_path_for_home, get_logs_dir, get_wallpaper_dir, invalidate_cache,
+    get_keymap_path, get_legacy_keymap_path, get_logs_dir, get_wallpaper_dir, invalidate_cache,
     load_autostart_config, load_babydra_config, load_babydra_config_from, load_blur_config,
     load_clipboard_config, load_cursor_config, load_desktop_config, load_display_config,
     load_display_config_from, load_gesture_config, load_lockscreen_config,

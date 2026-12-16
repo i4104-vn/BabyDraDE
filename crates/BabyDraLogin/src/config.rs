@@ -1,8 +1,7 @@
 use common::constants::greeter::GREETER_PASSWD_PATH;
 use services::config::{
     get_babydra_dir, get_conf_path_for_home, get_display_config_path_for_home,
-    get_lockscreen_config_path_for_home, load_babydra_config_from, load_lockscreen_config_from,
-    models::LockscreenConfig,
+    load_babydra_config_from, load_lockscreen_config_from, models::LockscreenConfig,
 };
 use std::path::PathBuf;
 
@@ -44,7 +43,7 @@ pub(crate) fn avatar_for_user(user: &str) -> Option<PathBuf> {
 
 fn load_lockscreen_config_for_user(user: &str) -> LockscreenConfig {
     home_for_user(user)
-        .map(|home| load_lockscreen_config_from(&get_lockscreen_config_path_for_home(&home)))
+        .map(|home| load_lockscreen_config_from(&get_conf_path_for_home(&home)))
         .unwrap_or_default()
 }
 

@@ -1,4 +1,6 @@
-use crate::models::{AutostartConfig, NotificationConfig, PowerConfig, WallpaperConfig};
+use crate::models::{
+    AutostartConfig, LockscreenConfig, NotificationConfig, PowerConfig, WallpaperConfig,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
@@ -11,6 +13,8 @@ pub struct BabyDraConfig {
     pub power: PowerConfig,
     #[serde(default)]
     pub wallpaper: WallpaperConfig,
+    #[serde(default)]
+    pub lockscreen: LockscreenConfig,
     #[serde(default)]
     pub notification: NotificationConfig,
 }

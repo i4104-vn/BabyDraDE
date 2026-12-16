@@ -64,7 +64,7 @@ fn missing_section_returns_default() {
 #[test]
 fn migrate_sections_moves_only_legacy_values() {
     let dir = tempfile::tempdir().expect("temp dir");
-    let legacy = dir.path().join("babydra.conf");
+    let legacy = dir.path().join("babydra.toml");
     let input = dir.path().join("input.toml");
     std::fs::write(
         &legacy,
@@ -92,7 +92,7 @@ fn migrate_sections_moves_only_legacy_values() {
 #[test]
 fn target_file_wins_over_legacy_section() {
     let dir = tempfile::tempdir().expect("temp dir");
-    let legacy = dir.path().join("babydra.conf");
+    let legacy = dir.path().join("babydra.toml");
     let input = dir.path().join("input.toml");
     std::fs::write(&legacy, "[mouse]\nnatural_scroll = true\n").expect("write legacy");
     std::fs::write(&input, "[mouse]\nnatural_scroll = false\n").expect("write target");
@@ -114,7 +114,7 @@ fn target_file_wins_over_legacy_section() {
 #[test]
 fn save_root_preserves_unknown_keys() {
     let dir = tempfile::tempdir().expect("temp dir");
-    let path = dir.path().join("babydra.conf");
+    let path = dir.path().join("babydra.toml");
     std::fs::write(&path, "custom = 7\n[autostart]\ncommands = []\n").expect("write fixture");
 
     let mut value = toml::Table::new();

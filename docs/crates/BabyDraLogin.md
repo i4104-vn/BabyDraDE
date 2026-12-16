@@ -132,7 +132,8 @@ người sắp đăng nhập. Việc đọc cấu hình của người đó đi 
   khi kiểm tra tên hợp lệ (`valid_username`); đăng nhập bằng tên có ký tự
   lạ bị từ chối ở tầng đọc cấu hình.
 - Từ thư mục nhà đó, suy ra đường dẫn cấu hình hiển thị
-  (`display.toml`), cấu hình khóa màn hình (`lockscreen.toml`) và avatar
+  (`display.toml`), cấu hình khóa màn hình (mục `[lockscreen]` trong
+  `babydra.toml`) và avatar
   bằng các hàm trong `libs/services`. Hình nền khóa ưu tiên trường
   `background` của cấu hình khóa, nếu thiếu thì dùng hình nền desktop.
 

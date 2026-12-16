@@ -17,16 +17,15 @@ thống). Thư mục con `configs/` chứa các file theo nhóm:
 
 | File | Nhóm mô hình | Nội dung chính |
 |---|---|---|
-| `~/.babydra/babydra.conf` | `BabyDraConfig` | Cấu hình tổng/session ở mức gốc |
+| `~/.babydra/babydra.toml` | `BabyDraConfig` | Cấu hình tổng/session ở mức gốc, gồm mục `[lockscreen]` (hình nền và avatar màn hình khóa) |
 | `~/.babydra/configs/display.toml` | `DisplayConfig` | Màn hình theo từng output: hướng xoay (orientation) của từng màn hình, màn hình chính |
 | `~/.babydra/configs/desktop.toml` | `DesktopConfig` | Bố cục biểu tượng desktop, mục menu chuột phải tùy chỉnh |
-| `~/.babydra/configs/lockscreen.toml` | `LockscreenConfig` | Hình nền và avatar màn hình khóa của từng người dùng |
 | `~/.babydra/configs/clipboard.toml` | `ClipboardConfig` | Lịch sử clipboard |
 | `~/.babydra/configs/blur.toml` | `BlurConfig` | Làm mờ nền cửa sổ |
 | `~/.babydra/configs/cursor.toml` | `CursorConfig` | Theme và kích thước con trỏ |
 | `~/.babydra/configs/input.toml` | `GestureConfig`, `MouseConfig`, `TouchpadConfig` | Cử chỉ, chuột, touchpad |
 | `~/.babydra/configs/keymap.toml` | `ShortcutManifest` | Phím tắt toàn hệ thống (xem mục 3) |
-| file autostart trong `babydra.conf`/mục session | `AutostartConfig` | Lệnh chạy khi compositor khởi động; mặc định `["BabyDraDE"]` |
+| file autostart trong `babydra.toml`/mục session | `AutostartConfig` | Lệnh chạy khi compositor khởi động; mặc định `["BabyDraDE"]` |
 | `~/.babydra/last_user` | (file thường do greeter ghi) | Người dùng đăng nhập gần nhất, greeter dùng để điền sẵn |
 | `~/.babydra/logs/window-manager.log` | — | Log của compositor |
 | `~/.babydra/wallpaper/` | `WallpaperConfig` | Thư mục hình nền người dùng tự thêm |
@@ -51,8 +50,8 @@ các thư mục cần thiết khi cần. Ngoài ra còn có khóa cũ `~/.babydr
 | | `MouseConfig` | Cuộn tự nhiên, tốc độ, giả lập nút giữa |
 | | `TouchpadConfig` | Chạm để bấm, kéo bằng một ngón, khóa khi gõ, tốc độ, ánh xạ nút |
 | `session/` | `AutostartConfig` | Danh sách lệnh autostart; tự chuyển các lệnh cũ `babydra-desktop`/`babydra-topbar`/`babydra-desktop-environment` thành `BabyDraDE` duy nhất một lần |
-| | `BabyDraConfig` | Cấu hình gốc của phiên, không chứa các mục con đã tách file riêng |
-| | `LockscreenConfig` | Avatar và hình nền khóa màn hình |
+| | `BabyDraConfig` | Cấu hình gốc của phiên trong `babydra.toml`, gồm mục `[lockscreen]` |
+| | `LockscreenConfig` | Avatar và hình nền khóa màn hình (mục `[lockscreen]` trong `babydra.toml`) |
 | | `NotificationConfig` | Thông báo |
 | `system/` | `ClipboardConfig` | Lịch sử clipboard |
 | | `PowerConfig` | Nguồn/tiết kiệm năng lượng |

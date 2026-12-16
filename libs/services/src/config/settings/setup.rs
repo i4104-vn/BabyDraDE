@@ -5,7 +5,7 @@ use super::paths::{
 use crate::config::store;
 use crate::models::{
     BabyDraConfig, BlurConfig, ClipboardConfig, CursorConfig, DesktopConfig, DisplayConfig,
-    GestureConfig, LockscreenConfig, MouseConfig, TouchpadConfig,
+    GestureConfig, MouseConfig, TouchpadConfig,
 };
 use serde::Serialize;
 use std::path::{Path, PathBuf};
@@ -49,7 +49,6 @@ fn migration_targets(config_dir: &Path) -> Vec<(&'static str, PathBuf)> {
     vec![
         ("display", config_dir.join("display.toml")),
         ("desktop", config_dir.join("desktop.toml")),
-        ("lockscreen", config_dir.join("lockscreen.toml")),
         ("clipboard", config_dir.join("clipboard.toml")),
         ("blur", config_dir.join("blur.toml")),
         ("cursor", config_dir.join("cursor.toml")),
@@ -121,11 +120,6 @@ fn ensure_subsystem_files_at(config_dir: &Path) {
         &DesktopConfig::default(),
     );
     ensure_section(
-        &config_dir.join("lockscreen.toml"),
-        "lockscreen",
-        &LockscreenConfig::default(),
-    );
-    ensure_section(
         &config_dir.join("clipboard.toml"),
         "clipboard",
         &ClipboardConfig::default(),
@@ -183,7 +177,7 @@ mod tests {
     #[test]
     fn migration_uses_expected_subsystem_files() {
         let dir = tempfile::tempdir().expect("temp dir");
-        let legacy = dir.path().join("babydra.conf");
+        let legacy = dir.path().join("babydra.toml");
         let configs = dir.path().join("configs");
         std::fs::create_dir_all(&configs).expect("create configs");
         std::fs::write(
@@ -220,7 +214,6 @@ mod tests {
             "desktop.toml",
             "display.toml",
             "input.toml",
-            "lockscreen.toml",
         ] {
             assert!(configs.join(name).exists(), "missing {name}");
         }

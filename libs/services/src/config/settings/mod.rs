@@ -6,8 +6,7 @@ pub use paths::{
     get_conf_path, get_conf_path_for_home, get_config_dir, get_config_dir_for_home,
     get_cursor_config_path, get_cursor_dir, get_desktop_config_path, get_display_config_path,
     get_display_config_path_for_home, get_home_dir, get_input_config_path, get_keymap_path,
-    get_legacy_keymap_path, get_lockscreen_config_path, get_lockscreen_config_path_for_home,
-    get_logs_dir, get_wallpaper_dir,
+    get_legacy_keymap_path, get_logs_dir, get_wallpaper_dir,
 };
 pub use paths::{
     get_babydra_dir as babydra_dir, get_blur_config_path as blur_config_path,
@@ -16,8 +15,7 @@ pub use paths::{
     get_cursor_dir as cursor_dir, get_desktop_config_path as desktop_config_path,
     get_display_config_path as display_config_path, get_home_dir as home_dir,
     get_input_config_path as input_config_path, get_keymap_path as keymap_path,
-    get_legacy_keymap_path as legacy_keymap_path,
-    get_lockscreen_config_path as lockscreen_config_path, get_logs_dir as logs_dir,
+    get_legacy_keymap_path as legacy_keymap_path, get_logs_dir as logs_dir,
     get_wallpaper_dir as wallpaper_dir,
 };
 pub use sections::{

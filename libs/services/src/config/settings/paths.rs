@@ -18,7 +18,7 @@ pub fn get_babydra_dir() -> PathBuf {
 }
 
 pub fn get_conf_path_for_home(home: &Path) -> PathBuf {
-    get_babydra_dir_for_home(home).join("babydra.conf")
+    get_babydra_dir_for_home(home).join("babydra.toml")
 }
 
 pub fn get_conf_path() -> PathBuf {
@@ -43,14 +43,6 @@ pub fn get_display_config_path() -> PathBuf {
 
 pub fn get_desktop_config_path() -> PathBuf {
     get_config_dir().join("desktop.toml")
-}
-
-pub fn get_lockscreen_config_path_for_home(home: &Path) -> PathBuf {
-    get_config_dir_for_home(home).join("lockscreen.toml")
-}
-
-pub fn get_lockscreen_config_path() -> PathBuf {
-    get_lockscreen_config_path_for_home(&get_home_dir())
 }
 
 pub fn get_clipboard_config_path() -> PathBuf {

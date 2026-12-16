@@ -128,7 +128,6 @@ hotspot_y = 1
             "[desktop]",
             "[display]",
             "[gestures]",
-            "[lockscreen]",
             "[mouse]",
             "[touchpad]",
         ] {

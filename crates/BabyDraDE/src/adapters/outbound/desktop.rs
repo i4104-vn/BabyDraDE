@@ -2,7 +2,7 @@ use crate::application::ports::DesktopPort;
 use crate::domain::desktop::DesktopEntry;
 use gtk4::gio;
 use gtk4::gio::prelude::*;
-use services::config::{desktop_layout, get_babydra_dir};
+use services::config::{desktop_layout, get_babydra_dir, load_lockscreen_config};
 use services::desktop::{desktop_dir, fetch_desktop_entries};
 use services::filedialog::open::open_target;
 use services::wallpaper::{get_default_wallpaper_bytes, get_wallpaper, set_wallpaper};
@@ -71,7 +71,7 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 
     fn wallpaper_path(&self) -> Option<PathBuf> {
-        get_wallpaper()
+        configured_file(&load_lockscreen_config().background).or_else(get_wallpaper)
     }
 
     fn wallpaper_bytes(&self, path: Option<&Path>) -> Vec<u8> {
@@ -84,9 +84,21 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 
     fn avatar_path(&self) -> Option<PathBuf> {
+        if let Some(path) = configured_file(&load_lockscreen_config().avatar) {
+            return Some(path);
+        }
         let path = get_babydra_dir().join("avatar.png");
         path.exists().then_some(path)
     }
+}
+
+fn configured_file(value: &str) -> Option<PathBuf> {
+    let value = value.trim();
+    if value.is_empty() {
+        return None;
+    }
+    let path = PathBuf::from(value);
+    path.is_file().then_some(path)
 }
 
 fn unique_path(stem: &str, suffix: &str) -> PathBuf {
@@ -98,4 +110,21 @@ fn unique_path(stem: &str, suffix: &str) -> PathBuf {
         target = desktop.join(format!("{stem} ({counter}){suffix}"));
     }
     target
+}
+
+#[cfg(test)]
+mod tests {
+    use super::configured_file;
+    use std::path::PathBuf;
+
+    #[test]
+    fn configured_file_rejects_empty_and_missing_paths() {
+        assert_eq!(configured_file(""), None);
+        assert_eq!(configured_file("  "), None);
+        assert_eq!(configured_file("/nonexistent/babydra-avatar.png"), None);
+        assert_eq!(
+            configured_file("/etc/passwd"),
+            Some(PathBuf::from("/etc/passwd"))
+        );
+    }
 }

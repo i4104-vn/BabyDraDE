@@ -1,7 +1,6 @@
 use super::paths::{
     get_blur_config_path, get_clipboard_config_path, get_conf_path, get_cursor_config_path,
     get_desktop_config_path, get_display_config_path, get_input_config_path,
-    get_lockscreen_config_path,
 };
 use super::setup::{save_root, save_root_or_log, save_section_or_log};
 use crate::config::store;
@@ -45,15 +44,17 @@ pub fn save_desktop_config(desktop: &DesktopConfig) {
 }
 
 pub fn load_lockscreen_config() -> LockscreenConfig {
-    load_lockscreen_config_from(&get_lockscreen_config_path())
+    load_babydra_config().lockscreen
 }
 
 pub fn load_lockscreen_config_from(path: &Path) -> LockscreenConfig {
-    store::load_section(path, "lockscreen")
+    load_babydra_config_from(path).lockscreen
 }
 
 pub fn save_lockscreen_config(lockscreen: &LockscreenConfig) {
-    save_section_or_log(&get_lockscreen_config_path(), "lockscreen", lockscreen);
+    let mut config = load_babydra_config();
+    config.lockscreen = lockscreen.clone();
+    save_babydra_config(&config);
 }
 
 pub fn load_clipboard_config() -> ClipboardConfig {
@@ -163,7 +164,7 @@ mod tests {
     #[test]
     fn load_autostart_config_migrates_legacy_commands_and_persists() {
         let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("babydra.conf");
+        let path = dir.path().join("babydra.toml");
         std::fs::write(
             &path,
             r#"
@@ -189,5 +190,32 @@ commands = ["babydra-desktop &", "my-app --daemon", "babydra-topbar"]
 
         let reloaded = load_autostart_config_from(&path);
         assert_eq!(reloaded, config);
+    }
+
+    #[test]
+    fn lockscreen_config_lives_in_root_config() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("babydra.toml");
+        std::fs::write(
+            &path,
+            "[lockscreen]\nbackground = \"/bg.jpg\"\navatar = \"/av.png\"\n[autostart]\ncommands = [\"a\"]\n",
+        )
+        .expect("write config");
+
+        let lockscreen = load_lockscreen_config_from(&path);
+        assert_eq!(lockscreen.background, "/bg.jpg");
+        assert_eq!(lockscreen.avatar, "/av.png");
+
+        let mut config = load_babydra_config_from(&path);
+        config.lockscreen.background = "/new-bg.jpg".to_string();
+        save_root_or_log(&path, &config, "main");
+
+        let reloaded = load_lockscreen_config_from(&path);
+        assert_eq!(reloaded.background, "/new-bg.jpg");
+        assert_eq!(reloaded.avatar, "/av.png");
+        assert_eq!(
+            load_babydra_config_from(&path).autostart.commands,
+            vec!["a"]
+        );
     }
 }
