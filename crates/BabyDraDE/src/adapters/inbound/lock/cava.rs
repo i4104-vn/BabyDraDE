@@ -5,6 +5,7 @@ use common::constants::lock::{
 use gtk4::glib;
 use gtk4::prelude::*;
 use services::cava::{CavaConfig, CavaService};
+use services::config::load_lockscreen_config;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Instant;
@@ -147,6 +148,9 @@ fn setup_poll(area: gtk4::DrawingArea, service: CavaService, levels: Rc<RefCell<
 }
 
 pub(super) fn build_lock_cava(card: &gtk4::Box, monitor_width: i32) -> Option<gtk4::DrawingArea> {
+    if !load_lockscreen_config().cava_enabled {
+        return None;
+    }
     if !services::cava::is_available() {
         return None;
     }

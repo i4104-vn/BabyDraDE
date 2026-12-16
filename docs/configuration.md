@@ -17,7 +17,7 @@ thống). Thư mục con `configs/` chứa các file theo nhóm:
 
 | File | Nhóm mô hình | Nội dung chính |
 |---|---|---|
-| `~/.babydra/babydra.toml` | `BabyDraConfig` | Cấu hình tổng/session ở mức gốc, gồm mục `[lockscreen]` (hình nền và avatar màn hình khóa) |
+| `~/.babydra/babydra.toml` | `BabyDraConfig` | Cấu hình tổng/session ở mức gốc, gồm mục `[lockscreen]` (hình nền, avatar và bật/tắt thanh CAVA của màn hình khóa) |
 | `~/.babydra/configs/display.toml` | `DisplayConfig` | Màn hình theo từng output: hướng xoay (orientation) của từng màn hình, màn hình chính |
 | `~/.babydra/configs/desktop.toml` | `DesktopConfig` | Bố cục biểu tượng desktop, mục menu chuột phải tùy chỉnh |
 | `~/.babydra/configs/clipboard.toml` | `ClipboardConfig` | Lịch sử clipboard |
@@ -51,7 +51,7 @@ các thư mục cần thiết khi cần. Ngoài ra còn có khóa cũ `~/.babydr
 | | `TouchpadConfig` | Chạm để bấm, kéo bằng một ngón, khóa khi gõ, tốc độ, ánh xạ nút |
 | `session/` | `AutostartConfig` | Danh sách lệnh autostart; tự chuyển các lệnh cũ `babydra-desktop`/`babydra-topbar`/`babydra-desktop-environment` thành `BabyDraDE` duy nhất một lần |
 | | `BabyDraConfig` | Cấu hình gốc của phiên trong `babydra.toml`, gồm mục `[lockscreen]` |
-| | `LockscreenConfig` | Avatar và hình nền khóa màn hình (mục `[lockscreen]` trong `babydra.toml`) |
+| | `LockscreenConfig` | Avatar, hình nền khóa màn hình và `cava_enabled` (bật/tắt thanh CAVA, mặc định bật) trong mục `[lockscreen]` của `babydra.toml` |
 | | `NotificationConfig` | Thông báo |
 | `system/` | `ClipboardConfig` | Lịch sử clipboard |
 | | `PowerConfig` | Nguồn/tiết kiệm năng lượng |

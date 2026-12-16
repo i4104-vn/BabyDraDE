@@ -205,14 +205,17 @@ commands = ["babydra-desktop &", "my-app --daemon", "babydra-topbar"]
         let lockscreen = load_lockscreen_config_from(&path);
         assert_eq!(lockscreen.background, "/bg.jpg");
         assert_eq!(lockscreen.avatar, "/av.png");
+        assert!(lockscreen.cava_enabled);
 
         let mut config = load_babydra_config_from(&path);
         config.lockscreen.background = "/new-bg.jpg".to_string();
+        config.lockscreen.cava_enabled = false;
         save_root_or_log(&path, &config, "main");
 
         let reloaded = load_lockscreen_config_from(&path);
         assert_eq!(reloaded.background, "/new-bg.jpg");
         assert_eq!(reloaded.avatar, "/av.png");
+        assert!(!reloaded.cava_enabled);
         assert_eq!(
             load_babydra_config_from(&path).autostart.commands,
             vec!["a"]
