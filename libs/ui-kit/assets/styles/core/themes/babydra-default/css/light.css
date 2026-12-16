@@ -1491,7 +1491,7 @@ window.lock-window {
 .lock-input {
     background-color: rgba(0, 0, 0, 0.05);
     border: 1px solid rgba(0, 0, 0, 0.15);
-    border-radius: 10px;
+    border-radius: 9999px;
     color: #1c1c1e;
 }
 

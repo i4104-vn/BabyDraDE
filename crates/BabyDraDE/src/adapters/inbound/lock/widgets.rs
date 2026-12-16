@@ -40,6 +40,7 @@ pub(super) fn build_primary_card(
 
     let entry = gtk4::PasswordEntry::new();
     entry.set_placeholder_text(Some(&trans("lock.placeholder")));
+    entry.set_alignment(0.5);
     entry.add_css_class("lock-input");
     entry.set_halign(gtk4::Align::Center);
     entry.set_margin_top(10);

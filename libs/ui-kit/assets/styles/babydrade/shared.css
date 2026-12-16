@@ -347,7 +347,22 @@ button.color-dot-btn.color-dot-black
 
 .lock-input
 {
-    min-height: 40px;
+    min-height: 44px;
+    min-width: 260px;
+    border-radius: 9999px;
+    padding: 6px 24px;
+}
+
+
+.lock-input > text
+{
+    font-size: 20px;
+}
+
+
+.lock-input placeholder
+{
+    font-size: 14px;
 }
 
 
