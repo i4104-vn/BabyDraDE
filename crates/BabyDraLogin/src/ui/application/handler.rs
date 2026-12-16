@@ -1,13 +1,15 @@
-use super::render::{self, GreeterWidgets};
+use super::render::GreeterWidgets;
 use crate::auth;
 use crate::config::save_last_user;
-use crate::ui::widgets::{self, top_bar::TopBarWidget};
+use crate::ui::widgets::top_bar::TopBarWidget;
 use common::constants::greeter::{
     GREETER_AUTH_POLL_INTERVAL_MS, GREETER_CLOCK_INTERVAL_SECONDS, GREETER_ERROR_SHAKE_DURATION_MS,
     GREETER_SPLASH_DELAY_SECONDS,
 };
 use common::PowerAction;
 use gtk4::prelude::*;
+use std::cell::Cell;
+use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::Duration;
 
@@ -15,22 +17,7 @@ pub(crate) fn setup_handlers(greeter: &GreeterWidgets) {
     setup_clock(&greeter.top_bar);
     setup_splash_transition(greeter);
     setup_power_buttons(&greeter.top_bar);
-    setup_user_preview(greeter);
     setup_login_flow(greeter);
-}
-
-fn setup_user_preview(greeter: &GreeterWidgets) {
-    let dropdown = greeter.login.user_dropdown.clone();
-    let users = greeter.login.users.clone();
-    let wallpaper = greeter.wallpaper.clone();
-    let avatar_holder = greeter.login.avatar_holder.clone();
-    dropdown.connect_selected_notify(move |dropdown| {
-        let Some(user) = users.get(dropdown.selected() as usize) else {
-            return;
-        };
-        render::set_wallpaper_for_user(&wallpaper, user);
-        widgets::set_avatar_for_user(&avatar_holder, user);
-    });
 }
 
 fn format_date(fmt: &str, now: &chrono::DateTime<chrono::Local>) -> String {
@@ -66,13 +53,19 @@ fn setup_splash_transition(greeter: &GreeterWidgets) {
 
     let splash = greeter.splash.container.clone();
     let login = greeter.login.container.clone();
-    let pass_entry = greeter.login.pass_entry.clone();
+    let focus_tile = greeter
+        .login
+        .user_buttons
+        .get(greeter.login.selected_index.get())
+        .cloned();
     glib::timeout_add_seconds_local(GREETER_SPLASH_DELAY_SECONDS, move || {
         splash.set_opacity(0.0);
         splash.set_visible(false);
         login.set_visible(true);
         login.set_opacity(1.0);
-        pass_entry.grab_focus();
+        if let Some(tile) = &focus_tile {
+            tile.grab_focus();
+        }
         glib::ControlFlow::Break
     });
 }
@@ -100,10 +93,13 @@ fn setup_power_buttons(top_bar: &TopBarWidget) {
 
 #[derive(Clone)]
 struct LoginRefs {
-    user_dropdown: gtk4::DropDown,
+    selected_index: Rc<Cell<usize>>,
     users: Vec<String>,
+    user_buttons: Vec<gtk4::Button>,
+    scroll_prev_btn: gtk4::Button,
+    scroll_next_btn: gtk4::Button,
+    back_btn: gtk4::Button,
     pass_entry: gtk4::PasswordEntry,
-    login_btn: gtk4::Button,
     btn_spinner: gtk4::Spinner,
     power_btn: gtk4::Button,
     reboot_btn: gtk4::Button,
@@ -116,10 +112,13 @@ struct LoginRefs {
 impl LoginRefs {
     fn from_greeter(greeter: &GreeterWidgets) -> Self {
         Self {
-            user_dropdown: greeter.login.user_dropdown.clone(),
+            selected_index: greeter.login.selected_index.clone(),
             users: greeter.login.users.clone(),
+            user_buttons: greeter.login.user_buttons.clone(),
+            scroll_prev_btn: greeter.login.scroll_prev_btn.clone(),
+            scroll_next_btn: greeter.login.scroll_next_btn.clone(),
+            back_btn: greeter.login.back_btn.clone(),
             pass_entry: greeter.login.pass_entry.clone(),
-            login_btn: greeter.login.login_btn.clone(),
             btn_spinner: greeter.login.btn_spinner.clone(),
             power_btn: greeter.top_bar.power_btn.clone(),
             reboot_btn: greeter.top_bar.reboot_btn.clone(),
@@ -131,9 +130,13 @@ impl LoginRefs {
     }
 
     fn set_controls_sensitive(&self, sensitive: bool) {
-        self.user_dropdown.set_sensitive(sensitive);
+        for button in &self.user_buttons {
+            button.set_sensitive(sensitive);
+        }
+        self.scroll_prev_btn.set_sensitive(sensitive);
+        self.scroll_next_btn.set_sensitive(sensitive);
+        self.back_btn.set_sensitive(sensitive);
         self.pass_entry.set_sensitive(sensitive);
-        self.login_btn.set_sensitive(sensitive);
         self.power_btn.set_sensitive(sensitive);
         self.reboot_btn.set_sensitive(sensitive);
         self.suspend_btn.set_sensitive(sensitive);
@@ -142,8 +145,7 @@ impl LoginRefs {
 
 fn show_login_error(refs: &LoginRefs, message: &str) {
     refs.btn_spinner.stop();
-    refs.login_btn.set_child(Option::<&gtk4::Widget>::None);
-    refs.login_btn.set_label("➔");
+    refs.btn_spinner.set_visible(false);
     refs.set_controls_sensitive(true);
     refs.error_label.set_text(message);
     refs.error_box.set_visible(true);
@@ -165,13 +167,13 @@ fn setup_login_flow(greeter: &GreeterWidgets) {
     let on_submit = {
         let refs = refs.clone();
         move || {
-            if !refs.login_btn.is_sensitive() {
+            if !refs.pass_entry.is_sensitive() {
                 return;
             }
 
             let user = refs
                 .users
-                .get(refs.user_dropdown.selected() as usize)
+                .get(refs.selected_index.get())
                 .cloned()
                 .unwrap_or_default();
             let password = refs.pass_entry.text().to_string();
@@ -181,8 +183,8 @@ fn setup_login_flow(greeter: &GreeterWidgets) {
 
             save_last_user(&user);
             refs.set_controls_sensitive(false);
+            refs.btn_spinner.set_visible(true);
             refs.btn_spinner.start();
-            refs.login_btn.set_child(Some(&refs.btn_spinner));
 
             let (tx, rx) = mpsc::channel();
             let _ = common::threading::spawn_named("babydra-greeter-login", move || {
@@ -211,11 +213,6 @@ fn setup_login_flow(greeter: &GreeterWidgets) {
         }
     };
 
-    let submit_button = on_submit.clone();
-    greeter
-        .login
-        .login_btn
-        .connect_clicked(move |_| submit_button());
     greeter
         .login
         .pass_entry

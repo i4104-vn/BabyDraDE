@@ -5,6 +5,8 @@
   "greeter.username": "Tên người dùng",
   "greeter.password": "Mật khẩu",
   "greeter.user": "Người dùng",
+  "greeter.select_user": "Chọn người dùng",
+  "greeter.other_user": "Người dùng khác",
   "greeter.os_name": "BabyDra Desktop",
   "greeter.initializing": "Đang khởi động môi trường Desktop...",
   "greeter.starting_desktop": "Đang tải giao diện BabyDra...",

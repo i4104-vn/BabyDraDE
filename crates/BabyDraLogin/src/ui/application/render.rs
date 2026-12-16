@@ -10,7 +10,6 @@ pub(crate) struct GreeterWidgets {
     pub(crate) top_bar: TopBarWidget,
     pub(crate) splash: SplashWidget,
     pub(crate) login: LoginWidget,
-    pub(crate) wallpaper: Picture,
 }
 
 fn load_css() {
@@ -25,15 +24,12 @@ fn load_css() {
     }
 }
 
-fn build_wallpaper(user: Option<&str>) -> Picture {
+fn build_wallpaper() -> Picture {
     let picture = Picture::new();
     picture.set_can_shrink(true);
     picture.set_content_fit(gtk4::ContentFit::Cover);
     picture.set_hexpand(true);
     picture.set_vexpand(true);
-    if let Some(user) = user {
-        set_wallpaper_for_user(&picture, user);
-    }
     picture
 }
 
@@ -74,8 +70,14 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
 
     let top_bar_widget = top_bar::build();
     let splash_widget = splash::build();
-    let login_widget = login::build();
-    let wallpaper = build_wallpaper(login_widget.selected_user().as_deref());
+    let wallpaper = build_wallpaper();
+    let wallpaper_for_login = wallpaper.clone();
+    let login_widget = login::build(std::rc::Rc::new(move |user: &str| {
+        set_wallpaper_for_user(&wallpaper_for_login, user);
+    }));
+    if let Some(user) = login_widget.selected_user().as_deref() {
+        set_wallpaper_for_user(&wallpaper, user);
+    }
 
     let overlay = Overlay::new();
     overlay.set_child(Some(&wallpaper));
@@ -100,6 +102,5 @@ pub(crate) fn build_greeter_ui(app: &gtk4::Application) -> GreeterWidgets {
         top_bar: top_bar_widget,
         splash: splash_widget,
         login: login_widget,
-        wallpaper,
     }
 }
