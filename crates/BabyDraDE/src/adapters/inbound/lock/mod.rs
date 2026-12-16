@@ -1,3 +1,4 @@
+mod cava;
 mod presenter;
 mod transition;
 mod wallpaper;

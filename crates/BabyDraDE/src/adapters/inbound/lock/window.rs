@@ -145,6 +145,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
     center_box.set_hexpand(true);
     center_box.set_vexpand(true);
 
+    let mut cava_bar = None;
     if primary {
         let (clock_label, date_label) = build_clock_labels();
         setup_clock_timer(&clock_label, &date_label);
@@ -159,6 +160,9 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
         );
         setup_focus_management(&window, &card_box.entry);
         center_box.append(&card_box.card_box);
+
+        let monitor_width = monitor.map_or(0, |m| m.geometry().width());
+        cava_bar = super::cava::build_lock_cava(&card_box.card_box, monitor_width);
     } else {
         let (clock_label, date_label) = build_clock_labels();
         setup_clock_timer(&clock_label, &date_label);
@@ -173,6 +177,9 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
     overlay.set_vexpand(true);
     overlay.set_child(Some(&backdrop));
     overlay.add_overlay(&motion_box);
+    if let Some(cava_bar) = cava_bar {
+        overlay.add_overlay(&cava_bar);
+    }
 
     let transition = LockTransition::new(backdrop, motion_box);
     let compositor_driven = crate::adapters::outbound::protocol::is_compositor_connected();
