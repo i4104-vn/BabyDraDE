@@ -160,6 +160,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
         center_box.append(&card_box.card_box);
 
         let monitor_width = monitor.map_or(0, |m| m.geometry().width());
+        let monitor_height = monitor.map_or(0, |m| m.geometry().height());
         let cava_source = Rc::new(super::cava::LockCavaSource::new());
         let bottom_bar = super::cava::build_bottom_bar(&card_box.card_box, &cava_source);
         let black_bar = super::cava::build_black_bar(&cava_source);
@@ -168,7 +169,8 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
             bottom_cava = Some(bottom_bar);
         }
 
-        let black = super::state::build_black_screen(cava_started.then_some(black_bar));
+        let black =
+            super::state::build_black_screen(cava_started.then_some(black_bar), monitor_height);
         super::state::setup_lock_state(&window, &card_box, &black);
         black_screen = Some(black);
     } else {
@@ -189,7 +191,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
         overlay.add_overlay(&bottom_cava);
     }
     if let Some(black_screen) = black_screen {
-        overlay.add_overlay(&black_screen.revealer);
+        overlay.add_overlay(&black_screen.screen);
     }
 
     let transition = LockTransition::new(backdrop, motion_box);

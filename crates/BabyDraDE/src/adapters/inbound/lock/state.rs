@@ -5,10 +5,16 @@ use crate::adapters::outbound::island::media as player_media;
 use crate::domain::island::{
     format_time, merge_transient_metadata, parse_metadata, PlayerMetadata,
 };
+use animation::gtk::{play, play_all, AnimationGeneration, PlayOptions};
+use animation::{
+    lock_black_enter_spec, lock_black_exit_spec, lock_entry_hide_spec, lock_entry_reveal_spec,
+    lock_view_to_media_spec, lock_view_to_password_spec, LOCK_MEDIA_SLOT, LOCK_PASSWORD_SLOT,
+};
 use common::constants::island::MEDIA_POLL_INTERVAL;
 use common::constants::lock::{
-    LOCK_BLACK_CLOCK_OPACITY, LOCK_BLACK_TRANSITION_MS, LOCK_EMPTY_INPUT_DELAY, LOCK_FOCUS_DELAY,
-    LOCK_IDLE_BLACK_DELAY, LOCK_STATE_TICK_INTERVAL,
+    LOCK_BLACK_CLOCK_OPACITY, LOCK_BLACK_TRANSITION_MS, LOCK_EMPTY_INPUT_DELAY,
+    LOCK_ENTRY_REVEAL_MS, LOCK_ENTRY_SLIDE_DISTANCE, LOCK_FOCUS_DELAY, LOCK_IDLE_BLACK_DELAY,
+    LOCK_STATE_TICK_INTERVAL, LOCK_VIEW_SLIDE_DISTANCE, LOCK_VIEW_TRANSITION_MS,
 };
 use gtk4::glib::{self, Propagation};
 use gtk4::prelude::*;
@@ -39,8 +45,20 @@ struct StateInner {
 }
 
 pub(super) struct BlackScreen {
-    pub(super) revealer: gtk4::Revealer,
+    pub(super) screen: gtk4::Box,
+    pub(super) height: i32,
     clock: gtk4::Label,
+}
+
+fn hide_when<F>(inner: Rc<RefCell<StateInner>>, widget: gtk4::Widget, predicate: F) -> impl FnOnce()
+where
+    F: Fn(&StateInner) -> bool + 'static,
+{
+    move || {
+        if predicate(&inner.borrow()) {
+            widget.set_visible(false);
+        }
+    }
 }
 
 fn progress_fraction(position: f64, length: f64) -> f64 {
@@ -74,20 +92,17 @@ fn grab_entry_focus(entry: &gtk4::PasswordEntry) {
     });
 }
 
-pub(super) fn build_black_screen(cava_area: Option<gtk4::DrawingArea>) -> BlackScreen {
-    let revealer = gtk4::Revealer::new();
-    revealer.set_transition_type(gtk4::RevealerTransitionType::SlideDown);
-    revealer.set_transition_duration(LOCK_BLACK_TRANSITION_MS);
-    revealer.set_reveal_child(false);
-    revealer.set_hexpand(true);
-    revealer.set_vexpand(true);
-    revealer.set_halign(gtk4::Align::Fill);
-    revealer.set_valign(gtk4::Align::Fill);
-
+pub(super) fn build_black_screen(
+    cava_area: Option<gtk4::DrawingArea>,
+    screen_height: i32,
+) -> BlackScreen {
     let screen_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     screen_box.add_css_class("lock-black-screen");
     screen_box.set_hexpand(true);
     screen_box.set_vexpand(true);
+    screen_box.set_halign(gtk4::Align::Fill);
+    screen_box.set_valign(gtk4::Align::Fill);
+    screen_box.set_visible(false);
 
     let overlay = gtk4::Overlay::new();
     overlay.set_hexpand(true);
@@ -111,15 +126,18 @@ pub(super) fn build_black_screen(cava_area: Option<gtk4::DrawingArea>) -> BlackS
     overlay.add_overlay(&clock);
 
     screen_box.append(&overlay);
-    revealer.set_child(Some(&screen_box));
 
-    BlackScreen { revealer, clock }
+    BlackScreen {
+        screen: screen_box,
+        height: screen_height,
+        clock,
+    }
 }
 
 struct LockState {
-    inner: RefCell<StateInner>,
-    stack: gtk4::Stack,
-    entry_revealer: gtk4::Revealer,
+    inner: Rc<RefCell<StateInner>>,
+    password_page: gtk4::Box,
+    media_page: gtk4::Box,
     entry: gtk4::PasswordEntry,
     media_art: Rc<MediaArt>,
     media_title: gtk4::Label,
@@ -127,14 +145,18 @@ struct LockState {
     media_progress: gtk4::ProgressBar,
     media_position: gtk4::Label,
     media_length: gtk4::Label,
-    black_revealer: gtk4::Revealer,
+    black_screen: gtk4::Box,
+    black_height: i32,
     black_clock: gtk4::Label,
+    view_generation: AnimationGeneration,
+    entry_generation: AnimationGeneration,
+    black_generation: AnimationGeneration,
 }
 
 impl LockState {
     fn new(card: &PrimaryCard, black: &BlackScreen) -> Rc<Self> {
         Rc::new(Self {
-            inner: RefCell::new(StateInner {
+            inner: Rc::new(RefCell::new(StateInner {
                 view: LockView::Password,
                 player_active: false,
                 entry_revealed: false,
@@ -150,9 +172,9 @@ impl LockState {
                 pos_base: 0.0,
                 pos_at: Instant::now(),
                 length_secs: 0.0,
-            }),
-            stack: card.stack.clone(),
-            entry_revealer: card.entry_revealer.clone(),
+            })),
+            password_page: card.password_page.clone(),
+            media_page: card.media_page.clone(),
             entry: card.entry.clone(),
             media_art: card.media_art.clone(),
             media_title: card.media_title.clone(),
@@ -160,8 +182,12 @@ impl LockState {
             media_progress: card.media_progress.clone(),
             media_position: card.media_position.clone(),
             media_length: card.media_length.clone(),
-            black_revealer: black.revealer.clone(),
+            black_screen: black.screen.clone(),
+            black_height: black.height,
             black_clock: black.clock.clone(),
+            view_generation: AnimationGeneration::new(),
+            entry_generation: AnimationGeneration::new(),
+            black_generation: AnimationGeneration::new(),
         })
     }
 
@@ -180,31 +206,80 @@ impl LockState {
     }
 
     fn show_password(&self, reveal_entry: bool) {
-        self.stack
-            .set_visible_child_full("password", gtk4::StackTransitionType::SlideUp);
+        self.password_page.set_visible(true);
         self.inner.borrow_mut().view = LockView::Password;
+        let guard = self.view_generation.begin();
+        let media_page = self.media_page.clone().upcast::<gtk4::Widget>();
+        let hide_media = hide_when(self.inner.clone(), media_page.clone(), |state| {
+            state.view == LockView::Password
+        });
+        let hide_media_on_cancel = hide_when(self.inner.clone(), media_page, |state| {
+            state.view == LockView::Password
+        });
+        play_all(
+            lock_view_to_password_spec(
+                LOCK_VIEW_SLIDE_DISTANCE,
+                Duration::from_millis(u64::from(LOCK_VIEW_TRANSITION_MS)),
+            ),
+            [
+                (LOCK_MEDIA_SLOT, self.media_page.clone().upcast()),
+                (LOCK_PASSWORD_SLOT, self.password_page.clone().upcast()),
+            ],
+            PlayOptions::new()
+                .cancel(guard)
+                .on_complete(hide_media)
+                .on_cancel(hide_media_on_cancel),
+        );
         if reveal_entry {
             self.reveal_entry();
         }
     }
 
     fn show_media(&self) {
-        self.stack
-            .set_visible_child_full("media", gtk4::StackTransitionType::SlideDown);
+        self.media_page.set_visible(true);
         self.inner.borrow_mut().view = LockView::Media;
+        let guard = self.view_generation.begin();
+        let password_page = self.password_page.clone().upcast::<gtk4::Widget>();
+        let hide_password = hide_when(self.inner.clone(), password_page.clone(), |state| {
+            state.view == LockView::Media
+        });
+        let hide_password_on_cancel = hide_when(self.inner.clone(), password_page, |state| {
+            state.view == LockView::Media
+        });
+        play_all(
+            lock_view_to_media_spec(
+                LOCK_VIEW_SLIDE_DISTANCE,
+                Duration::from_millis(u64::from(LOCK_VIEW_TRANSITION_MS)),
+            ),
+            [
+                (LOCK_MEDIA_SLOT, self.media_page.clone().upcast()),
+                (LOCK_PASSWORD_SLOT, self.password_page.clone().upcast()),
+            ],
+            PlayOptions::new()
+                .cancel(guard)
+                .on_complete(hide_password)
+                .on_cancel(hide_password_on_cancel),
+        );
     }
 
     fn reveal_entry(&self) {
         {
             let mut inner = self.inner.borrow_mut();
-            if !inner.entry_revealed {
-                inner.entry_revealed = true;
-            }
+            inner.entry_revealed = true;
             if self.entry.text().is_empty() && inner.empty_since.is_none() {
                 inner.empty_since = Some(Instant::now());
             }
         }
-        self.entry_revealer.set_reveal_child(true);
+        self.entry.set_visible(true);
+        let guard = self.entry_generation.begin();
+        play(
+            &self.entry,
+            lock_entry_reveal_spec(
+                LOCK_ENTRY_SLIDE_DISTANCE,
+                Duration::from_millis(u64::from(LOCK_ENTRY_REVEAL_MS)),
+            ),
+            PlayOptions::new().cancel(guard),
+        );
         grab_entry_focus(&self.entry);
     }
 
@@ -214,24 +289,64 @@ impl LockState {
             inner.entry_revealed = false;
             inner.empty_since = None;
         }
-        self.entry_revealer.set_reveal_child(false);
+        let guard = self.entry_generation.begin();
+        let entry_widget = self.entry.clone().upcast::<gtk4::Widget>();
+        let hide_entry = hide_when(self.inner.clone(), entry_widget.clone(), |state| {
+            !state.entry_revealed
+        });
+        let hide_entry_on_cancel = hide_when(self.inner.clone(), entry_widget, |state| {
+            !state.entry_revealed
+        });
+        play(
+            &self.entry,
+            lock_entry_hide_spec(
+                LOCK_ENTRY_SLIDE_DISTANCE,
+                Duration::from_millis(u64::from(LOCK_ENTRY_REVEAL_MS)),
+            ),
+            PlayOptions::new()
+                .cancel(guard)
+                .on_complete(hide_entry)
+                .on_cancel(hide_entry_on_cancel),
+        );
     }
 
     fn enter_black(&self) {
         self.black_clock
             .set_text(&chrono::Local::now().format("%H:%M").to_string());
-        self.black_revealer
-            .set_transition_type(gtk4::RevealerTransitionType::SlideDown);
-        self.black_revealer.set_reveal_child(true);
         self.inner.borrow_mut().black = true;
+        self.black_screen.set_visible(true);
+        let guard = self.black_generation.begin();
+        play(
+            &self.black_screen,
+            lock_black_enter_spec(
+                self.black_height,
+                Duration::from_millis(u64::from(LOCK_BLACK_TRANSITION_MS)),
+            ),
+            PlayOptions::new().cancel(guard),
+        );
     }
 
     fn exit_black(&self) {
-        self.black_revealer
-            .set_transition_type(gtk4::RevealerTransitionType::SlideUp);
-        self.black_revealer.set_reveal_child(false);
         self.inner.borrow_mut().black = false;
         self.touch();
+        let guard = self.black_generation.begin();
+        let screen_widget = self.black_screen.clone().upcast::<gtk4::Widget>();
+        let hide_screen = hide_when(self.inner.clone(), screen_widget.clone(), |state| {
+            !state.black
+        });
+        let hide_screen_on_cancel =
+            hide_when(self.inner.clone(), screen_widget, |state| !state.black);
+        play(
+            &self.black_screen,
+            lock_black_exit_spec(
+                self.black_height,
+                Duration::from_millis(u64::from(LOCK_BLACK_TRANSITION_MS)),
+            ),
+            PlayOptions::new()
+                .cancel(guard)
+                .on_complete(hide_screen)
+                .on_cancel(hide_screen_on_cancel),
+        );
     }
 
     fn insert_at_end(&self, ch: char) {

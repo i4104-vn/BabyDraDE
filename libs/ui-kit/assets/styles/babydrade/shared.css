@@ -400,67 +400,83 @@ button.color-dot-btn.color-dot-black
 
 .lock-media-title
 {
-    font-size: 19px;
-    font-weight: 700;
-    color: #ffffff;
-    margin-top: 14px;
+    font-size: 17px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.95);
+    letter-spacing: 0.2px;
 }
 
 
 .lock-media-artist
 {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.65);
-    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.62);
 }
 
 
 .lock-media-progress
 {
-    min-height: 6px;
+    min-height: 4px;
 }
 
 
 .lock-media-progress trough
 {
-    background-color: rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 9999px;
-    min-height: 6px;
+    min-height: 4px;
 }
 
 
 .lock-media-progress progress
 {
-    background-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.88);
     border-radius: 9999px;
-    min-height: 6px;
+    min-height: 4px;
 }
 
 
 .lock-media-time
 {
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 500;
     color: rgba(255, 255, 255, 0.55);
 }
 
 
 .lock-media-btn
 {
-    background-color: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 9999px;
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 38px;
+    min-height: 38px;
     padding: 0;
-    color: #ffffff;
-    box-shadow: none;
+    color: rgba(255, 255, 255, 0.90);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 
 .lock-media-btn:hover
 {
-    background-color: rgba(255, 255, 255, 0.20);
-    border-color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.30);
+    color: #ffffff;
+}
+
+
+.lock-media-btn:active
+{
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+
+.lock-entry-slot
+{
+    min-height: 54px;
 }
 
 

@@ -1,9 +1,7 @@
 use super::media::{build_art_area, MediaArt};
 use super::wallpaper::build_avatar_widget;
 use crate::application::ports::DesktopPort;
-use common::constants::lock::{
-    LOCK_AVATAR_SIZE, LOCK_CLOCK_INTERVAL_SECONDS, LOCK_ENTRY_REVEAL_MS, LOCK_VIEW_TRANSITION_MS,
-};
+use common::constants::lock::{LOCK_AVATAR_SIZE, LOCK_CLOCK_INTERVAL_SECONDS};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::rc::Rc;
@@ -13,8 +11,8 @@ pub(super) struct PrimaryCard {
     pub(super) card_box: gtk4::Box,
     pub(super) entry: gtk4::PasswordEntry,
     pub(super) status_label: gtk4::Label,
-    pub(super) stack: gtk4::Stack,
-    pub(super) entry_revealer: gtk4::Revealer,
+    pub(super) password_page: gtk4::Box,
+    pub(super) media_page: gtk4::Box,
     pub(super) media_art: Rc<MediaArt>,
     pub(super) media_title: gtk4::Label,
     pub(super) media_artist: gtk4::Label,
@@ -40,7 +38,7 @@ fn media_button(icon: &str) -> gtk4::Button {
     button.add_css_class("lock-media-btn");
     button.set_cursor_from_name(Some("pointer"));
     button.set_valign(gtk4::Align::Center);
-    button.set_child(Some(&get_icon(icon, 22)));
+    button.set_child(Some(&get_icon(icon, 18)));
     button
 }
 
@@ -75,12 +73,12 @@ pub(super) fn build_primary_card(
     entry.set_halign(gtk4::Align::Center);
     entry.set_margin_top(10);
 
-    let entry_revealer = gtk4::Revealer::new();
-    entry_revealer.set_transition_type(gtk4::RevealerTransitionType::SlideUp);
-    entry_revealer.set_transition_duration(LOCK_ENTRY_REVEAL_MS);
-    entry_revealer.set_reveal_child(false);
-    entry_revealer.set_child(Some(&entry));
-    password_page.append(&entry_revealer);
+    let entry_slot = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    entry_slot.add_css_class("lock-entry-slot");
+    entry_slot.set_halign(gtk4::Align::Center);
+    entry_slot.append(&entry);
+    entry.set_visible(false);
+    password_page.append(&entry_slot);
 
     let status_label = gtk4::Label::new(Some(&trans("lock.status")));
     status_label.add_css_class("lock-status");
@@ -101,8 +99,10 @@ pub(super) fn build_primary_card(
     media_title.set_halign(gtk4::Align::Center);
     media_title.set_justify(gtk4::Justification::Center);
     media_title.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-    media_title.set_max_width_chars(28);
-    media_title.set_margin_top(14);
+    media_title.set_max_width_chars(24);
+    media_title.set_margin_top(12);
+    media_title.set_margin_start(24);
+    media_title.set_margin_end(24);
     media_page.append(&media_title);
 
     let media_artist = gtk4::Label::new(None);
@@ -110,31 +110,32 @@ pub(super) fn build_primary_card(
     media_artist.set_halign(gtk4::Align::Center);
     media_artist.set_justify(gtk4::Justification::Center);
     media_artist.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-    media_artist.set_max_width_chars(32);
+    media_artist.set_max_width_chars(28);
+    media_artist.set_margin_start(24);
+    media_artist.set_margin_end(24);
     media_page.append(&media_artist);
 
-    let timeline_column = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
-    timeline_column.set_halign(gtk4::Align::Center);
-    timeline_column.set_margin_top(10);
-    timeline_column.set_margin_bottom(32);
-
-    let timeline_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    let timeline_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
     timeline_row.set_halign(gtk4::Align::Center);
     timeline_row.set_valign(gtk4::Align::Center);
+    timeline_row.set_margin_top(12);
+    timeline_row.set_margin_bottom(28);
+    timeline_row.set_margin_start(24);
+    timeline_row.set_margin_end(24);
 
     let media_prev_btn = media_button("previous");
     let media_next_btn = media_button("next");
 
+    let progress_column = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+    progress_column.set_valign(gtk4::Align::Center);
+    progress_column.set_size_request(200, -1);
+
     let media_progress = gtk4::ProgressBar::new();
     media_progress.add_css_class("lock-media-progress");
     media_progress.set_fraction(0.0);
-    media_progress.set_size_request(220, -1);
+    media_progress.set_hexpand(true);
     media_progress.set_valign(gtk4::Align::Center);
-
-    timeline_row.append(&media_prev_btn);
-    timeline_row.append(&media_progress);
-    timeline_row.append(&media_next_btn);
-    timeline_column.append(&timeline_row);
+    progress_column.append(&media_progress);
 
     let media_position = gtk4::Label::new(Some("0:00"));
     media_position.add_css_class("lock-media-time");
@@ -142,39 +143,40 @@ pub(super) fn build_primary_card(
     let media_length = gtk4::Label::new(Some("0:00"));
     media_length.add_css_class("lock-media-time");
     media_length.set_halign(gtk4::Align::End);
+
     let time_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    time_row.set_margin_start(56);
-    time_row.set_margin_end(56);
     time_row.append(&media_position);
     let time_spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     time_spacer.set_hexpand(true);
     time_row.append(&time_spacer);
     time_row.append(&media_length);
-    timeline_column.append(&time_row);
+    progress_column.append(&time_row);
 
-    media_page.append(&timeline_column);
+    timeline_row.append(&media_prev_btn);
+    timeline_row.append(&progress_column);
+    timeline_row.append(&media_next_btn);
+    media_page.append(&timeline_row);
 
-    let stack = gtk4::Stack::new();
-    stack.set_transition_duration(LOCK_VIEW_TRANSITION_MS);
-    stack.set_halign(gtk4::Align::Center);
-    stack.set_valign(gtk4::Align::Center);
-    stack.add_named(&password_page, Some("password"));
-    stack.add_named(&media_page, Some("media"));
-    stack.set_visible_child_name("password");
+    let views = gtk4::Overlay::new();
+    views.set_halign(gtk4::Align::Center);
+    views.set_valign(gtk4::Align::Center);
+    views.set_child(Some(&password_page));
+    views.add_overlay(&media_page);
+    media_page.set_visible(false);
 
     clock_label.set_margin_top(36);
     date_label.set_margin_top(4);
 
     card_box.append(clock_label);
     card_box.append(date_label);
-    card_box.append(&stack);
+    card_box.append(&views);
 
     PrimaryCard {
         card_box,
         entry,
         status_label,
-        stack,
-        entry_revealer,
+        password_page,
+        media_page,
         media_art,
         media_title,
         media_artist,
