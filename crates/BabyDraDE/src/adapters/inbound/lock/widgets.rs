@@ -128,7 +128,7 @@ pub(super) fn build_primary_card(
     let media_progress = gtk4::ProgressBar::new();
     media_progress.add_css_class("lock-media-progress");
     media_progress.set_fraction(0.0);
-    media_progress.set_size_request(260, -1);
+    media_progress.set_size_request(220, -1);
     media_progress.set_valign(gtk4::Align::Center);
 
     timeline_row.append(&media_prev_btn);
@@ -143,6 +143,8 @@ pub(super) fn build_primary_card(
     media_length.add_css_class("lock-media-time");
     media_length.set_halign(gtk4::Align::End);
     let time_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    time_row.set_margin_start(56);
+    time_row.set_margin_end(56);
     time_row.append(&media_position);
     let time_spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     time_spacer.set_hexpand(true);

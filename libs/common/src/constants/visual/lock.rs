@@ -28,6 +28,6 @@ pub const LOCK_EMPTY_INPUT_DELAY: Duration = Duration::from_secs(5);
 pub const LOCK_IDLE_BLACK_DELAY: Duration = Duration::from_secs(60);
 pub const LOCK_STATE_TICK_INTERVAL: Duration = Duration::from_millis(100);
 pub const LOCK_ART_TICK_INTERVAL: Duration = Duration::from_millis(16);
-pub const LOCK_ART_REVOLUTION: Duration = Duration::from_secs(6);
+pub const LOCK_ART_REVOLUTION: Duration = Duration::from_secs(24);
 pub const LOCK_BLACK_CLOCK_OPACITY: f64 = 0.55;
 pub const LOCK_BLACK_CAVA_OPACITY: f64 = 0.35;

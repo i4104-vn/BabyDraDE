@@ -177,15 +177,16 @@ impl MediaArt {
 
 #[cfg(test)]
 mod tests {
-    use super::next_angle;
+    use super::*;
     use std::f64::consts::TAU;
 
     #[test]
     fn rotation_advances_and_wraps() {
         assert_eq!(next_angle(1.0, 0.0), 1.0);
-        let quarter = next_angle(0.0, 1.5);
+        let quarter_secs = LOCK_ART_REVOLUTION.as_secs_f64() / 4.0;
+        let quarter = next_angle(0.0, quarter_secs);
         assert!((quarter - TAU / 4.0).abs() < 1e-9);
-        let wrapped = next_angle(TAU - 0.1, 1.5);
+        let wrapped = next_angle(TAU - 0.1, quarter_secs);
         assert!((0.0..TAU).contains(&wrapped));
     }
 }
