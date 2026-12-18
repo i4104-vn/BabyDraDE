@@ -269,9 +269,9 @@ mod tests {
     fn bars_for_width_clamps_to_supported_range() {
         assert_eq!(bars_for_width(0), LOCK_CAVA_MIN_BARS);
         assert_eq!(bars_for_width(-10), LOCK_CAVA_MIN_BARS);
-        assert_eq!(bars_for_width(800), 50);
-        assert_eq!(bars_for_width(1920), 120);
-        assert_eq!(bars_for_width(4000), 250);
+        assert_eq!(bars_for_width(800), 33);
+        assert_eq!(bars_for_width(1920), 80);
+        assert_eq!(bars_for_width(4000), 166);
         assert_eq!(bars_for_width(8000), LOCK_CAVA_MAX_BARS);
     }
 
