@@ -1,6 +1,7 @@
 use common::constants::lock::{
-    LOCK_BLACK_CAVA_OPACITY, LOCK_CAVA_BAR_SLOT_WIDTH, LOCK_CAVA_FRAMERATE, LOCK_CAVA_MAX_BARS,
-    LOCK_CAVA_MIN_BARS, LOCK_CAVA_OPACITY, LOCK_CAVA_POLL_INTERVAL, LOCK_CAVA_STARTUP_TIMEOUT,
+    LOCK_BLACK_CAVA_OPACITY, LOCK_CAVA_BAR_SLOT_WIDTH, LOCK_CAVA_FALLBACK_WIDTH,
+    LOCK_CAVA_FRAMERATE, LOCK_CAVA_MAX_BARS, LOCK_CAVA_MIN_BARS, LOCK_CAVA_OPACITY,
+    LOCK_CAVA_POLL_INTERVAL, LOCK_CAVA_STARTUP_TIMEOUT,
 };
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -17,6 +18,15 @@ fn bars_for_width(width: i32) -> usize {
         i32::try_from(LOCK_CAVA_MAX_BARS).unwrap_or(0),
     ) as usize)
         .max(LOCK_CAVA_MIN_BARS)
+}
+
+fn spawn_bars_for_width(monitor_width: i32) -> usize {
+    let width = if monitor_width > 0 {
+        monitor_width
+    } else {
+        LOCK_CAVA_FALLBACK_WIDTH
+    };
+    bars_for_width(width)
 }
 
 fn level_at(levels: &[f32], slot: usize, slots: usize) -> f32 {
@@ -214,7 +224,7 @@ impl LockCavaSource {
         }
 
         let mut builder = CavaConfig::builder();
-        builder.bars(bars_for_width(monitor_width));
+        builder.bars(spawn_bars_for_width(monitor_width));
         builder.framerate(LOCK_CAVA_FRAMERATE);
         let Ok(config) = builder.build() else {
             return false;
@@ -273,6 +283,61 @@ mod tests {
         assert_eq!(bars_for_width(1920), 80);
         assert_eq!(bars_for_width(4000), 166);
         assert_eq!(bars_for_width(8000), LOCK_CAVA_MAX_BARS);
+    }
+
+    #[test]
+    fn bar_count_scales_across_resolutions() {
+        let cases = [
+            (320, 32),
+            (640, 32),
+            (800, 33),
+            (1024, 42),
+            (1280, 53),
+            (1366, 56),
+            (1600, 66),
+            (1920, 80),
+            (2560, 106),
+            (3440, 143),
+            (3840, 160),
+            (5120, 213),
+            (7680, 256),
+        ];
+        for (width, expected) in cases {
+            assert_eq!(
+                bars_for_width(width),
+                expected,
+                "width {width} should spawn {expected} bars"
+            );
+            assert_eq!(
+                spawn_bars_for_width(width),
+                expected,
+                "spawn count for width {width} should match draw count"
+            );
+        }
+
+        for width in [
+            768, 800, 1024, 1280, 1366, 1600, 1920, 2560, 3440, 3840, 5120, 7680,
+        ] {
+            let bars = bars_for_width(width) as f64;
+            let slot_width = width as f64 / bars;
+            assert!(
+                (20.0..=32.0).contains(&slot_width),
+                "width {width}: slot width {slot_width} outside 20..=32"
+            );
+        }
+    }
+
+    #[test]
+    fn spawn_count_falls_back_when_monitor_width_is_unknown() {
+        assert_eq!(
+            spawn_bars_for_width(0),
+            bars_for_width(LOCK_CAVA_FALLBACK_WIDTH)
+        );
+        assert_eq!(
+            spawn_bars_for_width(-10),
+            bars_for_width(LOCK_CAVA_FALLBACK_WIDTH)
+        );
+        assert_eq!(spawn_bars_for_width(1920), 80);
     }
 
     #[test]

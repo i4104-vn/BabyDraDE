@@ -21,6 +21,7 @@ pub const LOCK_CAVA_STARTUP_TIMEOUT: Duration = Duration::from_secs(2);
 pub const LOCK_CAVA_BAR_SLOT_WIDTH: i32 = 24;
 pub const LOCK_CAVA_MIN_BARS: usize = 32;
 pub const LOCK_CAVA_MAX_BARS: usize = 256;
+pub const LOCK_CAVA_FALLBACK_WIDTH: i32 = 1920;
 pub const LOCK_VIEW_TRANSITION_MS: u32 = 200;
 pub const LOCK_ENTRY_REVEAL_MS: u32 = 180;
 pub const LOCK_BLACK_TRANSITION_MS: u32 = 400;
