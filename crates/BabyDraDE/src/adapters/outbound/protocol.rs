@@ -1,5 +1,7 @@
 use common::constants::application::BABYDRA_APPLICATION_ID;
-use services::protocol::{Bus, Event, Incoming, CONFIG_RELOAD_TOPIC, IME_TOPIC, LOCK_TOPIC};
+use services::protocol::{
+    Bus, Event, Incoming, PointerState, CONFIG_RELOAD_TOPIC, IME_TOPIC, LOCK_TOPIC,
+};
 use std::{io, sync::OnceLock};
 
 pub(crate) fn bus() -> io::Result<&'static Bus> {
@@ -30,6 +32,25 @@ pub(crate) fn notify_lock_exiting() -> bool {
     bus.request(
         "wm",
         &common::protocol::Request::LockTransition { exiting: true },
+    )
+    .is_ok()
+}
+
+pub(crate) fn set_pointer_hidden_locked(locked: bool) -> bool {
+    let Ok(bus) = bus() else {
+        return false;
+    };
+    let state = if locked {
+        PointerState::HiddenLocked
+    } else {
+        PointerState::Normal
+    };
+    bus.request(
+        "wm",
+        &common::protocol::Request::PointerControl {
+            state,
+            position: None,
+        },
     )
     .is_ok()
 }

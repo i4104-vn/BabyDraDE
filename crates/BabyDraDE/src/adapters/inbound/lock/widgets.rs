@@ -97,7 +97,7 @@ pub(super) fn build_primary_card(
     media_page.set_valign(gtk4::Align::Center);
 
     let media_art = build_art_area();
-    media_art.area.set_margin_top(20);
+    media_art.area.set_margin_top(8);
     media_page.append(&media_art.area);
 
     let media_title = gtk4::Label::new(None);
@@ -106,7 +106,7 @@ pub(super) fn build_primary_card(
     media_title.set_justify(gtk4::Justification::Center);
     media_title.set_ellipsize(gtk4::pango::EllipsizeMode::End);
     media_title.set_max_width_chars(24);
-    media_title.set_margin_top(12);
+    media_title.set_margin_top(4);
     media_title.set_margin_start(24);
     media_title.set_margin_end(24);
     media_page.append(&media_title);
