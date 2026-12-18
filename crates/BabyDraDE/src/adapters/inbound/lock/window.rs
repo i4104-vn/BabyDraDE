@@ -1,10 +1,12 @@
-use super::transition::{animate_lock_enter, LockBackdropWidget, LockMotionBox, LockTransition};
+use super::transition::{
+    animate_lock_enter, create_motion_box, LockBackdropWidget, LockTransition,
+};
 use super::wallpaper::load_or_cached_wallpaper;
 use super::widgets::{build_clock_labels, build_primary_card, setup_clock_timer};
 use crate::adapters::inbound::preload;
 use crate::application::commands::lock::{AuthenticateCommand, AuthenticateHandler};
 use crate::application::ports::{DesktopPort, PasswordVerifier};
-use animation::gtk::{play, AnimationGeneration, PlayOptions};
+use animation::gtk::{play, AnimationGeneration, GpuLayerBox, PlayOptions};
 use common::constants::lock::{LOCK_NAMESPACE, LOCK_STATUS_RESET};
 use common::enums::{LockAuthenticationOutcome, LockKeyboardRole};
 use gtk4::prelude::*;
@@ -15,7 +17,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::layer_shell::{init_layer_window, LayerWindowConfig};
 
-fn shake_lock_card(card: &gtk4::Box, generation: &AnimationGeneration) {
+fn shake_lock_card(card: &GpuLayerBox, generation: &AnimationGeneration) {
     let guard = generation.begin();
 
     play(
@@ -31,11 +33,13 @@ fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
     entry: &gtk4::PasswordEntry,
     status_label: &gtk4::Label,
     card_box: &gtk4::Box,
+    card_layer: &GpuLayerBox,
 ) {
     let username = std::env::var("USER").unwrap_or_else(|_| "user".to_string());
     let entry_clone = entry.clone();
     let status_label_clone = status_label.clone();
     let card_clone = card_box.clone();
+    let card_layer_clone = card_layer.clone();
     let verifying = Rc::new(Cell::new(false));
     let shake_generation = AnimationGeneration::new();
 
@@ -54,6 +58,7 @@ fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
         let entry = entry_clone.clone();
         let status_label = status_label_clone.clone();
         let card_box = card_clone.clone();
+        let card_layer = card_layer_clone.clone();
         let shake_generation = shake_generation.clone();
         let on_unlock = on_unlock.clone();
 
@@ -70,7 +75,7 @@ fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
                         status_label.set_text(&trans("lock.status_incorrect"));
                         status_label.add_css_class("error");
                         card_box.add_css_class("shake-error");
-                        shake_lock_card(&card_box, &shake_generation);
+                        shake_lock_card(&card_layer, &shake_generation);
 
                         let status_lbl = status_label.clone();
                         let card_box_ref = card_box.clone();
@@ -156,8 +161,9 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
             &card_box.entry,
             &card_box.status_label,
             &card_box.card_box,
+            &card_box.card_layer,
         );
-        center_box.append(&card_box.card_box);
+        center_box.append(&card_box.card_layer);
 
         let monitor_width = monitor.map_or(0, |m| m.geometry().width());
         let monitor_height = monitor.map_or(0, |m| m.geometry().height());
@@ -180,7 +186,7 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
         center_box.append(&date_label);
     }
 
-    let motion_box = LockMotionBox::new(&center_box);
+    let motion_box = create_motion_box(&center_box);
 
     let overlay = gtk4::Overlay::new();
     overlay.set_hexpand(true);

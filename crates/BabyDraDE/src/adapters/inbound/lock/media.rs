@@ -1,8 +1,8 @@
 use crate::adapters::inbound::preload;
 use crate::adapters::outbound::island::media;
-use animation::gtk::{play, AnimationGeneration, PlayOptions};
+use animation::gtk::{play, AnimationGeneration, GpuLayerBox, PlayOptions};
 use animation::lock_art_spin_spec;
-use common::constants::lock::{LOCK_ART_REVOLUTION, LOCK_AVATAR_SIZE};
+use common::constants::lock::{LOCK_ART_REVOLUTION, LOCK_MEDIA_ART_SIZE};
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -10,7 +10,8 @@ use ui_kit::drawing::crop_circle;
 use ui_kit::icons::get_logo_paintable;
 
 pub(super) struct MediaArt {
-    pub(super) area: gtk4::Picture,
+    pub(super) area: GpuLayerBox,
+    picture: gtk4::Picture,
     fallback: Option<gtk4::gdk::Texture>,
     playing: Rc<Cell<bool>>,
     generation: AnimationGeneration,
@@ -18,20 +19,39 @@ pub(super) struct MediaArt {
 }
 
 pub(super) fn build_art_area() -> Rc<MediaArt> {
-    let area = gtk4::Picture::new();
-    area.set_size_request(LOCK_AVATAR_SIZE, LOCK_AVATAR_SIZE);
+    let picture = gtk4::Picture::new();
+    picture.set_size_request(LOCK_MEDIA_ART_SIZE, LOCK_MEDIA_ART_SIZE);
+    picture.set_halign(gtk4::Align::Center);
+    picture.set_valign(gtk4::Align::Center);
+    picture.set_can_focus(false);
+    picture.set_can_shrink(true);
+
+    let fallback = get_logo_paintable(LOCK_MEDIA_ART_SIZE * 2);
+    if let Some(texture) = &fallback {
+        picture.set_paintable(Some(texture));
+    }
+
+    let disc = gtk4::Overlay::new();
+    disc.add_css_class("lock-media-disc");
+    disc.set_halign(gtk4::Align::Center);
+    disc.set_valign(gtk4::Align::Center);
+    disc.set_overflow(gtk4::Overflow::Hidden);
+    disc.set_child(Some(&picture));
+
+    let center_hole = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    center_hole.add_css_class("lock-media-disc-hole");
+    center_hole.set_halign(gtk4::Align::Center);
+    center_hole.set_valign(gtk4::Align::Center);
+    disc.add_overlay(&center_hole);
+
+    let area = GpuLayerBox::new(&disc);
     area.set_halign(gtk4::Align::Center);
     area.set_valign(gtk4::Align::Center);
     area.set_can_focus(false);
-    area.set_can_shrink(true);
-
-    let fallback = get_logo_paintable(LOCK_AVATAR_SIZE * 2);
-    if let Some(texture) = &fallback {
-        area.set_paintable(Some(texture));
-    }
 
     Rc::new(MediaArt {
         area,
+        picture,
         fallback,
         playing: Rc::new(Cell::new(false)),
         generation: AnimationGeneration::new(),
@@ -75,7 +95,7 @@ impl MediaArt {
         }
         if url.is_empty() {
             self.current_url.borrow_mut().clear();
-            self.area.set_paintable(self.fallback.as_ref());
+            self.picture.set_paintable(self.fallback.as_ref());
             return;
         }
         *self.current_url.borrow_mut() = url.to_string();
@@ -91,10 +111,10 @@ impl MediaArt {
                 }
                 let cropped = bytes
                     .filter(|values| !values.is_empty())
-                    .and_then(|values| crop_circle(&values, LOCK_AVATAR_SIZE * 2));
+                    .and_then(|values| crop_circle(&values, LOCK_MEDIA_ART_SIZE * 2));
                 match &cropped {
-                    Some(pixbuf) => art.area.set_pixbuf(Some(pixbuf)),
-                    None => art.area.set_paintable(art.fallback.as_ref()),
+                    Some(pixbuf) => art.picture.set_pixbuf(Some(pixbuf)),
+                    None => art.picture.set_paintable(art.fallback.as_ref()),
                 }
             },
         );

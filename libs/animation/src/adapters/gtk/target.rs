@@ -1,3 +1,4 @@
+use crate::adapters::gtk::GpuLayerBox;
 use crate::application::AnimationTarget;
 use crate::domain::{GpuFrame, GpuTransform};
 use common::constants::visual::animation::GPU_TARGET_STYLE_PRIORITY;
@@ -8,19 +9,40 @@ use std::sync::atomic::{AtomicU64, Ordering};
 static NEXT_TARGET_ID: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Debug)]
+enum TargetBackend {
+    Snapshot {
+        layer: GpuLayerBox,
+        last_frame: Option<GpuFrame>,
+    },
+    Css {
+        display: gtk4::gdk::Display,
+        provider: gtk4::CssProvider,
+        class: String,
+        last_transform: GpuTransform,
+        last_opacity: Option<f64>,
+    },
+}
+
+#[derive(Debug)]
 #[must_use = "the target removes its CSS provider when dropped"]
 pub struct GtkGpuTarget {
     widget: gtk4::Widget,
-    display: gtk4::gdk::Display,
-    provider: gtk4::CssProvider,
-    class: String,
-    last_transform: GpuTransform,
-    last_opacity: Option<f64>,
+    backend: TargetBackend,
 }
 
 impl GtkGpuTarget {
     pub fn new(widget: impl IsA<gtk4::Widget>) -> Self {
         let widget = widget.upcast::<gtk4::Widget>();
+        if let Some(layer) = widget.downcast_ref::<GpuLayerBox>() {
+            return Self {
+                widget: widget.clone(),
+                backend: TargetBackend::Snapshot {
+                    layer: layer.clone(),
+                    last_frame: None,
+                },
+            };
+        }
+
         let display = widget.display();
         let id = NEXT_TARGET_ID.fetch_add(1, Ordering::Relaxed);
         let class = format!("babydra-gpu-target-{id}");
@@ -36,11 +58,13 @@ impl GtkGpuTarget {
 
         Self {
             widget,
-            display,
-            provider,
-            class,
-            last_transform: GpuTransform::IDENTITY,
-            last_opacity: None,
+            backend: TargetBackend::Css {
+                display,
+                provider,
+                class,
+                last_transform: GpuTransform::IDENTITY,
+                last_opacity: None,
+            },
         }
     }
 
@@ -51,20 +75,35 @@ impl GtkGpuTarget {
     }
 
     pub fn apply(&mut self, frame: &GpuFrame) {
-        let opacity = if frame.opacity.is_nan() {
-            0.0
-        } else {
-            frame.opacity.clamp(0.0, 1.0)
-        };
-        if self.last_opacity != Some(opacity) {
-            self.widget.set_opacity(opacity);
-            self.last_opacity = Some(opacity);
-        }
+        match &mut self.backend {
+            TargetBackend::Snapshot { layer, last_frame } => {
+                if last_frame.as_ref() != Some(frame) {
+                    layer.set_frame(*frame);
+                    *last_frame = Some(*frame);
+                }
+            }
+            TargetBackend::Css {
+                provider,
+                class,
+                last_transform,
+                last_opacity,
+                ..
+            } => {
+                let opacity = if frame.opacity.is_nan() {
+                    0.0
+                } else {
+                    frame.opacity.clamp(0.0, 1.0)
+                };
+                if *last_opacity != Some(opacity) {
+                    self.widget.set_opacity(opacity);
+                    *last_opacity = Some(opacity);
+                }
 
-        if frame.transform != self.last_transform {
-            self.provider
-                .load_from_data(&transform_css(&self.class, &frame.transform));
-            self.last_transform = frame.transform;
+                if frame.transform != *last_transform {
+                    provider.load_from_data(&transform_css(class, &frame.transform));
+                    *last_transform = frame.transform;
+                }
+            }
         }
     }
 }
@@ -83,8 +122,16 @@ impl AnimationTarget for GtkGpuTarget {
 
 impl Drop for GtkGpuTarget {
     fn drop(&mut self) {
-        gtk4::style_context_remove_provider_for_display(&self.display, &self.provider);
-        self.widget.remove_css_class(&self.class);
+        if let TargetBackend::Css {
+            display,
+            provider,
+            class,
+            ..
+        } = &self.backend
+        {
+            gtk4::style_context_remove_provider_for_display(display, provider);
+            self.widget.remove_css_class(class);
+        }
     }
 }
 

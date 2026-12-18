@@ -1,19 +1,14 @@
-
-
-
 .sys-monitor-val,
 .control-slider-val,
 .clean-target-size,
 .recording-hero-timer,
-.shortcut-label
-{
+.shortcut-label {
     font-feature-settings: "tnum";
     font-variant-numeric: tabular-nums;
 }
 
 
-window.desktop-window
-{
+window.desktop-window {
     background: transparent;
     background-color: transparent;
     box-shadow: none;
@@ -21,8 +16,7 @@ window.desktop-window
 }
 
 
-.topbar-box
-{
+.topbar-box {
     background-color: transparent;
     background-image: none;
     margin: 0;
@@ -34,8 +28,7 @@ window.desktop-window
 
 
 .left-pill,
-.pill-container
-{
+.pill-container {
     background-image: none;
     border-radius: 9999px;
     padding: 2px 8px;
@@ -45,15 +38,13 @@ window.desktop-window
 }
 
 
-.left-pill
-{
+.left-pill {
     margin-left: 4px;
     margin-right: 4px;
 }
 
 
-.left-cluster
-{
+.left-cluster {
     background-color: transparent;
     background-image: none;
     border: none;
@@ -61,8 +52,7 @@ window.desktop-window
 }
 
 
-.left-cluster button.panel-logo-btn
-{
+.left-cluster button.panel-logo-btn {
     border-radius: 9999px;
     min-width: 28px;
     min-height: 28px;
@@ -74,8 +64,7 @@ window.desktop-window
 }
 
 
-.left-cluster .left-app-pill
-{
+.left-cluster .left-app-pill {
     background-image: none;
     border-radius: 9999px;
     padding: 2px;
@@ -84,23 +73,20 @@ window.desktop-window
 }
 
 
-.left-cluster .left-app-pill label.app-menu-sep
-{
+.left-cluster .left-app-pill label.app-menu-sep {
     margin: 0 2px;
     font-size: 11px;
     font-weight: 400;
 }
 
 
-.left-cluster .left-app-pill label.app-usage
-{
+.left-cluster .left-app-pill label.app-usage {
     font-size: 11.5px;
     font-weight: 500;
 }
 
 
-.separator
-{
+.separator {
     font-size: 9px;
     margin: 0 4px;
     font-weight: 300;
@@ -109,8 +95,7 @@ window.desktop-window
 
 button.app-title-btn,
 button.func-btn,
-.fluent-btn
-{
+.fluent-btn {
     border-radius: 6px;
     padding: 2px 6px;
     margin: 0;
@@ -122,8 +107,7 @@ button.func-btn,
 
 
 .left-cluster .left-app-pill button.app-title-btn,
-.left-cluster .left-app-pill button.func-btn
-{
+.left-cluster .left-app-pill button.func-btn {
     background-color: transparent;
     background-image: none;
     border: none;
@@ -133,8 +117,7 @@ button.func-btn,
 }
 
 
-.dynamic-island
-{
+.dynamic-island {
     background-color: transparent;
     border: none;
     min-width: 0;
@@ -147,52 +130,45 @@ button.func-btn,
 }
 
 
-.recording-notch
-{
+.recording-notch {
     color: #ef4444;
 }
 
 
-.recording-dot
-{
+.recording-dot {
     color: #ef4444;
     font-size: 10px;
     margin-right: 2px;
 }
 
 
-.recording-title
-{
+.recording-title {
     color: #ef4444;
     font-weight: 700;
     font-size: 11px;
 }
 
 
-.recording-timer
-{
+.recording-timer {
     font-size: 11px;
     color: rgba(255, 255, 255, 0.85);
 }
 
 
 .status-popover-row,
-.tooltip-popover-row
-{
+.tooltip-popover-row {
     margin-bottom: 0;
 }
 
 
-.shortcut-label
-{
+.shortcut-label {
     font-size: 12px;
     margin-left: 12px;
     transition: opacity 140ms ease;
 }
 
 
-.menu-sep
-{
+.menu-sep {
     margin-top: 4px;
     margin-bottom: 4px;
     margin-left: 6px;
@@ -202,8 +178,7 @@ button.func-btn,
 }
 
 
-.desktop-window
-{
+.desktop-window {
     background-color: transparent;
     background-image: none;
     border: none;
@@ -211,15 +186,13 @@ button.func-btn,
 }
 
 
-.desktop-grid
-{
+.desktop-grid {
     background: transparent;
     background-color: transparent;
 }
 
 
-.desktop-icon
-{
+.desktop-icon {
     min-width: 84px;
     min-height: 88px;
     border-radius: 10px;
@@ -231,14 +204,12 @@ button.func-btn,
 }
 
 
-.desktop-icon-image
-{
+.desktop-icon-image {
     margin-bottom: 3px;
 }
 
 
-.desktop-icon-label
-{
+.desktop-icon-label {
     font-size: 12px;
     font-weight: 500;
     line-height: 1.2;
@@ -246,8 +217,7 @@ button.func-btn,
 }
 
 
-.circular-disc
-{
+.circular-disc {
     border-radius: 9999px;
     padding: 2px 6px;
     font-size: 11px;
@@ -256,8 +226,7 @@ button.func-btn,
 }
 
 
-.badge
-{
+.badge {
     border-radius: 9999px;
     padding: 1px 7px;
     font-weight: 700;
@@ -266,8 +235,7 @@ button.func-btn,
 
 
 window.screenshot-window,
-window.screenshot-window.background
-{
+window.screenshot-window.background {
     background-color: transparent;
     background-image: none;
     box-shadow: none;
@@ -275,78 +243,67 @@ window.screenshot-window.background
 }
 
 
-popover.screenshot-color-popover > contents
-{
+popover.screenshot-color-popover>contents {
     padding: 8px;
 }
 
 
-button.color-dot-btn.color-dot-red
-{
+button.color-dot-btn.color-dot-red {
     background-color: #ef4444;
     background-image: none;
 }
 
 
-button.color-dot-btn.color-dot-orange
-{
+button.color-dot-btn.color-dot-orange {
     background-color: #f97316;
     background-image: none;
 }
 
 
-button.color-dot-btn.color-dot-yellow
-{
+button.color-dot-btn.color-dot-yellow {
     background-color: #eab308;
     background-image: none;
 }
 
 
-button.color-dot-btn.color-dot-green
-{
+button.color-dot-btn.color-dot-green {
     background-color: #22c55e;
     background-image: none;
 }
 
 
-button.color-dot-btn.color-dot-blue
-{
+button.color-dot-btn.color-dot-blue {
     background-color: #3b82f6;
     background-image: none;
 }
 
 
-button.color-dot-btn.color-dot-purple
-{
+button.color-dot-btn.color-dot-purple {
     background-color: #a855f7;
     background-image: none;
 }
 
 
-button.color-dot-btn.color-dot-black
-{
+button.color-dot-btn.color-dot-black {
     background-color: #000000;
     background-image: none;
 }
 
 
-.lock-clock
-{
+.lock-clock {
     font-size: 56px;
     font-weight: 600;
     letter-spacing: 1px;
 }
 
 
-.lock-date
-{
+.lock-date {
     font-size: 15px;
     margin-top: 2px;
 }
 
 
-.lock-input
-{
+.lock-input {
     min-height: 44px;
     min-width: 260px;
     border-radius: 9999px;
@@ -354,33 +311,28 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.lock-input > text
-{
+.lock-input>text {
     font-size: 20px;
 }
 
 
-.lock-input placeholder
-{
+.lock-input placeholder {
     font-size: 14px;
 }
 
 
-.lock-avatar
-{
+.lock-avatar {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 
-.lock-username
-{
+.lock-username {
     font-size: 17px;
     font-weight: 600;
 }
 
 
-.lock-card
-{
+.lock-card {
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 24px;
@@ -391,15 +343,30 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.lock-status.error
-{
+.lock-status.error {
     color: #ff6b6b;
     font-weight: 600;
 }
 
 
-.lock-media-title
-{
+.lock-media-disc {
+    border-radius: 9999px;
+    border: 5px solid rgba(14, 14, 18, 0.92);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+
+.lock-media-disc-hole {
+    min-width: 18px;
+    min-height: 18px;
+    border-radius: 9999px;
+    background-color: rgba(14, 14, 18, 0.96);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 0 0 4px rgba(14, 14, 18, 0.45);
+}
+
+
+.lock-media-title {
     font-size: 17px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.95);
@@ -407,22 +374,19 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.lock-media-artist
-{
+.lock-media-artist {
     font-size: 13px;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.62);
 }
 
 
-.lock-media-progress
-{
+.lock-media-progress {
     min-height: 4px;
 }
 
 
-.lock-media-progress trough
-{
+.lock-media-progress trough {
     background-color: rgba(255, 255, 255, 0.14);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 9999px;
@@ -430,24 +394,21 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.lock-media-progress progress
-{
+.lock-media-progress progress {
     background-color: rgba(255, 255, 255, 0.88);
     border-radius: 9999px;
     min-height: 4px;
 }
 
 
-.lock-media-time
-{
+.lock-media-time {
     font-size: 11px;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.55);
 }
 
 
-.lock-media-btn
-{
+.lock-media-btn {
     background-color: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 9999px;
@@ -460,35 +421,30 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.lock-media-btn:hover
-{
+.lock-media-btn:hover {
     background-color: rgba(255, 255, 255, 0.16);
     border-color: rgba(255, 255, 255, 0.30);
     color: #ffffff;
 }
 
 
-.lock-media-btn:active
-{
+.lock-media-btn:active {
     background-color: rgba(255, 255, 255, 0.22);
 }
 
 
-.lock-entry-slot
-{
+.lock-entry-slot {
     min-height: 54px;
 }
 
 
-.lock-black-screen
-{
+.lock-black-screen {
     background-color: #000000;
 }
 
 
-.lock-black-clock
-{
-    font-size: 128px;
+.lock-black-clock {
+    font-size: 168px;
     font-weight: 700;
     color: #ffffff;
     letter-spacing: 2px;
@@ -496,49 +452,59 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.shake-error .lock-input
-{
+.lock-black-date {
+    font-size: 22px;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+}
+
+
+.lock-black-battery {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+}
+
+
+.shake-error .lock-input {
     border-color: #ff6b6b;
     background-color: rgba(255, 107, 107, 0.05);
 }
 
 
-.shake-error entry.lock-input:focus-within
-{
+.shake-error entry.lock-input:focus-within {
     border-color: #ff6b6b;
 }
 
 
-.play-pause-btn
-{
+.play-pause-btn {
     min-width: 34px;
     min-height: 34px;
 }
 
 
-.recording-popover-header
-{
+.recording-popover-header {
     margin-bottom: 6px;
 }
 
 
-.recording-header-icon
-{
+.recording-header-icon {
     color: #ef4444;
     opacity: 0.90;
 }
 
 
-.recording-header-title
-{
+.recording-header-title {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
 
-.recording-status-badge
-{
+.recording-status-badge {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.8px;
@@ -548,38 +514,33 @@ button.color-dot-btn.color-dot-black
 
 
 .recording-status-badge.badge-ready,
-.recording-status-badge.badge-idle
-{
+.recording-status-badge.badge-idle {
     background-color: rgba(16, 185, 129, 0.16);
     color: #10b981;
     border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
 
-.recording-status-badge.badge-recording
-{
+.recording-status-badge.badge-recording {
     background-color: rgba(239, 68, 68, 0.20);
     color: #ef4444;
     border: 1px solid rgba(239, 68, 68, 0.40);
 }
 
 
-.recording-status-badge.badge-paused
-{
+.recording-status-badge.badge-paused {
     background-color: rgba(234, 179, 8, 0.20);
     color: #eab308;
     border: 1px solid rgba(234, 179, 8, 0.40);
 }
 
 
-.recording-timer-container
-{
+.recording-timer-container {
     margin: 4px 0 12px 0;
 }
 
 
-.recording-hero-timer
-{
+.recording-hero-timer {
     font-size: 32px;
     font-weight: 800;
     font-family: "JetBrains Mono", monospace;
@@ -587,28 +548,24 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.recording-setting-row
-{
+.recording-setting-row {
     min-height: 38px;
     padding: 3px 2px;
 }
 
 
-.recording-setting-icon
-{
+.recording-setting-icon {
     opacity: 0.65;
 }
 
 
-.recording-setting-label
-{
+.recording-setting-label {
     font-size: 12px;
     font-weight: 500;
 }
 
 
-.recording-area-btn
-{
+.recording-area-btn {
     border-radius: 8px;
     padding: 4px 10px;
     font-size: 12px;
@@ -617,85 +574,73 @@ button.color-dot-btn.color-dot-black
 }
 
 
-.recording-area-label
-{
+.recording-area-label {
     font-size: 12px;
     opacity: 0.65;
     font-family: monospace;
 }
 
 
-.recording-action-row
-{
+.recording-action-row {
     margin-top: 8px;
 }
 
 
-.recording-meta-chip
-{
+.recording-meta-chip {
     font-size: 12px;
     font-weight: 600;
 }
 
 
-.recording-popover-btn
-{
+.recording-popover-btn {
     border-radius: 14px;
     padding: 8px 4px;
     transition: all 180ms ease;
 }
 
 
-.recording-btn-icon-holder
-{
+.recording-btn-icon-holder {
     border-radius: 9999px;
     margin-bottom: 2px;
 }
 
 
-.recording-btn-title
-{
+.recording-btn-title {
     font-size: 12px;
     font-weight: 600;
 }
 
 
-.recording-action-stop .recording-btn-icon-holder
-{
+.recording-action-stop .recording-btn-icon-holder {
     background-color: rgba(239, 68, 68, 0.20);
     color: #ef4444;
 }
 
 
-.recording-action-stop:hover
-{
+.recording-action-stop:hover {
     background-color: rgba(239, 68, 68, 0.15);
     border-color: rgba(239, 68, 68, 0.35);
 }
 
 
-.recording-popover-btn.alert-active
-{
+.recording-popover-btn.alert-active {
     background-color: rgba(239, 68, 68, 0.16);
     border-color: rgba(239, 68, 68, 0.40);
 }
 
 
-.recording-popover-btn.alert-active .recording-btn-icon-holder
-{
+.recording-popover-btn.alert-active .recording-btn-icon-holder {
     background-color: rgba(239, 68, 68, 0.30);
     color: #fca5a5;
 }
 
 
-.recording-popover-btn.alert-active .recording-btn-title
-{
+.recording-popover-btn.alert-active .recording-btn-title {
     color: #fca5a5;
 }
 
 
-button.active-mode
-{
+button.active-mode {
     background-color: #3b82f6;
     color: #ffffff;
     font-weight: 700;
@@ -703,8 +648,7 @@ button.active-mode
 }
 
 
-label.recorder-timer
-{
+label.recorder-timer {
     font-size: 24px;
     font-weight: 700;
     font-family: monospace;
@@ -713,8 +657,7 @@ label.recorder-timer
 }
 
 
-button.recorder-action-btn
-{
+button.recorder-action-btn {
     font-weight: 700;
     font-size: 14px;
     min-height: 40px;
@@ -722,35 +665,30 @@ button.recorder-action-btn
 }
 
 
-button.recorder-action-btn.destructive-action
-{
+button.recorder-action-btn.destructive-action {
     background-color: #ef4444;
     color: #ffffff;
 }
 
 
-button.recorder-action-btn.destructive-action:hover
-{
+button.recorder-action-btn.destructive-action:hover {
     background-color: #dc2626;
 }
 
 
-label.dim-label
-{
+label.dim-label {
     opacity: 0.65;
     font-size: 12px;
 }
 
 
-.recording-capsule-icon
-{
+.recording-capsule-icon {
     color: #ef4444;
     opacity: 0.90;
 }
 
 
-label.recording-capsule-timer
-{
+label.recording-capsule-timer {
     font-size: 12px;
     font-weight: 700;
     font-family: monospace;
@@ -759,14 +697,12 @@ label.recording-capsule-timer
 }
 
 
-.control-center-grid
-{
+.control-center-grid {
     min-height: 120px;
 }
 
 
-.control-slider-val
-{
+.control-slider-val {
     font-size: 13px;
     font-weight: 700;
     font-feature-settings: "tnum";
@@ -774,38 +710,33 @@ label.recording-capsule-timer
 }
 
 
-.pill-slider-container
-{
+.pill-slider-container {
     min-height: 18px;
 }
 
 
-scale.pill-slider
-{
+scale.pill-slider {
     min-height: 18px;
     margin: 0;
     padding: 0;
 }
 
 
-scale.pill-slider trough
-{
+scale.pill-slider trough {
     min-height: 18px;
     border-radius: 9999px;
     border: none;
 }
 
 
-scale.pill-slider highlight
-{
+scale.pill-slider highlight {
     min-height: 18px;
     border-radius: 9999px;
     border: none;
 }
 
 
-scale.pill-slider slider
-{
+scale.pill-slider slider {
     min-width: 0;
     min-height: 0;
     opacity: 0;
@@ -815,24 +746,21 @@ scale.pill-slider slider
 
 
 popover.clean-popover>contents,
-popover.vpn-popover>contents
-{
+popover.vpn-popover>contents {
     border-radius: 18px;
     padding: 14px 16px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
 
-.clean-target-size
-{
+.clean-target-size {
     font-size: 12.5px;
     font-weight: 600;
     font-feature-settings: "tnum";
 }
 
 
-.clean-popover-btn
-{
+.clean-popover-btn {
     border-radius: 9999px;
     min-height: 34px;
     font-weight: 700;
@@ -840,29 +768,25 @@ popover.vpn-popover>contents
 }
 
 window.settings-window,
-.settings-panel-surface
-{
+.settings-panel-surface {
     border-radius: 22px;
     overflow: hidden;
 }
 
-.settings-titlebar
-{
+.settings-titlebar {
     background-color: rgba(0, 0, 0, 0.18);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding: 12px 18px;
     min-height: 48px;
 }
 
-.settings-title
-{
+.settings-title {
     color: #FFFFFF;
     font-size: 15px;
     font-weight: 700;
 }
 
-.settings-titlebar-button
-{
+.settings-titlebar-button {
     border-radius: 9999px;
     min-width: 28px;
     min-height: 28px;
@@ -871,8 +795,7 @@ window.settings-window,
     border: none;
 }
 
-.settings-window-button
-{
+.settings-window-button {
     border-radius: 9999px;
     min-width: 14px;
     min-height: 14px;
@@ -881,31 +804,26 @@ window.settings-window,
     box-shadow: none;
 }
 
-.settings-window-minimize
-{
+.settings-window-minimize {
     background-color: #F5BF4F;
 }
 
-.settings-window-maximize
-{
+.settings-window-maximize {
     background-color: #61C554;
 }
 
-.settings-window-close
-{
+.settings-window-close {
     background-color: #FF5F57;
 }
 
-.settings-dock
-{
+.settings-dock {
     background-color: rgba(255, 255, 255, 0.03);
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     padding: 14px 10px;
     min-width: 64px;
 }
 
-.settings-dock-button
-{
+.settings-dock-button {
     border-radius: 14px;
     min-width: 44px;
     min-height: 44px;
@@ -915,58 +833,49 @@ window.settings-window,
     color: #8E8E93;
 }
 
-.settings-dock-button:hover
-{
+.settings-dock-button:hover {
     background-color: rgba(255, 255, 255, 0.06);
 }
 
-.settings-dock-button-active
-{
+.settings-dock-button-active {
     background-color: #242428;
     border: 1px solid rgba(255, 255, 255, 0.10);
     color: #FFFFFF;
 }
 
 .settings-about-section,
-.settings-hardware-section
-{
+.settings-hardware-section {
     background: transparent;
     border: none;
     box-shadow: none;
 }
 
-.settings-about-card
-{
+.settings-about-card {
     padding: 20px 22px;
 }
 
-.settings-about-brand
-{
+.settings-about-brand {
     margin-bottom: 6px;
 }
 
-.settings-about-name
-{
+.settings-about-name {
     color: #FFFFFF;
     font-size: 20px;
     font-weight: 700;
 }
 
-.settings-about-version
-{
+.settings-about-version {
     color: #C7C7CC;
     font-size: 13px;
     font-weight: 500;
 }
 
-.settings-about-meta
-{
+.settings-about-meta {
     color: #8E8E93;
     font-size: 12.5px;
 }
 
-.settings-uptime-badge
-{
+.settings-uptime-badge {
     border-radius: 9999px;
     padding: 5px 12px;
     background-color: rgba(88, 130, 245, 0.16);
@@ -974,26 +883,22 @@ window.settings-window,
     margin-top: 10px;
 }
 
-.settings-uptime-text
-{
+.settings-uptime-text {
     color: #8DB6FF;
     font-size: 12px;
     font-weight: 600;
 }
 
-.settings-hardware-grid
-{
+.settings-hardware-grid {
     margin-top: 4px;
 }
 
-.settings-hardware-card
-{
+.settings-hardware-card {
     min-height: 132px;
     padding: 18px;
 }
 
-.settings-hardware-icon
-{
+.settings-hardware-icon {
     border-radius: 9999px;
     min-width: 42px;
     min-height: 42px;
@@ -1001,16 +906,14 @@ window.settings-window,
     color: #6FA8FF;
 }
 
-.settings-hardware-label
-{
+.settings-hardware-label {
     color: #8E8E93;
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
 }
 
-.settings-hardware-value
-{
+.settings-hardware-value {
     color: #F5F7FA;
     font-size: 13px;
     font-weight: 600;

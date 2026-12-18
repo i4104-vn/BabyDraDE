@@ -5,22 +5,25 @@ use crate::adapters::outbound::island::media as player_media;
 use crate::domain::island::{
     format_time, merge_transient_metadata, parse_metadata, PlayerMetadata,
 };
-use animation::gtk::{play, play_all, AnimationGeneration, PlayOptions};
+use animation::gtk::{play, play_all, AnimationGeneration, GpuLayerBox, PlayOptions};
 use animation::{
     lock_black_enter_spec, lock_black_exit_spec, lock_entry_hide_spec, lock_entry_reveal_spec,
     lock_view_to_media_spec, lock_view_to_password_spec, LOCK_MEDIA_SLOT, LOCK_PASSWORD_SLOT,
 };
 use common::constants::island::MEDIA_POLL_INTERVAL;
 use common::constants::lock::{
-    LOCK_BLACK_CLOCK_OPACITY, LOCK_BLACK_TRANSITION_MS, LOCK_EMPTY_INPUT_DELAY,
-    LOCK_ENTRY_REVEAL_MS, LOCK_ENTRY_SLIDE_DISTANCE, LOCK_FOCUS_DELAY, LOCK_IDLE_BLACK_DELAY,
-    LOCK_STATE_TICK_INTERVAL, LOCK_VIEW_SLIDE_DISTANCE, LOCK_VIEW_TRANSITION_MS,
+    LOCK_BLACK_BATTERY_POLL_INTERVAL, LOCK_BLACK_CLOCK_OPACITY, LOCK_BLACK_TRANSITION_MS,
+    LOCK_EMPTY_INPUT_DELAY, LOCK_ENTRY_REVEAL_MS, LOCK_ENTRY_SLIDE_DISTANCE, LOCK_FOCUS_DELAY,
+    LOCK_IDLE_BLACK_DELAY, LOCK_STATE_TICK_INTERVAL, LOCK_VIEW_SLIDE_DISTANCE,
+    LOCK_VIEW_TRANSITION_MS,
 };
 use gtk4::glib::{self, Propagation};
 use gtk4::prelude::*;
+use services::system::hardware::battery::BatteryReader;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
+use ui_kit::drawing::draw_cairo_battery;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum LockView {
@@ -39,15 +42,25 @@ struct StateInner {
     polled_raw: Option<String>,
     last_raw: Option<String>,
     last_poll_at: Instant,
+    last_battery_at: Instant,
     pos_base: f64,
     pos_at: Instant,
     length_secs: f64,
 }
 
 pub(super) struct BlackScreen {
-    pub(super) screen: gtk4::Box,
+    pub(super) screen: GpuLayerBox,
     pub(super) height: i32,
     clock: gtk4::Label,
+    date: gtk4::Label,
+    battery_box: gtk4::Box,
+    battery_area: gtk4::DrawingArea,
+    battery_label: gtk4::Label,
+    battery_cache: Rc<RefCell<Option<(u8, bool)>>>,
+}
+
+fn format_black_date(date: &chrono::NaiveDateTime) -> String {
+    date.format("%A, %B %d, %Y").to_string()
 }
 
 fn hide_when<F>(inner: Rc<RefCell<StateInner>>, widget: gtk4::Widget, predicate: F) -> impl FnOnce()
@@ -102,7 +115,6 @@ pub(super) fn build_black_screen(
     screen_box.set_vexpand(true);
     screen_box.set_halign(gtk4::Align::Fill);
     screen_box.set_valign(gtk4::Align::Fill);
-    screen_box.set_visible(false);
 
     let overlay = gtk4::Overlay::new();
     overlay.set_hexpand(true);
@@ -116,28 +128,83 @@ pub(super) fn build_black_screen(
         overlay.add_overlay(&cava_area);
     }
 
+    let battery_cache: Rc<RefCell<Option<(u8, bool)>>> = Rc::new(RefCell::new(None));
+    let battery_area = gtk4::DrawingArea::new();
+    battery_area.set_size_request(48, 28);
+    battery_area.set_halign(gtk4::Align::Center);
+    battery_area.set_valign(gtk4::Align::Center);
+    battery_area.set_can_focus(false);
+    {
+        let draw_cache = battery_cache.clone();
+        battery_area.set_draw_func(move |_, cr, width, height| {
+            if let Some((percentage, charging)) = *draw_cache.borrow() {
+                draw_cairo_battery(
+                    cr,
+                    width as f64,
+                    height as f64,
+                    u32::from(percentage),
+                    charging,
+                    true,
+                );
+            }
+        });
+    }
+
+    let battery_label = gtk4::Label::new(None);
+    battery_label.add_css_class("lock-black-battery");
+    battery_label.set_halign(gtk4::Align::Center);
+    battery_label.set_valign(gtk4::Align::Center);
+
+    let battery_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
+    battery_box.set_halign(gtk4::Align::Center);
+    battery_box.set_visible(false);
+    battery_box.set_opacity(LOCK_BLACK_CLOCK_OPACITY);
+    battery_box.append(&battery_area);
+    battery_box.append(&battery_label);
+
     let clock = gtk4::Label::new(None);
     clock.add_css_class("lock-black-clock");
     clock.set_halign(gtk4::Align::Center);
-    clock.set_valign(gtk4::Align::Center);
-    clock.set_hexpand(true);
-    clock.set_vexpand(true);
-    clock.set_opacity(LOCK_BLACK_CLOCK_OPACITY);
-    overlay.add_overlay(&clock);
+
+    let date = gtk4::Label::new(None);
+    date.add_css_class("lock-black-date");
+    date.set_halign(gtk4::Align::Center);
+
+    let center_column = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    center_column.set_halign(gtk4::Align::Center);
+    center_column.set_valign(gtk4::Align::Center);
+    center_column.set_opacity(LOCK_BLACK_CLOCK_OPACITY);
+    center_column.append(&clock);
+    center_column.append(&date);
+    center_column.append(&battery_box);
+    overlay.add_overlay(&center_column);
 
     screen_box.append(&overlay);
 
+    let screen = GpuLayerBox::new(&screen_box);
+    screen.set_hexpand(true);
+    screen.set_vexpand(true);
+    screen.set_halign(gtk4::Align::Fill);
+    screen.set_valign(gtk4::Align::Fill);
+    screen.set_visible(false);
+
     BlackScreen {
-        screen: screen_box,
+        screen,
         height: screen_height,
         clock,
+        date,
+        battery_box,
+        battery_area,
+        battery_label,
+        battery_cache,
     }
 }
 
 struct LockState {
     inner: Rc<RefCell<StateInner>>,
-    password_page: gtk4::Box,
-    media_page: gtk4::Box,
+    password_page: GpuLayerBox,
+    media_page: GpuLayerBox,
+    entry_layer: GpuLayerBox,
     entry: gtk4::PasswordEntry,
     media_art: Rc<MediaArt>,
     media_title: gtk4::Label,
@@ -145,9 +212,15 @@ struct LockState {
     media_progress: gtk4::ProgressBar,
     media_position: gtk4::Label,
     media_length: gtk4::Label,
-    black_screen: gtk4::Box,
+    black_screen: GpuLayerBox,
     black_height: i32,
     black_clock: gtk4::Label,
+    black_date: gtk4::Label,
+    black_battery_box: gtk4::Box,
+    black_battery_area: gtk4::DrawingArea,
+    black_battery_label: gtk4::Label,
+    black_battery_cache: Rc<RefCell<Option<(u8, bool)>>>,
+    battery_reader: RefCell<BatteryReader>,
     view_generation: AnimationGeneration,
     entry_generation: AnimationGeneration,
     black_generation: AnimationGeneration,
@@ -169,12 +242,14 @@ impl LockState {
                 last_poll_at: Instant::now()
                     .checked_sub(MEDIA_POLL_INTERVAL)
                     .unwrap_or_else(Instant::now),
+                last_battery_at: Instant::now(),
                 pos_base: 0.0,
                 pos_at: Instant::now(),
                 length_secs: 0.0,
             })),
             password_page: card.password_page.clone(),
             media_page: card.media_page.clone(),
+            entry_layer: card.entry_layer.clone(),
             entry: card.entry.clone(),
             media_art: card.media_art.clone(),
             media_title: card.media_title.clone(),
@@ -185,6 +260,12 @@ impl LockState {
             black_screen: black.screen.clone(),
             black_height: black.height,
             black_clock: black.clock.clone(),
+            black_date: black.date.clone(),
+            black_battery_box: black.battery_box.clone(),
+            black_battery_area: black.battery_area.clone(),
+            black_battery_label: black.battery_label.clone(),
+            black_battery_cache: black.battery_cache.clone(),
+            battery_reader: RefCell::new(BatteryReader::new()),
             view_generation: AnimationGeneration::new(),
             entry_generation: AnimationGeneration::new(),
             black_generation: AnimationGeneration::new(),
@@ -270,10 +351,10 @@ impl LockState {
                 inner.empty_since = Some(Instant::now());
             }
         }
-        self.entry.set_visible(true);
+        self.entry_layer.set_visible(true);
         let guard = self.entry_generation.begin();
         play(
-            &self.entry,
+            &self.entry_layer,
             lock_entry_reveal_spec(
                 LOCK_ENTRY_SLIDE_DISTANCE,
                 Duration::from_millis(u64::from(LOCK_ENTRY_REVEAL_MS)),
@@ -290,7 +371,7 @@ impl LockState {
             inner.empty_since = None;
         }
         let guard = self.entry_generation.begin();
-        let entry_widget = self.entry.clone().upcast::<gtk4::Widget>();
+        let entry_widget = self.entry_layer.clone().upcast::<gtk4::Widget>();
         let hide_entry = hide_when(self.inner.clone(), entry_widget.clone(), |state| {
             !state.entry_revealed
         });
@@ -298,7 +379,7 @@ impl LockState {
             !state.entry_revealed
         });
         play(
-            &self.entry,
+            &self.entry_layer,
             lock_entry_hide_spec(
                 LOCK_ENTRY_SLIDE_DISTANCE,
                 Duration::from_millis(u64::from(LOCK_ENTRY_REVEAL_MS)),
@@ -310,9 +391,42 @@ impl LockState {
         );
     }
 
+    fn refresh_battery(&self, force: bool) {
+        let due = {
+            let mut inner = self.inner.borrow_mut();
+            if force || inner.last_battery_at.elapsed() >= LOCK_BLACK_BATTERY_POLL_INTERVAL {
+                inner.last_battery_at = Instant::now();
+                true
+            } else {
+                false
+            }
+        };
+        if !due {
+            return;
+        }
+
+        let reading = self
+            .battery_reader
+            .borrow_mut()
+            .read()
+            .map(|info| (info.capacity, info.is_charging));
+        *self.black_battery_cache.borrow_mut() = reading;
+        match reading {
+            Some((percentage, _)) => {
+                self.black_battery_label.set_text(&format!("{percentage}%"));
+                self.black_battery_box.set_visible(true);
+                self.black_battery_area.queue_draw();
+            }
+            None => self.black_battery_box.set_visible(false),
+        }
+    }
+
     fn enter_black(&self) {
-        self.black_clock
-            .set_text(&chrono::Local::now().format("%H:%M").to_string());
+        let now = chrono::Local::now();
+        self.black_clock.set_text(&now.format("%H:%M").to_string());
+        self.black_date
+            .set_text(&format_black_date(&now.naive_local()));
+        self.refresh_battery(true);
         self.inner.borrow_mut().black = true;
         self.black_screen.set_visible(true);
         let guard = self.black_generation.begin();
@@ -492,7 +606,7 @@ impl LockState {
 
     fn check_empty_input(&self) {
         let now = Instant::now();
-        let (view, revealed, _, player_active) = self.flags();
+        let (view, _, revealed, player_active) = self.flags();
         if view != LockView::Password {
             return;
         }
@@ -541,8 +655,11 @@ impl LockState {
 
         let (_, black, _, _) = self.flags();
         if black {
-            self.black_clock
-                .set_text(&chrono::Local::now().format("%H:%M").to_string());
+            let now = chrono::Local::now();
+            self.black_clock.set_text(&now.format("%H:%M").to_string());
+            self.black_date
+                .set_text(&format_black_date(&now.naive_local()));
+            self.refresh_battery(false);
         }
 
         self.check_empty_input();
@@ -619,7 +736,7 @@ pub(super) fn setup_lock_state(
 
 #[cfg(test)]
 mod tests {
-    use super::{progress_fraction, should_enter_black};
+    use super::{format_black_date, progress_fraction, should_enter_black};
     use std::time::Duration;
 
     #[test]
@@ -630,6 +747,15 @@ mod tests {
         assert_eq!(progress_fraction(10.0, 0.0), 0.0);
         assert_eq!(progress_fraction(-5.0, 100.0), 0.0);
         assert_eq!(progress_fraction(f64::NAN, 100.0), 0.0);
+    }
+
+    #[test]
+    fn black_date_includes_weekday_day_month_and_year() {
+        let date = chrono::NaiveDate::from_ymd_opt(2026, 12, 18)
+            .expect("valid date")
+            .and_hms_opt(9, 42, 0)
+            .expect("valid time");
+        assert_eq!(format_black_date(&date), "Friday, December 18, 2026");
     }
 
     #[test]

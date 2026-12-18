@@ -1,6 +1,7 @@
 use super::media::{build_art_area, MediaArt};
 use super::wallpaper::build_avatar_widget;
 use crate::application::ports::DesktopPort;
+use animation::gtk::GpuLayerBox;
 use common::constants::lock::{LOCK_AVATAR_SIZE, LOCK_CLOCK_INTERVAL_SECONDS};
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -8,11 +9,13 @@ use std::rc::Rc;
 use ui_kit::icons::get_icon;
 
 pub(super) struct PrimaryCard {
+    pub(super) card_layer: GpuLayerBox,
     pub(super) card_box: gtk4::Box,
+    pub(super) entry_layer: GpuLayerBox,
     pub(super) entry: gtk4::PasswordEntry,
     pub(super) status_label: gtk4::Label,
-    pub(super) password_page: gtk4::Box,
-    pub(super) media_page: gtk4::Box,
+    pub(super) password_page: GpuLayerBox,
+    pub(super) media_page: GpuLayerBox,
     pub(super) media_art: Rc<MediaArt>,
     pub(super) media_title: gtk4::Label,
     pub(super) media_artist: gtk4::Label,
@@ -71,13 +74,16 @@ pub(super) fn build_primary_card(
     entry.set_alignment(0.5);
     entry.add_css_class("lock-input");
     entry.set_halign(gtk4::Align::Center);
-    entry.set_margin_top(10);
+
+    let entry_layer = GpuLayerBox::new(&entry);
+    entry_layer.set_halign(gtk4::Align::Center);
+    entry_layer.set_margin_top(10);
+    entry_layer.set_visible(false);
 
     let entry_slot = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     entry_slot.add_css_class("lock-entry-slot");
     entry_slot.set_halign(gtk4::Align::Center);
-    entry_slot.append(&entry);
-    entry.set_visible(false);
+    entry_slot.append(&entry_layer);
     password_page.append(&entry_slot);
 
     let status_label = gtk4::Label::new(Some(&trans("lock.status")));
@@ -157,12 +163,21 @@ pub(super) fn build_primary_card(
     timeline_row.append(&media_next_btn);
     media_page.append(&timeline_row);
 
+    let password_layer = GpuLayerBox::new(&password_page);
+    password_layer.set_halign(gtk4::Align::Center);
+    password_layer.set_valign(gtk4::Align::Center);
+
+    let media_layer = GpuLayerBox::new(&media_page);
+    media_layer.set_halign(gtk4::Align::Center);
+    media_layer.set_valign(gtk4::Align::Center);
+    media_layer.set_visible(false);
+
     let views = gtk4::Overlay::new();
     views.set_halign(gtk4::Align::Center);
     views.set_valign(gtk4::Align::Center);
-    views.set_child(Some(&password_page));
-    views.add_overlay(&media_page);
-    media_page.set_visible(false);
+    views.set_child(Some(&password_layer));
+    views.add_overlay(&media_layer);
+    views.set_measure_overlay(&media_layer, true);
 
     clock_label.set_margin_top(36);
     date_label.set_margin_top(4);
@@ -171,12 +186,18 @@ pub(super) fn build_primary_card(
     card_box.append(date_label);
     card_box.append(&views);
 
+    let card_layer = GpuLayerBox::new(&card_box);
+    card_layer.set_valign(gtk4::Align::Center);
+    card_layer.set_halign(gtk4::Align::Center);
+
     PrimaryCard {
+        card_layer,
         card_box,
+        entry_layer,
         entry,
         status_label,
-        password_page,
-        media_page,
+        password_page: password_layer,
+        media_page: media_layer,
         media_art,
         media_title,
         media_artist,

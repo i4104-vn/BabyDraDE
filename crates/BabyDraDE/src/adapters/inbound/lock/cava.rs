@@ -135,6 +135,10 @@ fn draw_bottom_bars(
     );
 }
 
+fn black_bar_cap(height: i32) -> f32 {
+    (height as f32 / 2.0).max(0.0)
+}
+
 fn draw_black_bars(
     levels: &RefCell<Vec<f32>>,
     ctx: &gtk4::cairo::Context,
@@ -150,7 +154,7 @@ fn draw_black_bars(
         width,
         height,
         &levels,
-        height as f32,
+        black_bar_cap(height),
         (0.62, 0.62, 0.62, 0.85),
     );
 }
@@ -363,5 +367,13 @@ mod tests {
         assert_eq!(bar_height(1.0, 0.0), 0.0);
         assert_eq!(bar_height_cap(800.0, 650.0), 150.0);
         assert_eq!(bar_height_cap(800.0, 900.0), 0.0);
+    }
+
+    #[test]
+    fn black_bar_cap_is_half_the_screen_height() {
+        assert_eq!(black_bar_cap(1080), 540.0);
+        assert_eq!(black_bar_cap(720), 360.0);
+        assert_eq!(black_bar_cap(0), 0.0);
+        assert_eq!(black_bar_cap(-100), 0.0);
     }
 }

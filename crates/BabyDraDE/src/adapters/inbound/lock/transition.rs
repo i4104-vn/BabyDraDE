@@ -1,4 +1,4 @@
-use animation::gtk::{play_all, AnimationGeneration, PlayOptions};
+use animation::gtk::{play_all, AnimationGeneration, GpuLayerBox, PlayOptions};
 use animation::{LockPose, LockScreenMotion, SlotId};
 use gtk4::gdk;
 use gtk4::glib;
@@ -58,37 +58,6 @@ mod imp {
             snapshot.append_color(&tint, &full_rect);
         }
     }
-
-    #[derive(Default)]
-    pub struct LockMotionBox;
-
-    #[glib::object_subclass]
-    impl ObjectSubclass for LockMotionBox {
-        const NAME: &'static str = "BabyDraLockMotionBox";
-        type Type = super::LockMotionBox;
-        type ParentType = gtk4::Widget;
-
-        fn class_init(klass: &mut Self::Class) {
-            klass.set_layout_manager_type::<gtk4::BinLayout>();
-        }
-    }
-
-    impl ObjectImpl for LockMotionBox {
-        fn dispose(&self) {
-            while let Some(child) = self.obj().first_child() {
-                child.unparent();
-            }
-        }
-    }
-
-    impl WidgetImpl for LockMotionBox {
-        fn snapshot(&self, snapshot: &gtk4::Snapshot) {
-            let widget = self.obj();
-            if let Some(child) = widget.first_child() {
-                widget.snapshot_child(&child, snapshot);
-            }
-        }
-    }
 }
 
 glib::wrapper! {
@@ -112,33 +81,23 @@ impl LockBackdropWidget {
     }
 }
 
-glib::wrapper! {
-    pub struct LockMotionBox(ObjectSubclass<imp::LockMotionBox>)
-        @extends gtk4::Widget,
-        @implements gtk4::Buildable, gtk4::ConstraintTarget;
-}
-
-impl LockMotionBox {
-    pub(super) fn new(child: &impl IsA<gtk4::Widget>) -> Self {
-        let obj: Self = glib::Object::builder()
-            .property("hexpand", true)
-            .property("vexpand", true)
-            .build();
-        child.as_ref().set_parent(&obj);
-        obj
-    }
+pub(super) fn create_motion_box(child: &impl IsA<gtk4::Widget>) -> GpuLayerBox {
+    let layer = GpuLayerBox::new(child);
+    layer.set_hexpand(true);
+    layer.set_vexpand(true);
+    layer
 }
 
 #[derive(Clone)]
 pub(super) struct LockTransition {
     pub(super) backdrop: LockBackdropWidget,
-    pub(super) motion_box: LockMotionBox,
+    pub(super) motion_box: GpuLayerBox,
     pub(super) generation: AnimationGeneration,
     pub(super) effect: Rc<RefCell<Option<LockScreenMotion>>>,
 }
 
 impl LockTransition {
-    pub(super) fn new(backdrop: LockBackdropWidget, motion_box: LockMotionBox) -> Self {
+    pub(super) fn new(backdrop: LockBackdropWidget, motion_box: GpuLayerBox) -> Self {
         Self {
             backdrop,
             motion_box,
