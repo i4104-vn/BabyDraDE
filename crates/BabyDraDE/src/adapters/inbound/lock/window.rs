@@ -1,8 +1,6 @@
 use super::transition::{animate_lock_enter, LockBackdropWidget, LockMotionBox, LockTransition};
 use super::wallpaper::load_or_cached_wallpaper;
-use super::widgets::{
-    build_clock_labels, build_primary_card, setup_clock_timer, setup_focus_management,
-};
+use super::widgets::{build_clock_labels, build_primary_card, setup_clock_timer};
 use crate::adapters::inbound::preload;
 use crate::application::commands::lock::{AuthenticateCommand, AuthenticateHandler};
 use crate::application::ports::{DesktopPort, PasswordVerifier};
@@ -145,7 +143,8 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
     center_box.set_hexpand(true);
     center_box.set_vexpand(true);
 
-    let mut cava_bar = None;
+    let mut bottom_cava = None;
+    let mut black_screen = None;
     if primary {
         let (clock_label, date_label) = build_clock_labels();
         setup_clock_timer(&clock_label, &date_label);
@@ -158,11 +157,20 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
             &card_box.status_label,
             &card_box.card_box,
         );
-        setup_focus_management(&window, &card_box.entry);
         center_box.append(&card_box.card_box);
 
         let monitor_width = monitor.map_or(0, |m| m.geometry().width());
-        cava_bar = super::cava::build_lock_cava(&card_box.card_box, monitor_width);
+        let cava_source = Rc::new(super::cava::LockCavaSource::new());
+        let bottom_bar = super::cava::build_bottom_bar(&card_box.card_box, &cava_source);
+        let black_bar = super::cava::build_black_bar(&cava_source);
+        let cava_started = cava_source.start(monitor_width, bottom_bar.clone(), black_bar.clone());
+        if cava_started {
+            bottom_cava = Some(bottom_bar);
+        }
+
+        let black = super::state::build_black_screen(cava_started.then_some(black_bar));
+        super::state::setup_lock_state(&window, &card_box, &black);
+        black_screen = Some(black);
     } else {
         let (clock_label, date_label) = build_clock_labels();
         setup_clock_timer(&clock_label, &date_label);
@@ -177,8 +185,11 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
     overlay.set_vexpand(true);
     overlay.set_child(Some(&backdrop));
     overlay.add_overlay(&motion_box);
-    if let Some(cava_bar) = cava_bar {
-        overlay.add_overlay(&cava_bar);
+    if let Some(bottom_cava) = bottom_cava {
+        overlay.add_overlay(&bottom_cava);
+    }
+    if let Some(black_screen) = black_screen {
+        overlay.add_overlay(&black_screen.revealer);
     }
 
     let transition = LockTransition::new(backdrop, motion_box);

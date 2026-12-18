@@ -1,5 +1,7 @@
 mod cava;
+mod media;
 mod presenter;
+mod state;
 mod transition;
 mod wallpaper;
 mod widgets;

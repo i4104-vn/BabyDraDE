@@ -398,6 +398,88 @@ button.color-dot-btn.color-dot-black
 }
 
 
+.lock-media-title
+{
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 14px;
+}
+
+
+.lock-media-artist
+{
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.65);
+    margin-top: 2px;
+}
+
+
+.lock-media-progress
+{
+    min-height: 6px;
+}
+
+
+.lock-media-progress trough
+{
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 9999px;
+    min-height: 6px;
+}
+
+
+.lock-media-progress progress
+{
+    background-color: #ffffff;
+    border-radius: 9999px;
+    min-height: 6px;
+}
+
+
+.lock-media-time
+{
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+
+.lock-media-btn
+{
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 9999px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+
+.lock-media-btn:hover
+{
+    background-color: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+
+.lock-black-screen
+{
+    background-color: #000000;
+}
+
+
+.lock-black-clock
+{
+    font-size: 128px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9);
+}
+
+
 .shake-error .lock-input
 {
     border-color: #ff6b6b;

@@ -1,6 +1,6 @@
 use common::constants::lock::{
-    LOCK_CAVA_BAR_SLOT_WIDTH, LOCK_CAVA_FRAMERATE, LOCK_CAVA_MAX_BARS, LOCK_CAVA_MIN_BARS,
-    LOCK_CAVA_OPACITY, LOCK_CAVA_POLL_INTERVAL, LOCK_CAVA_STARTUP_TIMEOUT,
+    LOCK_BLACK_CAVA_OPACITY, LOCK_CAVA_BAR_SLOT_WIDTH, LOCK_CAVA_FRAMERATE, LOCK_CAVA_MAX_BARS,
+    LOCK_CAVA_MIN_BARS, LOCK_CAVA_OPACITY, LOCK_CAVA_POLL_INTERVAL, LOCK_CAVA_STARTUP_TIMEOUT,
 };
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -74,7 +74,35 @@ fn bar_path(ctx: &gtk4::cairo::Context, x: f64, width: f64, top: f64, bottom: f6
     ctx.close_path();
 }
 
-fn draw_bars(
+fn draw_levels(
+    ctx: &gtk4::cairo::Context,
+    width: i32,
+    height: i32,
+    levels: &[f32],
+    max_height: f32,
+    rgba: (f64, f64, f64, f64),
+) {
+    if width <= 0 || height <= 0 || max_height <= 0.0 || levels.is_empty() {
+        return;
+    }
+
+    let slots = bars_for_width(width);
+    let slot_width = width as f64 / slots as f64;
+    let bar_width = (slot_width * 0.7).max(1.0);
+    let bottom = height as f64;
+    ctx.set_source_rgba(rgba.0, rgba.1, rgba.2, rgba.3);
+    for slot in 0..slots {
+        let bar_height = bar_height(level_at(levels, slot, slots), max_height);
+        if bar_height <= 0.0 {
+            continue;
+        }
+        let x = slot as f64 * slot_width + (slot_width - bar_width) / 2.0;
+        bar_path(ctx, x, bar_width, bottom - bar_height, bottom);
+        let _ = ctx.fill();
+    }
+}
+
+fn draw_bottom_bars(
     area: &gtk4::DrawingArea,
     card: &gtk4::Box,
     levels: &RefCell<Vec<f32>>,
@@ -86,36 +114,48 @@ fn draw_bars(
         return;
     }
     let max_height = max_bar_height(area, card, height);
-    if max_height <= 0.0 {
+    let levels = levels.borrow();
+    draw_levels(
+        ctx,
+        width,
+        height,
+        &levels,
+        max_height,
+        (1.0, 1.0, 1.0, 0.9),
+    );
+}
+
+fn draw_black_bars(
+    levels: &RefCell<Vec<f32>>,
+    ctx: &gtk4::cairo::Context,
+    width: i32,
+    height: i32,
+) {
+    if width <= 0 || height <= 0 {
         return;
     }
     let levels = levels.borrow();
-    if levels.is_empty() {
-        return;
-    }
-
-    let slots = bars_for_width(width);
-    let slot_width = width as f64 / slots as f64;
-    let bar_width = (slot_width * 0.7).max(1.0);
-    let bottom = height as f64;
-    ctx.set_source_rgba(1.0, 1.0, 1.0, 0.9);
-    for slot in 0..slots {
-        let bar_height = bar_height(level_at(&levels, slot, slots), max_height);
-        if bar_height <= 0.0 {
-            continue;
-        }
-        let x = slot as f64 * slot_width + (slot_width - bar_width) / 2.0;
-        bar_path(ctx, x, bar_width, bottom - bar_height, bottom);
-        let _ = ctx.fill();
-    }
+    draw_levels(
+        ctx,
+        width,
+        height,
+        &levels,
+        height as f32,
+        (0.62, 0.62, 0.62, 0.85),
+    );
 }
 
-fn setup_poll(area: gtk4::DrawingArea, service: CavaService, levels: Rc<RefCell<Vec<f32>>>) {
+fn setup_poll(
+    service: CavaService,
+    levels: Rc<RefCell<Vec<f32>>>,
+    bottom: gtk4::DrawingArea,
+    black: gtk4::DrawingArea,
+) {
     let mut service = Some(service);
     let mut shown = false;
     let started = Instant::now();
     glib::timeout_add_local(LOCK_CAVA_POLL_INTERVAL, move || {
-        if area.root().is_none() {
+        if bottom.root().is_none() && black.root().is_none() {
             service.take();
             return glib::ControlFlow::Break;
         }
@@ -125,21 +165,23 @@ fn setup_poll(area: gtk4::DrawingArea, service: CavaService, levels: Rc<RefCell<
         if !active.is_running() {
             levels.borrow_mut().clear();
             shown = false;
-            area.set_visible(false);
+            bottom.set_visible(false);
             service.take();
             return glib::ControlFlow::Break;
         }
         if let Some(frame) = active.latest() {
-            *levels.borrow_mut() = frame.downsampled(bars_for_width(area.width()));
+            let frame_width = bottom.width().max(black.width());
+            *levels.borrow_mut() = frame.downsampled(bars_for_width(frame_width));
             if !shown {
                 shown = true;
-                area.set_visible(true);
+                bottom.set_visible(true);
             }
-            area.queue_draw();
+            bottom.queue_draw();
+            black.queue_draw();
             return glib::ControlFlow::Continue;
         }
         if !shown && started.elapsed() >= LOCK_CAVA_STARTUP_TIMEOUT {
-            area.set_visible(false);
+            bottom.set_visible(false);
             service.take();
             return glib::ControlFlow::Break;
         }
@@ -147,22 +189,48 @@ fn setup_poll(area: gtk4::DrawingArea, service: CavaService, levels: Rc<RefCell<
     });
 }
 
-pub(super) fn build_lock_cava(card: &gtk4::Box, monitor_width: i32) -> Option<gtk4::DrawingArea> {
-    if !load_lockscreen_config().cava_enabled {
-        return None;
-    }
-    if !services::cava::is_available() {
-        return None;
+pub(super) struct LockCavaSource {
+    levels: Rc<RefCell<Vec<f32>>>,
+}
+
+impl LockCavaSource {
+    pub(super) fn new() -> Self {
+        Self {
+            levels: Rc::new(RefCell::new(Vec::new())),
+        }
     }
 
-    let mut builder = CavaConfig::builder();
-    builder.bars(bars_for_width(monitor_width));
-    builder.framerate(LOCK_CAVA_FRAMERATE);
-    let config = builder.build().ok()?;
-    let service = CavaService::spawn(config).ok()?;
+    pub(super) fn start(
+        &self,
+        monitor_width: i32,
+        bottom: gtk4::DrawingArea,
+        black: gtk4::DrawingArea,
+    ) -> bool {
+        if !load_lockscreen_config().cava_enabled {
+            return false;
+        }
+        if !services::cava::is_available() {
+            return false;
+        }
 
+        let mut builder = CavaConfig::builder();
+        builder.bars(bars_for_width(monitor_width));
+        builder.framerate(LOCK_CAVA_FRAMERATE);
+        let Ok(config) = builder.build() else {
+            return false;
+        };
+        let Ok(service) = CavaService::spawn(config) else {
+            return false;
+        };
+
+        setup_poll(service, self.levels.clone(), bottom, black);
+        true
+    }
+}
+
+fn cava_area(opacity: f64) -> gtk4::DrawingArea {
     let area = gtk4::DrawingArea::new();
-    area.set_opacity(LOCK_CAVA_OPACITY);
+    area.set_opacity(opacity);
     area.set_can_target(false);
     area.set_can_focus(false);
     area.set_hexpand(true);
@@ -170,16 +238,27 @@ pub(super) fn build_lock_cava(card: &gtk4::Box, monitor_width: i32) -> Option<gt
     area.set_halign(gtk4::Align::Fill);
     area.set_valign(gtk4::Align::Fill);
     area.set_visible(false);
+    area
+}
 
-    let levels = Rc::new(RefCell::new(Vec::new()));
+pub(super) fn build_bottom_bar(card: &gtk4::Box, source: &LockCavaSource) -> gtk4::DrawingArea {
+    let area = cava_area(LOCK_CAVA_OPACITY);
     let card = card.clone();
-    let draw_levels = Rc::clone(&levels);
+    let levels = source.levels.clone();
     area.set_draw_func(move |area, ctx, width, height| {
-        draw_bars(area, &card, &draw_levels, ctx, width, height);
+        draw_bottom_bars(area, &card, &levels, ctx, width, height);
     });
+    area
+}
 
-    setup_poll(area.clone(), service, levels);
-    Some(area)
+pub(super) fn build_black_bar(source: &LockCavaSource) -> gtk4::DrawingArea {
+    let area = cava_area(LOCK_BLACK_CAVA_OPACITY);
+    area.set_visible(true);
+    let levels = source.levels.clone();
+    area.set_draw_func(move |_, ctx, width, height| {
+        draw_black_bars(&levels, ctx, width, height);
+    });
+    area
 }
 
 #[cfg(test)]

@@ -2,6 +2,10 @@ use common::constants::island::PLAYERCTL_METADATA_FORMAT;
 use std::path::Path;
 use std::process::Command;
 
+pub fn control(command: &str) {
+    let _ = Command::new("playerctl").arg(command).spawn();
+}
+
 pub fn metadata() -> Option<String> {
     Command::new("playerctl")
         .args(["metadata", "--format", PLAYERCTL_METADATA_FORMAT])
