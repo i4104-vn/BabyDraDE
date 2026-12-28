@@ -1,7 +1,7 @@
-use crate::adapters::inbound::compositor::app::{bridge, models::runtime::BabydraState};
+use crate::adapters::inbound::compositor::app::models::runtime::BabydraState;
 use crate::adapters::inbound::compositor::modules::input::models::ImeChordState;
 use crate::adapters::inbound::compositor::ports::SeatSink;
-use ime::{EngineId, EngineRegistry, EngineUpdate};
+use ime::{EngineRegistry, EngineUpdate};
 use smithay::{
     backend::input::KeyState,
     input::{
@@ -17,9 +17,7 @@ use smithay::{
     utils::{Logical, Point, Serial},
 };
 
-fn should_intercept_ime(update: &EngineUpdate, applied: bool) -> bool {
-    !update.forward && applied
-}
+mod ime_bridge;
 
 impl SeatSink for BabydraState {
     fn has_keyboard(&self) -> bool {
@@ -210,37 +208,14 @@ impl SeatSink for BabydraState {
     }
 
     fn sync_ime_bypass(&mut self) {
-        let bypass = self.wayland.seat.text_input.has_sensitive();
-        if self.ime.is_bypassed() == bypass {
-            return;
-        }
-        self.ime.set_bypass(bypass);
-        self.wayland.seat.text_input.clear_preedit();
-        tracing::debug!(bypass, "IME passthrough updated for text input content");
+        ime_bridge::sync_ime_bypass(self);
     }
 
     fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
-        let applied =
-            (update.preedit.is_some() || update.commit.is_some() || update.delete_before > 0)
-                && self.wayland.seat.text_input.apply(
-                    update.preedit.as_deref(),
-                    update.delete_before,
-                    update.commit.as_deref(),
-                );
-        should_intercept_ime(&update, applied)
+        ime_bridge::apply_ime_update(self, update)
     }
 
     fn toggle_ime_language(&mut self) {
-        let next = if self.ime.active_id() == Some(EngineId::VI) {
-            EngineId::EN
-        } else {
-            EngineId::VI
-        };
-        if self.ime.activate(next).is_ok() {
-            self.ime.reset_active();
-            self.wayland.seat.text_input.clear_preedit();
-        }
-        tracing::info!("input language switched to {next}");
-        bridge::publish_ime_state(self);
+        ime_bridge::toggle_ime_language(self);
     }
 }
