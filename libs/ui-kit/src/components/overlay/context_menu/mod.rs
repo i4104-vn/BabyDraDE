@@ -5,6 +5,7 @@ use std::rc::Rc;
 mod construct;
 mod items;
 mod models;
+mod motion;
 mod widget;
 pub use items::{
     build_menu_button, create_danger_btn, create_danger_item, create_footer_box, create_footer_btn,

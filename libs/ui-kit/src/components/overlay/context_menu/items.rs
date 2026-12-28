@@ -1,3 +1,4 @@
+use super::motion::attach_open_animation;
 use crate::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
 use gtk4::prelude::*;
 use gtk4::{Align, Box, Button, Image, Label, Orientation, Popover, PositionType, Separator};
@@ -47,6 +48,7 @@ pub fn create_menu_popover(parent: &gtk4::Widget, x: f64, y: f64) -> (Popover, B
     popover.set_child(Some(&crate::components::wrap_with_spotlight(
         &scrolled, 16.0,
     )));
+    attach_open_animation(&popover, &vbox);
     (popover, vbox)
 }
 
@@ -65,6 +67,7 @@ pub fn create_menu_for(parent: &gtk4::Widget, position: PositionType) -> (Popove
     popover.set_child(Some(&crate::components::wrap_with_spotlight(
         &scrolled, 16.0,
     )));
+    attach_open_animation(&popover, &vbox);
     (popover, vbox)
 }
 

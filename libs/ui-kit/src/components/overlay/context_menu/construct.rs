@@ -1,4 +1,5 @@
 use super::models::{notify_visibility, wire_row_hover, OPEN_MENUS};
+use super::motion::attach_open_animation;
 use super::*;
 use crate::components::overlay::{max_popover_height, max_popover_width, popup_fit, EDGE_MARGIN};
 
@@ -32,6 +33,7 @@ impl ContextMenu {
         popover.set_child(Some(&crate::components::wrap_with_spotlight(
             &scrolled, 16.0,
         )));
+        attach_open_animation(&popover, &vbox);
 
         let active_subpopover: Rc<RefCell<Option<Popover>>> = Rc::new(RefCell::new(None));
         let active_sub_close = active_subpopover.clone();
@@ -196,6 +198,7 @@ impl ContextMenu {
             &sub_scrolled,
             16.0,
         )));
+        attach_open_animation(&sub_popover, &sub_built.vbox);
 
         let sub_pop_click = sub_popover.clone();
         btn.connect_clicked(move |_| {
