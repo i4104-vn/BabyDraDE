@@ -270,6 +270,7 @@ pub(crate) fn attach(
         });
     });
     context_menu::set_before_open_hook(overlay::dismiss_panels_and_island_popovers);
+    ui_kit::overlay::set_before_animation_hook(overlay::cancel_exiting_overlays);
 }
 
 fn create_dismiss_layer(app: &Application) -> ApplicationWindow {

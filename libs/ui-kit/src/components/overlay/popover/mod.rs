@@ -8,6 +8,6 @@ pub use geometry::{
     rect_for_position, widget_rect, CrossAlign, FitPolicy, PopoverFit, ScreenRect, ANCHOR_GAP,
     EDGE_MARGIN,
 };
-pub use widgets::base::{create_popover, FluentPopover};
+pub use widgets::base::{create_popover, create_popover_raw, FluentPopover};
 pub use widgets::tooltip::{CardTooltip, TooltipAlign, TooltipPopover, TooltipRow};
 pub use widgets::{base, tooltip};

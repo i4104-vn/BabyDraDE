@@ -79,7 +79,7 @@ fn setup_clean_popover(popover: &gtk4::Popover) {
 
     let popover_c = popover.clone();
     clean_btn.connect_clicked(move |_| {
-        popover_c.popdown();
+        ui_kit::overlay::popdown_popover_animated(&popover_c);
     });
 
     popover_box.append(&clean_btn);

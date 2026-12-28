@@ -5,32 +5,125 @@ use super::sections::header::create_header_row;
 use super::sections::toggle_grid::create_cc_grid;
 use crate::adapters::inbound::topbar::overlay::dismiss_all;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
+use animation::gtk::{AnimationGeneration, GpuLayerBox};
+use gtk4::glib;
 use gtk4::prelude::*;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::components::wrap_with_spotlight;
 
 pub type WindowSlot = Rc<RefCell<Option<gtk4::ApplicationWindow>>>;
 
+#[derive(Clone)]
+struct PanelEntry {
+    window: gtk4::ApplicationWindow,
+    motion_layer: GpuLayerBox,
+    generation: AnimationGeneration,
+    is_closing: Rc<Cell<bool>>,
+    closing_done: Rc<Cell<bool>>,
+}
+
 thread_local! {
-    static OPEN_PANELS: RefCell<Vec<gtk4::ApplicationWindow>> = const { RefCell::new(Vec::new()) };
+    static OPEN_PANELS: RefCell<Vec<PanelEntry>> = const { RefCell::new(Vec::new()) };
 }
 
 pub fn close_all_panels() {
-    let windows = OPEN_PANELS.with(|panels| std::mem::take(&mut *panels.borrow_mut()));
+    let windows = OPEN_PANELS.with(|panels| {
+        panels
+            .borrow()
+            .iter()
+            .map(|entry| entry.window.clone())
+            .collect::<Vec<_>>()
+    });
     for window in windows {
         window.close();
     }
 }
 
-pub fn register_panel(window: &gtk4::ApplicationWindow) {
-    dismiss_all();
-    OPEN_PANELS.with(|panels| panels.borrow_mut().push(window.clone()));
+pub fn cancel_exiting_panels(except: Option<&gtk4::ApplicationWindow>) {
+    let exiting = OPEN_PANELS.with(|panels| {
+        panels
+            .borrow()
+            .iter()
+            .filter(|entry| {
+                entry.is_closing.get() && except.is_none_or(|other| &entry.window != other)
+            })
+            .cloned()
+            .collect::<Vec<_>>()
+    });
+    for entry in exiting {
+        entry.generation.advance();
+        entry.motion_layer.reset_frame();
+        entry.closing_done.set(true);
+        entry.window.close();
+    }
 }
 
-pub fn unregister_panel(window: &gtk4::ApplicationWindow) {
-    OPEN_PANELS.with(|panels| panels.borrow_mut().retain(|w| w != window));
+pub fn attach_panel_lifecycle(
+    window: &gtk4::ApplicationWindow,
+    motion_layer: &GpuLayerBox,
+    slot: WindowSlot,
+) {
+    dismiss_all();
+    let generation = AnimationGeneration::new();
+    let is_closing = Rc::new(Cell::new(false));
+    let closing_done = Rc::new(Cell::new(false));
+    OPEN_PANELS.with(|panels| {
+        panels.borrow_mut().push(PanelEntry {
+            window: window.clone(),
+            motion_layer: motion_layer.clone(),
+            generation: generation.clone(),
+            is_closing: is_closing.clone(),
+            closing_done: closing_done.clone(),
+        });
+    });
+
+    {
+        let generation = generation.clone();
+        let motion_layer = motion_layer.clone();
+        let window_map = window.clone();
+        let is_closing = is_closing.clone();
+        window.connect_map(move |_| {
+            ui_kit::overlay::cancel_exiting_popovers(None);
+            cancel_exiting_panels(Some(&window_map));
+            is_closing.set(false);
+            ui_kit::overlay::play_popover_enter(motion_layer.upcast_ref(), &generation);
+        });
+    }
+
+    let window_close = window.clone();
+    let motion_layer_close = motion_layer.clone();
+    window.connect_close_request(move |_| {
+        if !closing_done.get() {
+            if !is_closing.get() {
+                is_closing.set(true);
+                let closing_done_c = closing_done.clone();
+                let window_c = window_close.clone();
+                ui_kit::overlay::play_popover_exit(
+                    motion_layer_close.upcast_ref(),
+                    &generation,
+                    move || {
+                        closing_done_c.set(true);
+                        let window_idle = window_c.clone();
+                        glib::idle_add_local_once(move || {
+                            window_idle.close();
+                        });
+                    },
+                );
+            }
+            return glib::Propagation::Stop;
+        }
+        unregister_panel(&window_close);
+        if let Ok(mut borrow) = slot.try_borrow_mut() {
+            *borrow = None;
+        }
+        glib::Propagation::Proceed
+    });
+}
+
+fn unregister_panel(window: &gtk4::ApplicationWindow) {
+    OPEN_PANELS.with(|panels| panels.borrow_mut().retain(|entry| &entry.window != window));
 }
 
 fn rebuild_cc_contents(
@@ -73,7 +166,7 @@ pub fn create_cc_window(
     reader: Arc<dyn TopbarReadPort>,
     commands: Arc<dyn TopbarCommandPort>,
 ) -> gtk4::ApplicationWindow {
-    let (q_win, blur_host, main_box) = build_control_center(app);
+    let (q_win, blur_host, main_box, motion_layer) = build_control_center(app);
 
     let popover_active = Rc::new(std::cell::Cell::new(false));
     let popover_active_clone = popover_active.clone();
@@ -110,19 +203,7 @@ pub fn create_cc_window(
         }
     });
 
-    let ccw_inner = control_center_window;
-    let q_win_weak_close = q_win.downgrade();
-    q_win.connect_close_request(move |_| {
-        if let Some(win) = q_win_weak_close.upgrade() {
-            unregister_panel(&win);
-        }
-        if let Ok(mut borrow) = ccw_inner.try_borrow_mut() {
-            *borrow = None;
-        }
-        glib::Propagation::Proceed
-    });
-
-    register_panel(&q_win);
+    attach_panel_lifecycle(&q_win, &motion_layer, control_center_window);
     q_win.present();
     q_win
 }

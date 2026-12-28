@@ -71,7 +71,7 @@ pub(crate) fn create_color_popover(
             }
             color_dot_c.queue_draw();
             canvas_c.queue_draw();
-            popover_c.popdown();
+            ui_kit::overlay::popdown_popover_animated(&popover_c);
         });
 
         grid.attach(&btn, col as i32 % 4, col as i32 / 4, 1, 1);
@@ -114,7 +114,7 @@ pub(crate) fn create_color_popover(
                 apply_width_to_selected(&mut s, w);
             }
             canvas_w.queue_draw();
-            popover_w.popdown();
+            ui_kit::overlay::popdown_popover_animated(&popover_w);
         });
 
         width_box.append(&btn);
@@ -135,7 +135,7 @@ pub(crate) fn create_color_popover(
     delete_btn.connect_clicked(move |_| {
         delete_selected(&mut state_d.borrow_mut());
         canvas_d.queue_draw();
-        popover_d.popdown();
+        ui_kit::overlay::popdown_popover_animated(&popover_d);
     });
     container.append(&delete_btn);
 

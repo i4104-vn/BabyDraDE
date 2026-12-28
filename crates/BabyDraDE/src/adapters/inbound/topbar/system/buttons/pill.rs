@@ -119,11 +119,14 @@ impl LeftPill {
 
         let windows_popover = Popover::builder()
             .css_classes(["app-windows-popover"])
-            .has_arrow(true)
+            .has_arrow(false)
             .autohide(true)
             .position(gtk4::PositionType::Bottom)
+            .halign(gtk4::Align::Start)
             .build();
+        windows_popover.set_offset(-2, 8);
         windows_popover.set_parent(&app_title_btn);
+        ui_kit::overlay::attach_popover_motion(&windows_popover);
         let windows_list = Box::builder()
             .orientation(Orientation::Vertical)
             .spacing(2)
@@ -153,8 +156,8 @@ impl LeftPill {
             let reader_click = reader.clone();
             let commands_click = commands.clone();
             app_title_btn.connect_clicked(move |_| {
-                if popover.is_visible() {
-                    popover.popdown();
+                if popover.is_visible() && !ui_kit::overlay::is_popover_exiting(&popover) {
+                    ui_kit::overlay::popdown_popover_animated(&popover);
                     return;
                 }
                 let guard_active = closed_at.borrow().is_some_and(|at| {
@@ -185,7 +188,7 @@ impl LeftPill {
         let title_context_click = GestureClick::new();
         title_context_click.set_button(3);
         title_context_click.connect_pressed(move |_, _, _, _| {
-            popover_for_menu.popdown();
+            ui_kit::overlay::popdown_popover_animated(&popover_for_menu);
             let info = app_info_click.borrow().clone();
             show_window_action_menu(
                 &title_btn_ref,
@@ -413,14 +416,14 @@ fn window_row(
     let activate_app_id = app_id.clone();
     let activate_title = title.clone();
     title_button.connect_clicked(move |_| {
-        activate_popover.popdown();
+        ui_kit::overlay::popdown_popover_animated(&activate_popover);
         activate_commands.activate_window(&activate_app_id, &activate_title);
     });
 
     let close_button = create_footer_btn("close", "Close Window");
     let close_popover = popover.clone();
     close_button.connect_clicked(move |_| {
-        close_popover.popdown();
+        ui_kit::overlay::popdown_popover_animated(&close_popover);
         commands.close_window(&app_id, &title);
     });
 
@@ -527,6 +530,7 @@ fn fill_app_groups(
             .autohide(false)
             .position(gtk4::PositionType::Right)
             .build();
+        ui_kit::overlay::attach_popover_motion(&submenu);
         let submenu_list = Box::builder()
             .orientation(Orientation::Vertical)
             .spacing(2)
@@ -575,7 +579,7 @@ fn window_row_for_popover(
         window,
         &label,
         is_current,
-        &usage_text(usage),
+        usage,
         activate_popovers,
         empty_popover,
         list,
@@ -600,7 +604,7 @@ fn schedule_submenu_hide(state: &Rc<RefCell<SubmenuHoverState>>, submenu: &Popov
     glib::timeout_add_local_once(LAYOUT_HOVER_GRACE, move || {
         let state = state.borrow();
         if state.generation == generation && !state.row_hovered && !state.popover_hovered {
-            submenu.popdown();
+            ui_kit::overlay::popdown_popover_animated(&submenu);
         }
     });
 }
@@ -626,7 +630,7 @@ fn attach_submenu_hover(row: &Button, submenu: &Popover, submenus: &Rc<RefCell<V
                 state.generation = state.generation.wrapping_add(1);
             }
             for popover in submenus.borrow().iter() {
-                popover.popdown();
+                ui_kit::overlay::popdown_popover_animated(popover);
             }
             submenu_enter.popup();
         });
@@ -659,7 +663,7 @@ fn attach_submenu_hover(row: &Button, submenu: &Popover, submenus: &Rc<RefCell<V
         let submenus = submenus.clone();
         row.connect_clicked(move |_| {
             for popover in submenus.borrow().iter() {
-                popover.popdown();
+                ui_kit::overlay::popdown_popover_animated(popover);
             }
             submenu.popup();
         });
@@ -705,11 +709,49 @@ fn build_app_row(
     row_button
 }
 
+fn build_usage_metric(icon_name: &str, text: &str) -> Box {
+    let metric = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(3)
+        .valign(gtk4::Align::Center)
+        .build();
+    let icon = ui_kit::icons::get_icon(icon_name, 12);
+    icon.set_valign(gtk4::Align::Center);
+    let label = Label::new(Some(text));
+    label.set_valign(gtk4::Align::Center);
+    metric.append(&icon);
+    metric.append(&label);
+    metric
+}
+
+fn build_window_usage_box(usage: Option<ProcessUsage>) -> Box {
+    let usage_box = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(6)
+        .css_classes(["app-window-usage"])
+        .valign(gtk4::Align::Center)
+        .build();
+    let Some(usage) = usage else {
+        usage_box.set_visible(false);
+        return usage_box;
+    };
+
+    usage_box.append(&build_usage_metric(
+        "activity",
+        &format!("{:.0}%", usage.cpu_percent),
+    ));
+    usage_box.append(&build_usage_metric(
+        "drive-harddisk",
+        &format_ram_bytes(usage.ram_bytes),
+    ));
+    usage_box
+}
+
 fn open_window_row(
     window: &ActiveWindowInfo,
     label: &str,
     is_current: bool,
-    usage: &str,
+    usage: Option<ProcessUsage>,
     activate_popovers: &[Popover],
     empty_popover: &Popover,
     list: &Box,
@@ -738,17 +780,12 @@ fn open_window_row(
     let activate_title = title.clone();
     title_button.connect_clicked(move |_| {
         for popover in &activate_popovers {
-            popover.popdown();
+            ui_kit::overlay::popdown_popover_animated(popover);
         }
         activate_commands.activate_window(&activate_app_id, &activate_title);
     });
 
-    let usage_label = Label::builder()
-        .label(usage)
-        .css_classes(["app-window-usage"])
-        .build();
-    usage_label.set_valign(gtk4::Align::Center);
-    usage_label.set_visible(!usage.trim().is_empty());
+    let usage_box = build_window_usage_box(usage);
 
     let row = Box::builder()
         .orientation(Orientation::Horizontal)
@@ -765,12 +802,12 @@ fn open_window_row(
             close_list.remove(&close_row);
             commands.close_window(&close_app_id, &close_title);
             if close_list.first_child().is_none() {
-                close_empty_popover.popdown();
+                ui_kit::overlay::popdown_popover_animated(&close_empty_popover);
             }
         });
     }
     row.append(&title_button);
-    row.append(&usage_label);
+    row.append(&usage_box);
     row.append(&close_button);
     row
 }

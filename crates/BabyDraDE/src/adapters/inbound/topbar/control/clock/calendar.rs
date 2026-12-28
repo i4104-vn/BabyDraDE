@@ -1,5 +1,5 @@
 use crate::adapters::inbound::topbar::control::control_center::{
-    register_panel, setup_click_outside_dismiss, unregister_panel, WindowSlot,
+    attach_panel_lifecycle, setup_click_outside_dismiss, WindowSlot,
 };
 use crate::adapters::inbound::topbar::control::{build_panel_window, PanelWindowContext};
 use chrono::Local;
@@ -12,12 +12,13 @@ fn build_calendar(
     gtk4::ApplicationWindow,
     gtk4::Box,
     gtk4::Box,
+    animation::gtk::GpuLayerBox,
     gtk4::Label,
     gtk4::Calendar,
     gtk4::Button,
     gtk4::Box,
 ) {
-    let (c_win, blur_host, main_box) = build_panel_window(
+    let (c_win, blur_host, main_box, motion_layer) = build_panel_window(
         app,
         PanelWindowContext {
             title: "BabyDraDE Calendar",
@@ -80,6 +81,7 @@ fn build_calendar(
         c_win,
         blur_host,
         main_box,
+        motion_layer,
         date_label,
         calendar,
         clear_btn,
@@ -133,7 +135,7 @@ pub fn show_calendar_window(
     app: &gtk4::Application,
     cw_clone: WindowSlot,
 ) -> gtk4::ApplicationWindow {
-    let (c_win, blur_host, _main_box, date_label, _calendar, clear_btn, notif_stack) =
+    let (c_win, blur_host, _main_box, motion_layer, date_label, _calendar, clear_btn, notif_stack) =
         build_calendar(app);
 
     date_label.set_text(&format_current_date());
@@ -142,19 +144,7 @@ pub fn show_calendar_window(
 
     setup_click_outside_dismiss(&c_win, &blur_host);
 
-    let cw_inner = cw_clone;
-    let c_win_weak_close = c_win.downgrade();
-    c_win.connect_close_request(move |_| {
-        if let Some(win) = c_win_weak_close.upgrade() {
-            unregister_panel(&win);
-        }
-        if let Ok(mut borrow) = cw_inner.try_borrow_mut() {
-            *borrow = None;
-        }
-        glib::Propagation::Proceed
-    });
-
-    register_panel(&c_win);
+    attach_panel_lifecycle(&c_win, &motion_layer, cw_clone);
     c_win.present();
     c_win
 }

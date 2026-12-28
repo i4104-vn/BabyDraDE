@@ -132,5 +132,4 @@ mod tests {
         assert_eq!(parse_proc_wireless_level(positive, "wlan0"), None);
         assert_eq!(parse_proc_wireless_level("", "wlan0"), None);
     }
-
 }

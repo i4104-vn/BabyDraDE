@@ -1,5 +1,5 @@
 use super::models::{notify_visibility, wire_row_hover, OPEN_MENUS};
-use super::motion::attach_open_animation;
+use super::motion::{attach_open_animation, popdown_popover_animated};
 use super::*;
 use crate::components::overlay::{max_popover_height, max_popover_width, popup_fit, EDGE_MARGIN};
 
@@ -40,7 +40,7 @@ impl ContextMenu {
         let closed_popover = popover.clone();
         popover.connect_closed(move |_| {
             if let Some(sub) = active_sub_close.borrow_mut().take() {
-                sub.popdown();
+                popdown_popover_animated(&sub);
             }
             OPEN_MENUS.with(|menus| {
                 menus.borrow_mut().retain(|menu| menu != &closed_popover);
@@ -52,7 +52,7 @@ impl ContextMenu {
         let escape_popover = popover.clone();
         escape.connect_key_pressed(move |_, key, _, _| {
             if key == gtk4::gdk::Key::Escape && escape_popover.is_visible() {
-                escape_popover.popdown();
+                popdown_popover_animated(&escape_popover);
                 return gtk4::glib::Propagation::Stop;
             }
             gtk4::glib::Propagation::Proceed
@@ -212,7 +212,7 @@ impl ContextMenu {
             let mut cur = active_sub.borrow_mut();
             if let Some(prev) = cur.take() {
                 if prev != sub_pop_hover {
-                    prev.popdown();
+                    popdown_popover_animated(&prev);
                 }
             }
             popup_fit(&sub_pop_hover, sub_pop_hover.position());
@@ -249,7 +249,7 @@ impl ContextMenu {
         let motion = gtk4::EventControllerMotion::new();
         motion.connect_enter(move |_, _, _| {
             if let Some(pop) = active_sub.borrow_mut().take() {
-                pop.popdown();
+                popdown_popover_animated(&pop);
             }
         });
         btn.add_controller(motion);
@@ -271,7 +271,7 @@ impl ContextMenu {
         let motion = gtk4::EventControllerMotion::new();
         motion.connect_enter(move |_, _, _| {
             if let Some(pop) = active_sub.borrow_mut().take() {
-                pop.popdown();
+                popdown_popover_animated(&pop);
             }
         });
         btn.add_controller(motion);

@@ -1,3 +1,4 @@
+use super::motion::popdown_popover_animated;
 use super::*;
 
 thread_local! {
@@ -38,7 +39,7 @@ pub fn dismiss_all() {
     });
     for popover in popovers {
         if popover.is_visible() {
-            popover.popdown();
+            popdown_popover_animated(&popover);
         }
     }
 }
@@ -54,7 +55,7 @@ pub(super) fn dismiss_open_except(except: &Popover) {
             .collect::<Vec<_>>()
     });
     for popover in popovers {
-        popover.popdown();
+        popdown_popover_animated(&popover);
     }
 }
 

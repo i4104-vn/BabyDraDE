@@ -15,11 +15,11 @@ pub struct StatusPopovers {
 
 impl StatusPopovers {
     pub fn popdown_all(&self) {
-        self.vpn_popover.popdown();
-        self.net_popover.popdown();
-        self.vol_popover.popdown();
+        ui_kit::overlay::popdown_popover_animated(&self.vpn_popover);
+        ui_kit::overlay::popdown_popover_animated(&self.net_popover);
+        ui_kit::overlay::popdown_popover_animated(&self.vol_popover);
         if let Some(ref pop) = self.bat_popover_opt {
-            pop.popdown();
+            ui_kit::overlay::popdown_popover_animated(pop);
         }
     }
 }

@@ -2,6 +2,7 @@ use super::{layout, status, tray};
 use crate::adapters::inbound::topbar::TopbarHealth;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::TopbarPreload;
+use animation::gtk::GpuLayerBox;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::RefCell;
@@ -23,7 +24,7 @@ pub(crate) struct PanelWindowContext {
 pub(crate) fn build_panel_window(
     app: &gtk4::Application,
     context: PanelWindowContext,
-) -> (gtk4::ApplicationWindow, gtk4::Box, gtk4::Box) {
+) -> (gtk4::ApplicationWindow, gtk4::Box, gtk4::Box, GpuLayerBox) {
     let window = gtk4::ApplicationWindow::builder()
         .application(app)
         .title(context.title)
@@ -40,18 +41,19 @@ pub(crate) fn build_panel_window(
     window.add_css_class(context.window_css_class);
     let blur_host = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     blur_host.add_css_class(context.blur_css_class);
-    blur_host.set_halign(gtk4::Align::End);
-    blur_host.set_valign(gtk4::Align::Start);
     blur_host.set_size_request(context.width, context.height);
-    blur_host.set_margin_top(6);
-    blur_host.set_margin_end(12);
     let main_box = gtk4::Box::new(gtk4::Orientation::Vertical, context.spacing);
     main_box.add_css_class(context.box_css_class);
     main_box.set_vexpand(true);
     main_box.set_hexpand(true);
     blur_host.append(&wrap_with_spotlight(&main_box, 20.0));
-    window.set_child(Some(&blur_host));
-    (window, blur_host, main_box)
+    let motion_layer = GpuLayerBox::new(&blur_host);
+    motion_layer.set_halign(gtk4::Align::End);
+    motion_layer.set_valign(gtk4::Align::Start);
+    motion_layer.set_margin_top(6);
+    motion_layer.set_margin_end(12);
+    window.set_child(Some(&motion_layer));
+    (window, blur_host, main_box, motion_layer)
 }
 
 pub(crate) fn create_status_section(

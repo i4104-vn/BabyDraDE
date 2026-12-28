@@ -1,7 +1,10 @@
-use animation::gtk::{play, PlayOptions};
+use animation::gtk::{play, AnimationGeneration, GpuLayerBox, PlayOptions};
+use animation::GpuFrame;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4_layer_shell::{KeyboardMode, LayerShell};
+use std::cell::Cell;
+use std::rc::Rc;
 use std::time::Duration;
 
 fn set_layer_keyboard_mode(widget: &impl IsA<gtk4::Widget>, mode: KeyboardMode) {
@@ -33,13 +36,23 @@ pub(super) fn configure(
     popover: &gtk4::Popover,
     capsule: &gtk4::Box,
     content: &gtk4::Box,
+    motion_layer: &GpuLayerBox,
+    is_animating: &Rc<Cell<bool>>,
+    generation: &AnimationGeneration,
     ms: u64,
     modal: bool,
 ) {
     let content_map = content.clone();
+    let layer_map = motion_layer.clone();
     let capsule_map = capsule.clone();
+    let popover_map = popover.clone();
     let focus_popover = modal.then(|| popover.clone());
+    let is_animating_map = is_animating.clone();
+    let generation_map = generation.clone();
     popover.connect_map(move |_| {
+        ui_kit::overlay::cancel_exiting_popovers(Some(&popover_map));
+        is_animating_map.set(false);
+        let guard = generation_map.begin();
         capsule_map.add_css_class("popover-open");
         if let Some(focus_popover) = &focus_popover {
             set_layer_keyboard_mode(focus_popover, KeyboardMode::OnDemand);
@@ -53,18 +66,28 @@ pub(super) fn configure(
                 focus_box.grab_focus();
             });
         }
-        content_map.set_opacity(0.0);
+        let mut frame = GpuFrame::default();
+        frame.opacity = 0.0;
+        layer_map.set_frame(frame);
         content_map.set_visible(true);
-        let cancelled = content_map.clone();
+        let cancelled = layer_map.clone();
         play(
-            &content_map,
+            &layer_map,
             crate::domain::motion::popover_enter(Duration::from_millis(ms)),
-            PlayOptions::new().on_cancel(move || cancelled.set_opacity(1.0)),
+            PlayOptions::new()
+                .cancel(guard)
+                .on_cancel(move || cancelled.reset_frame()),
         );
     });
 
     let capsule_unmap = capsule.clone();
+    let layer_unmap = motion_layer.clone();
+    let is_animating_unmap = is_animating.clone();
+    let generation_unmap = generation.clone();
     popover.connect_unmap(move |popover| {
+        is_animating_unmap.set(false);
+        generation_unmap.advance();
+        layer_unmap.reset_frame();
         let other_open = other_popover_open(&capsule_unmap, popover);
         if !other_open {
             capsule_unmap.remove_css_class("popover-open");

@@ -1,3 +1,4 @@
+use crate::components::overlay::context_menu::{attach_popover_motion, popdown_popover_animated};
 use crate::components::overlay::popover::{popup_fit_below, popup_fit_below_aligned};
 use gtk4::prelude::*;
 use gtk4::{Align, Box, Label, Orientation, Popover, PositionType, Widget};
@@ -87,6 +88,7 @@ impl TooltipPopover {
             .css_classes(["status-popover", "tooltip-popover"])
             .build();
         popover.set_parent(parent.as_ref());
+        attach_popover_motion(&popover);
 
         Self {
             popover,
@@ -143,7 +145,7 @@ impl TooltipPopover {
     }
 
     pub fn popdown(&self) {
-        self.popover.popdown();
+        popdown_popover_animated(&self.popover);
     }
 
     pub fn widget(&self) -> &Popover {
@@ -237,7 +239,7 @@ impl TooltipPopover {
                 if f() {
                     *is_h_enter.borrow_mut() = false;
                     if pop_enter.is_visible() {
-                        pop_enter.popdown();
+                        popdown_popover_animated(&pop_enter);
                     }
                     return;
                 }
@@ -256,7 +258,7 @@ impl TooltipPopover {
                 if f() {
                     *is_h_motion.borrow_mut() = false;
                     if pop_motion.is_visible() {
-                        pop_motion.popdown();
+                        popdown_popover_animated(&pop_motion);
                     }
                 }
             }
@@ -270,7 +272,7 @@ impl TooltipPopover {
             let pop = pop_leave.clone();
             gtk4::glib::timeout_add_local(std::time::Duration::from_millis(150), move || {
                 if !*is_h.borrow() && pop.parent().is_some() && pop.root().is_some() {
-                    pop.popdown();
+                    popdown_popover_animated(&pop);
                 }
                 gtk4::glib::ControlFlow::Break
             });
@@ -286,7 +288,7 @@ impl TooltipPopover {
                 if f() {
                     *is_h_pop_enter.borrow_mut() = false;
                     if pop_pop.is_visible() {
-                        pop_pop.popdown();
+                        popdown_popover_animated(&pop_pop);
                     }
                     return;
                 }
@@ -299,7 +301,7 @@ impl TooltipPopover {
         motion_pop.connect_motion(move |_, _, _| {
             if let Some(ref f) = *sup_pop_motion.borrow() {
                 if f() && pop_pop_motion.is_visible() {
-                    pop_pop_motion.popdown();
+                    popdown_popover_animated(&pop_pop_motion);
                 }
             }
         });
@@ -312,7 +314,7 @@ impl TooltipPopover {
             let pop = pop_pop_leave.clone();
             gtk4::glib::timeout_add_local(std::time::Duration::from_millis(150), move || {
                 if !*is_h.borrow() && pop.parent().is_some() && pop.root().is_some() {
-                    pop.popdown();
+                    popdown_popover_animated(&pop);
                 }
                 gtk4::glib::ControlFlow::Break
             });

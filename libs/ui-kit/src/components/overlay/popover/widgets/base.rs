@@ -1,9 +1,10 @@
+use crate::components::overlay::context_menu::{attach_popover_motion, popdown_popover_animated};
 use crate::components::overlay::popover::popup_fit;
 use gtk4::prelude::*;
 use gtk4::{Box, Button, Orientation, Popover, PositionType, Widget};
 use std::ops::Deref;
 
-pub fn create_popover(
+pub fn create_popover_raw(
     parent: &impl IsA<Widget>,
     position: PositionType,
     css_class: &str,
@@ -20,6 +21,16 @@ pub fn create_popover(
             popover.add_css_class(cls);
         }
     }
+    popover
+}
+
+pub fn create_popover(
+    parent: &impl IsA<Widget>,
+    position: PositionType,
+    css_class: &str,
+) -> Popover {
+    let popover = create_popover_raw(parent, position, css_class);
+    attach_popover_motion(&popover);
     popover
 }
 
@@ -82,7 +93,7 @@ impl FluentPopover {
 
         let pop = self.popover.clone();
         btn.connect_clicked(move |_| {
-            pop.popdown();
+            popdown_popover_animated(&pop);
             on_click();
         });
 
@@ -95,7 +106,7 @@ impl FluentPopover {
     }
 
     pub fn popdown(&self) {
-        self.popover.popdown();
+        popdown_popover_animated(&self.popover);
     }
 
     pub fn widget(&self) -> &Popover {

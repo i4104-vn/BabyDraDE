@@ -31,7 +31,12 @@ pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4:
 
 pub(super) fn build_control_center(
     app: &gtk4::Application,
-) -> (gtk4::ApplicationWindow, gtk4::Box, gtk4::Box) {
+) -> (
+    gtk4::ApplicationWindow,
+    gtk4::Box,
+    gtk4::Box,
+    animation::gtk::GpuLayerBox,
+) {
     build_panel_window(
         app,
         PanelWindowContext {

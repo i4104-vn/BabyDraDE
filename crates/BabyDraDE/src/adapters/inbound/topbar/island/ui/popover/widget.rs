@@ -1,10 +1,10 @@
 use super::{animation, lifecycle, registry};
 use crate::adapters::inbound::topbar::overlay::dismiss_all;
-use ::animation::gtk::AnimationGeneration;
+use ::animation::gtk::{AnimationGeneration, GpuLayerBox};
 use gtk4::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
-use ui_kit::components::{create_popover, wrap_with_spotlight};
+use ui_kit::components::{create_popover_raw, wrap_with_spotlight};
 
 pub struct PopoverStyle<'a> {
     pub css_class: &'a str,
@@ -17,6 +17,7 @@ pub struct PopoverStyle<'a> {
 pub struct IslandPopover {
     pub popover: gtk4::Popover,
     pub popover_box: gtk4::Box,
+    motion_layer: GpuLayerBox,
     pub is_animating: Rc<Cell<bool>>,
     animation_generation: AnimationGeneration,
     duration_ms: u64,
@@ -58,7 +59,7 @@ impl IslandPopover {
     }
 
     fn new(capsule: &gtk4::Box, style: PopoverStyle<'_>) -> Self {
-        let popover = create_popover(capsule, gtk4::PositionType::Bottom, style.css_class);
+        let popover = create_popover_raw(capsule, gtk4::PositionType::Bottom, style.css_class);
         popover.set_has_arrow(false);
         popover.set_offset(0, 10);
         popover.set_autohide(true);
@@ -68,18 +69,38 @@ impl IslandPopover {
         }
 
         let popover_box = Self::content_box(style.box_css_class, style.modal);
-        popover.set_child(Some(&wrap_with_spotlight(&popover_box, 24.0)));
+        let motion_layer = GpuLayerBox::new(&wrap_with_spotlight(&popover_box, 24.0));
+        let is_animating = Rc::new(Cell::new(false));
+        let animation_generation = AnimationGeneration::new();
+        popover.set_child(Some(&motion_layer));
         popover.add_controller(registry::escape_controller(&popover));
-        registry::track(&popover, capsule);
+        registry::track(
+            &popover,
+            capsule,
+            &motion_layer,
+            &is_animating,
+            &animation_generation,
+            style.duration_ms,
+        );
         lifecycle::configure(
             &popover,
             capsule,
             &popover_box,
+            &motion_layer,
+            &is_animating,
+            &animation_generation,
             style.duration_ms,
             style.modal,
         );
 
-        Self::assemble(popover, popover_box, style.duration_ms)
+        Self {
+            popover,
+            popover_box,
+            motion_layer,
+            is_animating,
+            animation_generation,
+            duration_ms: style.duration_ms,
+        }
     }
 
     fn content_box(css_class: &str, focusable: bool) -> gtk4::Box {
@@ -88,16 +109,6 @@ impl IslandPopover {
         box_.set_focusable(focusable);
         box_.set_can_focus(focusable);
         box_
-    }
-
-    fn assemble(popover: gtk4::Popover, popover_box: gtk4::Box, duration_ms: u64) -> Self {
-        Self {
-            popover,
-            popover_box,
-            is_animating: Rc::new(Cell::new(false)),
-            animation_generation: AnimationGeneration::new(),
-            duration_ms,
-        }
     }
 
     pub fn is_visible(&self) -> bool {
@@ -118,10 +129,14 @@ impl IslandPopover {
     }
 
     pub fn popdown(&self) {
-        self.cancel_animation();
-        if self.popover.parent().is_some() && self.popover.root().is_some() {
-            self.popover.popdown();
-        }
+        animation::popdown_animated(
+            &self.popover,
+            &self.motion_layer,
+            &self.is_animating,
+            &self.animation_generation,
+            self.duration_ms,
+            || {},
+        );
     }
 
     pub fn toggle(&self) {
@@ -130,7 +145,7 @@ impl IslandPopover {
         }
         animation::toggle(
             &self.popover,
-            &self.popover_box,
+            &self.motion_layer,
             &self.is_animating,
             &self.animation_generation,
             self.duration_ms,
@@ -140,6 +155,7 @@ impl IslandPopover {
     pub fn cancel_animation(&self) {
         self.animation_generation.advance();
         self.is_animating.set(false);
+        self.motion_layer.reset_frame();
         self.popover_box.set_opacity(1.0);
         self.popover_box.set_margin_top(0);
         self.popover_box.set_margin_bottom(0);

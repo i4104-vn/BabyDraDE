@@ -3,6 +3,6 @@ pub mod modules;
 mod panel;
 mod sections;
 pub use modal::{
-    close_all_panels, create_cc_window, register_panel, setup_click_outside_dismiss,
-    unregister_panel, WindowSlot,
+    attach_panel_lifecycle, cancel_exiting_panels, close_all_panels, create_cc_window,
+    setup_click_outside_dismiss, WindowSlot,
 };

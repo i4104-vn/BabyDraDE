@@ -25,11 +25,13 @@ pub use misc::{
     VerticalSeparator,
 };
 pub use overlay::{
-    any_open, clamp_to_bounds, context_menu, create_popover, fit_popover, fit_popover_at_point,
-    fit_popover_below, fit_popover_default, fit_popover_with_policy, fit_rect,
-    fit_rect_with_policy, flip_position, max_popover_height, max_popover_width, monitor_rect_for,
-    native_rect_for, offset_for_rect, pointing_rect_for, popover, popover_rect_from_pointing,
-    popup_fit, popup_fit_below, popup_fit_below_aligned, rect_for_position, widget_rect,
-    CardTooltip, ContextMenu, ContextMenuBuilder, CrossAlign, FitPolicy, FluentPopover, PopoverFit,
-    ScreenRect, TooltipAlign, TooltipPopover, TooltipRow, ANCHOR_GAP, EDGE_MARGIN,
+    any_open, attach_popover_motion, cancel_exiting_popovers, clamp_to_bounds, context_menu,
+    create_popover, create_popover_raw, fit_popover, fit_popover_at_point, fit_popover_below,
+    fit_popover_default, fit_popover_with_policy, fit_rect, fit_rect_with_policy, flip_position,
+    is_popover_exiting, max_popover_height, max_popover_width, monitor_rect_for, native_rect_for,
+    offset_for_rect, pointing_rect_for, popdown_popover_animated, popover,
+    popover_rect_from_pointing, popup_fit, popup_fit_below, popup_fit_below_aligned,
+    rect_for_position, set_before_animation_hook, widget_rect, CardTooltip, ContextMenu,
+    ContextMenuBuilder, CrossAlign, FitPolicy, FluentPopover, PopoverFit, ScreenRect, TooltipAlign,
+    TooltipPopover, TooltipRow, ANCHOR_GAP, EDGE_MARGIN,
 };

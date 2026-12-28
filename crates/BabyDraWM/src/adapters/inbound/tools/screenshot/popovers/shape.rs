@@ -66,7 +66,7 @@ pub(crate) fn create_shape_popover(
             }
             parent_c.add_css_class("selected");
             parent_c.set_child(Some(&ui_kit::icons::get_icon(icon, 16)));
-            popover_c.popdown();
+            ui_kit::overlay::popdown_popover_animated(&popover_c);
         });
 
         grid.attach(&btn, col as i32 % 2, col as i32 / 2, 1, 1);

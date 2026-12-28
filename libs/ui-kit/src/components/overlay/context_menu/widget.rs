@@ -1,4 +1,5 @@
 use super::models::{dismiss_open_except, notify_before_open, notify_visibility, wire_row_hover};
+use super::motion::popdown_popover_animated;
 use super::*;
 use crate::components::overlay::{
     fit_popover_at_point, CrossAlign, FitPolicy, ScreenRect, ANCHOR_GAP, EDGE_MARGIN,
@@ -36,7 +37,7 @@ impl ContextMenu {
         notify_visibility(true);
     }
     pub fn popdown(&self) {
-        self.popover.popdown();
+        popdown_popover_animated(&self.popover);
     }
     pub fn build(self) -> (Popover, Box) {
         (self.popover, self.vbox)
@@ -46,9 +47,9 @@ impl ContextMenu {
         let ancestors = self.ancestor_popovers.clone();
         let callback = Rc::new(on_click);
         btn.connect_clicked(move |_| {
-            pop.popdown();
+            popdown_popover_animated(&pop);
             for ancestor in &ancestors {
-                ancestor.popdown();
+                popdown_popover_animated(ancestor);
             }
             callback();
         });
@@ -59,7 +60,7 @@ impl ContextMenu {
         let motion = gtk4::EventControllerMotion::new();
         motion.connect_enter(move |_, _, _| {
             if let Some(pop) = active_sub.borrow_mut().take() {
-                pop.popdown();
+                popdown_popover_animated(&pop);
             }
         });
         btn.add_controller(motion);
