@@ -1,4 +1,4 @@
-use super::battery::Profile;
+use super::battery::{Profile, ProfileExt};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;

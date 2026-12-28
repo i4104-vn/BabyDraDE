@@ -1,3 +1,4 @@
+pub(crate) use common::enums::SettingsIconKind as IconKind;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -7,20 +8,6 @@ pub(crate) struct NavItem {
     pub label: &'static str,
     pub color: &'static str,
     pub kind: IconKind,
-}
-
-#[derive(Clone, Copy)]
-pub(crate) enum IconKind {
-    Wifi,
-    Bluetooth,
-    Shield,
-    Gear,
-    Document,
-    Monitor,
-    WallpaperOrb,
-    Battery,
-    Grid,
-    InfoCircle,
 }
 
 pub(crate) const DEFAULT_TAB: &str = "about";

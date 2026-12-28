@@ -4,6 +4,7 @@ mod interaction;
 pub mod ipc;
 pub mod screenshot;
 mod system;
+pub mod tools;
 
 pub use animation::{Easing, GpuProperty, SlideDirection, VisibilityAfter};
 pub use compositor::{ChordKey, SearchAction, SearchCategory};
@@ -20,3 +21,4 @@ pub use system::{
     LockError, LockKeyboardRole, LockState, NetworkKind, PlaybackState, PowerAction, RecordingArea,
     RecordingError, RecordingMode, RegistrationError, TraySyncMode, WifiSignalLevel,
 };
+pub use tools::{AppPackageAction, ChooserAction, PowerProfile, SettingsIconKind};

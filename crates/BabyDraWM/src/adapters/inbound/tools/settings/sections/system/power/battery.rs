@@ -1,16 +1,14 @@
+pub(super) use common::enums::PowerProfile as Profile;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::{BatteryInfo, BatteryStatus};
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Profile {
-    PowerSaver,
-    Balanced,
-    HighPerformance,
+pub(super) trait ProfileExt {
+    fn label(self) -> String;
 }
 
-impl Profile {
-    pub(super) fn label(self) -> String {
+impl ProfileExt for Profile {
+    fn label(self) -> String {
         match self {
             Self::PowerSaver => trans("settings.power_saver"),
             Self::Balanced => trans("settings.power_balanced"),

@@ -1,3 +1,4 @@
+pub(super) use common::enums::AppPackageAction as AppAction;
 use common::threading::spawn_named;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
@@ -19,12 +20,6 @@ pub(super) struct PkgItem {
     pub(super) name: String,
     pub(super) version: String,
     pub(super) can_downgrade: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum AppAction {
-    Uninstall,
-    Downgrade,
 }
 
 pub(super) fn scan_desktop_apps() -> Vec<AppItem> {

@@ -1,3 +1,4 @@
+use common::enums::ChooserAction;
 use gtk4::prelude::*;
 use gtk4::Application;
 use services::filedialog::open::open_target;
@@ -56,12 +57,6 @@ fn handle_xdg_open_args(args: &[String]) {
         }
     }
     std::process::exit(i32::from(failed));
-}
-
-#[derive(Clone, Copy)]
-enum ChooserAction {
-    OpenPicked,
-    PrintPaths,
 }
 
 fn run_chooser(options: FileDialogOptions, action: ChooserAction) -> i32 {
