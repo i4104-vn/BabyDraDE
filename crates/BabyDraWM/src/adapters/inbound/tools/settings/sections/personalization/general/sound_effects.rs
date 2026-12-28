@@ -1,11 +1,10 @@
+use common::constants::tools::{
+    SOUND_HEAD_SPACING as HEAD_SPACING, SOUND_ICON_SIZE as ICON_SIZE,
+    SOUND_TEXT_SPACING as TEXT_SPACING, TEST_SOUND_FEEDBACK_MS,
+};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::rc::Rc;
-
-const ICON_SIZE: i32 = 20;
-const HEAD_SPACING: i32 = 14;
-const TEXT_SPACING: i32 = 2;
-const TEST_SOUND_FEEDBACK_MS: u64 = 900;
 
 fn apply_switch_state(switch: &gtk4::Button, item: &gtk4::Box, checked: bool) {
     if checked {

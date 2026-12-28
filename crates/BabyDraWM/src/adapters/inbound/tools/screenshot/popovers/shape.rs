@@ -1,15 +1,9 @@
 use crate::adapters::inbound::tools::screenshot::models::EditorState;
 use crate::domain::screenshot::Tool;
+use common::constants::tools::SCREENSHOT_SHAPES as SHAPES;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-const SHAPES: &[(Tool, &str)] = &[
-    (Tool::Rect, "rect"),
-    (Tool::Ellipse, "ellipse"),
-    (Tool::Line, "line"),
-    (Tool::Arrow, "arrow"),
-];
 
 pub(crate) fn is_shape_tool(tool: Tool) -> bool {
     SHAPES.iter().any(|(t, _)| *t == tool)

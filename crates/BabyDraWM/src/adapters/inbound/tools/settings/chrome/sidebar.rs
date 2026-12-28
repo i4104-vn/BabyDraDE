@@ -1,104 +1,11 @@
+pub(crate) use common::constants::tools::{
+    SettingsNavItem as NavItem, ABOUT_NAV_ITEM, GROUP_CONNECTIVITY, GROUP_DISPLAY_POWER,
+    GROUP_SYSTEM, SETTINGS_DEFAULT_TAB as DEFAULT_TAB,
+};
 pub(crate) use common::enums::SettingsIconKind as IconKind;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-pub(crate) struct NavItem {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub color: &'static str,
-    pub kind: IconKind,
-}
-
-pub(crate) const DEFAULT_TAB: &str = "about";
-
-pub(crate) const GROUP_CONNECTIVITY: [NavItem; 5] = [
-    NavItem {
-        id: "wifi",
-        label: "Wi-Fi",
-        color: "#2563EB",
-        kind: IconKind::Wifi,
-    },
-    NavItem {
-        id: "bluetooth",
-        label: "Bluetooth",
-        color: "#9CA3AF",
-        kind: IconKind::Bluetooth,
-    },
-    NavItem {
-        id: "vpn",
-        label: "VPN & Privacy",
-        color: "#9CA3AF",
-        kind: IconKind::Shield,
-    },
-    NavItem {
-        id: "certificates",
-        label: "CA Certificates",
-        color: "#EAB308",
-        kind: IconKind::Gear,
-    },
-    NavItem {
-        id: "hosts",
-        label: "Hosts File",
-        color: "#10B981",
-        kind: IconKind::Document,
-    },
-];
-
-pub(crate) const GROUP_DISPLAY_POWER: [NavItem; 3] = [
-    NavItem {
-        id: "display",
-        label: "Display",
-        color: "#0EA5E9",
-        kind: IconKind::Monitor,
-    },
-    NavItem {
-        id: "appearance",
-        label: "Appearance",
-        color: "#EC4899",
-        kind: IconKind::WallpaperOrb,
-    },
-    NavItem {
-        id: "power",
-        label: "Power",
-        color: "#22C55E",
-        kind: IconKind::Battery,
-    },
-];
-
-pub(crate) const GROUP_SYSTEM: [NavItem; 4] = [
-    NavItem {
-        id: "startup",
-        label: "Startup Applications",
-        color: "#6366F1",
-        kind: IconKind::Gear,
-    },
-    NavItem {
-        id: "apps",
-        label: "Installed Apps",
-        color: "#A855F7",
-        kind: IconKind::Grid,
-    },
-    NavItem {
-        id: "env",
-        label: "Environment Variables",
-        color: "#06B6D4",
-        kind: IconKind::Gear,
-    },
-    NavItem {
-        id: "keybinds",
-        label: "Keybinds",
-        color: "#F97316",
-        kind: IconKind::Gear,
-    },
-];
-
-pub(crate) const ABOUT_NAV_ITEM: NavItem = NavItem {
-    id: "about",
-    label: "About System",
-    color: "#3B82F6",
-    kind: IconKind::InfoCircle,
-};
 
 fn build_nav_icon(kind: IconKind, color: &str) -> gtk4::Image {
     let svg = match kind {

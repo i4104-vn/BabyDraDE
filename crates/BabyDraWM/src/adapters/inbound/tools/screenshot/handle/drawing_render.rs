@@ -1,4 +1,5 @@
 use crate::domain::screenshot::Drawing;
+use common::constants::screenshot::{ELLIPSE_SEGMENTS as SEGMENTS, MOSAIC_TARGET};
 use gtk4::gdk::prelude::GdkCairoContextExt;
 
 fn stroke(cr: &cairo::Context, what: &str) {
@@ -55,7 +56,6 @@ pub(crate) fn render_shape(cr: &cairo::Context, drawing: &Drawing) {
                 return;
             }
             apply_stroke_style(cr, *color, *width);
-            const SEGMENTS: usize = 72;
             let cx = x + w / 2.0;
             let cy = y + h / 2.0;
             let rx = w / 2.0;
@@ -130,7 +130,6 @@ pub(crate) fn draw_pixelated_rect(
     cr.rectangle(dest_x, dest_y, dest_w, dest_h);
     cr.clip();
 
-    const MOSAIC_TARGET: f64 = 10.0;
     let sw = ((dest_w / MOSAIC_TARGET).round() as i32).clamp(2, src_w);
     let sh = ((dest_h / MOSAIC_TARGET).round() as i32).clamp(2, src_h);
 

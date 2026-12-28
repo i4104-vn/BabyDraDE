@@ -1,10 +1,7 @@
+use common::constants::tools::{CPUINFO_PATH, DRM_PATH, UNKNOWN_LABEL as UNKNOWN};
 use services::system::{HostInfoReader, MemoryReader};
 use std::fs;
 use std::path::Path;
-
-const CPUINFO_PATH: &str = "/proc/cpuinfo";
-const DRM_PATH: &str = "/sys/class/drm";
-const UNKNOWN: &str = "Unknown";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct SystemInfo {

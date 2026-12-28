@@ -2,6 +2,7 @@ pub mod greeter;
 pub mod input;
 pub mod runtime;
 pub mod shell;
+pub mod tools;
 pub mod visual;
 pub use application::{BABYDRA_APPLICATION_ID, BABYDRA_WM_DISPLAY_NAME, BABYDRA_WM_ID};
 pub use input::keyboard;

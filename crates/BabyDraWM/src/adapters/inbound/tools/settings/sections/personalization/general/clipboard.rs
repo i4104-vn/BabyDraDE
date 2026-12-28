@@ -1,3 +1,9 @@
+use common::constants::tools::{
+    CLIPBOARD_CARD_SPACING as CARD_SPACING, CLIPBOARD_ICON_SIZE as ICON_SIZE,
+    CLIPBOARD_LABEL_WIDTH as LABEL_WIDTH, CLIPBOARD_SECTION_SPACING as SECTION_SPACING,
+    CLIPBOARD_STRETCH_MS as STRETCH_MS, CLIPBOARD_SUB_HEIGHT as SUB_HEIGHT,
+    CLIPBOARD_SWITCH_HEIGHT as SWITCH_HEIGHT, CLIPBOARD_SWITCH_WIDTH as SWITCH_WIDTH,
+};
 use gtk4::prelude::*;
 use services::config::{load_clipboard_config, save_clipboard_config};
 use services::i18n::trans;
@@ -5,15 +11,6 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 use ui_kit::get_icon;
-
-const SECTION_SPACING: i32 = 12;
-const CARD_SPACING: i32 = 22;
-const SWITCH_WIDTH: i32 = 140;
-const SWITCH_HEIGHT: i32 = 76;
-const ICON_SIZE: i32 = 24;
-const LABEL_WIDTH: i32 = 260;
-const SUB_HEIGHT: i32 = 20;
-const STRETCH_MS: u64 = 170;
 
 fn apply_state(
     card: &gtk4::Box,

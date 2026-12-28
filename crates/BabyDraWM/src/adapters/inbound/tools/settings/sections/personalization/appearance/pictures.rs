@@ -1,8 +1,7 @@
+pub(super) use common::constants::tools::IMAGE_EXTENSIONS;
 use services::wallpaper::{get_default_wallpaper_bytes, get_wallpaper_dir};
 use std::fs;
 use std::path::{Path, PathBuf};
-
-pub(super) const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "bmp"];
 
 pub(super) fn is_image_file(path: &Path) -> bool {
     path.is_file()

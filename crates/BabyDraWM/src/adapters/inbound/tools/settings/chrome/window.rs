@@ -4,6 +4,7 @@ use crate::adapters::inbound::tools::settings::sections;
 use crate::application::ports::SystemPorts;
 use animation::gtk::{play_source, PlayOptions};
 use animation::PanelMotion;
+use common::constants::tools::SETTINGS_PLACEHOLDERS as PLACEHOLDERS;
 use common::constants::visual::window::{SETTINGS_PANEL_MARGIN, SETTINGS_PANEL_WIDTH};
 use gtk4::prelude::*;
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
@@ -238,13 +239,6 @@ fn build_stack(ports: &SystemPorts) -> gtk4::Stack {
 
     let apps_page = wrap_scroll_page(&[sections::build_apps()]);
     stack.add_named(&apps_page, Some("apps"));
-
-    const PLACEHOLDERS: &[(&str, &str, &str, &str)] = &[(
-        "keybinds",
-        "settings",
-        "Keybinds",
-        "Keyboard shortcuts and compositor bindings will appear here.",
-    )];
 
     for &(id, icon, title, subtitle) in PLACEHOLDERS {
         let page = wrap_scroll_page(&[super::placeholder::build_placeholder_page(

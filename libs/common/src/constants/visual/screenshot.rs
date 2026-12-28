@@ -11,3 +11,5 @@ pub const STROKE_PADDING: f64 = 8.0;
 pub const SHAPE_HIT_PAD: f64 = 4.0;
 pub const SEGMENT_HIT_PAD: f64 = 6.0;
 pub const STROKE_POINT_SPACING_SQUARED: f64 = 9.0;
+pub const ELLIPSE_SEGMENTS: usize = 72;
+pub const MOSAIC_TARGET: f64 = 10.0;
