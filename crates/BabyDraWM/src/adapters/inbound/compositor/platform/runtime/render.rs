@@ -8,7 +8,7 @@ use crate::{
         capture::{capture_screen, take_requested},
         SwitcherOverlay,
     },
-    adapters::inbound::compositor::platform::udev::{
+    adapters::inbound::compositor::platform::{
         frame,
         models::{FrameRenderContext, UdevState},
     },

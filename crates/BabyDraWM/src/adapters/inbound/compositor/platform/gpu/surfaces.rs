@@ -1,6 +1,6 @@
 use crate::adapters::inbound::compositor::app::state::{BabydraState, CalloopData};
 use crate::adapters::{
-    inbound::compositor::platform::udev::models::{GpuContext, SurfaceData},
+    inbound::compositor::platform::models::{GpuContext, SurfaceData},
     outbound::display,
 };
 use smithay::{

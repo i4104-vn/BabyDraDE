@@ -1,7 +1,7 @@
 use crate::{
     adapters::inbound::compositor::app::state::CalloopData,
     adapters::inbound::compositor::modules::window::cursor_impl::Cursor,
-    adapters::inbound::compositor::platform::udev::runtime::context,
+    adapters::inbound::compositor::platform::runtime::context,
 };
 use services::theme::DesktopTheme;
 use smithay::{

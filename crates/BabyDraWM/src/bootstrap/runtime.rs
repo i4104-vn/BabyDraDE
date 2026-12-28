@@ -1,7 +1,7 @@
 use super::{autostart, container::Wiring, env};
 use crate::adapters::{
     inbound::{
-        compositor::{modules::auto_rotate, platform::udev},
+        compositor::{modules::auto_rotate, platform},
         ipc,
     },
     outbound::process::ProcessLauncher,
@@ -40,7 +40,7 @@ pub(crate) fn run_loop(mut wiring: Wiring<'_>) -> Result<(), Box<dyn Error>> {
         })
         .map_err(|err| ClipboardChannelError(err.error))?;
 
-    udev::init(event_loop, data)?;
+    platform::init(event_loop, data)?;
 
     let _ = data
         .state

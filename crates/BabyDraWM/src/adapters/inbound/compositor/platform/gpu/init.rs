@@ -1,6 +1,6 @@
 use super::surfaces::build_surfaces;
 use crate::adapters::inbound::compositor::app::state::CalloopData;
-use crate::adapters::inbound::compositor::platform::udev::models::{
+use crate::adapters::inbound::compositor::platform::models::{
     GpuActivation, GpuContext, GpuInitResult,
 };
 use smithay::{

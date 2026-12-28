@@ -1,6 +1,6 @@
 use crate::{
     adapters::inbound::compositor::app::state::CalloopData,
-    adapters::inbound::compositor::platform::udev::models::UdevState,
+    adapters::inbound::compositor::platform::models::UdevState,
 };
 use smithay::{
     backend::{
