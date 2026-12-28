@@ -1,6 +1,5 @@
-mod dialog;
 mod handler;
-mod page;
-mod rows;
 mod service;
-pub(crate) use page::build_apps;
+mod view;
+
+pub(crate) use view::build_apps;

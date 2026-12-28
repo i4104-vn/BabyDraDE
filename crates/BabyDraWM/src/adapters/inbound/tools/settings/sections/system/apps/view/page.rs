@@ -1,7 +1,7 @@
+use super::super::handler::{self, AppsWidgets};
+use super::super::service::{self, AppAction, AppItem, PkgItem};
 use super::dialog::PasswordDialog;
-use super::handler::{self, AppsWidgets};
 use super::rows::{self, PendingAction};
-use super::service::{self, AppAction, AppItem, PkgItem};
 use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;

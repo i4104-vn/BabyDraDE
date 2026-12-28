@@ -1,6 +1,5 @@
-use super::super::dialog::PasswordDialog;
-use super::super::rows::PendingAction;
 use super::super::service::{self, AppAction};
+use super::super::view::{PasswordDialog, PendingAction};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::RefCell;

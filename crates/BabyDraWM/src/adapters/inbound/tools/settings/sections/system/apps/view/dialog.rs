@@ -2,7 +2,7 @@ use gtk4::prelude::*;
 use services::i18n::trans;
 use std::rc::Rc;
 
-pub(super) struct PasswordDialog {
+pub(crate) struct PasswordDialog {
     pub(super) container: gtk4::Box,
     title: gtk4::Label,
     prompt: gtk4::Label,
@@ -62,7 +62,7 @@ impl PasswordDialog {
         }
     }
 
-    pub(super) fn show_for(&self, title: &str, prompt: &str) {
+    pub(crate) fn show_for(&self, title: &str, prompt: &str) {
         self.title.set_label(title);
         self.prompt.set_label(prompt);
         self.entry.set_text("");
@@ -70,7 +70,7 @@ impl PasswordDialog {
         self.entry.grab_focus();
     }
 
-    pub(super) fn connect_submit(&self, callback: impl Fn(Option<String>) + 'static) {
+    pub(crate) fn connect_submit(&self, callback: impl Fn(Option<String>) + 'static) {
         let callback = Rc::new(callback);
 
         let on_submit = Rc::clone(&callback);

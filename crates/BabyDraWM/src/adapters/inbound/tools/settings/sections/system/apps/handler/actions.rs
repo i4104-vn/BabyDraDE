@@ -1,7 +1,7 @@
-use super::super::dialog::PasswordDialog;
-use super::super::rows::{self, PendingAction};
 use super::super::service::{AppAction, AppItem, PkgItem};
-use super::{console, fetch_apps_and_pkgs_async, filter_list_box, AppsWidgets};
+use super::super::view::{self, PasswordDialog, PendingAction};
+use super::console;
+use super::widgets::{fetch_apps_and_pkgs_async, filter_list_box, AppsWidgets};
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -66,14 +66,14 @@ pub(crate) fn wire_actions(
     let pkgs_data_ref = Rc::clone(pkgs_data);
     widgets.refresh_btn.connect_clicked(move |btn| {
         btn.set_sensitive(false);
-        rows::render_apps_list(
+        view::render_apps_list(
             &widgets_ref.apps_list,
             &[],
             true,
             &pending_refresh,
             Rc::clone(&on_action_refresh),
         );
-        rows::render_pkgs_list(
+        view::render_pkgs_list(
             &widgets_ref.pkgs_list,
             &[],
             true,

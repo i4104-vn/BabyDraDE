@@ -1,4 +1,4 @@
-use super::service::{AppAction, AppItem, PkgItem};
+use super::super::service::{AppAction, AppItem, PkgItem};
 use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -6,11 +6,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 #[derive(Clone)]
-pub(super) struct PendingAction {
-    pub(super) action: AppAction,
-    pub(super) pkg_name: String,
-    pub(super) row: gtk4::Box,
-    pub(super) parent: gtk4::ListBox,
+pub(crate) struct PendingAction {
+    pub(crate) action: AppAction,
+    pub(crate) pkg_name: String,
+    pub(crate) row: gtk4::Box,
+    pub(crate) parent: gtk4::ListBox,
 }
 
 fn clear_list(list: &gtk4::ListBox) {
@@ -144,7 +144,7 @@ fn build_row(
     row
 }
 
-pub(super) fn render_apps_list(
+pub(crate) fn render_apps_list(
     list: &gtk4::ListBox,
     apps: &[AppItem],
     loading: bool,
@@ -174,7 +174,7 @@ pub(super) fn render_apps_list(
     }
 }
 
-pub(super) fn render_pkgs_list(
+pub(crate) fn render_pkgs_list(
     list: &gtk4::ListBox,
     pkgs: &[PkgItem],
     loading: bool,
