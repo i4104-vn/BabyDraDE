@@ -35,3 +35,20 @@ impl From<LockError> for ApplicationError {
         Self::Lock(error)
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RegistrationError {
+    InvalidCombo(String),
+    InvalidTarget(String),
+}
+
+impl fmt::Display for RegistrationError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidCombo(combo) => write!(formatter, "invalid shortcut combo: {combo:?}"),
+            Self::InvalidTarget(message) => write!(formatter, "invalid shortcut target: {message}"),
+        }
+    }
+}
+
+impl Error for RegistrationError {}

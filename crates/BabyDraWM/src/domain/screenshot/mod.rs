@@ -1,60 +1,29 @@
 use common::constants::screenshot::{
     MIN_LINE_LENGTH, MIN_SHAPE_SIZE, SEGMENT_HIT_PAD, SHAPE_HIT_PAD, STROKE_PADDING,
 };
+pub(crate) use common::enums::{Drawing, ScreenshotTool as Tool, SelectionFinish};
 
-#[derive(Clone)]
-pub(crate) enum Drawing {
-    Stroke {
-        points: Vec<(f64, f64)>,
-        color: (f64, f64, f64),
-        width: f64,
-    },
-    Rect {
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-        color: (f64, f64, f64),
-        width: f64,
-    },
-    Ellipse {
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-        color: (f64, f64, f64),
-        width: f64,
-    },
-    Line {
+pub(crate) trait DrawingExt: Sized {
+    fn stroke(points: Vec<(f64, f64)>, color: (f64, f64, f64), width: f64) -> Option<Self>;
+    fn rect(x: f64, y: f64, w: f64, h: f64, color: (f64, f64, f64), width: f64) -> Option<Self>;
+    fn ellipse(x: f64, y: f64, w: f64, h: f64, color: (f64, f64, f64), width: f64) -> Option<Self>;
+    fn line(x1: f64, y1: f64, x2: f64, y2: f64, color: (f64, f64, f64), width: f64)
+        -> Option<Self>;
+    fn arrow(
         x1: f64,
         y1: f64,
         x2: f64,
         y2: f64,
         color: (f64, f64, f64),
         width: f64,
-    },
-    Arrow {
-        x1: f64,
-        y1: f64,
-        x2: f64,
-        y2: f64,
-        color: (f64, f64, f64),
-        width: f64,
-    },
-    Blur {
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-    },
+    ) -> Option<Self>;
+    fn blur(x: f64, y: f64, w: f64, h: f64) -> Option<Self>;
+    fn bounds(&self) -> (f64, f64, f64, f64);
+    fn hit_test(&self, px: f64, py: f64) -> bool;
 }
 
-impl Drawing {
-    pub(crate) fn stroke(
-        points: Vec<(f64, f64)>,
-        color: (f64, f64, f64),
-        width: f64,
-    ) -> Option<Self> {
+impl DrawingExt for Drawing {
+    fn stroke(points: Vec<(f64, f64)>, color: (f64, f64, f64), width: f64) -> Option<Self> {
         (points.len() >= 2).then_some(Self::Stroke {
             points,
             color,
@@ -62,14 +31,7 @@ impl Drawing {
         })
     }
 
-    pub(crate) fn rect(
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-        color: (f64, f64, f64),
-        width: f64,
-    ) -> Option<Self> {
+    fn rect(x: f64, y: f64, w: f64, h: f64, color: (f64, f64, f64), width: f64) -> Option<Self> {
         is_shape_sized(w, h).then_some(Self::Rect {
             x,
             y,
@@ -80,14 +42,7 @@ impl Drawing {
         })
     }
 
-    pub(crate) fn ellipse(
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-        color: (f64, f64, f64),
-        width: f64,
-    ) -> Option<Self> {
+    fn ellipse(x: f64, y: f64, w: f64, h: f64, color: (f64, f64, f64), width: f64) -> Option<Self> {
         is_shape_sized(w, h).then_some(Self::Ellipse {
             x,
             y,
@@ -98,7 +53,7 @@ impl Drawing {
         })
     }
 
-    pub(crate) fn line(
+    fn line(
         x1: f64,
         y1: f64,
         x2: f64,
@@ -116,7 +71,7 @@ impl Drawing {
         })
     }
 
-    pub(crate) fn arrow(
+    fn arrow(
         x1: f64,
         y1: f64,
         x2: f64,
@@ -134,11 +89,11 @@ impl Drawing {
         })
     }
 
-    pub(crate) fn blur(x: f64, y: f64, w: f64, h: f64) -> Option<Self> {
+    fn blur(x: f64, y: f64, w: f64, h: f64) -> Option<Self> {
         is_shape_sized(w, h).then_some(Self::Blur { x, y, w, h })
     }
 
-    pub(crate) fn bounds(&self) -> (f64, f64, f64, f64) {
+    fn bounds(&self) -> (f64, f64, f64, f64) {
         match self {
             Drawing::Stroke { points, .. } if points.is_empty() => (0.0, 0.0, 0.0, 0.0),
             Drawing::Stroke { points, width, .. } => {
@@ -188,7 +143,7 @@ impl Drawing {
         }
     }
 
-    pub(crate) fn hit_test(&self, px: f64, py: f64) -> bool {
+    fn hit_test(&self, px: f64, py: f64) -> bool {
         match self {
             Drawing::Stroke { points, width, .. } => {
                 let threshold = (width / 2.0 + SEGMENT_HIT_PAD).powi(2);
@@ -267,21 +222,9 @@ pub(crate) fn distance_to_segment(px: f64, py: f64, x1: f64, y1: f64, x2: f64, y
     ((px - cx).powi(2) + (py - cy).powi(2)).sqrt()
 }
 
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub(crate) enum Tool {
-    Select,
-    Pen,
-    Rect,
-    Ellipse,
-    Line,
-    Arrow,
-    Blur,
-    Eraser,
-}
-
 pub(crate) mod session;
 
-pub(crate) use session::{EditorSession, SelectionFinish};
+pub(crate) use session::EditorSession;
 
 #[cfg(test)]
 mod tests;

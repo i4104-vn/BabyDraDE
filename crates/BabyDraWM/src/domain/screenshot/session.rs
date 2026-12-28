@@ -1,11 +1,5 @@
-use super::{Drawing, Tool};
+use super::{Drawing, DrawingExt, SelectionFinish, Tool};
 use common::constants::screenshot::{MIN_SHAPE_SIZE, STROKE_POINT_SPACING_SQUARED, STROKE_WIDTHS};
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum SelectionFinish {
-    Kept,
-    Cleared,
-}
 
 pub(crate) struct EditorSession {
     pub(crate) crop_x: f64,
