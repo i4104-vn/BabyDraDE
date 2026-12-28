@@ -1,6 +1,8 @@
+pub mod bluetooth;
 pub mod certificates;
 pub mod clipboard;
 pub mod dbus_menu;
+pub mod display;
 pub mod env;
 pub mod filedialog;
 pub mod hardware;
