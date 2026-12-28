@@ -1,4 +1,5 @@
 pub(crate) mod drawing;
+mod interaction;
 pub(crate) mod session;
 
 #[cfg(test)]
