@@ -1,4 +1,3 @@
-use super::selection::pick_drawing;
 use crate::adapters::inbound::tools::screenshot::models::EditorState;
 use gtk4::prelude::*;
 use std::cell::RefCell;
@@ -20,7 +19,7 @@ pub(super) fn setup_click(
             && x <= s.crop_x + s.crop_w
             && y >= s.crop_y
             && y <= s.crop_y + s.crop_h
-            && pick_drawing(&mut s, x, y)
+            && s.pick(x, y)
         {
             drop(s);
             canvas_click.queue_draw();

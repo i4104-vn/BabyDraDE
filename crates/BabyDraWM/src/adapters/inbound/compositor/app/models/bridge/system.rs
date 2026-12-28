@@ -1,5 +1,5 @@
 use crate::adapters::inbound::compositor::app::models::runtime::BabydraState;
-use crate::adapters::inbound::compositor::overlays::{capture, launcher::search::SearchText};
+use crate::adapters::inbound::compositor::overlays::launcher::search::SearchText;
 use crate::adapters::inbound::compositor::ports::{
     CaretSelection, CaretUnit, QueryText, SystemActions,
 };
@@ -79,7 +79,7 @@ impl SystemActions for BabydraState {
     }
 
     fn trigger_screenshot(&self) {
-        capture::trigger(&self.resources.capture);
+        self.resources.capture.request();
     }
 
     fn open_settings(&mut self) {

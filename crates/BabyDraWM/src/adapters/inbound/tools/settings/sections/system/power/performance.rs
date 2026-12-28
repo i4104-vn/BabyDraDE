@@ -5,10 +5,6 @@ use services::system::hardware::read_max_cpu_frequency;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-pub(super) fn cpu_frequency() -> Option<(f64, String)> {
-    read_max_cpu_frequency()
-}
-
 fn create_profile_button(title_key: &str, subtitle_key: &str, icon_name: &str) -> gtk4::Button {
     let btn = gtk4::Button::new();
     btn.add_css_class("perf-profile-row-btn");
@@ -51,7 +47,7 @@ fn create_profile_button(title_key: &str, subtitle_key: &str, icon_name: &str) -
 }
 
 fn build_cpu_badge() -> Option<gtk4::Label> {
-    let (ghz, freq) = cpu_frequency()?;
+    let (ghz, freq) = read_max_cpu_frequency()?;
     let cpu_freq_lbl = gtk4::Label::new(Some(&freq));
     cpu_freq_lbl.set_valign(gtk4::Align::Center);
 
@@ -96,7 +92,7 @@ fn build_cpu_badge() -> Option<gtk4::Label> {
         if !lbl_c.is_mapped() {
             return glib::ControlFlow::Continue;
         }
-        if let Some((new_ghz, new_freq)) = cpu_frequency() {
+        if let Some((new_ghz, new_freq)) = read_max_cpu_frequency() {
             lbl_c.set_text(&new_freq);
             update_color(new_ghz, &provider);
         }

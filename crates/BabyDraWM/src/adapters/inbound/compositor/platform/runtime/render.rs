@@ -4,10 +4,7 @@ use crate::{
         render::{compose_frame, CustomRenderElements, FrameContext},
         window::ops::window_animation_frame,
     },
-    adapters::inbound::compositor::overlays::{
-        capture::{capture_screen, take_requested},
-        SwitcherOverlay,
-    },
+    adapters::inbound::compositor::overlays::{capture::capture_screen, SwitcherOverlay},
     adapters::inbound::compositor::platform::{
         frame,
         models::{FrameRenderContext, UdevState},
@@ -75,7 +72,7 @@ pub(crate) fn render_frame(ctx: FrameRenderContext<'_>) {
         ..
     } = *udev;
 
-    let mut screenshot_requested = take_requested(&state.resources.capture);
+    let mut screenshot_requested = state.resources.capture.take();
 
     for surface_data in surfaces.iter_mut() {
         let output = &surface_data.output;

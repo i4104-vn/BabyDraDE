@@ -1,4 +1,3 @@
-use crate::adapters::inbound::tools::screenshot::canvas::delete_selected;
 use crate::adapters::inbound::tools::screenshot::models::EditorState;
 use crate::domain::screenshot::Drawing;
 use common::constants::screenshot::STROKE_WIDTHS;
@@ -133,7 +132,7 @@ pub(crate) fn create_color_popover(
     let popover_d = popover.clone();
     let canvas_d = canvas.clone();
     delete_btn.connect_clicked(move |_| {
-        delete_selected(&mut state_d.borrow_mut());
+        state_d.borrow_mut().delete_selected();
         canvas_d.queue_draw();
         ui_kit::overlay::popdown_popover_animated(&popover_d);
     });

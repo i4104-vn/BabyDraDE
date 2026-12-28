@@ -1,4 +1,3 @@
-use crate::adapters::inbound::tools::screenshot::canvas::delete_selected;
 use crate::adapters::inbound::tools::screenshot::handle::clipboard::copy_to_clipboard;
 use crate::adapters::inbound::tools::screenshot::handle::drawing_handler::trigger_save;
 use crate::adapters::inbound::tools::screenshot::models::EditorState;
@@ -39,7 +38,7 @@ pub(crate) fn setup_editor_keys(
         }
         gtk4::gdk::Key::Delete | gtk4::gdk::Key::BackSpace => {
             let mut s = state_key.borrow_mut();
-            delete_selected(&mut s);
+            s.delete_selected();
             drop(s);
             canvas_key.queue_draw();
             gtk4::glib::Propagation::Stop
