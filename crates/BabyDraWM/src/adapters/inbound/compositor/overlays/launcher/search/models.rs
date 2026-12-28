@@ -1,3 +1,4 @@
+pub(crate) use common::enums::{SearchAction, SearchCategory};
 use gtk4::gdk_pixbuf::Pixbuf;
 use std::path::PathBuf;
 
@@ -13,28 +14,18 @@ pub(crate) type SearchPanelKey = (
 );
 pub(crate) type SearchBackdropKey = (i32, i32);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum SearchCategory {
-    Apps,
-    Files,
-    Web,
+pub(crate) trait SearchCategoryExt {
+    fn title(self) -> String;
 }
 
-impl SearchCategory {
-    pub(crate) fn title(self) -> String {
+impl SearchCategoryExt for SearchCategory {
+    fn title(self) -> String {
         match self {
             Self::Apps => services::i18n::trans("launcher.apps"),
             Self::Files => services::i18n::trans("launcher.files_dirs"),
             Self::Web => services::i18n::trans("launcher.web_search"),
         }
     }
-}
-
-#[derive(Clone, Debug)]
-pub(crate) enum SearchAction {
-    App(usize),
-    Path(PathBuf),
-    Web(String),
 }
 
 #[derive(Clone, Debug)]

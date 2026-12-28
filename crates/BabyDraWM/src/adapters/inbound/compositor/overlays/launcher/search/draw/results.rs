@@ -1,3 +1,4 @@
+use super::super::models::SearchCategoryExt;
 use super::badge::draw_badge;
 use super::implementation::{
     draw_text, fade, fit_text, set_bold_font, set_regular_font, Context, SearchCategory,

@@ -1,14 +1,18 @@
 mod animation;
+pub mod compositor;
 mod interaction;
+pub mod ipc;
 pub mod screenshot;
 mod system;
 
 pub use animation::{Easing, GpuProperty, SlideDirection, VisibilityAfter};
+pub use compositor::{ChordKey, SearchAction, SearchCategory};
 pub mod greeter;
 pub use greeter::GreeterAuthStep;
 pub use interaction::{action, dock, gesture, keyboard};
 pub use interaction::{Action, DockSide, KeyboardAction, SwipeDirection, WindowIntent};
 pub use interaction::{CaretSelection, CaretUnit, TouchEdge};
+pub use ipc::{IpcPeerState, PeerReadError};
 pub use screenshot::{Drawing, ScreenshotTool, SelectionFinish};
 pub use system::{island, lock, power};
 pub use system::{

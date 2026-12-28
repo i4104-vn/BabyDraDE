@@ -1,16 +1,10 @@
 pub(super) use common::constants::protocol::{PEER_OFFLINE_LIMIT, PEER_OFFLINE_TTL, ROUTER_SOURCE};
+pub(super) use common::enums::IpcPeerState as State;
 use common::protocol::{Envelope, MessageId, PeerId, PeerName, Topic};
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 
 pub(crate) use common::protocol::PEERS_TOPIC;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum State {
-    AwaitingHello,
-    Ready,
-    Closing,
-}
 
 #[derive(Debug)]
 pub(super) struct Peer {

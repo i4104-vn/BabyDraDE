@@ -3,12 +3,8 @@ use crate::adapters::inbound::ipc::{
     connection::{Connection, ReadResult},
     PeerId,
 };
+pub(super) use common::enums::PeerReadError;
 use std::{cell::RefCell, io, rc::Rc};
-
-pub(super) enum PeerReadError {
-    Closed,
-    Failed(io::Error),
-}
 
 pub(super) fn drain_peer(
     conn: &Rc<RefCell<Connection>>,

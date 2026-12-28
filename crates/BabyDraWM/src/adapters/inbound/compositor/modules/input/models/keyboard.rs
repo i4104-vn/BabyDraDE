@@ -1,3 +1,4 @@
+use common::enums::ChordKey;
 use common::KeyboardAction;
 use smithay::backend::input::KeyState;
 use smithay::input::keyboard::{keysyms, ModifiersState};
@@ -18,13 +19,12 @@ pub(crate) struct ImeChordState {
     cancelled: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum ChordKey {
-    Control,
-    Shift,
+trait ChordKeyExt: Sized {
+    fn from_sym(sym: u32) -> Option<Self>;
+    fn other_held(self, mods: &ModifiersState) -> bool;
 }
 
-impl ChordKey {
+impl ChordKeyExt for ChordKey {
     fn from_sym(sym: u32) -> Option<Self> {
         match sym {
             keysyms::KEY_Control_L | keysyms::KEY_Control_R => Some(Self::Control),
