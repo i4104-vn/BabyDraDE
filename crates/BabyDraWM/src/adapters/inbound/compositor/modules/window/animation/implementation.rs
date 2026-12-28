@@ -1,8 +1,8 @@
+pub(super) use super::super::models::animation::WindowAnimationRenderParams;
 use crate::adapters::inbound::compositor::modules::blur::{BlurEngine, BlurRenderElement};
 use crate::adapters::inbound::compositor::modules::render::elements::{
     ConstrainedSurface, CustomRenderElements, WindowBlurId,
 };
-pub(super) use crate::adapters::inbound::compositor::modules::window::models::animation::WindowAnimationRenderParams;
 pub(super) use smithay::{
     backend::renderer::{
         element::{

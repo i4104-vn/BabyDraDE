@@ -1,5 +1,8 @@
 use crate::adapters::inbound::compositor::modules::input::InputContext;
-use smithay::backend::input::TouchSlot;
+use smithay::{
+    backend::input::TouchSlot,
+    reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State,
+};
 
 pub(super) fn begin_contact<C: InputContext>(state: &mut C, slot: TouchSlot) {
     state.touch_slots_mut().insert(slot);
@@ -24,9 +27,7 @@ pub(super) fn finish_interactions<C: InputContext>(state: &mut C) {
     if let Some(resize_state) = state.resize_state_mut().take() {
         if let Some(toplevel) = resize_state.window.toplevel() {
             toplevel.with_pending_state(|state| {
-                state.states.unset(
-                    smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Resizing,
-                );
+                state.states.unset(State::Resizing);
             });
             toplevel.send_configure();
         }

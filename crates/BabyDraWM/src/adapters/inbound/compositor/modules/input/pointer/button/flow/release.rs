@@ -1,5 +1,6 @@
 use crate::adapters::inbound::compositor::modules::input::pointer::button::{focus, ButtonContext};
 use crate::adapters::inbound::compositor::modules::input::InputContext;
+use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State;
 
 pub(super) fn release<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     ctx.state
@@ -11,10 +12,8 @@ pub(super) fn release<C: InputContext>(ctx: &mut ButtonContext<'_, C>) {
     if let Some(resize_state) = ctx.state.resize_state_mut().take() {
         if let Some(toplevel) = resize_state.window.toplevel() {
             toplevel.with_pending_state(|state| {
-                        state.states.unset(
-                            smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Resizing,
-                        );
-                    });
+                state.states.unset(State::Resizing);
+            });
             toplevel.send_configure();
         }
         compositor_interaction = true;

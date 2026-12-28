@@ -1,5 +1,5 @@
 use crate::adapters::inbound::compositor::app::state::BabydraState;
-use crate::adapters::inbound::compositor::modules::wayland::protocols::delegates::text_input::CompositorTextInputState;
+use crate::adapters::inbound::compositor::modules::wayland::protocols::delegates::text_input;
 use smithay::{
     input::{Seat, SeatState},
     reexports::wayland_server::DisplayHandle,
@@ -38,7 +38,7 @@ pub(crate) struct SeatRuntime {
     pub(crate) seat: Seat<BabydraState>,
     pub(crate) seat_state: SeatState<BabydraState>,
     pub(crate) data_device_state: DataDeviceState,
-    pub(crate) text_input: CompositorTextInputState,
+    pub(crate) text_input: text_input::CompositorTextInputState,
 }
 
 impl WaylandRuntime {
@@ -53,7 +53,7 @@ impl WaylandRuntime {
         let output_manager_state =
             OutputManagerState::new_with_xdg_output::<BabydraState>(display_handle);
         let data_device_state = DataDeviceState::new::<BabydraState>(display_handle);
-        let text_input_state = CompositorTextInputState::new(display_handle);
+        let text_input_state = text_input::CompositorTextInputState::new(display_handle);
         let mut seat_state = SeatState::new();
         let mut seat = seat_state.new_wl_seat(display_handle, "babydrade");
 

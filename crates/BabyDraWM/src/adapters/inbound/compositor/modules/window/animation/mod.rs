@@ -2,7 +2,7 @@ mod frame;
 mod implementation;
 mod lifecycle;
 
-pub(crate) use crate::adapters::inbound::compositor::modules::window::models::animation::WindowAnimationRenderParams;
+pub(crate) use super::models::animation::WindowAnimationRenderParams;
 pub(crate) use frame::window_animation_frame;
 pub(crate) use implementation::render_animated_window;
 pub(crate) use lifecycle::{

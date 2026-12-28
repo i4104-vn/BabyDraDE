@@ -178,6 +178,9 @@ pub(crate) fn scan_and_init_gpu(
 
     Err(Box::new(std::io::Error::new(
         std::io::ErrorKind::NotFound,
-        "Could not activate any DRM GPU with connected displays. Check GPU drivers and monitor cables.",
+        concat!(
+            "Could not activate any DRM GPU with connected displays. ",
+            "Check GPU drivers and monitor cables.",
+        ),
     )))
 }

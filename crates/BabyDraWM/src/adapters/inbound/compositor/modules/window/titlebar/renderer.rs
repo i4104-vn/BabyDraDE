@@ -15,6 +15,10 @@ use smithay::{
         },
     },
     desktop::Window,
+    reexports::wayland_protocols::xdg::{
+        decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode,
+        shell::server::xdg_toplevel::State,
+    },
     utils::{Logical, Point, Scale, Transform},
 };
 
@@ -28,16 +32,10 @@ pub(crate) fn render(
     opacity: f32,
 ) -> Option<CustomRenderElements> {
     let state = window.toplevel()?.current_state();
-    if state.decoration_mode != Some(
-        smithay::reexports::wayland_protocols::xdg::decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode::ServerSide,
-    ) || state.states.contains(
-        smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Fullscreen,
-    ) {
+    if state.decoration_mode != Some(Mode::ServerSide) || state.states.contains(State::Fullscreen) {
         return None;
     }
-    let maximized = state.states.contains(
-        smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Maximized,
-    );
+    let maximized = state.states.contains(State::Maximized);
     let width_f = window.geometry().size.w as f64;
     if maximized
         && (pointer.x < location.x as f64

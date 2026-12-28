@@ -13,7 +13,9 @@ use smithay::{
         glow::GlowRenderer,
     },
     desktop::Window,
-    reexports::wayland_protocols::xdg::shell::server::xdg_toplevel,
+    reexports::wayland_protocols::xdg::{
+        decoration::zv1::server::zxdg_toplevel_decoration_v1, shell::server::xdg_toplevel,
+    },
     utils::{Logical, Point, Rectangle, Scale},
 };
 use std::sync::{Arc, Mutex};
@@ -132,11 +134,9 @@ pub(crate) fn render_window(
                 .toplevel()
                 .map(|toplevel| {
                     let state = toplevel.current_state();
-                    state.decoration_mode
-                        == Some(
-                            smithay::reexports::wayland_protocols::xdg::decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode::ServerSide,
-                        ) && !state.states.contains(xdg_toplevel::State::Maximized)
-                            && !state.states.contains(xdg_toplevel::State::Fullscreen)
+                    state.decoration_mode == Some(zxdg_toplevel_decoration_v1::Mode::ServerSide)
+                        && !state.states.contains(xdg_toplevel::State::Maximized)
+                        && !state.states.contains(xdg_toplevel::State::Fullscreen)
                 })
                 .unwrap_or(false);
 

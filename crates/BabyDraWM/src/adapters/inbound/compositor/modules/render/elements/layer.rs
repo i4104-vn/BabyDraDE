@@ -1,6 +1,6 @@
 use super::{CustomRenderElements, LayerBlurId};
 use crate::adapters::inbound::compositor::modules::blur::{BlurEngine, BlurRenderElement};
-use crate::adapters::inbound::compositor::modules::wayland::protocols::layer_shell::layer_lock_visual;
+use crate::adapters::inbound::compositor::modules::wayland::protocols::layer_shell;
 use smithay::{
     backend::renderer::{
         element::{
@@ -30,7 +30,7 @@ pub(crate) fn render_layer_surfaces(
     for layer in layer_map.layers().rev() {
         if layers_filter.contains(&layer.layer()) {
             if let Some(geo) = layer_map.layer_geometry(layer) {
-                let (alpha, zoom) = layer_lock_visual(layer).unwrap_or((1.0, 1.0));
+                let (alpha, zoom) = layer_shell::layer_lock_visual(layer).unwrap_or((1.0, 1.0));
                 if alpha <= 0.001 {
                     continue;
                 }

@@ -12,7 +12,11 @@ use smithay::{
 
 pub(super) fn move_request(state: &mut BabydraState, surface: ToplevelSurface) {
     if state.input.pointer_pressed_buttons.is_empty() && state.input.touch_slots.is_empty() {
-        tracing::debug!("Ignoring xdg_toplevel.move_request: neither pointer button nor touch contact is held down");
+        tracing::debug!(concat!(
+            "Ignoring xdg_toplevel.move_request: ",
+            "neither pointer button nor touch contact ",
+            "is held down",
+        ));
         return;
     }
 

@@ -102,7 +102,11 @@ pub(crate) fn init_gtk() {
     match gtk4::init() {
         Ok(()) => info!("GTK4 initialized."),
         Err(err) => warn!(
-            "GTK4 initialization failed: {err}; app icons and GTK-based rendering will be unavailable."
+            concat!(
+                "GTK4 initialization failed: {}; ",
+                "app icons and GTK-based rendering will be unavailable.",
+            ),
+            err,
         ),
     }
 }

@@ -19,8 +19,12 @@ pub(crate) fn claim_seat(
         std::io::Error::new(
             std::io::ErrorKind::PermissionDenied,
             format!(
-                "Failed to claim seat session via LibSeat: {err}.\n\
-                 Ensure systemd-logind or seatd is running and current user is in the 'seat' / 'video' / 'input' group."
+                concat!(
+                    "Failed to claim seat session via LibSeat: {err}.\n",
+                    "Ensure systemd-logind or seatd is running and current user ",
+                    "is in the 'seat' / 'video' / 'input' group.",
+                ),
+                err = err,
             ),
         )
     })?;
