@@ -1,13 +1,13 @@
 use super::super::handler::{self, AppsWidgets};
 use super::dialog::PasswordDialog;
 use super::rows::{self, PendingAction};
-use crate::adapters::inbound::tools::settings::ui;
 use common::enums::AppPackageAction as AppAction;
-use gtk4::prelude::*;
-use services::i18n::trans;
 use services::system::packages::{
     self as service, DesktopAppEntry as AppItem, InstalledPackage as PkgItem,
 };
+use crate::adapters::inbound::tools::settings::ui;
+use gtk4::prelude::*;
+use services::i18n::trans;
 use std::cell::RefCell;
 use std::rc::Rc;
 

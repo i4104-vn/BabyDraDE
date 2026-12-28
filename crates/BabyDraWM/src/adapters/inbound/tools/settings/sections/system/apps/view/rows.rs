@@ -1,8 +1,8 @@
-use crate::adapters::inbound::tools::settings::ui;
 use common::enums::AppPackageAction as AppAction;
+use services::system::packages::{DesktopAppEntry as AppItem, InstalledPackage as PkgItem};
+use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
-use services::system::packages::{DesktopAppEntry as AppItem, InstalledPackage as PkgItem};
 use std::cell::RefCell;
 use std::rc::Rc;
 
