@@ -96,7 +96,15 @@ fn build_cpu_badge() -> Option<gtk4::Label> {
             (244, 67, 54)
         };
         let css = format!(
-            ".cpu-badge {{ background-color: rgba({r}, {g}, {b}, 0.18); border: 1px solid rgba({r}, {g}, {b}, 0.35); color: rgb({r}, {g}, {b}); border-radius: 9999px; padding: 3px 10px; font-size: 9px; font-weight: 600; }}"
+            concat!(
+                ".cpu-badge {{ background-color: rgba({r}, {g}, {b}, 0.18); ",
+                "border: 1px solid rgba({r}, {g}, {b}, 0.35); ",
+                "color: rgb({r}, {g}, {b}); border-radius: 9999px; ",
+                "padding: 3px 10px; font-size: 9px; font-weight: 600; }}",
+            ),
+            r = r,
+            g = g,
+            b = b,
         );
         prov.load_from_data(&css);
     };
