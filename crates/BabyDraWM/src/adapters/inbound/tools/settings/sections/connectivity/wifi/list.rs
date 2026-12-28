@@ -6,18 +6,31 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-#[allow(clippy::too_many_arguments)]
-pub(super) fn populate_wifi_list(
-    list_box: &gtk4::ListBox,
+pub(super) struct WifiListContext<'a, F> {
+    pub(super) list_box: &'a gtk4::ListBox,
+    pub(super) pw_bar: &'a gtk4::Box,
+    pub(super) pw_entry: &'a gtk4::PasswordEntry,
+    pub(super) pending_ssid: &'a Rc<RefCell<Option<String>>>,
+    pub(super) on_reload: F,
+    pub(super) wifi: Arc<dyn WifiPort>,
+}
+
+pub(super) fn populate_wifi_list<F>(
+    ctx: WifiListContext<'_, F>,
     networks: &[WifiNetwork],
     enabled: bool,
     query: &str,
-    pw_bar: &gtk4::Box,
-    pw_entry: &gtk4::PasswordEntry,
-    pending_ssid: &Rc<RefCell<Option<String>>>,
-    on_reload: impl Fn() + Clone + 'static,
-    wifi: Arc<dyn WifiPort>,
-) {
+) where
+    F: Fn() + Clone + 'static,
+{
+    let WifiListContext {
+        list_box,
+        pw_bar,
+        pw_entry,
+        pending_ssid,
+        on_reload,
+        wifi,
+    } = ctx;
     while let Some(child) = list_box.first_child() {
         list_box.remove(&child);
     }

@@ -104,7 +104,6 @@ where
     });
 }
 
-#[allow(deprecated)]
 pub(crate) fn pick_file<W, I, S, F>(
     anchor: &W,
     title: &str,

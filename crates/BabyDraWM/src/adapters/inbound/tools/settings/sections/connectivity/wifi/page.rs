@@ -1,4 +1,4 @@
-use super::list::populate_wifi_list;
+use super::list::{populate_wifi_list, WifiListContext};
 use crate::adapters::inbound::tools::settings::ui;
 use crate::application::ports::{WifiNetwork, WifiPort};
 use gtk4::prelude::*;
@@ -118,15 +118,17 @@ pub(crate) fn build_wifi(wifi: Arc<dyn WifiPort>) -> gtk4::Widget {
                         }
                     };
                     populate_wifi_list(
-                        &list_in,
+                        WifiListContext {
+                            list_box: &list_in,
+                            pw_bar: &pw_bar_in,
+                            pw_entry: &pw_entry_in,
+                            pending_ssid: &pending_in,
+                            on_reload: reload_cb,
+                            wifi: Arc::clone(&wifi_list),
+                        },
                         &cache_in.borrow(),
                         enabled,
                         &search_in.text(),
-                        &pw_bar_in,
-                        &pw_entry_in,
-                        &pending_in,
-                        reload_cb,
-                        Arc::clone(&wifi_list),
                     );
                 },
             );
@@ -167,15 +169,17 @@ pub(crate) fn build_wifi(wifi: Arc<dyn WifiPort>) -> gtk4::Widget {
     search_entry.connect_changed(move |entry| {
         let scan_cb = Rc::clone(&scan_s);
         populate_wifi_list(
-            &list_s,
+            WifiListContext {
+                list_box: &list_s,
+                pw_bar: &pw_bar_s,
+                pw_entry: &pw_entry_s,
+                pending_ssid: &pending_s,
+                on_reload: move || scan_cb(),
+                wifi: Arc::clone(&wifi_search),
+            },
             &cache_s.borrow(),
             *enabled_s.borrow(),
             &entry.text(),
-            &pw_bar_s,
-            &pw_entry_s,
-            &pending_s,
-            move || scan_cb(),
-            Arc::clone(&wifi_search),
         );
     });
 
