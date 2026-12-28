@@ -3,14 +3,19 @@ use crate::application::commands::power::ExecutePowerActionHandler;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::LeftPillPreload;
 use crate::domain::topbar::ProcessUsage;
+use common::constants::topbar::{
+    APP_WINDOWS_POPOVER_GROUP_THRESHOLD, APP_WINDOWS_POPOVER_TITLE_MAX_CHARS,
+    APP_WINDOWS_POPOVER_TOGGLE_GUARD_MS, LAYOUT_HOVER_GRACE,
+};
 use common::protocol::ActiveWindowInfo;
 use gtk4::glib;
 use gtk4::prelude::*;
-use gtk4::{Box, Button, GestureClick, Image, Label, Orientation};
+use gtk4::{Box, Button, GestureClick, Image, Label, Orientation, Popover};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use ui_kit::overlay::context_menu::{build_menu_button, create_footer_btn, menu_label, menu_row};
 use ui_kit::{PillBox, VerticalSeparator};
 
 pub struct LeftPill {
@@ -111,12 +116,76 @@ impl LeftPill {
 
         let current_app_info = Rc::new(RefCell::new(initial_info));
         let app_info_click = current_app_info.clone();
+
+        let windows_popover = Popover::builder()
+            .css_classes(["app-windows-popover"])
+            .has_arrow(true)
+            .autohide(true)
+            .position(gtk4::PositionType::Bottom)
+            .build();
+        windows_popover.set_parent(&app_title_btn);
+        let windows_list = Box::builder()
+            .orientation(Orientation::Vertical)
+            .spacing(2)
+            .css_classes(["app-windows-list"])
+            .build();
+        windows_popover.set_child(Some(&windows_list));
+
+        let windows_submenus: Rc<RefCell<Vec<Popover>>> = Rc::new(RefCell::new(Vec::new()));
+        let popover_closed_at: Rc<RefCell<Option<Instant>>> = Rc::new(RefCell::new(None));
+        {
+            let closed_at = popover_closed_at.clone();
+            let submenus = windows_submenus.clone();
+            windows_popover.connect_closed(move |_| {
+                *closed_at.borrow_mut() = Some(Instant::now());
+                for submenu in submenus.borrow().iter() {
+                    submenu.popdown();
+                }
+                submenus.borrow_mut().clear();
+            });
+        }
+        {
+            let popover = windows_popover.clone();
+            let list = windows_list.clone();
+            let submenus = windows_submenus.clone();
+            let closed_at = popover_closed_at.clone();
+            let info = current_app_info.clone();
+            let reader_click = reader.clone();
+            let commands_click = commands.clone();
+            app_title_btn.connect_clicked(move |_| {
+                if popover.is_visible() {
+                    popover.popdown();
+                    return;
+                }
+                let guard_active = closed_at.borrow().is_some_and(|at| {
+                    at.elapsed() < Duration::from_millis(APP_WINDOWS_POPOVER_TOGGLE_GUARD_MS)
+                });
+                if guard_active {
+                    *closed_at.borrow_mut() = None;
+                    return;
+                }
+                ui_kit::overlay::context_menu::dismiss_all();
+                let current = info.borrow().clone();
+                fill_windows_list(
+                    &list,
+                    &popover,
+                    &submenus,
+                    &current,
+                    &reader_click,
+                    &commands_click,
+                );
+                popover.popup();
+            });
+        }
+
         let title_btn_ref = app_title_btn.clone();
         let reader_for_action = reader.clone();
         let commands_for_action = commands.clone();
+        let popover_for_menu = windows_popover.clone();
         let title_context_click = GestureClick::new();
         title_context_click.set_button(3);
         title_context_click.connect_pressed(move |_, _, _, _| {
+            popover_for_menu.popdown();
             let info = app_info_click.borrow().clone();
             show_window_action_menu(
                 &title_btn_ref,
@@ -321,10 +390,6 @@ fn window_row(
     popover: &gtk4::Popover,
     commands: Arc<dyn TopbarCommandPort>,
 ) -> Box {
-    use ui_kit::overlay::context_menu::{
-        build_menu_button, create_footer_btn, menu_label, menu_row,
-    };
-
     let app_id = window.app_id.clone();
     let title = window.title.clone();
 
@@ -364,6 +429,348 @@ fn window_row(
         .spacing(2)
         .build();
     row.append(&title_button);
+    row.append(&close_button);
+    row
+}
+
+fn truncate_title(title: &str, max_chars: usize) -> String {
+    if title.chars().count() <= max_chars {
+        return title.to_string();
+    }
+    let kept: String = title.chars().take(max_chars.saturating_sub(1)).collect();
+    format!("{kept}…")
+}
+
+fn should_group_windows(window_count: usize) -> bool {
+    window_count > APP_WINDOWS_POPOVER_GROUP_THRESHOLD
+}
+
+fn group_windows_by_app(
+    windows: &[ActiveWindowInfo],
+) -> Vec<(ActiveWindowInfo, Vec<ActiveWindowInfo>)> {
+    let mut groups: Vec<(ActiveWindowInfo, Vec<ActiveWindowInfo>)> = Vec::new();
+    for window in windows {
+        if let Some((_, group_windows)) = groups
+            .iter_mut()
+            .find(|(representative, _)| is_same_app(representative, window))
+        {
+            group_windows.push(window.clone());
+        } else {
+            groups.push((window.clone(), vec![window.clone()]));
+        }
+    }
+    groups
+}
+
+fn fill_windows_list(
+    list: &Box,
+    popover: &Popover,
+    submenus: &Rc<RefCell<Vec<Popover>>>,
+    current: &ActiveWindowInfo,
+    reader: &Arc<dyn TopbarReadPort>,
+    commands: &Arc<dyn TopbarCommandPort>,
+) {
+    while let Some(child) = list.first_child() {
+        list.remove(&child);
+    }
+    submenus.borrow_mut().clear();
+    let windows = reader.windows();
+    if windows.is_empty() {
+        list.append(&menu_label("No open windows"));
+        return;
+    }
+    if should_group_windows(windows.len()) {
+        fill_app_groups(list, popover, submenus, current, &windows, reader, commands);
+        return;
+    }
+    for window in &windows {
+        let activate_popovers = [popover.clone()];
+        let row = window_row_for_popover(
+            window,
+            current,
+            &activate_popovers,
+            popover,
+            list,
+            reader,
+            commands,
+        );
+        list.append(&row);
+    }
+}
+
+fn fill_app_groups(
+    list: &Box,
+    popover: &Popover,
+    submenus: &Rc<RefCell<Vec<Popover>>>,
+    current: &ActiveWindowInfo,
+    windows: &[ActiveWindowInfo],
+    reader: &Arc<dyn TopbarReadPort>,
+    commands: &Arc<dyn TopbarCommandPort>,
+) {
+    for (representative, group_windows) in group_windows_by_app(windows) {
+        let display_name = reader.app_display_name(&representative);
+        let raw_name = if !display_name.trim().is_empty() {
+            display_name
+        } else if !representative.title.trim().is_empty() {
+            representative.title.clone()
+        } else {
+            representative.app_id.clone()
+        };
+        let name = truncate_title(&raw_name, APP_WINDOWS_POPOVER_TITLE_MAX_CHARS);
+        let is_current_app = group_windows
+            .iter()
+            .any(|window| window.app_id == current.app_id && window.title == current.title);
+
+        let submenu = Popover::builder()
+            .css_classes(["app-windows-submenu-popover"])
+            .has_arrow(false)
+            .autohide(false)
+            .position(gtk4::PositionType::Right)
+            .build();
+        let submenu_list = Box::builder()
+            .orientation(Orientation::Vertical)
+            .spacing(2)
+            .css_classes(["app-windows-list"])
+            .build();
+        submenu.set_child(Some(&submenu_list));
+        for window in &group_windows {
+            let activate_popovers = vec![popover.clone(), submenu.clone()];
+            let row = window_row_for_popover(
+                window,
+                current,
+                &activate_popovers,
+                &submenu,
+                &submenu_list,
+                reader,
+                commands,
+            );
+            submenu_list.append(&row);
+        }
+
+        let app_row = build_app_row(&representative, &name, is_current_app, &submenu, submenus);
+        submenu.set_parent(&app_row);
+        submenus.borrow_mut().push(submenu);
+        list.append(&app_row);
+    }
+}
+
+fn window_row_for_popover(
+    window: &ActiveWindowInfo,
+    current: &ActiveWindowInfo,
+    activate_popovers: &[Popover],
+    empty_popover: &Popover,
+    list: &Box,
+    reader: &Arc<dyn TopbarReadPort>,
+    commands: &Arc<dyn TopbarCommandPort>,
+) -> Box {
+    let is_current = window.app_id == current.app_id && window.title == current.title;
+    let raw_label = if window.title.trim().is_empty() {
+        reader.app_display_name(window)
+    } else {
+        window.title.clone()
+    };
+    let label = truncate_title(&raw_label, APP_WINDOWS_POPOVER_TITLE_MAX_CHARS);
+    let usage = window.process_id.and_then(|pid| reader.process_usage(pid));
+    open_window_row(
+        window,
+        &label,
+        is_current,
+        &usage_text(usage),
+        activate_popovers,
+        empty_popover,
+        list,
+        commands.clone(),
+    )
+}
+
+struct SubmenuHoverState {
+    row_hovered: bool,
+    popover_hovered: bool,
+    generation: u64,
+}
+
+fn schedule_submenu_hide(state: &Rc<RefCell<SubmenuHoverState>>, submenu: &Popover) {
+    let generation = {
+        let mut state = state.borrow_mut();
+        state.generation = state.generation.wrapping_add(1);
+        state.generation
+    };
+    let state = state.clone();
+    let submenu = submenu.clone();
+    glib::timeout_add_local_once(LAYOUT_HOVER_GRACE, move || {
+        let state = state.borrow();
+        if state.generation == generation && !state.row_hovered && !state.popover_hovered {
+            submenu.popdown();
+        }
+    });
+}
+
+fn attach_submenu_hover(row: &Button, submenu: &Popover, submenus: &Rc<RefCell<Vec<Popover>>>) {
+    let state = Rc::new(RefCell::new(SubmenuHoverState {
+        row_hovered: false,
+        popover_hovered: false,
+        generation: 0,
+    }));
+
+    {
+        let state_enter = state.clone();
+        let state_leave = state.clone();
+        let submenu_enter = submenu.clone();
+        let submenu_for_leave = submenu.clone();
+        let submenus = submenus.clone();
+        let motion = gtk4::EventControllerMotion::new();
+        motion.connect_enter(move |_, _, _| {
+            {
+                let mut state = state_enter.borrow_mut();
+                state.row_hovered = true;
+                state.generation = state.generation.wrapping_add(1);
+            }
+            for popover in submenus.borrow().iter() {
+                popover.popdown();
+            }
+            submenu_enter.popup();
+        });
+        motion.connect_leave(move |_| {
+            state_leave.borrow_mut().row_hovered = false;
+            schedule_submenu_hide(&state_leave, &submenu_for_leave);
+        });
+        row.add_controller(motion);
+    }
+
+    {
+        let state_enter = state.clone();
+        let state_leave = state.clone();
+        let submenu_for_leave = submenu.clone();
+        let motion = gtk4::EventControllerMotion::new();
+        motion.connect_enter(move |_, _, _| {
+            let mut state = state_enter.borrow_mut();
+            state.popover_hovered = true;
+            state.generation = state.generation.wrapping_add(1);
+        });
+        motion.connect_leave(move |_| {
+            state_leave.borrow_mut().popover_hovered = false;
+            schedule_submenu_hide(&state_leave, &submenu_for_leave);
+        });
+        submenu.add_controller(motion);
+    }
+
+    {
+        let submenu = submenu.clone();
+        let submenus = submenus.clone();
+        row.connect_clicked(move |_| {
+            for popover in submenus.borrow().iter() {
+                popover.popdown();
+            }
+            submenu.popup();
+        });
+    }
+}
+
+fn build_app_row(
+    representative: &ActiveWindowInfo,
+    name: &str,
+    is_current_app: bool,
+    submenu: &Popover,
+    submenus: &Rc<RefCell<Vec<Popover>>>,
+) -> Button {
+    let content = menu_row();
+    let app_icon = Image::new();
+    app_icon.set_valign(gtk4::Align::Center);
+    update_app_icon(
+        &app_icon,
+        &representative.app_id,
+        &representative.title,
+        representative.process_id,
+    );
+    content.append(&app_icon);
+    let name_label = menu_label(name);
+    name_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+    name_label.set_hexpand(true);
+    if is_current_app {
+        let escaped = glib::markup_escape_text(name);
+        name_label.set_markup(&format!("<b>{escaped}</b>"));
+    }
+    content.append(&name_label);
+    let chevron = Label::builder()
+        .label("›")
+        .css_classes(["app-window-chevron"])
+        .build();
+    chevron.set_valign(gtk4::Align::Center);
+    content.append(&chevron);
+
+    let row_button = build_menu_button(content, false, true);
+    row_button.set_hexpand(true);
+    row_button.set_tooltip_markup(Some(&glib::markup_escape_text(name)));
+    attach_submenu_hover(&row_button, submenu, submenus);
+    row_button
+}
+
+fn open_window_row(
+    window: &ActiveWindowInfo,
+    label: &str,
+    is_current: bool,
+    usage: &str,
+    activate_popovers: &[Popover],
+    empty_popover: &Popover,
+    list: &Box,
+    commands: Arc<dyn TopbarCommandPort>,
+) -> Box {
+    let app_id = window.app_id.clone();
+    let title = window.title.clone();
+
+    let content = menu_row();
+    let app_icon = Image::new();
+    app_icon.set_valign(gtk4::Align::Center);
+    update_app_icon(&app_icon, &window.app_id, &window.title, window.process_id);
+    content.append(&app_icon);
+    let title_label = menu_label(label);
+    title_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+    if is_current {
+        let escaped = glib::markup_escape_text(label);
+        title_label.set_markup(&format!("<b>{escaped}</b>"));
+    }
+    content.append(&title_label);
+    let title_button = build_menu_button(content, false, true);
+    title_button.set_hexpand(true);
+    let activate_commands = commands.clone();
+    let activate_popovers: Vec<Popover> = activate_popovers.to_vec();
+    let activate_app_id = app_id.clone();
+    let activate_title = title.clone();
+    title_button.connect_clicked(move |_| {
+        for popover in &activate_popovers {
+            popover.popdown();
+        }
+        activate_commands.activate_window(&activate_app_id, &activate_title);
+    });
+
+    let usage_label = Label::builder()
+        .label(usage)
+        .css_classes(["app-window-usage"])
+        .build();
+    usage_label.set_valign(gtk4::Align::Center);
+    usage_label.set_visible(!usage.trim().is_empty());
+
+    let row = Box::builder()
+        .orientation(Orientation::Horizontal)
+        .spacing(2)
+        .build();
+    let close_button = create_footer_btn("close", "Close Window");
+    {
+        let close_row = row.clone();
+        let close_list = list.clone();
+        let close_empty_popover = empty_popover.clone();
+        let close_app_id = app_id.clone();
+        let close_title = title.clone();
+        close_button.connect_clicked(move |_| {
+            close_list.remove(&close_row);
+            commands.close_window(&close_app_id, &close_title);
+            if close_list.first_child().is_none() {
+                close_empty_popover.popdown();
+            }
+        });
+    }
+    row.append(&title_button);
+    row.append(&usage_label);
     row.append(&close_button);
     row
 }
@@ -519,5 +926,64 @@ mod tests {
             })),
             "CPU: 4% - RAM: 1.5 GB"
         );
+    }
+
+    #[test]
+    fn truncate_title_keeps_short_names_unchanged() {
+        assert_eq!(truncate_title("Firefox", 25), "Firefox");
+        assert_eq!(truncate_title("", 25), "");
+    }
+
+    #[test]
+    fn truncate_title_limits_long_names_to_the_max_chars() {
+        let truncated = truncate_title("A very long application name here", 25);
+        assert_eq!(truncated.chars().count(), 25);
+        assert!(truncated.ends_with('…'));
+
+        let exact = "1234567890123456789012345";
+        assert_eq!(truncate_title(exact, 25), exact);
+    }
+
+    #[test]
+    fn truncate_title_counts_characters_not_bytes() {
+        let title = "Ứng dụng trình duyệt rất dài ở đây";
+        let truncated = truncate_title(title, 25);
+        assert_eq!(truncated.chars().count(), 25);
+        assert!(truncated.ends_with('…'));
+    }
+
+    #[test]
+    fn grouping_only_starts_above_ten_windows() {
+        assert!(!should_group_windows(0));
+        assert!(!should_group_windows(10));
+        assert!(should_group_windows(11));
+    }
+
+    #[test]
+    fn group_windows_by_app_collects_every_window_under_its_app() {
+        let windows = vec![
+            info("firefox", "Inbox - Firefox", Some(7)),
+            info("code", "main.rs - Code", Some(42)),
+            info("firefox", "Docs - Firefox", Some(7)),
+            info("code", "lib.rs - Code", Some(42)),
+            info("terminal", "Terminal", Some(9)),
+        ];
+
+        let groups = group_windows_by_app(&windows);
+
+        assert_eq!(groups.len(), 3);
+        assert_eq!(groups[0].0.app_id, "firefox");
+        assert_eq!(
+            groups[0]
+                .1
+                .iter()
+                .map(|window| window.title.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Inbox - Firefox", "Docs - Firefox"]
+        );
+        assert_eq!(groups[1].0.app_id, "code");
+        assert_eq!(groups[1].1.len(), 2);
+        assert_eq!(groups[2].0.title, "Terminal");
+        assert_eq!(groups[2].1.len(), 1);
     }
 }

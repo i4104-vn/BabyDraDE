@@ -40,3 +40,7 @@ pub const ISLAND_RETRY_DELAY: Duration = Duration::from_secs(2);
 pub const TOPBAR_PRELOAD_TASK_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub const VOLUME_MAX_DEVICE_CHARS: usize = 32;
+
+pub const APP_WINDOWS_POPOVER_TITLE_MAX_CHARS: usize = 25;
+pub const APP_WINDOWS_POPOVER_TOGGLE_GUARD_MS: u64 = 350;
+pub const APP_WINDOWS_POPOVER_GROUP_THRESHOLD: usize = 10;

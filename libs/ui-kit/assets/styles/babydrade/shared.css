@@ -117,6 +117,26 @@ button.func-btn,
 }
 
 
+popover.app-windows-popover>contents,
+popover.app-windows-submenu-popover>contents {
+    padding: 6px;
+}
+
+
+.app-window-chevron {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 4px;
+}
+
+
+.app-window-usage {
+    font-size: 11.5px;
+    font-weight: 500;
+    margin: 0 6px;
+}
+
+
 .dynamic-island {
     background-color: transparent;
     border: none;
