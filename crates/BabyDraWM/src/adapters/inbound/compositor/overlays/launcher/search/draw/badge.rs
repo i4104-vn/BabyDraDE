@@ -1,4 +1,7 @@
-use super::implementation::*;
+use super::implementation::{
+    centered_baseline, draw_text, fade, paint_rounded, rounded_rect, set_bold_font, Context,
+    GdkCairoContextExt, SearchCategory, SearchItem, HAIRLINE, SEARCH_ICON_SIZE,
+};
 
 pub(super) fn draw_badge(
     context: &Context,

@@ -1,5 +1,10 @@
 use crate::adapters::inbound::compositor::app::models::runtime::BabydraState;
-use crate::adapters::inbound::compositor::modules::window::sizing::implementation::*;
+use crate::adapters::inbound::compositor::modules::window::sizing::implementation::{
+    cancel_minimizing_animation, default_smithay_position, is_window_exiting, lock_window_state,
+    maximize_target, smithay_restore_target, start_window_minimizing, start_window_restoring,
+    start_window_transition, to_pure_rect, to_smithay_rect, xdg_toplevel, Rectangle, Window,
+    WlOutput, WlSurface, SERIAL_COUNTER,
+};
 impl BabydraState {
     pub(crate) fn fullscreen_window(&mut self, window: &Window, target_output: Option<WlOutput>) {
         let Some(toplevel) = window.toplevel() else {

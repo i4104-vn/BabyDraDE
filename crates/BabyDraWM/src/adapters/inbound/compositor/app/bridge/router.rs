@@ -1,6 +1,8 @@
 use super::ime;
 use crate::adapters::inbound::compositor::app::state::BabydraState;
-use crate::adapters::inbound::compositor::modules::input::keyboard::shortcuts::execute_action;
+use crate::adapters::inbound::compositor::modules::input::keyboard::{
+    focus, shortcuts::execute_action,
+};
 use crate::adapters::inbound::compositor::modules::wayland::protocols::layer_shell;
 use crate::adapters::inbound::compositor::modules::window::metadata;
 use crate::adapters::inbound::compositor::ports::SystemActions;
@@ -161,8 +163,6 @@ fn handle_activate_targeted(
     target: WindowTarget,
     state: &mut BabydraState,
 ) -> Response {
-    use crate::adapters::inbound::compositor::modules::input::keyboard::focus;
-
     match find_target(state, target) {
         Some(window) => {
             state.unminimize_window(&window);
