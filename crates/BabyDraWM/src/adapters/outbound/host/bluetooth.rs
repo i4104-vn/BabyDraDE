@@ -1,4 +1,5 @@
 use crate::application::ports::{BluetoothPort, BtDevice};
+use common::enums::BluetoothPowerState;
 use std::process::Command;
 
 pub(crate) struct BluetoothAdapter;
@@ -9,7 +10,12 @@ impl BluetoothPort for BluetoothAdapter {
     }
 
     fn set_enabled(&self, enabled: bool) {
-        set_bluetooth_enabled(enabled)
+        let power = if enabled {
+            BluetoothPowerState::Enabled
+        } else {
+            BluetoothPowerState::Disabled
+        };
+        set_bluetooth_enabled(power)
     }
 
     fn devices(&self) -> Vec<BtDevice> {
@@ -35,8 +41,11 @@ pub(crate) fn is_bluetooth_enabled() -> bool {
     }
 }
 
-pub(crate) fn set_bluetooth_enabled(enabled: bool) {
-    let arg = if enabled { "on" } else { "off" };
+pub(crate) fn set_bluetooth_enabled(power: BluetoothPowerState) {
+    let arg = match power {
+        BluetoothPowerState::Enabled => "on",
+        BluetoothPowerState::Disabled => "off",
+    };
     if let Err(err) = Command::new("bluetoothctl").args(["power", arg]).status() {
         tracing::warn!("failed to set bluetooth power: {err}");
     }

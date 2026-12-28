@@ -3,6 +3,7 @@ use crate::adapters::inbound::compositor::modules::render::elements::CustomRende
 use crate::domain::window::titlebar::TitlebarLayout;
 use cairo::{Context, Format, ImageSurface};
 pub(crate) use common::constants::TITLEBAR_HEIGHT;
+use common::enums::WindowPlacementMode;
 use smithay::{
     backend::{
         allocator::Fourcc,
@@ -60,9 +61,14 @@ pub(crate) fn render(
         };
         paint::draw_background(&ctx, w_local, &style)?;
 
-        let layout = TitlebarLayout::new(w_local, maximized);
+        let placement = if maximized {
+            WindowPlacementMode::Maximized
+        } else {
+            WindowPlacementMode::Floating
+        };
+        let layout = TitlebarLayout::new(w_local);
         let controls = paint::Controls::new(&layout, location, pointer, maximized);
-        paint::draw_buttons(&ctx, &controls, maximized)?;
+        paint::draw_buttons(&ctx, &controls, placement)?;
     }
     surface.flush();
 
@@ -108,8 +114,13 @@ fn upload(
         })
         .ok()?;
 
-    let titlebar_y = TitlebarLayout::new(width as f64 / scale.x, maximized)
-        .frame_y(paint::to_pure_location(location), maximized) as i32;
+    let placement = if maximized {
+        WindowPlacementMode::Maximized
+    } else {
+        WindowPlacementMode::Floating
+    };
+    let titlebar_y = TitlebarLayout::new(width as f64 / scale.x)
+        .frame_y(paint::to_pure_location(location), placement) as i32;
     let titlebar_loc = Point::<i32, Logical>::from((location.x, titlebar_y));
     let titlebar_phys: Point<i32, smithay::utils::Physical> =
         titlebar_loc.to_physical_precise_round(scale);

@@ -4,6 +4,7 @@ pub(crate) use crate::adapters::inbound::compositor::modules::window::models::ti
 use crate::domain::window::geometry;
 use cairo::Context;
 use common::constants::{CORNER_RADIUS, TITLEBAR_HEIGHT};
+use common::enums::WindowPlacementMode;
 use smithay::utils::{Logical, Point};
 
 pub(crate) fn to_pure_location(location: Point<i32, Logical>) -> geometry::Point<i32> {
@@ -60,7 +61,11 @@ pub(crate) fn draw_background(ctx: &Context, width: f64, style: &PaintStyle) -> 
     Some(())
 }
 
-pub(crate) fn draw_buttons(ctx: &Context, controls: &Controls, maximized: bool) -> Option<()> {
+pub(crate) fn draw_buttons(
+    ctx: &Context,
+    controls: &Controls,
+    placement: WindowPlacementMode,
+) -> Option<()> {
     let close_x = controls.close_x;
     let max_x = controls.max_x;
     let min_x = controls.min_x;
@@ -105,7 +110,7 @@ pub(crate) fn draw_buttons(ctx: &Context, controls: &Controls, maximized: bool) 
         ctx.set_line_cap(cairo::LineCap::Square);
         ctx.set_line_join(cairo::LineJoin::Miter);
 
-        if maximized {
+        if placement == WindowPlacementMode::Maximized {
             ctx.rectangle(max_x - 1.2, cy - 3.2, 4.4, 4.4);
             ctx.stroke().ok()?;
             ctx.rectangle(max_x - 3.2, cy - 1.2, 4.4, 4.4);

@@ -24,11 +24,11 @@ impl QueryText for SearchText {
     fn move_caret(&mut self, direction: i32, unit: CaretUnit, selection: CaretSelection) {
         SearchText::move_caret(self, direction, unit, selection);
     }
-    fn home(&mut self, extend: bool) {
-        SearchText::home(self, extend);
+    fn home(&mut self, selection: CaretSelection) {
+        SearchText::home(self, selection);
     }
-    fn end(&mut self, extend: bool) {
-        SearchText::end(self, extend);
+    fn end(&mut self, selection: CaretSelection) {
+        SearchText::end(self, selection);
     }
     fn select_all(&mut self) {
         SearchText::select_all(self);

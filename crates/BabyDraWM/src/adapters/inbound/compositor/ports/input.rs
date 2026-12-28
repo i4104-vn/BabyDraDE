@@ -35,8 +35,8 @@ pub(crate) trait QueryText {
     fn delete(&mut self);
     fn delete_word(&mut self);
     fn move_caret(&mut self, direction: i32, unit: CaretUnit, selection: CaretSelection);
-    fn home(&mut self, extend: bool);
-    fn end(&mut self, extend: bool);
+    fn home(&mut self, selection: CaretSelection);
+    fn end(&mut self, selection: CaretSelection);
     fn select_all(&mut self);
 }
 

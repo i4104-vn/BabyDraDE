@@ -7,7 +7,7 @@ use std::time::Instant;
 impl BabydraState {
     pub(crate) fn begin_switcher_scrub(&mut self) -> Option<usize> {
         if self.overlays.alt_tab_switcher.is_none() {
-            self.cycle_alt_tab(false);
+            self.cycle_alt_tab(common::enums::SwitcherDirection::Forward);
         }
         self.overlays
             .alt_tab_switcher

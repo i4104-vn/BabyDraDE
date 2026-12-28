@@ -144,7 +144,12 @@ pub(crate) fn execute_action<C: InputContext>(
             cycle_window_focus(state, forward, serial);
         }
         KeyboardAction::AltTabStep { backwards } => {
-            state.cycle_alt_tab(backwards);
+            let direction = if backwards {
+                common::enums::SwitcherDirection::Backward
+            } else {
+                common::enums::SwitcherDirection::Forward
+            };
+            state.cycle_alt_tab(direction);
         }
         KeyboardAction::AltTabCancel => {
             state.switcher_begin_close();

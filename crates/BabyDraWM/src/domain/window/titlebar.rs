@@ -1,4 +1,5 @@
 use crate::domain::window::geometry::Point;
+use common::enums::WindowPlacementMode;
 use common::{
     Action, CORNER_RADIUS, TITLEBAR_BUTTON_RADIUS, TITLEBAR_BUTTON_SPACING, TITLEBAR_CLOSE_INSET,
     TITLEBAR_HEIGHT,
@@ -28,7 +29,7 @@ pub(crate) struct TitlebarLayout {
 }
 
 impl TitlebarLayout {
-    pub(crate) fn new(width: f64, _maximized: bool) -> Self {
+    pub(crate) fn new(width: f64) -> Self {
         let cy = TITLEBAR_HEIGHT as f64 / 2.0;
         let close_x = width - TITLEBAR_CLOSE_INSET;
         let max_x = close_x - TITLEBAR_BUTTON_SPACING;
@@ -63,11 +64,10 @@ impl TitlebarLayout {
             .unwrap_or_default()
     }
 
-    pub(crate) fn frame_y(&self, location: Point<i32>, maximized: bool) -> f64 {
-        if maximized {
-            location.y as f64
-        } else {
-            location.y as f64 - self.height as f64
+    pub(crate) fn frame_y(&self, location: Point<i32>, placement: WindowPlacementMode) -> f64 {
+        match placement {
+            WindowPlacementMode::Maximized => location.y as f64,
+            WindowPlacementMode::Floating => location.y as f64 - self.height as f64,
         }
     }
 
@@ -75,9 +75,10 @@ impl TitlebarLayout {
         &self,
         location: Point<i32>,
         width: f64,
-        maximized: bool,
+        placement: WindowPlacementMode,
         point: Point<f64>,
     ) -> Option<Action> {
+        let maximized = placement == WindowPlacementMode::Maximized;
         let (y_min, y_max) = if maximized {
             (location.y as f64, location.y as f64 + self.height as f64)
         } else {
@@ -126,12 +127,12 @@ pub(crate) fn hit_test(frame: FrameInput, point: Point<f64>) -> Option<Action> {
     if !frame.server_side_decoration || frame.fullscreen {
         return None;
     }
-    TitlebarLayout::new(frame.width, frame.maximized).hit_test(
-        frame.location,
-        frame.width,
-        frame.maximized,
-        point,
-    )
+    let placement = if frame.maximized {
+        WindowPlacementMode::Maximized
+    } else {
+        WindowPlacementMode::Floating
+    };
+    TitlebarLayout::new(frame.width).hit_test(frame.location, frame.width, placement, point)
 }
 
 #[cfg(test)]
@@ -141,7 +142,7 @@ mod tests {
 
     #[test]
     fn layouts_share_button_positions() {
-        let layout = TitlebarLayout::new(800.0, false);
+        let layout = TitlebarLayout::new(800.0);
         let close = layout.button(Action::Close);
         let max = layout.button(Action::Maximize);
         let min = layout.button(Action::Minimize);
@@ -160,7 +161,7 @@ mod tests {
             server_side_decoration: true,
             fullscreen: false,
         };
-        let close = TitlebarLayout::new(frame.width, false).button(Action::Close);
+        let close = TitlebarLayout::new(frame.width).button(Action::Close);
         let point = Point::from((frame.location.x as f64 + close.x, 180.0));
         assert_eq!(hit_test(frame, point), Some(Action::Close));
     }

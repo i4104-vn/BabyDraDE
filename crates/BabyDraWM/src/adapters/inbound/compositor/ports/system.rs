@@ -45,7 +45,7 @@ pub(crate) trait OverlayBridge {
     fn launcher_search_escape(&mut self) -> bool;
     fn launcher_search_click(&mut self, position: Point<f64, Logical>) -> bool;
 
-    fn cycle_alt_tab(&mut self, backwards: bool);
+    fn cycle_alt_tab(&mut self, direction: common::enums::SwitcherDirection);
     fn begin_switcher_scrub(&mut self) -> Option<usize>;
     fn scrub_switcher(&mut self, start_x: f64, base_index: usize, current_x: f64);
     fn commit_switcher_selection(&mut self);

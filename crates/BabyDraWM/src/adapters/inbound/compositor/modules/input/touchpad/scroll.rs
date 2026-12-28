@@ -70,7 +70,12 @@ where
 
     if state.switcher_is_active() {
         if scroll_slots != 0.0 {
-            state.cycle_alt_tab(scroll_slots < 0.0);
+            let direction = if scroll_slots < 0.0 {
+                common::enums::SwitcherDirection::Backward
+            } else {
+                common::enums::SwitcherDirection::Forward
+            };
+            state.cycle_alt_tab(direction);
         }
         return;
     }

@@ -34,7 +34,12 @@ impl Controls {
         let max_x = layout.button(Action::Maximize).x;
         let min_x = layout.button(Action::Minimize).x;
 
-        let frame_y = layout.frame_y(to_pure_location(location), maximized);
+        let placement = if maximized {
+            common::enums::WindowPlacementMode::Maximized
+        } else {
+            common::enums::WindowPlacementMode::Floating
+        };
+        let frame_y = layout.frame_y(to_pure_location(location), placement);
         let local_pointer =
             Point::<f64, Logical>::from((pointer.x - location.x as f64, pointer.y - frame_y));
 

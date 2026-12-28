@@ -4,12 +4,14 @@ use crate::adapters::inbound::compositor::overlays::switcher::models::{
     step_target, AltTabEntry, AltTabSwitcher,
 };
 use animation::SwitcherMotion;
+use common::enums::SwitcherDirection;
 use common::{Easing, SWITCHER_SCROLL_DURATION};
 use smithay::reexports::wayland_server::Resource;
 use std::time::{Duration, Instant};
 
 impl BabydraState {
-    pub(crate) fn cycle_alt_tab(&mut self, backwards: bool) {
+    pub(crate) fn cycle_alt_tab(&mut self, direction: SwitcherDirection) {
+        let backwards = direction == SwitcherDirection::Backward;
         if self
             .overlays
             .alt_tab_switcher

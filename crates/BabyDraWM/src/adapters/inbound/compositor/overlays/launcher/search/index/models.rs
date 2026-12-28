@@ -38,7 +38,12 @@ impl FileIndex {
         scored
             .into_iter()
             .map(|(_, entry)| {
-                SearchItem::file(entry.path.clone(), entry.name.clone(), entry.is_dir)
+                let kind = if entry.is_dir {
+                    common::enums::FileEntryKind::Directory
+                } else {
+                    common::enums::FileEntryKind::File
+                };
+                SearchItem::file(entry.path.clone(), entry.name.clone(), kind)
             })
             .collect()
     }

@@ -12,7 +12,10 @@ pub mod greeter;
 pub use greeter::GreeterAuthStep;
 pub use interaction::{action, dock, gesture, keyboard};
 pub use interaction::{Action, DockSide, KeyboardAction, SwipeDirection, WindowIntent};
-pub use interaction::{CaretSelection, CaretUnit, TouchEdge};
+pub use interaction::{
+    BluetoothPowerState, CaretSelection, CaretUnit, FileEntryKind, SwitcherDirection, TouchEdge,
+    WindowPlacementMode,
+};
 pub use ipc::{IpcPeerState, PeerReadError};
 pub use screenshot::{Drawing, ScreenshotTool, SelectionFinish};
 pub use system::{island, lock, power};

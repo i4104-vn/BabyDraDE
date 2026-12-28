@@ -83,8 +83,8 @@ impl OverlayBridge for BabydraState {
         self.overlays.launcher.search_click(position)
     }
 
-    fn cycle_alt_tab(&mut self, backwards: bool) {
-        BabydraState::cycle_alt_tab(self, backwards);
+    fn cycle_alt_tab(&mut self, direction: common::enums::SwitcherDirection) {
+        BabydraState::cycle_alt_tab(self, direction);
     }
 
     fn begin_switcher_scrub(&mut self) -> Option<usize> {

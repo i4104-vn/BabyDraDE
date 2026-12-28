@@ -73,11 +73,21 @@ pub(crate) fn handle_launcher<C: InputContext>(
             return true;
         }
         keysyms::KEY_Home | keysyms::KEY_KP_Home if search_active => {
-            ctx.state.launcher_search_text_mut().home(modifiers.shift);
+            let selection = if modifiers.shift {
+                CaretSelection::Extend
+            } else {
+                CaretSelection::Move
+            };
+            ctx.state.launcher_search_text_mut().home(selection);
             return true;
         }
         keysyms::KEY_End | keysyms::KEY_KP_End if search_active => {
-            ctx.state.launcher_search_text_mut().end(modifiers.shift);
+            let selection = if modifiers.shift {
+                CaretSelection::Extend
+            } else {
+                CaretSelection::Move
+            };
+            ctx.state.launcher_search_text_mut().end(selection);
             return true;
         }
         keysyms::KEY_a | keysyms::KEY_A
@@ -141,7 +151,12 @@ pub(crate) fn handle_switcher<C: InputContext>(ctx: &mut KeyContext<'_, C>) -> b
             KeyState::Pressed => {
                 if ctx.state.switcher_is_active() {
                     if ctx.state.switcher_tab_pressed(direction) {
-                        ctx.state.cycle_alt_tab(backwards);
+                        let direction = if backwards {
+                            common::enums::SwitcherDirection::Backward
+                        } else {
+                            common::enums::SwitcherDirection::Forward
+                        };
+                        ctx.state.cycle_alt_tab(direction);
                     }
                 } else if let Some(action) = check_key_shortcut(modifiers, sym) {
                     *ctx.action = Some(action);

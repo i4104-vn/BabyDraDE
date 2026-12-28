@@ -15,7 +15,7 @@ fn inserts_at_caret_and_handles_utf8() {
 fn selection_is_replaced_by_insertion() {
     let mut text = SearchText::new();
     text.insert("firefox");
-    text.home(false);
+    text.home(CaretSelection::Move);
     for _ in 0..3 {
         text.move_caret(1, CaretUnit::Character, CaretSelection::Extend);
     }
@@ -42,10 +42,10 @@ fn backspace_delete_and_word_delete() {
 fn word_movement_and_endpoints() {
     let mut text = SearchText::new();
     text.insert("one two");
-    text.end(false);
+    text.end(CaretSelection::Move);
     text.move_caret(-1, CaretUnit::Word, CaretSelection::Move);
     assert_eq!(text.caret(), 4);
-    text.home(true);
+    text.home(CaretSelection::Extend);
     assert_eq!(text.selection(), Some((0, 4)));
     text.select_all();
     assert_eq!(text.selection(), Some((0, 7)));

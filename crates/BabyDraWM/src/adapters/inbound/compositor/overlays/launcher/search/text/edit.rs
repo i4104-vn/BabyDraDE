@@ -66,13 +66,13 @@ impl SearchText {
         self.set_caret(target, extend);
     }
 
-    pub(crate) fn home(&mut self, extend: bool) {
-        self.set_caret(0, extend);
+    pub(crate) fn home(&mut self, selection: CaretSelection) {
+        self.set_caret(0, selection == CaretSelection::Extend);
     }
 
-    pub(crate) fn end(&mut self, extend: bool) {
+    pub(crate) fn end(&mut self, selection: CaretSelection) {
         let end = self.text.chars().count();
-        self.set_caret(end, extend);
+        self.set_caret(end, selection == CaretSelection::Extend);
     }
 
     pub(crate) fn select_all(&mut self) {

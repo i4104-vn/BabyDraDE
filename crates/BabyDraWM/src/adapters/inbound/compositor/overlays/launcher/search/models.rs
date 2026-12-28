@@ -1,4 +1,4 @@
-pub(crate) use common::enums::{SearchAction, SearchCategory};
+pub(crate) use common::enums::{FileEntryKind, SearchAction, SearchCategory};
 use gtk4::gdk_pixbuf::Pixbuf;
 use std::path::PathBuf;
 
@@ -50,7 +50,7 @@ impl SearchItem {
         }
     }
 
-    pub(crate) fn file(path: PathBuf, name: String, is_dir: bool) -> Self {
+    pub(crate) fn file(path: PathBuf, name: String, kind: FileEntryKind) -> Self {
         let detail = path
             .parent()
             .map(|parent| parent.to_string_lossy().into_owned())
@@ -59,7 +59,7 @@ impl SearchItem {
             category: SearchCategory::Files,
             detail,
             icon: None,
-            is_dir,
+            is_dir: kind == FileEntryKind::Directory,
             label: name,
             action: SearchAction::Path(path),
         }
