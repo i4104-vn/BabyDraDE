@@ -1,7 +1,8 @@
-use super::super::service::{self, AppAction};
 use super::super::view::{PasswordDialog, PendingAction};
+use common::enums::AppPackageAction as AppAction;
 use gtk4::prelude::*;
 use services::i18n::trans;
+use services::system::packages as service;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::mpsc::TryRecvError;

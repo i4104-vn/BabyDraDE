@@ -1,10 +1,13 @@
 use super::super::handler::{self, AppsWidgets};
-use super::super::service::{self, AppAction, AppItem, PkgItem};
 use super::dialog::PasswordDialog;
 use super::rows::{self, PendingAction};
 use crate::adapters::inbound::tools::settings::ui;
+use common::enums::AppPackageAction as AppAction;
 use gtk4::prelude::*;
 use services::i18n::trans;
+use services::system::packages::{
+    self as service, DesktopAppEntry as AppItem, InstalledPackage as PkgItem,
+};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -169,7 +172,7 @@ pub(crate) fn build_apps() -> gtk4::Widget {
     let on_action: Rc<dyn Fn(AppAction, String, gtk4::Box, gtk4::ListBox)> = Rc::new({
         let dialog = Rc::clone(&dialog);
         move |action, pkg_name, _row, _list| {
-            if action == AppAction::Downgrade && service::find_cached_pkg(&pkg_name).is_none() {
+            if action == AppAction::Downgrade && service::find_cached_package(&pkg_name).is_none() {
                 return;
             }
             let (title, prompt) = match action {

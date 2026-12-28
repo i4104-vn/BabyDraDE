@@ -1,7 +1,10 @@
-use super::super::service::{self, AppAction, AppItem, PkgItem};
 use super::super::view::{self, PendingAction};
 use crate::adapters::inbound::tools::settings::ui;
+use common::enums::AppPackageAction as AppAction;
 use gtk4::prelude::*;
+use services::system::packages::{
+    self as service, DesktopAppEntry as AppItem, InstalledPackage as PkgItem,
+};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -80,15 +83,15 @@ pub(crate) fn fetch_apps_and_pkgs_async(
             let apps = service::scan_desktop_apps()
                 .into_iter()
                 .map(|mut app| {
-                    app.can_downgrade = service::find_cached_pkg(&app.pkg_name).is_some();
+                    app.can_downgrade = service::find_cached_package(&app.pkg_name).is_some();
                     app
                 })
                 .collect::<Vec<_>>();
-            let pkgs = service::installed_pkgs()
+            let pkgs = service::installed_packages()
                 .into_iter()
                 .take(250)
                 .map(|mut pkg| {
-                    pkg.can_downgrade = service::find_cached_pkg(&pkg.name).is_some();
+                    pkg.can_downgrade = service::find_cached_package(&pkg.name).is_some();
                     pkg
                 })
                 .collect::<Vec<_>>();

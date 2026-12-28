@@ -1,6 +1,6 @@
-use super::{
-    CompositeProgram, DownsampleProgram, PassProgram, UpsampleProgram, COMPOSITE_SHADER_SRC,
-    DOWNSAMPLE_SHADER_SRC, UPSAMPLE_SHADER_SRC, VERTEX_SHADER_SRC,
+use super::{CompositeProgram, DownsampleProgram, PassProgram, UpsampleProgram};
+use common::constants::visual::rendering::{
+    COMPOSITE_SHADER_SRC, DOWNSAMPLE_SHADER_SRC, UPSAMPLE_SHADER_SRC, VERTEX_SHADER_SRC,
 };
 use glow::HasContext;
 
