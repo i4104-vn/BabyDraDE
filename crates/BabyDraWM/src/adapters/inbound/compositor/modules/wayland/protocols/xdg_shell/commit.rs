@@ -8,12 +8,7 @@ use smithay::{
 pub(crate) fn handle_commit(popups: &mut PopupManager, space: &Space<Window>, surface: &WlSurface) {
     if let Some(window) = space
         .elements()
-        .find(|window| {
-            window
-                .toplevel()
-                .map(|t| t.wl_surface() == surface)
-                .unwrap_or(false)
-        })
+        .find(|window| window.toplevel().is_some_and(|t| t.wl_surface() == surface))
         .cloned()
     {
         start_window_opening(&window);
@@ -22,14 +17,13 @@ pub(crate) fn handle_commit(popups: &mut PopupManager, space: &Space<Window>, su
                 states
                     .data_map
                     .get::<XdgToplevelSurfaceData>()
-                    .map(|d| match d.lock() {
+                    .is_none_or(|d| match d.lock() {
                         Ok(data) => data.initial_configure_sent,
                         Err(poisoned) => {
                             tracing::warn!("recovering poisoned toplevel state lock");
                             poisoned.into_inner().initial_configure_sent
                         }
                     })
-                    .unwrap_or(true)
             });
             if !initial_configure_sent {
                 toplevel.send_configure();

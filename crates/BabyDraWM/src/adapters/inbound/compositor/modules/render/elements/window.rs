@@ -130,15 +130,12 @@ pub(crate) fn render_window(
                 location + bbox.loc
             };
 
-            let has_floating_server_titlebar = window
-                .toplevel()
-                .map(|toplevel| {
-                    let state = toplevel.current_state();
-                    state.decoration_mode == Some(zxdg_toplevel_decoration_v1::Mode::ServerSide)
-                        && !state.states.contains(xdg_toplevel::State::Maximized)
-                        && !state.states.contains(xdg_toplevel::State::Fullscreen)
-                })
-                .unwrap_or(false);
+            let has_floating_server_titlebar = window.toplevel().is_some_and(|toplevel| {
+                let state = toplevel.current_state();
+                state.decoration_mode == Some(zxdg_toplevel_decoration_v1::Mode::ServerSide)
+                    && !state.states.contains(xdg_toplevel::State::Maximized)
+                    && !state.states.contains(xdg_toplevel::State::Fullscreen)
+            });
 
             let blur_area = if has_floating_server_titlebar {
                 Rectangle::new(

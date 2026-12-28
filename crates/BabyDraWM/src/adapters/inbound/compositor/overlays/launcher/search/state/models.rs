@@ -90,7 +90,7 @@ impl SearchState {
     }
 
     pub(crate) fn caret_phase(&self) -> u64 {
-        (self.caret_epoch.elapsed().as_millis() / SEARCH_CARET_BLINK_MS as u128) as u64
+        (self.caret_epoch.elapsed().as_millis() / u128::from(SEARCH_CARET_BLINK_MS)) as u64
     }
 
     pub(crate) fn items(&self) -> &[SearchItem] {

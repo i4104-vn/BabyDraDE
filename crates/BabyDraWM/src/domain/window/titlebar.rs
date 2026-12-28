@@ -30,7 +30,7 @@ pub(crate) struct TitlebarLayout {
 
 impl TitlebarLayout {
     pub(crate) fn new(width: f64) -> Self {
-        let cy = TITLEBAR_HEIGHT as f64 / 2.0;
+        let cy = f64::from(TITLEBAR_HEIGHT) / 2.0;
         let close_x = width - TITLEBAR_CLOSE_INSET;
         let max_x = close_x - TITLEBAR_BUTTON_SPACING;
         let min_x = max_x - TITLEBAR_BUTTON_SPACING;
@@ -66,8 +66,8 @@ impl TitlebarLayout {
 
     pub(crate) fn frame_y(&self, location: Point<i32>, placement: WindowPlacementMode) -> f64 {
         match placement {
-            WindowPlacementMode::Maximized => location.y as f64,
-            WindowPlacementMode::Floating => location.y as f64 - self.height as f64,
+            WindowPlacementMode::Maximized => f64::from(location.y),
+            WindowPlacementMode::Floating => f64::from(location.y) - f64::from(self.height),
         }
     }
 
@@ -80,13 +80,19 @@ impl TitlebarLayout {
     ) -> Option<Action> {
         let maximized = placement == WindowPlacementMode::Maximized;
         let (y_min, y_max) = if maximized {
-            (location.y as f64, location.y as f64 + self.height as f64)
+            (
+                f64::from(location.y),
+                f64::from(location.y) + f64::from(self.height),
+            )
         } else {
-            (location.y as f64 - self.height as f64, location.y as f64)
+            (
+                f64::from(location.y) - f64::from(self.height),
+                f64::from(location.y),
+            )
         };
 
-        if point.x < location.x as f64
-            || point.x >= location.x as f64 + width
+        if point.x < f64::from(location.x)
+            || point.x >= f64::from(location.x) + width
             || point.y < y_min
             || point.y >= y_max
             || (!maximized && self.outside_rounded_corner(location, width, y_min, point))
@@ -95,7 +101,7 @@ impl TitlebarLayout {
         }
 
         for button in &self.buttons {
-            let x = location.x as f64 + button.center.x;
+            let x = f64::from(location.x) + button.center.x;
             if (point.x - x).abs() <= self.button_radius {
                 return Some(button.action);
             }
@@ -110,10 +116,10 @@ impl TitlebarLayout {
         y_min: f64,
         point: Point<f64>,
     ) -> bool {
-        let center_x = if point.x < location.x as f64 + self.corner_radius {
-            location.x as f64 + self.corner_radius
-        } else if point.x > location.x as f64 + width - self.corner_radius {
-            location.x as f64 + width - self.corner_radius
+        let center_x = if point.x < f64::from(location.x) + self.corner_radius {
+            f64::from(location.x) + self.corner_radius
+        } else if point.x > f64::from(location.x) + width - self.corner_radius {
+            f64::from(location.x) + width - self.corner_radius
         } else {
             return false;
         };
@@ -162,7 +168,7 @@ mod tests {
             fullscreen: false,
         };
         let close = TitlebarLayout::new(frame.width).button(Action::Close);
-        let point = Point::from((frame.location.x as f64 + close.x, 180.0));
+        let point = Point::from((f64::from(frame.location.x) + close.x, 180.0));
         assert_eq!(hit_test(frame, point), Some(Action::Close));
     }
 

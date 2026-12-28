@@ -18,8 +18,8 @@ pub(super) fn apply_pointer_state(
     if let Some((mut x, mut y)) = position {
         if let Some(output) = state.windows.space.outputs().next().cloned() {
             if let Some(geo) = state.windows.space.output_geometry(&output) {
-                x = x.clamp(geo.loc.x as f64, (geo.loc.x + geo.size.w) as f64);
-                y = y.clamp(geo.loc.y as f64, (geo.loc.y + geo.size.h) as f64);
+                x = x.clamp(f64::from(geo.loc.x), f64::from(geo.loc.x + geo.size.w));
+                y = y.clamp(f64::from(geo.loc.y), f64::from(geo.loc.y + geo.size.h));
             }
         }
         let target = smithay::utils::Point::from((x, y));

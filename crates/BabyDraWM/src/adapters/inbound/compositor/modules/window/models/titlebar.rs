@@ -41,12 +41,12 @@ impl Controls {
         };
         let frame_y = layout.frame_y(to_pure_location(location), placement);
         let local_pointer =
-            Point::<f64, Logical>::from((pointer.x - location.x as f64, pointer.y - frame_y));
+            Point::<f64, Logical>::from((pointer.x - f64::from(location.x), pointer.y - frame_y));
 
         let in_cluster = local_pointer.x >= (min_x - TITLEBAR_BUTTON_RADIUS)
             && local_pointer.x <= (close_x + TITLEBAR_BUTTON_RADIUS)
             && local_pointer.y >= 0.0
-            && local_pointer.y <= TITLEBAR_HEIGHT as f64;
+            && local_pointer.y <= f64::from(TITLEBAR_HEIGHT);
 
         let hover_close =
             (local_pointer.x - close_x).hypot(local_pointer.y - cy) <= TITLEBAR_BUTTON_RADIUS;

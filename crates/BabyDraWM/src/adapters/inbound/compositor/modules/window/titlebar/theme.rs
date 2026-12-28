@@ -104,7 +104,7 @@ fn read_pixel(pixels: &[u8], x: i32, y: i32, stride: usize, format: Fourcc) -> O
         Fourcc::Abgr8888 | Fourcc::Xbgr8888 => [pixel[0], pixel[1], pixel[2]],
         _ => return None,
     };
-    Some(rgb.map(|channel| channel as f64 / 255.0))
+    Some(rgb.map(|channel| f64::from(channel) / 255.0))
 }
 
 fn dominant_color(samples: &[[f64; 3]]) -> Option<[f64; 3]> {

@@ -37,22 +37,24 @@ pub(crate) fn render(
         return None;
     }
     let maximized = state.states.contains(State::Maximized);
-    let width_f = window.geometry().size.w as f64;
+    let width_f = f64::from(window.geometry().size.w);
     if maximized
-        && (pointer.x < location.x as f64
-            || pointer.x >= location.x as f64 + width_f
-            || pointer.y < location.y as f64
-            || pointer.y >= location.y as f64 + TITLEBAR_HEIGHT as f64)
+        && (pointer.x < f64::from(location.x)
+            || pointer.x >= f64::from(location.x) + width_f
+            || pointer.y < f64::from(location.y)
+            || pointer.y >= f64::from(location.y) + f64::from(TITLEBAR_HEIGHT))
     {
         return None;
     }
-    let width = (window.geometry().size.w as f64 * scale.x).round().max(1.0) as i32;
-    let height = (TITLEBAR_HEIGHT as f64 * scale.y).round().max(1.0) as i32;
+    let width = (f64::from(window.geometry().size.w) * scale.x)
+        .round()
+        .max(1.0) as i32;
+    let height = (f64::from(TITLEBAR_HEIGHT) * scale.y).round().max(1.0) as i32;
     let mut surface = ImageSurface::create(Format::ARgb32, width, height).ok()?;
     {
         let ctx = Context::new(&surface).ok()?;
         ctx.scale(scale.x, scale.y);
-        let w_local = width as f64 / scale.x;
+        let w_local = f64::from(width) / scale.x;
         let style = paint::PaintStyle {
             color: theme::current_color(window),
             should_blur,
@@ -119,7 +121,7 @@ fn upload(
     } else {
         WindowPlacementMode::Floating
     };
-    let titlebar_y = TitlebarLayout::new(width as f64 / scale.x)
+    let titlebar_y = TitlebarLayout::new(f64::from(width) / scale.x)
         .frame_y(paint::to_pure_location(location), placement) as i32;
     let titlebar_loc = Point::<i32, Logical>::from((location.x, titlebar_y));
     let titlebar_phys: Point<i32, smithay::utils::Physical> =

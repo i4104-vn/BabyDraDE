@@ -118,15 +118,15 @@ fn setup_canvas(state: &Rc<RefCell<EditorState>>, overlay: &gtk4::Overlay) -> gt
         let scale_factor = canvas_scale.scale_factor();
         {
             let mut s_mut = state_draw.borrow_mut();
-            s_mut.canvas_w = width as f64;
-            s_mut.canvas_h = height as f64;
+            s_mut.canvas_w = f64::from(width);
+            s_mut.canvas_h = f64::from(height);
         }
         let s = state_draw.borrow();
         draw_editor_canvas(
             cr,
             &s,
-            width as f64,
-            height as f64,
+            f64::from(width),
+            f64::from(height),
             &layer_cache,
             scale_factor,
         );

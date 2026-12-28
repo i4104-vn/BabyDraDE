@@ -24,8 +24,8 @@ impl SwitcherOverlay {
         }
 
         let (width, height) = (size.0.max(1), size.1.max(1));
-        let logical_w = (width as f64 / scale.x).max(1.0);
-        let logical_h = (height as f64 / scale.y).max(1.0);
+        let logical_w = (f64::from(width) / scale.x).max(1.0);
+        let logical_h = (f64::from(height) / scale.y).max(1.0);
 
         let Some(layout) = compute_layout(switcher, logical_w, logical_h) else {
             return Vec::new();

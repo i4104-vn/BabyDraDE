@@ -55,7 +55,7 @@ pub(crate) fn create_color_popover(
         let btn = gtk4::Button::new();
         btn.add_css_class("flat");
         btn.add_css_class("color-dot-btn");
-        btn.add_css_class(&format!("color-dot-{}", name_en));
+        btn.add_css_class(&format!("color-dot-{name_en}"));
         btn.set_tooltip_text(Some(&name));
         btn.set_size_request(16, 16);
 
@@ -88,9 +88,9 @@ pub(crate) fn create_color_popover(
         dot.set_draw_func(move |_, cr, pw, ph| {
             let r = w / 2.0;
             cr.arc(
-                pw as f64 / 2.0,
-                ph as f64 / 2.0,
-                r.min(pw.min(ph) as f64 / 2.0 - 1.0),
+                f64::from(pw) / 2.0,
+                f64::from(ph) / 2.0,
+                r.min(f64::from(pw.min(ph)) / 2.0 - 1.0),
                 0.0,
                 2.0 * std::f64::consts::PI,
             );
@@ -102,7 +102,7 @@ pub(crate) fn create_color_popover(
         let btn = gtk4::Button::new();
         btn.set_child(Some(&dot));
         btn.add_css_class("flat");
-        btn.set_tooltip_text(Some(&format!("{} px", w)));
+        btn.set_tooltip_text(Some(&format!("{w} px")));
 
         let state_w = state.clone();
         let popover_w = popover.clone();

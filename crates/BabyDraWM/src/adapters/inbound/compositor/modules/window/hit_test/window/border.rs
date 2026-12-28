@@ -41,7 +41,7 @@ impl BabydraState {
             let Some(loc) = self.windows.space.element_location(window) else {
                 continue;
             };
-            let y = loc.y as f64;
+            let y = f64::from(loc.y);
             let Some((x, top_y, w, total_h, has_ssd)) = frame_bounds(window, loc) else {
                 continue;
             };
@@ -108,19 +108,19 @@ fn frame_bounds(window: &Window, loc: Point<i32, Logical>) -> Option<(f64, f64, 
     let geo = window.geometry();
     let has_ssd = state.decoration_mode == Some(Mode::ServerSide);
     let maximized = state.states.contains(State::Maximized);
-    let x = loc.x as f64;
-    let y = loc.y as f64;
+    let x = f64::from(loc.x);
+    let y = f64::from(loc.y);
     let top_y = if has_ssd && !maximized {
-        y - common::TITLEBAR_HEIGHT as f64
+        y - f64::from(common::TITLEBAR_HEIGHT)
     } else {
         y
     };
     let total_h = if has_ssd && !maximized {
-        geo.size.h as f64 + common::TITLEBAR_HEIGHT as f64
+        f64::from(geo.size.h) + f64::from(common::TITLEBAR_HEIGHT)
     } else {
-        geo.size.h as f64
+        f64::from(geo.size.h)
     };
-    Some((x, top_y, geo.size.w as f64, total_h, has_ssd))
+    Some((x, top_y, f64::from(geo.size.w), total_h, has_ssd))
 }
 
 fn edge_at(

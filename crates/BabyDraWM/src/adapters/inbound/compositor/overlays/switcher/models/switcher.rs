@@ -115,7 +115,7 @@ impl AltTabSwitcher {
             return;
         }
         let (target, wrapped) =
-            step_target(self.animation.scroll_target(), direction as f64, count);
+            step_target(self.animation.scroll_target(), f64::from(direction), count);
         self.selected_index = target.round() as usize;
         let duration = Duration::from_millis(common::constants::KEY_REPEAT_INTERVAL_MS);
         let now = Instant::now();

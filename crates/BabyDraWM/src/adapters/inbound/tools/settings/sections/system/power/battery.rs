@@ -154,8 +154,7 @@ pub(super) fn build_battery_card(
         spec_row(&specs, 2, &trans("settings.power_capacity"), &energy_str);
         let draw_str = bat
             .power_watts
-            .map(|w| format!("{w:.1} W"))
-            .unwrap_or_else(|| "—".to_string());
+            .map_or_else(|| "—".to_string(), |w| format!("{w:.1} W"));
         spec_row(&specs, 3, &trans("settings.power_energy_rate"), &draw_str);
     } else {
         spec_row(

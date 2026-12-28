@@ -82,7 +82,10 @@ pub(super) fn elements(
     {
         if let Ok(elem) = MemoryRenderBufferRenderElement::from_buffer(
             renderer,
-            Point::<f64, Physical>::from((origin_x as f64 + slide_x * scale.x, origin_y as f64)),
+            Point::<f64, Physical>::from((
+                f64::from(origin_x) + slide_x * scale.x,
+                f64::from(origin_y),
+            )),
             fg_buf,
             Some(presence as f32),
             None,
@@ -109,10 +112,10 @@ pub(super) fn overlay_region(
     let bottom =
         (layout.preview.y + layout.preview.height).max(layout.panel.y + layout.panel.height) + 24.0;
 
-    let x0 = (left * scale.x).floor().clamp(0.0, screen_w as f64) as i32;
-    let y0 = (top * scale.y).floor().clamp(0.0, screen_h as f64) as i32;
-    let x1 = (right * scale.x).ceil().clamp(0.0, screen_w as f64) as i32;
-    let y1 = (bottom * scale.y).ceil().clamp(0.0, screen_h as f64) as i32;
+    let x0 = (left * scale.x).floor().clamp(0.0, f64::from(screen_w)) as i32;
+    let y0 = (top * scale.y).floor().clamp(0.0, f64::from(screen_h)) as i32;
+    let x1 = (right * scale.x).ceil().clamp(0.0, f64::from(screen_w)) as i32;
+    let y1 = (bottom * scale.y).ceil().clamp(0.0, f64::from(screen_h)) as i32;
 
     (x0, y0, (x1 - x0).max(1), (y1 - y0).max(1))
 }

@@ -17,8 +17,8 @@ pub(crate) fn draw_app_badge(
     }
 
     if let Some(ref pixbuf) = entry.icon_pixbuf {
-        let pw = pixbuf.width() as f64;
-        let ph = pixbuf.height() as f64;
+        let pw = f64::from(pixbuf.width());
+        let ph = f64::from(pixbuf.height());
         if pw > 0.0 && ph > 0.0 {
             context.save()?;
             let corner = size * 0.22;
@@ -79,7 +79,7 @@ mod tests {
             let surface = cairo::ImageSurface::create(cairo::Format::ARgb32, 64, 64).unwrap();
             let ctx = cairo::Context::new(&surface).unwrap();
             ctx.save().unwrap();
-            let (pw, ph) = (pb.width() as f64, pb.height() as f64);
+            let (pw, ph) = (f64::from(pb.width()), f64::from(pb.height()));
             ctx.scale(24.0 / pw, 24.0 / ph);
             ctx.set_source_pixbuf(&pb, 0.0, 0.0);
             ctx.paint_with_alpha(1.0).unwrap();

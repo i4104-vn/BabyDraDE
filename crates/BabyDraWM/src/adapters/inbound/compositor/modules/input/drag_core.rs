@@ -17,15 +17,11 @@ pub(crate) fn advance_window_drag<C: InputContext>(
     }
 
     if !move_state.has_dragged {
-        let is_maximized = move_state
-            .window
-            .toplevel()
-            .map(|top| {
-                top.current_state()
-                    .states
-                    .contains(ToplevelState::Maximized)
-            })
-            .unwrap_or(false);
+        let is_maximized = move_state.window.toplevel().is_some_and(|top| {
+            top.current_state()
+                .states
+                .contains(ToplevelState::Maximized)
+        });
         if is_maximized {
             let window = move_state.window.clone();
             let saved_size = state.saved_window_size(&window);

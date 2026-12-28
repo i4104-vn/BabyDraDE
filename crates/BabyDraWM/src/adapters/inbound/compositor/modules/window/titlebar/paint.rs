@@ -12,7 +12,7 @@ pub(crate) fn to_pure_location(location: Point<i32, Logical>) -> geometry::Point
 }
 
 pub(crate) fn draw_background(ctx: &Context, width: f64, style: &PaintStyle) -> Option<()> {
-    let height = TITLEBAR_HEIGHT as f64;
+    let height = f64::from(TITLEBAR_HEIGHT);
 
     ctx.set_operator(cairo::Operator::Clear);
     ctx.paint().ok()?;
@@ -41,7 +41,7 @@ pub(crate) fn draw_background(ctx: &Context, width: f64, style: &PaintStyle) -> 
             style.color[0],
             style.color[1],
             style.color[2],
-            style.opacity as f64,
+            f64::from(style.opacity),
         );
     } else {
         ctx.set_source_rgb(style.color[0], style.color[1], style.color[2]);

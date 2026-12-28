@@ -1,8 +1,7 @@
 pub(super) fn byte_at(text: &str, index: usize) -> usize {
     text.char_indices()
         .nth(index)
-        .map(|(byte, _)| byte)
-        .unwrap_or(text.len())
+        .map_or(text.len(), |(byte, _)| byte)
 }
 
 pub(super) fn is_word(char: char) -> bool {

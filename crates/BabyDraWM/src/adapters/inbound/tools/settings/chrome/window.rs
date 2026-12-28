@@ -71,7 +71,7 @@ fn build_window(app: &gtk4::Application, ports: &SystemPorts) {
     panel.append(&sidebar::build_sidebar(sidebar::DEFAULT_TAB, on_select));
     panel.append(&content);
 
-    let exit_offset = (SETTINGS_PANEL_WIDTH + SETTINGS_PANEL_MARGIN) as f64;
+    let exit_offset = f64::from(SETTINGS_PANEL_WIDTH + SETTINGS_PANEL_MARGIN);
     let presence = PanelMotion::opening_from_at(exit_offset, Instant::now());
     let anim = Rc::new(RefCell::new(PanelAnimation {
         presence,
@@ -142,8 +142,8 @@ fn build_window(app: &gtk4::Application, ports: &SystemPorts) {
         let (bx, by) = panel_c
             .translate_coordinates(&win_c, 0.0, 0.0)
             .unwrap_or((0.0, 0.0));
-        let w = panel_c.width() as f64;
-        let h = panel_c.height() as f64;
+        let w = f64::from(panel_c.width());
+        let h = f64::from(panel_c.height());
         if x < bx || x > bx + w || y < by || y > by + h {
             close_on_click();
         }

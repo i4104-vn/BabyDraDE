@@ -104,8 +104,7 @@ impl Router {
         let now = Instant::now();
         let ttl = envelope
             .ttl_ms
-            .map(std::time::Duration::from_millis)
-            .unwrap_or(RETAINED_MESSAGE_TTL);
+            .map_or(RETAINED_MESSAGE_TTL, std::time::Duration::from_millis);
         self.retained.insert(
             topic,
             Retained {

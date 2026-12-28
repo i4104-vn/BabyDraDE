@@ -135,8 +135,8 @@ pub(crate) fn draw_pixelated_rect(
 
     let sub_pb = bg_pixbuf.new_subpixbuf(src_x, src_y, src_w, src_h);
     if let Some(scaled_pb) = sub_pb.scale_simple(sw, sh, gdk_pixbuf::InterpType::Hyper) {
-        let sx = dest_w / sw as f64;
-        let sy = dest_h / sh as f64;
+        let sx = dest_w / f64::from(sw);
+        let sy = dest_h / f64::from(sh);
         cr.scale(sx, sy);
         cr.set_source_pixbuf(&scaled_pb, dest_x / sx, dest_y / sy);
         cr.source().set_filter(cairo::Filter::Nearest);

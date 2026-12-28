@@ -11,10 +11,10 @@ pub(super) fn edge_at<C: InputContext>(
 ) -> Option<TouchEdge> {
     let output = state.space().outputs().next()?;
     let geo = state.space().output_geometry(output)?;
-    let left = geo.loc.x as f64;
-    let top = geo.loc.y as f64;
-    let right = (geo.loc.x + geo.size.w) as f64;
-    let bottom = (geo.loc.y + geo.size.h) as f64;
+    let left = f64::from(geo.loc.x);
+    let top = f64::from(geo.loc.y);
+    let right = f64::from(geo.loc.x + geo.size.w);
+    let bottom = f64::from(geo.loc.y + geo.size.h);
 
     if position.x >= left && position.x <= right && position.y >= bottom - TOUCH_EDGE_SWIPE_ZONE {
         return Some(TouchEdge::Bottom);
@@ -53,9 +53,9 @@ fn edge_distance<C: InputContext>(
         return f64::INFINITY;
     };
     match edge {
-        TouchEdge::Left => position.x - geo.loc.x as f64,
-        TouchEdge::Right => (geo.loc.x + geo.size.w) as f64 - position.x,
-        TouchEdge::Bottom => (geo.loc.y + geo.size.h) as f64 - position.y,
+        TouchEdge::Left => position.x - f64::from(geo.loc.x),
+        TouchEdge::Right => f64::from(geo.loc.x + geo.size.w) - position.x,
+        TouchEdge::Bottom => f64::from(geo.loc.y + geo.size.h) - position.y,
     }
 }
 

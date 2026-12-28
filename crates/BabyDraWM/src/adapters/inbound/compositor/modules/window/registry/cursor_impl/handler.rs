@@ -62,16 +62,16 @@ impl Cursor {
 
     fn builtin_loading_frames() -> Vec<CursorFrame> {
         let size = 24u32;
-        let center = (size as f64 - 1.0) / 2.0;
+        let center = (f64::from(size) - 1.0) / 2.0;
         let radius = 7.5;
         let mut frames = Vec::with_capacity(8);
         for step in 0..8 {
             let mut rgba = vec![0u8; (size * size * 4) as usize];
-            let head_angle = (step as f64 / 8.0) * std::f64::consts::TAU;
+            let head_angle = (f64::from(step) / 8.0) * std::f64::consts::TAU;
             for y in 0..size {
                 for x in 0..size {
-                    let dx = x as f64 - center;
-                    let dy = y as f64 - center;
+                    let dx = f64::from(x) - center;
+                    let dy = f64::from(y) - center;
                     let dist = (dx * dx + dy * dy).sqrt();
                     if (dist - radius).abs() <= 1.8 {
                         let angle = dy.atan2(dx).rem_euclid(std::f64::consts::TAU);

@@ -13,8 +13,7 @@ pub(crate) fn trigger_save(state: &EditorState) -> bool {
         return false;
     }
     let title = services::trans("screenshot.saved_title");
-    let message =
-        services::trans("screenshot.saved_msg").replace("{}", &format!("{:?}", save_path));
+    let message = services::trans("screenshot.saved_msg").replace("{}", &format!("{save_path:?}"));
     notify(&title, &message);
     true
 }
@@ -28,12 +27,12 @@ pub(crate) fn save_cropped_surface(state: &EditorState) -> Option<cairo::ImageSu
     let bg_h = state.bg_pixbuf.height();
 
     let scale_x = if state.canvas_w > 0.0 {
-        bg_w as f64 / state.canvas_w
+        f64::from(bg_w) / state.canvas_w
     } else {
         1.0
     };
     let scale_y = if state.canvas_h > 0.0 {
-        bg_h as f64 / state.canvas_h
+        f64::from(bg_h) / state.canvas_h
     } else {
         1.0
     };
@@ -59,8 +58,8 @@ pub(crate) fn save_cropped_surface(state: &EditorState) -> Option<cairo::ImageSu
 
     cr.set_antialias(cairo::Antialias::Best);
 
-    let tx = state.crop_x * scale_x - raw_x as f64;
-    let ty = state.crop_y * scale_y - raw_y as f64;
+    let tx = state.crop_x * scale_x - f64::from(raw_x);
+    let ty = state.crop_y * scale_y - f64::from(raw_y);
     let line_scale = (scale_x + scale_y) / 2.0;
 
     for drawing in &state.drawings {

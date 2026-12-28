@@ -38,12 +38,12 @@ impl CompositorHandler for BabydraState {
                 root = parent;
             }
 
-            if let Some(window) = self.windows.space.elements().find(|window| {
-                window
-                    .toplevel()
-                    .map(|t| t.wl_surface() == &root)
-                    .unwrap_or(false)
-            }) {
+            if let Some(window) = self
+                .windows
+                .space
+                .elements()
+                .find(|window| window.toplevel().is_some_and(|t| t.wl_surface() == &root))
+            {
                 window.on_commit();
             }
         }

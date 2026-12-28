@@ -11,17 +11,17 @@ pub(super) fn render_cache_surface(
     let surface =
         cairo::ImageSurface::create(cairo::Format::ARgb32, width * scale, height * scale).ok()?;
     let cr = cairo::Context::new(&surface).ok()?;
-    cr.scale(scale as f64, scale as f64);
+    cr.scale(f64::from(scale), f64::from(scale));
 
-    let bg_w = s.bg_pixbuf.width() as f64;
-    let bg_h = s.bg_pixbuf.height() as f64;
+    let bg_w = f64::from(s.bg_pixbuf.width());
+    let bg_h = f64::from(s.bg_pixbuf.height());
     cr.set_antialias(cairo::Antialias::Best);
     if let Err(err) = cr.save() {
         tracing::warn!("cannot save cache context: {err}");
         return None;
     }
-    if width > 0 && height > 0 && (bg_w != width as f64 || bg_h != height as f64) {
-        cr.scale(width as f64 / bg_w, height as f64 / bg_h);
+    if width > 0 && height > 0 && (bg_w != f64::from(width) || bg_h != f64::from(height)) {
+        cr.scale(f64::from(width) / bg_w, f64::from(height) / bg_h);
     }
     cr.set_source_pixbuf(&s.bg_pixbuf, 0.0, 0.0);
     cr.source().set_filter(cairo::Filter::Good);
@@ -68,7 +68,7 @@ pub(super) fn blit_cache(cr: &cairo::Context, cache: &SharedCache) {
             tracing::warn!("cannot save context for cached background: {err}");
             return;
         }
-        cr.scale(1.0 / c.scale as f64, 1.0 / c.scale as f64);
+        cr.scale(1.0 / f64::from(c.scale), 1.0 / f64::from(c.scale));
         let blit = cr.set_source_surface(&c.surface, 0.0, 0.0).and_then(|()| {
             cr.source().set_filter(cairo::Filter::Nearest);
             cr.paint()

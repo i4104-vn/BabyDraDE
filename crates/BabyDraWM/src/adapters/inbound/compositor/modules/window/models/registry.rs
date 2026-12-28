@@ -45,12 +45,12 @@ impl WindowRegistry {
     ) -> Option<Window> {
         self.entries
             .iter()
-            .find(|w| w.toplevel().map(|t| t == surface).unwrap_or(false))
+            .find(|w| w.toplevel().is_some_and(|t| t == surface))
             .cloned()
             .or_else(|| {
                 space
                     .elements()
-                    .find(|w| w.toplevel().map(|t| t == surface).unwrap_or(false))
+                    .find(|w| w.toplevel().is_some_and(|t| t == surface))
                     .cloned()
             })
     }

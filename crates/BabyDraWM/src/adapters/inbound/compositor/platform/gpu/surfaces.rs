@@ -37,7 +37,7 @@ pub(crate) fn build_surfaces(gpu: &mut GpuContext, data: &mut CalloopData) -> Ve
                 let drm_mode = *preferred_mode;
                 let mode_size = drm_mode.size();
                 let smithay_mode = Mode {
-                    size: (mode_size.0 as i32, mode_size.1 as i32).into(),
+                    size: (i32::from(mode_size.0), i32::from(mode_size.1)).into(),
                     refresh: (drm_mode.vrefresh() * 1000) as i32,
                 };
 
@@ -80,8 +80,8 @@ pub(crate) fn build_surfaces(gpu: &mut GpuContext, data: &mut CalloopData) -> Ve
                 data.state.windows.space.map_output(&output, (0, 0));
                 if let Some(geo) = data.state.windows.space.output_geometry(&output) {
                     data.state.input.pointer_location = smithay::utils::Point::from((
-                        geo.loc.x as f64 + geo.size.w as f64 / 2.0,
-                        geo.loc.y as f64 + geo.size.h as f64 / 2.0,
+                        f64::from(geo.loc.x) + f64::from(geo.size.w) / 2.0,
+                        f64::from(geo.loc.y) + f64::from(geo.size.h) / 2.0,
                     ));
                 }
 

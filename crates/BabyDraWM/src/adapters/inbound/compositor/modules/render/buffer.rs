@@ -15,7 +15,10 @@ where
     {
         let context = Context::new(&surface).ok()?;
         context.scale(scale.x, scale.y);
-        context.translate(-(origin.0 as f64) / scale.x, -(origin.1 as f64) / scale.y);
+        context.translate(
+            -f64::from(origin.0) / scale.x,
+            -f64::from(origin.1) / scale.y,
+        );
         draw_fn(&context).ok()?;
     }
     surface.flush();

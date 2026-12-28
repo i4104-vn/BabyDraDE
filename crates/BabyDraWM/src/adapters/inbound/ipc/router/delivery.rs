@@ -152,8 +152,7 @@ impl Router {
         let now = Instant::now();
         let ttl = envelope
             .ttl_ms
-            .map(Duration::from_millis)
-            .unwrap_or(PEER_OFFLINE_TTL);
+            .map_or(PEER_OFFLINE_TTL, Duration::from_millis);
         let expires_at = now.checked_add(ttl).unwrap_or(now);
         let queue = self.offline.entry(name).or_default();
         queue.retain(|entry| entry.expires_at > now);

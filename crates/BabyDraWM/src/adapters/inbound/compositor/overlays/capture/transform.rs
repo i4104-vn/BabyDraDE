@@ -5,7 +5,7 @@ pub(crate) fn transform_matrix(
     w: i32,
     h: i32,
 ) -> (f64, f64, f64, f64, f64, f64) {
-    let (w, h) = (w as f64, h as f64);
+    let (w, h) = (f64::from(w), f64::from(h));
     match transform {
         Transform::Normal => (1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
         Transform::_90 => (0.0, 1.0, -1.0, 0.0, h, 0.0),

@@ -15,12 +15,12 @@ pub(super) fn draw_blur_on_canvas(
     let bg_w = s.bg_pixbuf.width();
     let bg_h = s.bg_pixbuf.height();
     let sx = if s.canvas_w > 0.0 {
-        bg_w as f64 / s.canvas_w
+        f64::from(bg_w) / s.canvas_w
     } else {
         1.0
     };
     let sy = if s.canvas_h > 0.0 {
-        bg_h as f64 / s.canvas_h
+        f64::from(bg_h) / s.canvas_h
     } else {
         1.0
     };

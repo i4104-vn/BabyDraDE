@@ -56,15 +56,10 @@ mod tests {
                     let expected =
                         transform.transform_point_in(Point::<i32, Physical>::from((x, y)), &area);
                     let actual = (
-                        (a * x as f64 + c * y as f64 + tx) as i32,
-                        (b * x as f64 + d * y as f64 + ty) as i32,
+                        (a * f64::from(x) + c * f64::from(y) + tx) as i32,
+                        (b * f64::from(x) + d * f64::from(y) + ty) as i32,
                     );
-                    assert_eq!(
-                        actual,
-                        (expected.x, expected.y),
-                        "transform {:?}",
-                        transform
-                    );
+                    assert_eq!(actual, (expected.x, expected.y), "transform {transform:?}");
                 }
             }
         }

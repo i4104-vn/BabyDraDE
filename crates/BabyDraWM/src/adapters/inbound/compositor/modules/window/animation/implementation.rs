@@ -37,10 +37,10 @@ pub(crate) fn render_animated_window(
         _ => return elements,
     };
 
-    let bbox_origin_x = location.x as f64 + bbox.loc.x as f64;
-    let bbox_origin_y = location.y as f64 + bbox.loc.y as f64;
-    let center_x = bbox_origin_x + (base_size.w as f64) / 2.0;
-    let center_y = bbox_origin_y + (base_size.h as f64) / 2.0;
+    let bbox_origin_x = f64::from(location.x) + f64::from(bbox.loc.x);
+    let bbox_origin_y = f64::from(location.y) + f64::from(bbox.loc.y);
+    let center_x = bbox_origin_x + f64::from(base_size.w) / 2.0;
+    let center_y = bbox_origin_y + f64::from(base_size.h) / 2.0;
 
     let (constrain, effective_scale) = match params.target_rect {
         Some(target) => {
@@ -52,15 +52,15 @@ pub(crate) fn render_animated_window(
                 )),
             );
             let scale = if base_size.w > 0 {
-                constrain.size.w as f64 / base_size.w as f64
+                f64::from(constrain.size.w) / f64::from(base_size.w)
             } else {
                 1.0
             };
             (constrain, scale)
         }
         None => {
-            let new_w = ((base_size.w as f64) * params.scale_factor).max(4.0);
-            let new_h = ((base_size.h as f64) * params.scale_factor).max(4.0);
+            let new_w = (f64::from(base_size.w) * params.scale_factor).max(4.0);
+            let new_h = (f64::from(base_size.h) * params.scale_factor).max(4.0);
             let new_x = center_x - new_w / 2.0;
             let new_y = center_y - new_h / 2.0;
             let constrain = Rectangle::<i32, Logical>::new(

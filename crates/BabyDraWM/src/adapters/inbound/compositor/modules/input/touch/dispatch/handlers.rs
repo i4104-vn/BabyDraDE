@@ -31,7 +31,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
         return;
     }
 
-    on_touch_down(state, event.slot(), position, event.time_msec() as u64);
+    on_touch_down(state, event.slot(), position, u64::from(event.time_msec()));
 
     if window_touch::handle_window_touch_down(state, position) {
         return;
@@ -94,7 +94,7 @@ pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
     state: &mut impl InputContext,
     event: T,
 ) {
-    on_touch_up(state, event.slot(), event.time_msec() as u64);
+    on_touch_up(state, event.slot(), u64::from(event.time_msec()));
 
     gesture_state::end_contact(state, event.slot());
 

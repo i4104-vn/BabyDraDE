@@ -52,12 +52,12 @@ pub(super) fn set_avatar_from_path(pic: &gtk4::Picture, path: &str) {
 
 pub(super) fn build_cover_thumbnail(path: &Path, target_w: i32, target_h: i32) -> gtk4::Picture {
     if let Ok(src) = gtk4::gdk_pixbuf::Pixbuf::from_file(path) {
-        let sw = src.width() as f64;
-        let sh = src.height() as f64;
+        let sw = f64::from(src.width());
+        let sh = f64::from(src.height());
         if sw > 0.0 && sh > 0.0 {
-            let scale = (target_w as f64 / sw).max(target_h as f64 / sh);
-            let scaled_w = (sw * scale).round().max(target_w as f64) as i32;
-            let scaled_h = (sh * scale).round().max(target_h as f64) as i32;
+            let scale = (f64::from(target_w) / sw).max(f64::from(target_h) / sh);
+            let scaled_w = (sw * scale).round().max(f64::from(target_w)) as i32;
+            let scaled_h = (sh * scale).round().max(f64::from(target_h)) as i32;
             if let Some(scaled) =
                 src.scale_simple(scaled_w, scaled_h, gtk4::gdk_pixbuf::InterpType::Bilinear)
             {

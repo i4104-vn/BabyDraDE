@@ -92,7 +92,7 @@ pub(crate) fn to_keysym(name: &str) -> Option<u32> {
 }
 
 fn f_key(n: u8) -> u32 {
-    KEY_F1 + (n as u32 - 1)
+    KEY_F1 + (u32::from(n) - 1)
 }
 
 #[cfg(test)]

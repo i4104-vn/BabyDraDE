@@ -107,8 +107,7 @@ impl OverlayBridge for BabydraState {
         self.overlays
             .alt_tab_switcher
             .as_mut()
-            .map(|switcher| switcher.tab_pressed(direction))
-            .unwrap_or(false)
+            .is_some_and(|switcher| switcher.tab_pressed(direction))
     }
 
     fn switcher_tab_released(&mut self, direction: i32) {
@@ -152,8 +151,8 @@ impl OverlayBridge for BabydraState {
                 Some((size, Scale::from(output.current_scale().fractional_scale())))
             })
             .unwrap_or(((1920, 1080).into(), Scale::from(1.0)));
-        let logical_w = (size.w as f64 / scale.x).max(1.0);
-        let logical_h = (size.h as f64 / scale.y).max(1.0);
+        let logical_w = (f64::from(size.w) / scale.x).max(1.0);
+        let logical_h = (f64::from(size.h) / scale.y).max(1.0);
         let layout = compute_layout(switcher, logical_w, logical_h)?;
         layout.panel.index_at(
             point,

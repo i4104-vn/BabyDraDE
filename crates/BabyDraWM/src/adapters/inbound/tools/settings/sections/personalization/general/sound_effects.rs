@@ -119,9 +119,8 @@ fn connect_toggle(
 }
 
 pub(crate) fn build_sound_effects() -> gtk4::Widget {
-    let animations = gtk4::Settings::default()
-        .map(|settings| settings.is_gtk_enable_animations())
-        .unwrap_or(true);
+    let animations =
+        gtk4::Settings::default().is_none_or(|settings| settings.is_gtk_enable_animations());
 
     let section = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     section.add_css_class("u023");

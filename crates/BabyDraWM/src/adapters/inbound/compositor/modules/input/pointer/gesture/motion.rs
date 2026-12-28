@@ -29,10 +29,10 @@ pub(crate) fn handle_pointer_motion<B: InputBackend, P: PointerMotionEvent<B>>(
     let output = state.space().outputs().next().cloned();
     if let Some(output) = output.as_ref() {
         if let Some(geo) = state.space().output_geometry(output) {
-            let max_x = (geo.loc.x + geo.size.w) as f64;
-            let max_y = (geo.loc.y + geo.size.h) as f64;
-            position.x = position.x.clamp(geo.loc.x as f64, max_x);
-            position.y = position.y.clamp(geo.loc.y as f64, max_y);
+            let max_x = f64::from(geo.loc.x + geo.size.w);
+            let max_y = f64::from(geo.loc.y + geo.size.h);
+            position.x = position.x.clamp(f64::from(geo.loc.x), max_x);
+            position.y = position.y.clamp(f64::from(geo.loc.y), max_y);
         }
     }
 

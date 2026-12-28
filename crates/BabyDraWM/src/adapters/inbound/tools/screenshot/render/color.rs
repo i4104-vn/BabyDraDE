@@ -20,9 +20,9 @@ pub(super) fn build(
     let state_indicator = state.clone();
     color_dot.set_draw_func(move |_, cr, w, h| {
         let (r, g, b) = state_indicator.borrow().current_color;
-        let cx = w as f64 / 2.0;
-        let cy = h as f64 / 2.0;
-        let radius = (w.min(h) as f64 / 2.0) - 1.5;
+        let cx = f64::from(w) / 2.0;
+        let cy = f64::from(h) / 2.0;
+        let radius = (f64::from(w.min(h)) / 2.0) - 1.5;
         if radius <= 0.0 {
             return;
         }

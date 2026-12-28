@@ -12,7 +12,7 @@ pub(crate) fn frame_input(window: &Window, location: Point<i32, Logical>) -> Opt
     let state = window.toplevel()?.current_state();
     Some(FrameInput {
         location: geometry::Point::from((location.x, location.y)),
-        width: window.geometry().size.w as f64,
+        width: f64::from(window.geometry().size.w),
         maximized: state.states.contains(State::Maximized),
         server_side_decoration: state.decoration_mode == Some(Mode::ServerSide),
         fullscreen: state.states.contains(State::Fullscreen),

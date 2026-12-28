@@ -15,7 +15,7 @@ pub(super) fn draw_badge(
     let y = center_y - size / 2.0;
 
     if let Some(ref pixbuf) = item.icon {
-        let (pw, ph) = (pixbuf.width() as f64, pixbuf.height() as f64);
+        let (pw, ph) = (f64::from(pixbuf.width()), f64::from(pixbuf.height()));
         if pw > 0.0 && ph > 0.0 {
             context.save()?;
             rounded_rect(context, x, y, size, size, size * 0.24);

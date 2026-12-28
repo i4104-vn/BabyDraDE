@@ -75,7 +75,7 @@ pub(super) fn elements(
 ) -> Vec<CustomRenderElements> {
     let mut elements = Vec::new();
     if let Some(backdrop) = overlay.backdrop_buffer.as_ref() {
-        let backdrop_x = (width - backdrop_w).max(0) as f64;
+        let backdrop_x = f64::from((width - backdrop_w).max(0));
         if let Ok(elem) = MemoryRenderBufferRenderElement::from_buffer(
             renderer,
             Point::<f64, Physical>::from((backdrop_x, 0.0)),

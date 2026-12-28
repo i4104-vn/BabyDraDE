@@ -109,8 +109,8 @@ pub(super) fn collect_elements(
             if let Ok(elem) = MemoryRenderBufferRenderElement::from_buffer(
                 &mut *ctx.renderer,
                 Point::<f64, Physical>::from((
-                    ctx.search_region.0 as f64,
-                    ctx.search_region.1 as f64,
+                    f64::from(ctx.search_region.0),
+                    f64::from(ctx.search_region.1),
                 )),
                 buffer,
                 Some(ctx.search_presence as f32),
@@ -140,8 +140,8 @@ pub(super) fn collect_elements(
             if let Ok(elem) = MemoryRenderBufferRenderElement::from_buffer(
                 &mut *ctx.renderer,
                 Point::<f64, Physical>::from((
-                    ctx.region.0 as f64 + ctx.dock_slide_x * ctx.scale.x,
-                    ctx.region.1 as f64,
+                    f64::from(ctx.region.0) + ctx.dock_slide_x * ctx.scale.x,
+                    f64::from(ctx.region.1),
                 )),
                 buffer,
                 Some(ctx.dock_presence as f32),

@@ -30,8 +30,8 @@ impl EdgeGestureOverlay {
         scale: Scale<f64>,
     ) -> Vec<CustomRenderElements> {
         let (screen_w, screen_h) = (size.0.max(1), size.1.max(1));
-        let logical_w = screen_w as f64 / scale.x;
-        let logical_h = screen_h as f64 / scale.y;
+        let logical_w = f64::from(screen_w) / scale.x;
+        let logical_h = f64::from(screen_h) / scale.y;
 
         let target = extract_edge_shape(touch, threshold, logical_w, logical_h, self.active);
         self.active = target.is_some();

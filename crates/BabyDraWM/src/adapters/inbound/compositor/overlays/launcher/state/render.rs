@@ -42,8 +42,8 @@ impl LauncherState {
         self.search.sync(apps);
 
         let (screen_w, screen_h) = (output_size.0.max(1), output_size.1.max(1));
-        let logical_w = (screen_w as f64 / scale.x).max(1.0);
-        let logical_h = (screen_h as f64 / scale.y).max(1.0);
+        let logical_w = (f64::from(screen_w) / scale.x).max(1.0);
+        let logical_h = (f64::from(screen_h) / scale.y).max(1.0);
         self.center_y = logical_h / 2.0;
 
         let now = Instant::now();

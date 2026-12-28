@@ -78,7 +78,7 @@ impl BlurEngine {
     fn prune_caches(&mut self, gl: &glow::Context, keep: &Id, frame: u64) {
         self.expired_ids.clear();
         for (id, cache) in &self.backdrops {
-            let last_used = cache.as_ref().map(|cache| cache.last_used).unwrap_or(0);
+            let last_used = cache.as_ref().map_or(0, |cache| cache.last_used);
             if frame.saturating_sub(last_used) >= BLUR_CACHE_LIFETIME {
                 self.expired_ids.push(id.clone());
             }

@@ -14,14 +14,18 @@ pub(crate) fn padded_buffer_region(
     let (x, y) = origin;
     let (width, height) = size;
     let (left, top, right, bottom) = pad;
-    let x0 = ((x - left) * scale.x).floor().clamp(0.0, screen.0 as f64) as i32;
-    let y0 = ((y - top) * scale.y).floor().clamp(0.0, screen.1 as f64) as i32;
+    let x0 = ((x - left) * scale.x)
+        .floor()
+        .clamp(0.0, f64::from(screen.0)) as i32;
+    let y0 = ((y - top) * scale.y)
+        .floor()
+        .clamp(0.0, f64::from(screen.1)) as i32;
     let x1 = ((x + width + right) * scale.x)
         .ceil()
-        .clamp(0.0, screen.0 as f64) as i32;
+        .clamp(0.0, f64::from(screen.0)) as i32;
     let y1 = ((y + height + bottom) * scale.y)
         .ceil()
-        .clamp(0.0, screen.1 as f64) as i32;
+        .clamp(0.0, f64::from(screen.1)) as i32;
 
     (x0, y0, (x1 - x0).max(1), (y1 - y0).max(1))
 }
