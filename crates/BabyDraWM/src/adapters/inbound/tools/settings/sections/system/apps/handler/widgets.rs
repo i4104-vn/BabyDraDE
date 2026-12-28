@@ -84,7 +84,7 @@ pub(crate) fn fetch_apps_and_pkgs_async(
                     app
                 })
                 .collect::<Vec<_>>();
-            let pkgs = service::get_installed_pkgs()
+            let pkgs = service::installed_pkgs()
                 .into_iter()
                 .take(250)
                 .map(|mut pkg| {

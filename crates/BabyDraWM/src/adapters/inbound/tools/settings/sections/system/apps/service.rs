@@ -90,7 +90,7 @@ pub(super) fn scan_desktop_apps() -> Vec<AppItem> {
     apps
 }
 
-pub(super) fn get_installed_pkgs() -> Vec<PkgItem> {
+pub(super) fn installed_pkgs() -> Vec<PkgItem> {
     let output = match Command::new("pacman").arg("-Qe").output() {
         Ok(output) => output,
         Err(err) => {

@@ -19,7 +19,7 @@ impl BluetoothPort for BluetoothAdapter {
     }
 
     fn devices(&self) -> Vec<BtDevice> {
-        get_bt_devices()
+        bt_devices()
     }
 
     fn connect(&self, mac: &str) -> bool {
@@ -51,7 +51,7 @@ pub(crate) fn set_bluetooth_enabled(power: BluetoothPowerState) {
     }
 }
 
-pub(crate) fn get_bt_devices() -> Vec<BtDevice> {
+pub(crate) fn bt_devices() -> Vec<BtDevice> {
     let mut devices: Vec<BtDevice> = match Command::new("bluetoothctl")
         .args(["--timeout", "1", "devices"])
         .output()

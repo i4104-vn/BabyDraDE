@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::fs;
 use std::rc::Rc;
 
-pub(super) fn get_cpu_frequency() -> Option<(f64, String)> {
+pub(super) fn cpu_frequency() -> Option<(f64, String)> {
     let mut max_freq = 0.0;
     if let Ok(entries) = fs::read_dir("/sys/devices/system/cpu") {
         for entry in entries.flatten() {
@@ -74,7 +74,7 @@ fn create_profile_button(title_key: &str, subtitle_key: &str, icon_name: &str) -
 }
 
 fn build_cpu_badge() -> Option<gtk4::Label> {
-    let (ghz, freq) = get_cpu_frequency()?;
+    let (ghz, freq) = cpu_frequency()?;
     let cpu_freq_lbl = gtk4::Label::new(Some(&freq));
     cpu_freq_lbl.set_valign(gtk4::Align::Center);
 
@@ -119,7 +119,7 @@ fn build_cpu_badge() -> Option<gtk4::Label> {
         if !lbl_c.is_mapped() {
             return glib::ControlFlow::Continue;
         }
-        if let Some((new_ghz, new_freq)) = get_cpu_frequency() {
+        if let Some((new_ghz, new_freq)) = cpu_frequency() {
             lbl_c.set_text(&new_freq);
             update_color(new_ghz, &provider);
         }

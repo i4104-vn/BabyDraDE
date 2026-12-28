@@ -9,7 +9,7 @@ pub(crate) struct DisplayAdapter;
 
 impl DisplayPort for DisplayAdapter {
     fn monitors(&self) -> Vec<MonitorInfo> {
-        get_monitors()
+        monitors()
     }
 
     fn apply(&self, monitors: &[MonitorInfo]) -> Result<(), String> {
@@ -171,7 +171,7 @@ fn config_monitors() -> Vec<MonitorInfo> {
         .collect()
 }
 
-pub(crate) fn get_monitors() -> Vec<MonitorInfo> {
+pub(crate) fn monitors() -> Vec<MonitorInfo> {
     let monitors = Command::new("wlr-randr")
         .arg("--json")
         .output()
