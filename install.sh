@@ -34,6 +34,7 @@ SCRIPTS=(
     "05-session.sh"
     "06-build-install.sh"
     "07-services.sh"
+    "08-portal.sh"
 )
 
 for script in "${SCRIPTS[@]}"; do

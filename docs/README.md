@@ -169,7 +169,8 @@ BabyDraDE/
 │   ├── 04-dependencies.sh      # Cài gói hệ thống bằng pacman (Arch-only), cấu hình PAM keyring
 │   ├── 05-session.sh           # Nhóm video/render/seat/input, seatd, quyền TTY
 │   ├── 06-build-install.sh     # cargo build --release, cài 3 binary, xdg-open shim
-│   └── 07-services.sh          # Tạo user greeter, cài /etc/greetd/config.toml
+│   ├── 07-services.sh          # Tạo user greeter, cài /etc/greetd/config.toml
+│   └── 08-portal.sh            # Routing XDG portal FileChooser sang gtk backend, dọn backend babydra cũ
 ├── crates/
 │   ├── BabyDraWM/              # Compositor (binary BabyDraWM)
 │   ├── BabyDraDE/              # Shell desktop (binary BabyDraDE)

@@ -66,6 +66,7 @@ bước thất bại:
 | `05-session.sh` | Thêm user vào nhóm `video/render/seat/input`, khởi chạy `seatd` nếu có; bỏ qua trên máy đã có phiên đồ họa |
 | `06-build-install.sh` | `cargo build --release --workspace`, xóa binary cũ cùng tên đã đổi trước đây, cài ba binary vào thư mục hệ thống có quyền ghi và `~/.local/bin`, tạo liên kết `window-manager` và shim `xdg-open` trỏ vào `BabyDraWM` |
 | `07-services.sh` | Tạo user hệ thống `greeter` nếu chưa có, cài cấu hình greetd vào `/etc/greetd/config.toml` từ `packaging/greetd/config.toml` |
+| `08-portal.sh` | Cấu hình XDG portal (`FileChooser=gtk`, bỏ backend `babydra` cũ đã hỏng và `Inhibit=none`) vào `~/.config/xdg-desktop-portal/portals.conf` và `/etc/xdg/xdg-desktop-portal/portals.conf`, xóa đăng ký backend cũ, restart `xdg-desktop-portal` nếu đang chạy |
 
 Tùy chọn của `install.sh`:
 
@@ -147,6 +148,8 @@ hình người dùng trong `~/.babydra/` được giữ nguyên.
 
 Gỡ thủ công: xóa ba binary đã cài (`BabyDraWM`, `BabyDraDE`,
 `babydra-greeter`) khỏi các thư mục bin hệ thống và `~/.local/bin`, xóa liên
-kết `window-manager`/`xdg-open` do script tạo, và khôi phục cấu hình greetd
-trước đây từ `/etc/greetd/`. Dữ liệu cấu hình người dùng nằm hoàn toàn trong
+kết `window-manager`/`xdg-open` do script tạo, xóa `portals.conf` và
+`labwc-portals.conf` do `08-portal.sh` tạo trong
+`~/.config/xdg-desktop-portal/` và `/etc/xdg/xdg-desktop-portal/`, và khôi
+phục cấu hình greetd trước đây từ `/etc/greetd/`. Dữ liệu cấu hình người dùng nằm hoàn toàn trong
 `~/.babydra/`; xem [configuration.md](configuration.md).

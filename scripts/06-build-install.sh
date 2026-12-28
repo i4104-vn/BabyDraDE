@@ -13,6 +13,7 @@ OLD_BINARIES=(
     babydra-desktop
     babydra-topbar
     babydra-desktop-environment
+    babydra-filedialog
 )
 
 remove_old_binary() {

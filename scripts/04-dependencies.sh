@@ -52,6 +52,15 @@ check_missing_deps() {
             fi
         done
     fi
+
+    # The file dialog shown to other apps goes through the XDG portal; the
+    # gtk backend is the one BabyDraDE routes portal requests to (08-portal.sh).
+    if [ ! -x /usr/lib/xdg-desktop-portal ]; then
+        MISSING_DEPS+=("xdg-desktop-portal (portal frontend)")
+    fi
+    if [ ! -x /usr/lib/xdg-desktop-portal-gtk ]; then
+        MISSING_DEPS+=("xdg-desktop-portal-gtk (portal file chooser backend)")
+    fi
 }
 
 install_packages() {
@@ -60,6 +69,7 @@ install_packages() {
         base-devel pkgconf clang rust wayland wayland-protocols
         libxkbcommon systemd-libs libinput seatd libdrm mesa gtk4
         gtk4-layer-shell pipewire pipewire-pulse wireplumber wl-clipboard gnome-keyring
+        xdg-desktop-portal xdg-desktop-portal-gtk
     )
     run_privileged pacman -S --needed --noconfirm "${pkgs[@]}"
 }
