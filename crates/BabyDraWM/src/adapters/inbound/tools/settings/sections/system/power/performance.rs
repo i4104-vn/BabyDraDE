@@ -1,35 +1,12 @@
 use super::battery::{Profile, ProfileExt};
 use gtk4::prelude::*;
 use services::i18n::trans;
+use services::system::hardware::read_max_cpu_frequency;
 use std::cell::RefCell;
-use std::fs;
 use std::rc::Rc;
 
 pub(super) fn cpu_frequency() -> Option<(f64, String)> {
-    let mut max_freq = 0.0;
-    if let Ok(entries) = fs::read_dir("/sys/devices/system/cpu") {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-                if name.starts_with("cpu") && name[3..].chars().all(|c| c.is_ascii_digit()) {
-                    let freq_path = path.join("cpufreq/scaling_cur_freq");
-                    if let Ok(content) = fs::read_to_string(&freq_path) {
-                        if let Ok(khz) = content.trim().parse::<f64>() {
-                            let ghz = khz / 1_000_000.0;
-                            if ghz > max_freq {
-                                max_freq = ghz;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if max_freq > 0.0 {
-        Some((max_freq, format!("{max_freq:.2} GHz")))
-    } else {
-        None
-    }
+    read_max_cpu_frequency()
 }
 
 fn create_profile_button(title_key: &str, subtitle_key: &str, icon_name: &str) -> gtk4::Button {
