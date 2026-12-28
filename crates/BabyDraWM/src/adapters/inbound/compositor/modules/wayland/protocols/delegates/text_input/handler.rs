@@ -2,13 +2,10 @@ use super::events::{is_sensitive_content, preedit_argument, preedit_cursor};
 use crate::adapters::inbound::compositor::app::state::BabydraState;
 use smithay::reexports::{
     wayland_protocols::wp::text_input::zv3::server::{
-        zwp_text_input_manager_v3::{self, ZwpTextInputManagerV3},
+        zwp_text_input_manager_v3::ZwpTextInputManagerV3,
         zwp_text_input_v3::{self, ZwpTextInputV3},
     },
-    wayland_server::{
-        backend::GlobalId, protocol::wl_surface::WlSurface, Client, DataInit, Dispatch,
-        DisplayHandle, GlobalDispatch, New, Resource,
-    },
+    wayland_server::{backend::GlobalId, protocol::wl_surface::WlSurface, DisplayHandle, Resource},
 };
 
 #[derive(Debug)]
@@ -104,7 +101,7 @@ impl CompositorTextInputState {
         })
     }
 
-    fn add(&mut self, resource: ZwpTextInputV3) {
+    pub(super) fn add(&mut self, resource: ZwpTextInputV3) {
         if let Some(focused) = self.focused.as_ref() {
             if resource.id().same_client_as(&focused.id()) {
                 resource.enter(focused);
@@ -120,7 +117,11 @@ impl CompositorTextInputState {
         });
     }
 
-    fn request(&mut self, resource: &ZwpTextInputV3, request: zwp_text_input_v3::Request) {
+    pub(super) fn request(
+        &mut self,
+        resource: &ZwpTextInputV3,
+        request: zwp_text_input_v3::Request,
+    ) {
         let Some(focused) = self.focused.as_ref() else {
             return;
         };
@@ -167,61 +168,8 @@ impl CompositorTextInputState {
         }
     }
 
-    fn remove(&mut self, resource: &ZwpTextInputV3) {
+    pub(super) fn remove(&mut self, resource: &ZwpTextInputV3) {
         self.instances
             .retain(|instance| instance.resource != *resource);
-    }
-}
-
-impl GlobalDispatch<ZwpTextInputManagerV3, (), BabydraState> for BabydraState {
-    fn bind(
-        _: &mut BabydraState,
-        _: &DisplayHandle,
-        _: &Client,
-        resource: New<ZwpTextInputManagerV3>,
-        _: &(),
-        data_init: &mut DataInit<'_, BabydraState>,
-    ) {
-        data_init.init(resource, ());
-    }
-}
-
-impl Dispatch<ZwpTextInputManagerV3, (), BabydraState> for BabydraState {
-    fn request(
-        state: &mut BabydraState,
-        _: &Client,
-        _: &ZwpTextInputManagerV3,
-        request: zwp_text_input_manager_v3::Request,
-        _: &(),
-        _: &DisplayHandle,
-        data_init: &mut DataInit<'_, BabydraState>,
-    ) {
-        if let zwp_text_input_manager_v3::Request::GetTextInput { id, seat: _ } = request {
-            let resource = data_init.init(id, ());
-            state.wayland.seat.text_input.add(resource);
-        }
-    }
-}
-
-impl Dispatch<ZwpTextInputV3, (), BabydraState> for BabydraState {
-    fn request(
-        state: &mut BabydraState,
-        _: &Client,
-        resource: &ZwpTextInputV3,
-        request: zwp_text_input_v3::Request,
-        _: &(),
-        _: &DisplayHandle,
-        _: &mut DataInit<'_, BabydraState>,
-    ) {
-        state.wayland.seat.text_input.request(resource, request);
-    }
-
-    fn destroyed(
-        state: &mut BabydraState,
-        _: smithay::reexports::wayland_server::backend::ClientId,
-        resource: &ZwpTextInputV3,
-        _: &(),
-    ) {
-        state.wayland.seat.text_input.remove(resource);
     }
 }

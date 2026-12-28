@@ -1,3 +1,4 @@
+mod dispatch;
 mod events;
 mod handler;
 
