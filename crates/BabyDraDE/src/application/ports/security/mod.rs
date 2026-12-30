@@ -1,9 +1,5 @@
-mod lock_screen;
-mod power;
+mod access;
 mod recording;
-mod verifier;
 
-pub use lock_screen::LockScreenPresenter;
-pub use power::PowerActionPort;
+pub use access::{LockScreenPresenter, PasswordVerifier, PowerActionPort};
 pub use recording::RecordingPort;
-pub use verifier::PasswordVerifier;
