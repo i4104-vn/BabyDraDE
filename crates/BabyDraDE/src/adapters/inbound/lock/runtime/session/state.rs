@@ -174,8 +174,8 @@ mod tests {
 
     #[test]
     fn black_screen_only_after_idle_delay_and_not_while_verifying() {
-        assert!(should_enter_black(Duration::from_secs(60), false, true));
-        assert!(!should_enter_black(Duration::from_secs(59), false, true));
+        assert!(should_enter_black(Duration::from_secs(15), false, true));
+        assert!(!should_enter_black(Duration::from_secs(14), false, true));
         assert!(!should_enter_black(Duration::from_secs(120), true, true));
         assert!(!should_enter_black(Duration::from_secs(120), false, false));
     }

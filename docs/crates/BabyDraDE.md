@@ -29,7 +29,7 @@ không lầm tưởng mọi nút bấm đều đã nối với hệ thống.
 |---|---|
 | Đường dẫn | `crates/BabyDraDE/` |
 | Đầu ra | Binary `BabyDraDE` và thư viện nội bộ `babydrade`. `src/lib.rs` khai báo bốn module ở mức `pub(crate)`, API duy nhất lộ ra ngoài là `pub use bootstrap::run` |
-| Số file nguồn | 249 file `.rs` trong `src/` |
+| Số file nguồn | 274 file `.rs` trong `src/` |
 | Phụ thuộc nội bộ | `libs/common`, `libs/services`, `libs/ui-kit`, `libs/animation` với feature `gtk` |
 | Phụ thuộc ngoài | `gtk4` (feature `v4_8`), `gtk4-layer-shell 0.8`, `glib`/`gio 0.22`, `cairo-rs 0.22`, `gdk-pixbuf 0.22`, `tokio` (chỉ `sync` và `macros`), `chrono 0.4`, `dirs 5.0`, `tracing`/`tracing-subscriber` |
 | Khởi động mặc định | `BabyDraWM` chạy autostart mặc định `["BabyDraDE"]` sau khi compositor sẵn sàng |
@@ -100,335 +100,367 @@ này; các lỗi khác được ghi `warn`.
 
 ## 4. Cây thư mục đầy đủ
 
-Cây dưới đây liệt kê từng file nguồn của crate tại thời điểm viết.
+Cây dưới đây liệt kê từng file nguồn của crate tại thời điểm viết, kèm chú thích ngắn về vai trò của từng thư mục và từng file.
 
 ```text
 crates/BabyDraDE/
-├── Cargo.toml
+├── Cargo.toml                                         Định nghĩa crate shell và các phụ thuộc
 └── src/
-    ├── adapters/
-    │   ├── inbound/
-    │   │   ├── desktop/
-    │   │   │   ├── grid/
-    │   │   │   │   ├── mod.rs
-    │   │   │   │   ├── render.rs
-    │   │   │   │   └── view.rs
-    │   │   │   ├── wallpaper/
-    │   │   │   │   ├── imp.rs
-    │   │   │   │   ├── mod.rs
-    │   │   │   │   ├── render.rs
-    │   │   │   │   └── view.rs
-    │   │   │   ├── bridge.rs
-    │   │   │   ├── mod.rs
-    │   │   │   └── view.rs
-    │   │   ├── lock/
-    │   │   │   ├── mod.rs
-    │   │   │   ├── presenter.rs
-    │   │   │   ├── transition.rs
-    │   │   │   ├── wallpaper.rs
-    │   │   │   ├── widgets.rs
-    │   │   │   └── window.rs
-    │   │   ├── topbar/
-    │   │   │   ├── control/
-    │   │   │   │   ├── clock/
-    │   │   │   │   │   ├── calendar.rs
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   ├── render.rs
-    │   │   │   │   │   └── widget.rs
-    │   │   │   │   ├── control_center/
-    │   │   │   │   │   ├── modules/
-    │   │   │   │   │   │   ├── device/
-    │   │   │   │   │   │   │   ├── backlight.rs
-    │   │   │   │   │   │   │   ├── clean.rs
-    │   │   │   │   │   │   │   ├── storage.rs
-    │   │   │   │   │   │   │   ├── topbar.rs
-    │   │   │   │   │   │   │   └── volume.rs
-    │   │   │   │   │   │   ├── network/
-    │   │   │   │   │   │   │   ├── bluetooth.rs
-    │   │   │   │   │   │   │   ├── vpn.rs
-    │   │   │   │   │   │   │   └── wifi.rs
-    │   │   │   │   │   │   ├── device.rs
-    │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   ├── network.rs
-    │   │   │   │   │   │   └── view.rs
-    │   │   │   │   │   ├── sections/
-    │   │   │   │   │   │   ├── header.rs
-    │   │   │   │   │   │   └── toggle_grid.rs
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   ├── modal.rs
-    │   │   │   │   │   ├── panel.rs
-    │   │   │   │   │   └── sections.rs
-    │   │   │   │   ├── status/
-    │   │   │   │   │   ├── indicators/
-    │   │   │   │   │   │   ├── battery.rs
-    │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   └── network.rs
-    │   │   │   │   │   ├── popover/
-    │   │   │   │   │   │   ├── battery.rs
-    │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   ├── network.rs
-    │   │   │   │   │   │   ├── popovers.rs
-    │   │   │   │   │   │   └── volume.rs
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   ├── render.rs
-    │   │   │   │   │   └── section.rs
-    │   │   │   │   ├── system_monitor/
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   ├── monitor.rs
-    │   │   │   │   │   └── render.rs
-    │   │   │   │   ├── tray/
-    │   │   │   │   │   ├── controller/
-    │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   └── sync.rs
-    │   │   │   │   │   ├── ime.rs
-    │   │   │   │   │   ├── menu.rs
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   ├── render.rs
-    │   │   │   │   │   └── temperature.rs
-    │   │   │   │   ├── layout.rs
-    │   │   │   │   ├── mod.rs
-    │   │   │   │   └── panel.rs
-    │   │   │   ├── island/
-    │   │   │   │   ├── engine/
-    │   │   │   │   │   ├── arbitration.rs
-    │   │   │   │   │   ├── context.rs
-    │   │   │   │   │   ├── core.rs
-    │   │   │   │   │   ├── feature.rs
-    │   │   │   │   │   ├── handle.rs
-    │   │   │   │   │   └── mod.rs
-    │   │   │   │   ├── features/
-    │   │   │   │   │   ├── clipboard/
-    │   │   │   │   │   │   ├── controller/
-    │   │   │   │   │   │   │   ├── keyboard.rs
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   └── pointer.rs
-    │   │   │   │   │   │   ├── ui/
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   ├── popover.rs
-    │   │   │   │   │   │   │   ├── render.rs
-    │   │   │   │   │   │   │   └── row.rs
-    │   │   │   │   │   │   ├── feature.rs
-    │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   ├── media/
-    │   │   │   │   │   │   ├── service/
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   ├── cava.rs      # Mức phổ âm thanh thật từ tiến trình cava
-    │   │   │   │   │   │   │   └── polling.rs
-    │   │   │   │   │   │   ├── ui/
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   ├── popover.rs
-    │   │   │   │   │   │   │   ├── render.rs
-    │   │   │   │   │   │   │   ├── view.rs
-    │   │   │   │   │   │   │   └── visualizer.rs
-    │   │   │   │   │   │   ├── feature.rs
-    │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   ├── power/
-    │   │   │   │   │   │   ├── controller/
-    │   │   │   │   │   │   │   ├── keyboard.rs
-    │   │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   │   ├── ui/
-    │   │   │   │   │   │   │   ├── button.rs
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   ├── popover.rs
-    │   │   │   │   │   │   │   └── render.rs
-    │   │   │   │   │   │   ├── feature.rs
-    │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   ├── recording/
-    │   │   │   │   │   │   ├── controller/
-    │   │   │   │   │   │   │   ├── actions/
-    │   │   │   │   │   │   │   │   ├── area.rs
-    │   │   │   │   │   │   │   │   ├── audio.rs
-    │   │   │   │   │   │   │   │   ├── lifecycle.rs
-    │   │   │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   │   │   ├── input/
-    │   │   │   │   │   │   │   │   ├── keyboard.rs
-    │   │   │   │   │   │   │   │   └── wiring.rs
-    │   │   │   │   │   │   │   ├── input.rs
-    │   │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   │   ├── ui/
-    │   │   │   │   │   │   │   ├── controls/
-    │   │   │   │   │   │   │   │   ├── button.rs
-    │   │   │   │   │   │   │   │   └── capsule.rs
-    │   │   │   │   │   │   │   ├── popover/
-    │   │   │   │   │   │   │   │   ├── header.rs
-    │   │   │   │   │   │   │   │   ├── live.rs
-    │   │   │   │   │   │   │   │   ├── render.rs
-    │   │   │   │   │   │   │   │   ├── row.rs
-    │   │   │   │   │   │   │   │   └── settings.rs
-    │   │   │   │   │   │   │   ├── controls.rs
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   └── popover.rs
-    │   │   │   │   │   │   ├── feature.rs
-    │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   ├── models.rs
-    │   │   │   │   │   │   └── service.rs
-    │   │   │   │   │   ├── system/
-    │   │   │   │   │   │   ├── connectivity/
-    │   │   │   │   │   │   │   ├── bluetooth.rs
-    │   │   │   │   │   │   │   ├── ime.rs
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   └── network.rs
-    │   │   │   │   │   │   ├── hardware/
-    │   │   │   │   │   │   │   ├── battery.rs
-    │   │   │   │   │   │   │   ├── brightness.rs
-    │   │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   │   └── volume.rs
-    │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   ├── welcome/
-    │   │   │   │   │   │   ├── feature.rs
-    │   │   │   │   │   │   ├── greeting.rs
-    │   │   │   │   │   │   └── mod.rs
-    │   │   │   │   │   └── mod.rs
-    │   │   │   │   ├── services/
-    │   │   │   │   │   ├── ipc.rs
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   └── poller.rs
-    │   │   │   │   ├── ui/
-    │   │   │   │   │   ├── motion/
-    │   │   │   │   │   │   ├── notch.rs
-    │   │   │   │   │   │   └── transition.rs
-    │   │   │   │   │   ├── popover/
-    │   │   │   │   │   │   ├── animation.rs
-    │   │   │   │   │   │   ├── lifecycle.rs
-    │   │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   │   ├── registry.rs
-    │   │   │   │   │   │   └── widget.rs
-    │   │   │   │   │   ├── capsule.rs
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   └── motion.rs
-    │   │   │   │   ├── mod.rs
-    │   │   │   │   └── registry.rs
-    │   │   │   ├── system/
-    │   │   │   │   ├── app_menu/
-    │   │   │   │   │   ├── dbus.rs
-    │   │   │   │   │   ├── identity.rs
-    │   │   │   │   │   ├── menu.rs
-    │   │   │   │   │   ├── mod.rs
-    │   │   │   │   │   ├── render.rs
-    │   │   │   │   │   └── widget.rs
-    │   │   │   │   ├── buttons/
-    │   │   │   │   │   ├── logo_button.rs
-    │   │   │   │   │   └── pill.rs
-    │   │   │   │   ├── buttons.rs
-    │   │   │   │   └── mod.rs
-    │   │   │   ├── bridge.rs
-    │   │   │   ├── mod.rs
-    │   │   │   ├── overlay.rs
-    │   │   │   ├── skeleton.rs
-    │   │   │   └── view.rs
-    │   │   ├── mod.rs
-    │   │   └── preload.rs
-    │   ├── outbound/
-    │   │   ├── in_memory/
-    │   │   │   ├── mod.rs
-    │   │   │   ├── power.rs
-    │   │   │   └── topbar.rs
-    │   │   ├── island/
-    │   │   │   ├── clipboard.rs
-    │   │   │   ├── media.rs
-    │   │   │   ├── mod.rs
-    │   │   │   └── recording.rs
-    │   │   ├── system/
-    │   │   │   ├── device/
-    │   │   │   │   ├── battery.rs
-    │   │   │   │   ├── bluetooth.rs
-    │   │   │   │   ├── mod.rs
-    │   │   │   │   └── night_light.rs
-    │   │   │   ├── network/
-    │   │   │   │   ├── adapter.rs
-    │   │   │   │   └── mod.rs
-    │   │   │   ├── topbar/
-    │   │   │   │   ├── core.rs
-    │   │   │   │   ├── device.rs
-    │   │   │   │   ├── media.rs
-    │   │   │   │   ├── mod.rs
-    │   │   │   │   ├── network.rs
-    │   │   │   │   └── tray.rs
-    │   │   │   ├── mod.rs
-    │   │   │   └── power.rs
-    │   │   ├── desktop.rs
-    │   │   ├── mod.rs
-    │   │   ├── pam.rs
-    │   │   ├── protocol.rs
-    │   │   └── tray.rs
-    │   └── mod.rs
-    ├── application/
-    │   ├── commands/
-    │   │   ├── lock/
-    │   │   │   ├── authenticate.rs
-    │   │   │   ├── mod.rs
-    │   │   │   ├── request_lock.rs
-    │   │   │   ├── session.rs
-    │   │   │   ├── show_lock.rs
-    │   │   │   └── take_lock_request.rs
-    │   │   ├── topbar/
-    │   │   │   ├── audio.rs
-    │   │   │   ├── display.rs
-    │   │   │   └── mod.rs
-    │   │   ├── mod.rs
-    │   │   └── power.rs
-    │   ├── ports/
-    │   │   ├── security/
-    │   │   │   ├── lock_screen.rs
-    │   │   │   ├── mod.rs
-    │   │   │   ├── power.rs
-    │   │   │   ├── recording.rs
-    │   │   │   └── verifier.rs
-    │   │   ├── system/
-    │   │   │   ├── desktop.rs
-    │   │   │   ├── mod.rs
-    │   │   │   ├── topbar.rs
-    │   │   │   └── topbar_commands.rs
-    │   │   ├── topbar/
-    │   │   │   ├── audio_display.rs
-    │   │   │   ├── connectivity.rs
-    │   │   │   ├── media_clipboard.rs
-    │   │   │   ├── metrics_battery.rs
-    │   │   │   ├── mod.rs
-    │   │   │   └── shell_tray.rs
-    │   │   └── mod.rs
-    │   ├── queries/
-    │   │   ├── left_pill.rs
-    │   │   ├── mod.rs
-    │   │   └── topbar.rs
-    │   └── mod.rs
-    ├── bootstrap/
-    │   ├── app.rs
-    │   ├── lock.rs
-    │   └── mod.rs
-    ├── domain/
-    │   ├── desktop/
-    │   │   ├── entry.rs
-    │   │   ├── grid.rs
-    │   │   ├── mod.rs
-    │   │   └── wallpaper.rs
-    │   ├── island/
-    │   │   ├── device/
-    │   │   │   ├── battery.rs
-    │   │   │   ├── bluetooth.rs
-    │   │   │   ├── ime.rs
-    │   │   │   ├── mod.rs
-    │   │   │   ├── network.rs
-    │   │   │   └── volume.rs
-    │   │   ├── feature/
-    │   │   │   ├── clipboard.rs
-    │   │   │   ├── media.rs
-    │   │   │   ├── mod.rs
-    │   │   │   └── recording.rs
-    │   │   ├── arbitration.rs
-    │   │   ├── mod.rs
-    │   │   └── view_state.rs
-    │   ├── topbar/
-    │   │   ├── host.rs
-    │   │   ├── menu.rs
-    │   │   ├── metrics.rs
-    │   │   ├── mod.rs
-    │   │   └── tray.rs
-    │   ├── lock.rs
-    │   ├── mod.rs
-    │   └── motion.rs
-    ├── lib.rs
-    └── main.rs
+    ├── adapters/                                      Các adapter của shell: giao diện GTK ở inbound và cài đặt bằng hệ thống thật ở outbound
+    │   ├── inbound/                                   Toàn bộ giao diện GTK của shell: desktop, màn hình khóa và topbar
+    │   │   ├── desktop/                               Màn hình desktop của shell
+    │   │   │   ├── grid/                              Lưới biểu tượng trên desktop
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: render, view
+    │   │   │   │   ├── render.rs                      Dựng ô biểu tượng trên desktop, menu ngữ cảnh của desktop và hộp chọn hình nền
+    │   │   │   │   └── view.rs                        Đặt các biểu tượng vào lưới theo vị trí đã lưu và dựng lại lưới khi chiều cao cửa sổ thay đổi
+    │   │   │   ├── wallpaper/                         Widget hình nền của desktop
+    │   │   │   │   ├── imp.rs                         Phần cài đặt nội bộ của widget hình nền tùy biến
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: imp, render, view
+    │   │   │   │   ├── render.rs                      Phần bọc kiểu của GLib cho widget hình nền và giải mã ảnh thành texture
+    │   │   │   │   └── view.rs                        Áp hình nền lên widget, bỏ qua phản hồi tải cũ và mờ dần hình nền ở lần áp đầu tiên
+    │   │   │   ├── bridge.rs                          Cờ báo cần tải lại hình nền trên luồng giao diện khi cấu hình thay đổi
+    │   │   │   ├── mod.rs                             Khai báo các module con: bridge, grid, view, wallpaper
+    │   │   │   └── view.rs                            Dựng cửa sổ desktop ở lớp `Background` gồm hình nền ở dưới và lưới biểu tượng ở trên
+    │   │   ├── lock/                                  Màn hình khóa của shell, gồm `runtime` của phiên khóa và phần giao diện
+    │   │   │   ├── runtime/                           Vận hành phiên khóa: presenter, trạng thái, chuyển trang và media trên màn hình khóa
+    │   │   │   │   ├── media/                         Media trên màn hình khóa
+    │   │   │   │   │   ├── art.rs                     Vùng ảnh bìa trên màn hình khóa: ảnh quay khi đang phát và tải ảnh bìa của trình phát
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: art, sync
+    │   │   │   │   │   └── sync.rs                    Đồng bộ tiến độ phát của trình phát với thẻ media trên màn hình khóa
+    │   │   │   │   ├── session/                       Phiên khóa: presenter, trạng thái và chuyển đổi giữa các trang
+    │   │   │   │   │   ├── handlers.rs                Xử lý phím gõ và bấm chuột trong phiên khóa
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: handlers, presenter, state, transitions
+    │   │   │   │   │   ├── presenter.rs               `GtkLockPresenter`: hiện một cửa sổ khóa cho mỗi màn hình và gọi callback khi mở khóa thành công
+    │   │   │   │   │   ├── state.rs                   Trạng thái hiển thị của phiên khóa: khi nào vào màn hình đen và lấy focus cho ô nhập mật khẩu
+    │   │   │   │   │   └── transitions.rs             Chuyển đổi giữa các trang của màn hình khóa: mật khẩu, media và màn hình đen
+    │   │   │   │   ├── black_screen.rs                Màn hình đen chỉ hiện đồng hồ, ngày và pin trên các màn hình không phải màn hình chính
+    │   │   │   │   └── mod.rs                         Khai báo các module con: black_screen, media, session
+    │   │   │   ├── view/                              Phần giao diện của màn hình khóa: cửa sổ, thẻ nhập, hình nền mờ và xác thực
+    │   │   │   │   ├── cava/                          Mức phổ âm thanh cava trên màn hình khóa
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: render, source
+    │   │   │   │   │   ├── render.rs                  Tính chiều cao từng cột để vẽ mức phổ âm thanh cava
+    │   │   │   │   │   └── source.rs                  Nguồn dữ liệu cột âm thanh cava cho màn hình khóa, đọc theo nhịp polling
+    │   │   │   │   ├── wallpaper/                     Hình nền đã làm mờ và avatar cho màn hình khóa
+    │   │   │   │   │   ├── avatar.rs                  Avatar trên màn hình khóa: giải mã và thu nhỏ ảnh đại diện theo kích thước yêu cầu
+    │   │   │   │   │   ├── blur.rs                    Làm mờ hình nền màn hình khóa theo từng bước trên dữ liệu RGBA
+    │   │   │   │   │   ├── loader.rs                  `preload_wallpaper`: tải trước và lưu đệm hình nền đã làm mờ của màn hình khóa
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: avatar, blur, loader
+    │   │   │   │   ├── auth.rs                        Xác thực mật khẩu nhập trên màn hình khóa và rung thẻ khi mật khẩu sai
+    │   │   │   │   ├── media_card.rs                  Thẻ media trên màn hình khóa với các nút điều khiển trình phát
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: auth, cava, media_card, transition, wallpaper, widgets, window
+    │   │   │   │   ├── transition.rs                  Widget nền của màn hình khóa và hộp chuyển động chứa nội dung ở giữa
+    │   │   │   │   ├── widgets.rs                     Thẻ chính của màn hình khóa: đồng hồ, ngày, avatar, tên người dùng, ô mật khẩu và nhãn trạng thái
+    │   │   │   │   └── window.rs                      Tạo cửa sổ màn hình khóa trên từng màn hình và gắn thẻ chính vào màn hình nhập
+    │   │   │   └── mod.rs                             Khai báo các module con: runtime, view
+    │   │   ├── topbar/                                Thanh trên của shell
+    │   │   │   ├── control/                           Phần điều khiển của topbar: đồng hồ, trung tâm điều khiển, trạng thái, tray và system monitor
+    │   │   │   │   ├── clock/                         Nút đồng hồ và lịch của topbar
+    │   │   │   │   │   ├── calendar.rs                Lịch và danh sách thông báo hiện khi bấm vào nút đồng hồ
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: calendar, render, widget
+    │   │   │   │   │   ├── render.rs                  Nút đồng hồ gồm nhãn giờ và biểu tượng chuông kèm chấm thông báo
+    │   │   │   │   │   └── widget.rs                  widget đồng hồ: cập nhật nhãn giờ mỗi giây theo mẫu `%d/%m %I:%M %p`
+    │   │   │   │   ├── control_center/                Trung tâm điều khiển mở từ cụm trạng thái của topbar
+    │   │   │   │   │   ├── modules/                   Các ô điều khiển trong trung tâm điều khiển
+    │   │   │   │   │   │   ├── device/                Các ô thiết bị trong trung tâm điều khiển
+    │   │   │   │   │   │   │   ├── backlight.rs       Ô độ sáng trong trung tâm điều khiển
+    │   │   │   │   │   │   │   ├── clean.rs           Ô dọn dẹp trong trung tâm điều khiển, kèm popover dọn dẹp
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: backlight, clean, storage, volume, volume_popover
+    │   │   │   │   │   │   │   ├── storage.rs         Danh sách ổ đĩa trong trung tâm điều khiển
+    │   │   │   │   │   │   │   ├── volume.rs          Hàng âm lượng trong trung tâm điều khiển
+    │   │   │   │   │   │   │   └── volume_popover.rs  Nút mở menu âm lượng của ô âm lượng trong trung tâm điều khiển
+    │   │   │   │   │   │   ├── network/               Các ô mạng trong trung tâm điều khiển
+    │   │   │   │   │   │   │   ├── bluetooth.rs       Ô Bluetooth trong trung tâm điều khiển
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: bluetooth, vpn, wifi
+    │   │   │   │   │   │   │   ├── vpn.rs             Ô VPN trong trung tâm điều khiển, kèm popover VPN
+    │   │   │   │   │   │   │   └── wifi.rs            Ô Wi-Fi trong trung tâm điều khiển, kèm popover Wi-Fi
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: device, network, view
+    │   │   │   │   │   │   └── view.rs                `create_popover_tile`: tạo ô chung cho các module của trung tâm điều khiển
+    │   │   │   │   │   ├── sections/                  Các mục của trung tâm điều khiển
+    │   │   │   │   │   │   ├── header.rs              Hàng tiêu đề của trung tâm điều khiển
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: header, toggle_grid
+    │   │   │   │   │   │   └── toggle_grid.rs         Các ô chế độ ban đêm và không làm phiền trong lưới bật/tắt của trung tâm điều khiển
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: modal, modules, panel, sections
+    │   │   │   │   │   ├── modal.rs                   Quản lý các panel đang mở của trung tâm điều khiển: đăng ký, đóng tất cả và hủy panel đang đóng
+    │   │   │   │   │   └── panel.rs                   Cửa sổ panel của trung tâm điều khiển và đóng panel khi bấm ra ngoài
+    │   │   │   │   ├── layout/                        Điều phối bố cục ba cụm của topbar
+    │   │   │   │   │   ├── coordinator.rs             Điều phối trạng thái thu gọn và mở rộng của bố cục topbar theo thế hệ bố cục
+    │   │   │   │   │   ├── island.rs                  Đo vị trí island và tray để bố cục thu gọn trước khi hai cụm chồng lên nhau
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: coordinator, island
+    │   │   │   │   ├── status/                        Cụm trạng thái bên phải của topbar
+    │   │   │   │   │   ├── indicators/                Các chỉ báo trạng thái của cụm phải
+    │   │   │   │   │   │   ├── battery.rs             Chỉ báo pin trên cụm trạng thái
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: battery, network
+    │   │   │   │   │   │   └── network.rs             Chỉ báo mạng trên cụm trạng thái
+    │   │   │   │   │   ├── popover/                   Các popover của cụm trạng thái
+    │   │   │   │   │   │   ├── battery.rs             Nội dung popover pin: thông tin pin được cập nhật sang widget đã dựng
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: battery, network, popovers, volume
+    │   │   │   │   │   │   ├── network.rs             Nội dung popover mạng: thông tin mạng đang hoạt động và tốc độ đường truyền
+    │   │   │   │   │   │   ├── popovers.rs            Điều phối các popover của cụm trạng thái: mở, đóng tất cả và thiết lập khi tạo
+    │   │   │   │   │   │   └── volume.rs              Nội dung popover âm lượng: tên thiết bị xuất và mức âm lượng hiện tại
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: indicators, popover, render, section
+    │   │   │   │   │   ├── render.rs                  Dựng hàng trạng thái gồm các chỉ báo của cụm phải topbar
+    │   │   │   │   │   └── section.rs                 `StatusSection`: tập hợp các icon trạng thái thành cụm bên phải của topbar
+    │   │   │   │   ├── system_monitor/                System monitor trên topbar
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: monitor, render
+    │   │   │   │   │   ├── monitor.rs                 Icon system monitor và luồng đọc chỉ số hệ thống định kỳ cho topbar
+    │   │   │   │   │   └── render.rs                  Vẽ biểu đồ chỉ số hệ thống của system monitor
+    │   │   │   │   ├── tray/                          Tray trên topbar
+    │   │   │   │   │   ├── controller/                Điều khiển mở rộng, thu gọn và đồng bộ của tray
+    │   │   │   │   │   │   ├── animation.rs           Hoạt ảnh mở rộng và thu gọn tray theo số icon đang hiện
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: animation, state, sync
+    │   │   │   │   │   │   ├── state.rs               Trạng thái và bề rộng thu gọn/đầy đủ của tray
+    │   │   │   │   │   │   └── sync.rs                Đồng bộ danh sách nút tray theo danh sách mục tray đọc từ hệ thống
+    │   │   │   │   │   ├── widgets/                   Các widget trên tray
+    │   │   │   │   │   │   ├── ime.rs                 Widget bộ gõ trên tray: hiển thị ngôn ngữ và phương pháp gõ, kèm menu đổi bộ gõ
+    │   │   │   │   │   │   ├── menu.rs                Menu ngữ cảnh của mục tray khi bấm chuột phải vào nút tray
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: ime, menu, render, temperature
+    │   │   │   │   │   │   ├── render.rs              Dựng vùng tray và các nút mục tray theo bề rộng thu gọn hoặc đầy đủ
+    │   │   │   │   │   │   └── temperature.rs         Widget nhiệt độ trên tray
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: controller, widgets
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: clock, control_center, layout, panel, status, system_monitor, tray
+    │   │   │   │   └── panel.rs                       Dựng cửa sổ panel chứa cụm trạng thái và gắn tray vào topbar
+    │   │   │   ├── island/                            Dynamic Island ở giữa topbar
+    │   │   │   │   ├── engine/                        Bộ máy điều phối hiển thị của island
+    │   │   │   │   │   ├── arbitration.rs             Phân xử độ ưu tiên khi nhiều feature cùng muốn hiện trên island
+    │   │   │   │   │   ├── context.rs                 `IslandCtx`: ngữ cảnh mà feature dùng để hiện hoặc ẩn lượt hiển thị của mình trên island
+    │   │   │   │   │   ├── core.rs                    `IslandEngine`: đăng ký feature và điều phối các lượt hiển thị trên capsule
+    │   │   │   │   │   ├── handle.rs                  `IslandViewHandle`: tay cầm để một feature hiện, hiện trong thời gian giới hạn hoặc ẩn lượt hiển thị
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: arbitration, context, core, handle, shell
+    │   │   │   │   │   └── shell.rs                   `Shell`: vỏ capsule của island, đồng bộ hai phần vỏ quanh capsule
+    │   │   │   │   ├── features/                      Các feature hiện nội dung trên Dynamic Island
+    │   │   │   │   │   ├── clipboard/                 Feature clipboard của island
+    │   │   │   │   │   │   ├── controller/            Điều khiển clipboard của island bằng bàn phím và chuột
+    │   │   │   │   │   │   │   ├── keyboard.rs        Điều khiển bằng bàn phím cho popover clipboard khi đang mở
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: keyboard, pointer
+    │   │   │   │   │   │   │   └── pointer.rs         `wire`: nối hành vi chuột cho popover clipboard
+    │   │   │   │   │   │   ├── ui/                    Giao diện lịch sử clipboard của island
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: popover, render, row
+    │   │   │   │   │   │   │   ├── popover.rs         `ClipboardPopover`: popover lịch sử clipboard của island
+    │   │   │   │   │   │   │   ├── render.rs          Vẽ danh sách lịch sử clipboard vào popover
+    │   │   │   │   │   │   │   └── row.rs             `ClipboardItemRow`: một hàng mục trong lịch sử clipboard
+    │   │   │   │   │   │   ├── feature.rs             `ClipboardFeature`: hiện lịch sử clipboard trên island
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: controller, feature, ui
+    │   │   │   │   │   ├── media/                     Feature media của island
+    │   │   │   │   │   │   ├── service/               Dịch vụ đọc dữ liệu media cho island
+    │   │   │   │   │   │   │   ├── cava.rs            `CavaSource`: đọc mức phổ âm thanh thật từ tiến trình cava
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: cava, polling
+    │   │   │   │   │   │   │   └── polling.rs         Đọc metadata trình phát định kỳ bằng `playerctl`
+    │   │   │   │   │   │   ├── ui/                    Giao diện media của island
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: popover, render, view, visualizer
+    │   │   │   │   │   │   │   ├── popover.rs         `MediaPopover`: popover của trình phát trên island
+    │   │   │   │   │   │   │   ├── render.rs          Cập nhật giao diện trình phát và thanh tiến độ trong popover media
+    │   │   │   │   │   │   │   ├── view.rs            Dựng các widget media của island, gồm vùng ảnh bìa của trình phát
+    │   │   │   │   │   │   │   └── visualizer.rs      Vùng hiển thị mức phổ âm thanh của media trên island
+    │   │   │   │   │   │   ├── feature.rs             `MediaFeature`: hiện trình phát đang chạy trên island
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: feature, service, ui
+    │   │   │   │   │   ├── power/                     Feature hành động nguồn của island
+    │   │   │   │   │   │   ├── controller/            Điều khiển popover nguồn bằng bàn phím
+    │   │   │   │   │   │   │   ├── keyboard.rs        Điều khiển bằng bàn phím cho popover hành động nguồn
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: keyboard
+    │   │   │   │   │   │   ├── ui/                    Giao diện hành động nguồn của island
+    │   │   │   │   │   │   │   ├── button.rs          `PowerButtonWidget`: nút nguồn trên island
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: button, popover, render
+    │   │   │   │   │   │   │   ├── popover.rs         `PowerPopover`: popover hành động nguồn của island
+    │   │   │   │   │   │   │   └── render.rs          Đánh dấu lựa chọn đang chọn bằng phím và thực thi hành động nguồn đã chọn
+    │   │   │   │   │   │   ├── feature.rs             `PowerFeature`: hiện các hành động nguồn trên island
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: controller, feature, ui
+    │   │   │   │   │   ├── recording/                 Feature ghi hình của island
+    │   │   │   │   │   │   ├── controller/            Điều khiển ghi hình của island
+    │   │   │   │   │   │   │   ├── actions/           Các hành động ghi hình
+    │   │   │   │   │   │   │   │   ├── area.rs        Các hành động chọn vùng ghi và mở thư mục bản ghi của recording
+    │   │   │   │   │   │   │   │   ├── audio.rs       Các hành động tắt/bật tiếng xuất và micro khi ghi hình
+    │   │   │   │   │   │   │   │   ├── lifecycle.rs   Các hành động bắt đầu, dừng và tạm dừng ghi hình
+    │   │   │   │   │   │   │   │   └── mod.rs         Khai báo các module con: area, audio, lifecycle
+    │   │   │   │   │   │   │   ├── input/             Đầu vào bàn phím và nối nút cho ghi hình
+    │   │   │   │   │   │   │   │   ├── keyboard.rs    Điều khiển popover ghi hình bằng bàn phím
+    │   │   │   │   │   │   │   │   ├── mod.rs         Khai báo các module con: keyboard, wiring
+    │   │   │   │   │   │   │   │   └── wiring.rs      Nối các nút trong popover ghi hình với hành động tương ứng
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: actions, input
+    │   │   │   │   │   │   ├── ui/                    Giao diện ghi hình của island
+    │   │   │   │   │   │   │   ├── controls/          Các nút và capsule điều khiển ghi hình
+    │   │   │   │   │   │   │   │   ├── button.rs      `RecordingButtonWidget`: nút điều khiển ghi hình trên island
+    │   │   │   │   │   │   │   │   ├── capsule.rs     `RecordingCapsuleWidget`: capsule ghi hình với bộ đếm thời gian đã ghi
+    │   │   │   │   │   │   │   │   └── mod.rs         Khai báo các module con: button, capsule
+    │   │   │   │   │   │   │   ├── popover/           Các phần của popover ghi hình
+    │   │   │   │   │   │   │   │   ├── header.rs      Tiêu đề của popover ghi hình
+    │   │   │   │   │   │   │   │   ├── live.rs        `LiveCardWidgets`: thẻ hiển thị trực tiếp quá trình ghi trong popover
+    │   │   │   │   │   │   │   │   ├── render.rs      Cập nhật dữ liệu thẻ trực tiếp và đặt lại popover ghi hình về trạng thái cấu hình
+    │   │   │   │   │   │   │   │   ├── row.rs         `setting_row`: một hàng cài đặt trong popover ghi hình
+    │   │   │   │   │   │   │   │   └── settings.rs    `SettingsCardWidgets`: thẻ cài đặt ghi hình gồm chọn vùng và các nút hành động
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: controls, popover
+    │   │   │   │   │   │   │   └── popover.rs         `RecordingPopover`: popover ghi hình của island
+    │   │   │   │   │   │   ├── feature.rs             `RecordingFeature`: hiện trạng thái ghi hình trên island
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: controller, feature, models, service, ui
+    │   │   │   │   │   │   ├── models.rs              `PopoverActionsContext`: ngữ cảnh hành động dùng chung cho popover ghi hình
+    │   │   │   │   │   │   └── service.rs             Đọc trạng thái ghi hình định kỳ cho island bằng một luồng nền
+    │   │   │   │   │   ├── system/                    Các feature hệ thống của island
+    │   │   │   │   │   │   ├── connectivity/          Các feature kết nối: Bluetooth, bộ gõ và mạng
+    │   │   │   │   │   │   │   ├── bluetooth.rs       `BluetoothFeature`: hiện trạng thái Bluetooth đã kết nối trên island
+    │   │   │   │   │   │   │   ├── ime.rs             `ImeFeature`: hiện thay đổi ngôn ngữ và phương pháp của bộ gõ trên island
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: bluetooth, ime, network
+    │   │   │   │   │   │   │   └── network.rs         `NetworkFeature`: hiện thay đổi mạng trên island
+    │   │   │   │   │   │   ├── hardware/              Các feature phần cứng: pin, độ sáng và âm lượng
+    │   │   │   │   │   │   │   ├── battery.rs         `BatteryFeature`: hiện thay đổi pin và sạc trên island
+    │   │   │   │   │   │   │   ├── brightness.rs      `BrightnessFeature`: hiện thay đổi độ sáng trên island
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: battery, brightness, volume
+    │   │   │   │   │   │   │   └── volume.rs          `VolumeFeature`: hiện thay đổi âm lượng trên island
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: connectivity, hardware
+    │   │   │   │   │   ├── welcome/                   Feature lời chào của island
+    │   │   │   │   │   │   ├── feature.rs             `WelcomeFeature`: lời chào khi khởi động trên island
+    │   │   │   │   │   │   ├── greeting.rs            Dựng lời chào cho `WelcomeFeature`
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: feature, greeting
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: clipboard, media, power, recording, system, welcome
+    │   │   │   │   ├── services/                      Các dịch vụ nền của island: IPC và luồng đọc
+    │   │   │   │   │   ├── ipc.rs                     Dịch vụ IPC của island: đăng ký trigger nhận từ bus và khởi tạo khi shell chạy
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: ipc, poller
+    │   │   │   │   │   └── poller.rs                  Luồng đọc nền cho island, giữ lại kết quả đọc mới nhất
+    │   │   │   │   ├── ui/                            Giao diện capsule và popover của island
+    │   │   │   │   │   ├── motion/                    Chuyển động mở rộng và thu gọn của island
+    │   │   │   │   │   │   ├── collapse.rs            Hoạt ảnh thu gọn capsule của island theo thời gian đã trôi
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: collapse, notch, transition
+    │   │   │   │   │   │   ├── notch.rs               `NotchWidget`: widget dạng tai thỏ nằm trong capsule của island
+    │   │   │   │   │   │   └── transition.rs          Áp chuyển động mở rộng và thu gọn lên capsule của island
+    │   │   │   │   │   ├── popover/                   Popover dùng chung của island
+    │   │   │   │   │   │   ├── animation.rs           Hoạt ảnh mở và đóng popover của island
+    │   │   │   │   │   │   ├── lifecycle.rs           Thiết lập vòng đời popover của island: chế độ bàn phím của layer và kiểm tra popover khác đang mở
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: animation, lifecycle, registry, widget
+    │   │   │   │   │   │   ├── registry.rs            Đăng ký các popover đang mở của island để đóng đồng loạt khi cần
+    │   │   │   │   │   │   └── widget.rs              `IslandPopover`: widget popover dùng chung của island, dạng trượt hoặc dạng modal
+    │   │   │   │   │   ├── capsule.rs                 `IslandCapsule`: capsule của island chứa nội dung của feature đang hiện
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: capsule, motion, popover
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: engine, features, registry, services, ui
+    │   │   │   │   └── registry.rs                    `register_all`: đăng ký mọi feature vào island engine khi khởi động
+    │   │   │   ├── system/                            Cụm trái của topbar: nút logo, pill ứng dụng đang hoạt động và menu cửa sổ
+    │   │   │   │   ├── pill/                          Pill trái của topbar
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: popover, tracker, view
+    │   │   │   │   │   ├── popover.rs                 `wire_windows_popover`: nối popover danh sách cửa sổ cho pill trái
+    │   │   │   │   │   ├── tracker.rs                 Theo dõi cửa sổ đang hoạt động và chuyển cửa sổ khi cuộn chuột trên pill
+    │   │   │   │   │   └── view.rs                    `LeftPill`: pill trái gồm nút logo và nút ứng dụng đang hoạt động kèm menu của ứng dụng
+    │   │   │   │   ├── window_list/                   Danh sách cửa sổ trong popover của pill trái
+    │   │   │   │   │   ├── list.rs                    Danh sách cửa sổ trong popover của pill trái, gom theo ứng dụng
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: list, submenu
+    │   │   │   │   │   └── submenu.rs                 Submenu cửa sổ của từng ứng dụng trong danh sách cửa sổ của pill trái
+    │   │   │   │   ├── grouping.rs                    Chuẩn hóa danh tính ứng dụng và gom các cửa sổ của cùng một ứng dụng
+    │   │   │   │   ├── logo_button.rs                 `LogoButton`: nút logo mở menu thông tin máy và bốn hành động nguồn ở chân menu
+    │   │   │   │   ├── menu.rs                        Menu chuột phải của nút tiêu đề ứng dụng: thu nhỏ, phóng to, toàn màn hình và đóng cửa sổ
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: grouping, logo_button, menu, pill, presentation, window_list
+    │   │   │   │   └── presentation.rs                Nhãn mức dùng CPU/RAM của ứng dụng đang hoạt động trong pill trái, theo tiến trình của ứng dụng
+    │   │   │   ├── bridge.rs                          Phát sự kiện trạng thái bộ gõ tới các listener giao diện của topbar
+    │   │   │   ├── mod.rs                             Khai báo các module con: bridge, control, island, overlay, shell_gate, skeleton, system, view
+    │   │   │   ├── overlay.rs                         `dismiss_all`: đóng mọi panel của trung tâm điều khiển, popover của island và menu ngữ cảnh đang mở
+    │   │   │   ├── shell_gate.rs                      `TopbarHealth` và cổng hiện tray: chỉ dựng phần thật sau khi cửa sổ topbar đã hiện và đã có kết quả nạp hệ thống
+    │   │   │   ├── skeleton.rs                        Khung chờ skeleton của ba ngăn topbar trong lúc tải dữ liệu lần đầu
+    │   │   │   └── view.rs                            Dựng cửa sổ topbar, chạy bốn lần nạp dữ liệu khởi động và gắn ba ngăn của topbar
+    │   │   ├── mod.rs                                 Khai báo các module con: desktop, lock, preload, topbar
+    │   │   └── preload.rs                             `spawn_preload`: chạy một lần nạp dữ liệu trên luồng nền rồi đưa kết quả về luồng giao diện
+    │   ├── outbound/                                  Cài đặt các port bằng hệ thống thật, cùng adapter giả trong bộ nhớ cho kiểm thử
+    │   │   ├── in_memory/                             Adapter giả trong bộ nhớ cho kiểm thử
+    │   │   │   ├── mod.rs                             Khai báo các module con: power, topbar, topbar_system
+    │   │   │   ├── power.rs                           `InMemoryPowerActionPort`: port hành động nguồn ghi vào bộ nhớ, dùng cho kiểm thử
+    │   │   │   ├── topbar.rs                          `InMemoryTopbarAdapter`: cài các port đọc topbar bằng dữ liệu trong bộ nhớ, dùng cho kiểm thử
+    │   │   │   └── topbar_system.rs                   Phần còn lại của `InMemoryTopbarAdapter` cho các port hệ thống của topbar
+    │   │   ├── island/                                Các adapter của island gọi hệ thống thật
+    │   │   │   ├── clipboard.rs                       Đọc lịch sử clipboard và sao chép một mục lịch sử vào clipboard hệ thống cho island
+    │   │   │   ├── mod.rs                             Khai báo các module con: clipboard, recording
+    │   │   │   └── recording.rs                       `SystemRecordingAdapter`: cài `RecordingPort` bằng trạng thái ghi hình thật cho island
+    │   │   ├── system/                                Adapter hệ thống thật cho shell
+    │   │   │   ├── device/                            Đọc thiết bị thật: pin và Bluetooth
+    │   │   │   │   ├── battery.rs                     Đọc phần trăm pin và trạng thái cắm sạc từ hệ thống
+    │   │   │   │   ├── bluetooth.rs                   Đọc thiết bị Bluetooth đã kết nối và bật/tắt Bluetooth trên hệ thống
+    │   │   │   │   └── mod.rs                         Khai báo các module con: battery, bluetooth
+    │   │   │   ├── network/                           Đọc mạng thật cho shell
+    │   │   │   │   ├── adapter.rs                     Đọc trạng thái mạng đang hoạt động và ảnh chụp mạng cho island từ hệ thống
+    │   │   │   │   └── mod.rs                         Khai báo các module con: adapter
+    │   │   │   ├── topbar/                            Các phần cài đặt port của `SystemTopbarAdapter`
+    │   │   │   │   ├── core.rs                        `SystemTopbarAdapter` và khởi tạo runtime: đăng ký phím tắt island và gửi yêu cầu tới compositor
+    │   │   │   │   ├── device.rs                      Các port âm lượng và pin của `SystemTopbarAdapter` trên hệ thống thật
+    │   │   │   │   ├── media.rs                       Các port media và clipboard của `SystemTopbarAdapter` trên hệ thống thật
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: core, device, media, network, tray
+    │   │   │   │   ├── network.rs                     Các port mạng, VPN và Bluetooth của `SystemTopbarAdapter` trên hệ thống thật
+    │   │   │   │   └── tray.rs                        Các port cửa sổ đang hoạt động, tray và menu ứng dụng của `SystemTopbarAdapter` trên hệ thống thật
+    │   │   │   ├── mod.rs                             Khai báo các module con: device, network, power, topbar
+    │   │   │   └── power.rs                           `SystemPowerAdapter`: thực thi một `PowerAction` trên hệ thống thật
+    │   │   ├── desktop.rs                             `SystemDesktopAdapter`: cài `DesktopPort` bằng thư mục desktop và hệ thống file thật
+    │   │   ├── mod.rs                                 Khai báo các module con: desktop, in_memory, island, pam, protocol, system, tray
+    │   │   ├── pam.rs                                 `PamPasswordVerifier`: kiểm tra một cặp tên người dùng/mật khẩu bằng PAM
+    │   │   ├── protocol.rs                            Kết nối bus IPC tới compositor: giữ bus dùng chung, gửi thông báo khóa màn hình đang thoát và rút sự kiện cho shell
+    │   │   └── tray.rs                                Đọc danh sách mục tray, kích hoạt mục tray và tải menu của mục tray từ hệ thống
+    │   └── mod.rs                                     Khai báo các module con: inbound, outbound
+    ├── application/                                   Use case và port của shell; giao diện chỉ gọi qua các port này
+    │   ├── commands/                                  Các command của tầng application
+    │   │   ├── lock/                                  Các command khóa màn hình
+    │   │   │   ├── authenticate.rs                    `AuthenticateHandler`: gọi `PasswordVerifier` một lần và đổi kết quả thành `Granted` hoặc `Denied`
+    │   │   │   ├── mod.rs                             Khai báo các module con: authenticate, request_lock, session, show_lock, take_lock_request
+    │   │   │   ├── request_lock.rs                    `RequestLockCommand`: đưa yêu cầu khóa màn hình vào hàng đợi của phiên khóa
+    │   │   │   ├── session.rs                         Hàm lấy phiên khóa từ `Arc<Mutex<LockSession>>`, kể cả khi mutex đã bị nhiễm độc (poisoned)
+    │   │   │   ├── show_lock.rs                       `ShowLockScreenHandler`: gọi `begin_show` của phiên, tạo callback mở khóa rồi chuyển cho presenter
+    │   │   │   └── take_lock_request.rs               `TakeLockRequestCommand`: lấy yêu cầu khóa đang chờ ra khỏi hàng đợi đúng một lần
+    │   │   ├── topbar/                                Các command ghi của topbar
+    │   │   │   ├── audio.rs                           `AudioCommandHandler`: kẹp mức âm lượng vào khoảng 0 đến 150 trước khi gọi port ghi âm lượng
+    │   │   │   ├── display.rs                         `DisplayCommandHandler`: kẹp độ sáng vào khoảng 1 đến 100 trước khi gọi port ghi độ sáng
+    │   │   │   └── mod.rs                             Khai báo các module con: audio, display
+    │   │   ├── mod.rs                                 Khai báo các module con: lock, power, topbar
+    │   │   └── power.rs                               `ExecutePowerActionHandler`: chuyển thẳng `PowerAction` xuống `PowerActionPort`
+    │   ├── ports/                                     Các port mà use case cần, không tham chiếu GTK hay hệ thống thật
+    │   │   ├── security/                              Các port bảo mật của shell
+    │   │   │   ├── access.rs                          Các port bảo mật dùng chung: `PasswordVerifier`, `LockScreenPresenter` và `PowerActionPort`
+    │   │   │   ├── mod.rs                             Khai báo các module con: access, recording
+    │   │   │   └── recording.rs                       `RecordingPort`: truy vấn trạng thái ghi, chọn vùng ghi và bắt đầu/dừng/tạm dừng ghi hình
+    │   │   ├── system/                                Các port hệ thống của shell
+    │   │   │   ├── desktop.rs                         `DesktopPort`: mục desktop, vị trí biểu tượng, đường dẫn và nội dung hình nền, avatar cùng các thao tác file trên desktop
+    │   │   │   ├── mod.rs                             Khai báo các module con: desktop, topbar, topbar_commands
+    │   │   │   ├── topbar.rs                          `TopbarReadPort`: trait tổng gom mọi port đọc của topbar bằng blanket impl
+    │   │   │   └── topbar_commands.rs                 `TopbarCommandPort`: trait tổng gom mọi port ghi của topbar bằng blanket impl
+    │   │   ├── topbar/                                Các port nhỏ của topbar, tách theo khả năng đọc và ghi
+    │   │   │   ├── audio_display.rs                   Các port đọc/ghi âm lượng, độ sáng và chế độ ban đêm của topbar
+    │   │   │   ├── connectivity.rs                    Các port đọc/ghi mạng, Bluetooth và bộ gõ của topbar
+    │   │   │   ├── media_clipboard.rs                 Các port đọc/ghi media và clipboard của topbar
+    │   │   │   ├── metrics_battery.rs                 Các port đọc chỉ số hệ thống và pin của topbar; nhóm này không có port ghi
+    │   │   │   ├── mod.rs                             Khai báo các module con: audio_display, connectivity, media_clipboard, metrics_battery, shell_tray
+    │   │   │   └── shell_tray.rs                      Các port đọc/ghi cửa sổ đang hoạt động, tray, menu ứng dụng và mở ứng dụng Settings
+    │   │   └── mod.rs                                 Khai báo các module con: security, system, topbar
+    │   ├── queries/                                   Các query nạp dữ liệu cho giao diện
+    │   │   ├── left_pill.rs                           `LeftPillQueryHandler`: nạp cửa sổ đang hoạt động và thông tin máy cho pill trái
+    │   │   ├── mod.rs                                 Khai báo các module con: left_pill, topbar
+    │   │   └── topbar.rs                              `TopbarQueryHandler`: ba lần nạp dữ liệu tách riêng cho island, cụm hệ thống và tray
+    │   └── mod.rs                                     Khai báo các module con: commands, ports, queries
+    ├── bootstrap/                                     Composition root: tạo và nối các implementation cụ thể trước khi vào vòng lặp GTK
+    │   ├── app.rs                                     `run`: đặt `GDK_BACKEND=wayland` nếu chưa có, tạo GTK Application, dựng các adapter rồi gắn desktop và topbar
+    │   ├── lock.rs                                    Cầu nối giữa vòng lặp GTK và use case khóa màn hình: giữ phiên khóa dùng chung, xếp hàng yêu cầu, lấy yêu cầu và hiện màn hình khóa
+    │   └── mod.rs                                     Khai báo các module con: app, lock
+    ├── domain/                                        Mô hình dữ liệu và quy tắc thuần của shell, không tham chiếu GTK, Smithay hay D-Bus
+    │   ├── desktop/                                   Mô hình dữ liệu của desktop
+    │   │   ├── entry.rs                               `DesktopEntry`: một mục trên desktop; `try_new` từ chối tên trống sau khi cắt khoảng trắng hoặc đường dẫn rỗng
+    │   │   ├── grid.rs                                `max_rows` và `default_position`: tính số hàng tối đa của lưới icon và vị trí mặc định của một mục theo chỉ số
+    │   │   ├── mod.rs                                 Khai báo các module con: entry, grid, wallpaper
+    │   │   └── wallpaper.rs                           `should_apply`: quyết định có áp hình nền mới hay không để tránh tải và vẽ lại một hình nền không đổi
+    │   ├── island/                                    Mô hình dữ liệu và quy tắc của Dynamic Island
+    │   │   ├── device/                                Trạng thái thiết bị cho island: pin, Bluetooth, bộ gõ, mạng và âm lượng
+    │   │   │   ├── battery.rs                         `BatteryReading` và `BatteryWatch`: giữ số đọc pin và chỉ phát thông báo ở lần chuyển trạng thái pin
+    │   │   │   ├── bluetooth.rs                       `ConnectedDevice`: thiết bị Bluetooth đã kết nối gồm địa chỉ MAC, tên hiển thị và dung lượng pin tùy chọn
+    │   │   │   ├── ime.rs                             `ImeSnapshot`: ngôn ngữ và phương pháp gõ hiện tại của bộ gõ
+    │   │   │   ├── mod.rs                             Khai báo các module con: battery, bluetooth, ime, network, volume
+    │   │   │   ├── network.rs                         `NetworkStatus` và `NetworkSnapshot`: hai mô hình mạng cho chỉ báo trạng thái và cho island
+    │   │   │   └── volume.rs                          `VolumeState`: mức âm lượng và cờ tắt tiếng ở dạng dữ liệu thuần
+    │   │   ├── feature/                               Dữ liệu của các feature trên island
+    │   │   │   ├── clipboard.rs                       `ClipboardEntry`: một mục lịch sử clipboard gồm mime, dữ liệu, bản xem trước và mốc thời gian
+    │   │   │   ├── media.rs                           `PlayerMetadata`: thông tin trình phát đang chạy và hàm đọc metadata trả về từ `playerctl`
+    │   │   │   ├── mod.rs                             Khai báo các module con: clipboard, media, recording
+    │   │   │   └── recording.rs                       `RecordingConfig` và `RecordingState`: cấu hình ghi hình mặc định và trạng thái ghi hình thuần dữ liệu
+    │   │   ├── arbitration.rs                         `ViewCandidate` và `ordered_indices`: thứ tự thắng khi nhiều feature cùng muốn hiện trên island
+    │   │   ├── mod.rs                                 Khai báo các module con: arbitration, device, feature, view_state
+    │   │   └── view_state.rs                          `ViewState`: trạng thái một lượt hiển thị trên island, gồm yêu cầu chờ, hạn chót và thời gian còn lại
+    │   ├── topbar/                                    Mô hình dữ liệu của topbar
+    │   │   ├── host.rs                                `HostDetails`: hostname, hệ điều hành, kernel, uptime đã định dạng và tên desktop cho menu logo
+    │   │   ├── menu.rs                                `MenuItem` và `MenuAction`: mô hình cây cho menu D-Bus và hành động kích hoạt một mục menu
+    │   │   ├── metrics.rs                             `SystemMetrics`, `ProcessUsage`, `Temperature` và `StorageUsage`: chỉ số hệ thống ở dạng dữ liệu thuần
+    │   │   ├── mod.rs                                 Khai báo các module con: host, menu, metrics, tray
+    │   │   └── tray.rs                                `TrayItem`: một mục tray gồm service, đường dẫn đối tượng, tên icon, tiêu đề, trạng thái và đường dẫn menu
+    │   ├── lock.rs                                    `LockSession`: máy trạng thái ba mức `Idle`, `Requested`, `Active` của màn hình khóa
+    │   ├── mod.rs                                     Khai báo các module con: desktop, island, lock, motion, topbar
+    │   └── motion.rs                                  Các preset chuyển động riêng của shell cho popover, island, tray, skeleton, hình nền và màn hình khóa
+    ├── lib.rs                                         Khai báo bốn module của crate ở mức `pub(crate)` và xuất `bootstrap::run`
+    └── main.rs                                        Điểm vào: khởi tạo tracing, gọi `babydrade::run()` rồi tắt các worker đã đăng ký
 ```
 
 ## 5. Tầng `domain/`

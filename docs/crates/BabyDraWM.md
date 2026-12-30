@@ -26,7 +26,7 @@ công cụ, `adapters/outbound/` là phần gọi ra cấu hình/file/tiến tr�
 | File thực thi & thư viện | Binary `BabyDraWM`, thư viện `babydra_wm` |
 | Phụ thuộc nội bộ | `libs/common` (feature `serde`), `libs/services`, `libs/ime`, `libs/animation` (feature `gtk`), `libs/ui-kit` |
 | Phụ thuộc ngoài chính | `smithay 0.7` (wayland_frontend, desktop, renderer_glow, backend_session_libseat, backend_udev/drm/gbm/egl/libinput), `glow`, `serde`, `toml`, `gtk4`/`gtk4-layer-shell` (công cụ), `cairo-rs` |
-| Kích thước | 389 file `.rs` trong `src/`: lớn nhất workspace |
+| Kích thước | 410 file `.rs` trong `src/`: lớn nhất workspace |
 | Điểm vào | `main.rs` -> `babydra_wm::run()` trong `lib.rs` -> `bootstrap::run()` |
 
 ## 2. Vị trí trong hệ thống
@@ -52,119 +52,545 @@ BabyDraDE (shell)  <->  services::protocol::Bus
 
 ## 3. Cây thư mục
 
-Cây dưới đây liệt kê mọi thư mục xuống tận lá kèm số file `.rs` trực tiếp
-trong thư mục đó. Việc liệt kê từng file của 389 file `.rs` sẽ làm tài liệu
-khó đọc; tên các file chính của từng nhóm được nêu trong các bảng ở mục 4 và
-5 ngay bên dưới.
+Cây dưới đây liệt kê từng file `.rs` của crate, kèm chú thích ngắn về vai
+trò của từng thư mục và từng file. Các bảng ở mục 4 và 5 ngay bên dưới mô tả
+chi tiết hơn cho từng nhóm chính.
 
 ```text
 crates/BabyDraWM/
-├── Cargo.toml
-├── README.md                      # Tài liệu kiến trúc riêng của crate này
-├── resources/
-│   ├── default.toml               # Cấu hình mẫu cũ minh họa cho compositor
-│   ├── keymap.toml                # Mẫu keymap (mục [shortcuts] trống)
-│   └── settings/qr.svg            # Hình QR dùng trong trang cài đặt
+├── resources/                                         Tài nguyên mẫu đi kèm crate
+│   ├── settings/                                      Tài nguyên cho trang cài đặt
+│   │   └── qr.svg                                     Hình QR dùng trong trang cài đặt
+│   ├── default.toml                                   Cấu hình mẫu cũ minh họa cho compositor
+│   └── keymap.toml                                    Mẫu keymap, mục `[shortcuts]` trống
+├── Cargo.toml                                         Định nghĩa crate compositor và các phụ thuộc
+├── README.md                                          Tài liệu kiến trúc riêng của crate này
 └── src/
-    ├── main.rs                    # Gọi babydra_wm::run()
-    ├── lib.rs                     # run(): bootstrap + shutdown threading
-    ├── bootstrap/                 # (7 file) composition root khởi động
-    │   ├── mod.rs                     # run = runner::run
-    │   ├── runner.rs                  # init tracing -> cli dispatch -> build -> run_loop
-    │   ├── cli.rs                     # --settings/--filedialog-chooser/--screenshot-editor
-    │   ├── container.rs               # build_state: shortcutservice, eventloop, bus, state
-    │   ├── env.rs                     # tracing ra file, XDG_RUNTIME_DIR, biến môi trường toolkit
-    │   ├── runtime.rs                 # udev init, autostart, thông báo ready, calloop run
-    │   └── autostart.rs               # Chạy danh sách autostart, bỏ dòng trống/chú thích
-    ├── domain/                    # (13 file) quy tắc thuần, không framework
-    │   ├── mod.rs / gesture.rs / motion.rs (preset settings/screenshot)
-    │   ├── shortcuts/             # mod.rs, models.rs, parser.rs, matcher.rs
-    │   ├── window/                # mod.rs, geometry.rs, titlebar.rs, visual.rs
-    │   └── screenshot/            # mod.rs, session.rs, tests.rs
-    ├── application/               # use case + port (không Smithay/GTK)
-    │   ├── mod.rs
-    │   ├── ports/                 # mod.rs, errors.rs, usecase.rs, system.rs
-    │   ├── shortcuts/
-    │   │   ├── mod.rs
-    │   │   ├── registry/          # mod.rs, entry.rs, error.rs, store.rs, tests.rs
-    │   │   └── service/           # mod.rs, shortcut_service.rs, tests.rs
-    │   └── (xem mục 4.2)
-    └── adapters/
-        ├── mod.rs
-        ├── outbound/             # Gọi ra ngoài (file cấu hình, tiến trình, hệ thống)
-        │   ├── mod.rs
-        │   ├── bluetooth.rs       # Cài đặt BluetoothPort cho Settings
-        │   ├── display.rs         # DisplayPort + chuyển hướng xoay thành Transform
-        │   ├── monitors.rs        # Liệt kê/áp thông tin màn hình cho Settings
-        │   ├── process.rs         # ProcessLauncher + ShortcutCommandLauncher
-        │   ├── system.rs          # SystemAdapter + system_ports() gom 5 port cho Settings
-        │   └── configuration/     # mod.rs, gesture.rs (GesturePolicy), keymap.rs (repository+watcher)
-        └── inbound/
-            ├── mod.rs
-            ├── ipc/               # Router của bus phía compositor (14 file)
-            │   ├── mod.rs / connection.rs / sender.rs
-            │   ├── router/        # mod, state, lifecycle, routing, delivery
-            │   └── tests/         # common, connection, delivery, routing, sender
-            ├── tools/             # Công cụ GTK mở độc lập (88 file)
-            │   ├── mod.rs / filedialog.rs
-            │   ├── settings/      # mod, handler, models, ui
-            │   │   ├── chrome/    # mod, window, sidebar, placeholder
-            │   │   └── sections/  # connectivity/ (wifi, bluetooth, vpn, security),
-            │   │                  #   personalization/ (appearance, display, general),
-            │   │                  #   system/ (apps, power, startup, about, env, hardware)
-            │   └── screenshot/    # mod, launch, handler
-            │       ├── canvas/    # mod, handler/ (6), render/ (6)
-            │       ├── handle/    # mod, clipboard, drawing_handler, drawing_render
-            │       ├── models/    # mod, editor, toolbar
-            │       ├── popovers/  # mod, color, shape
-            │       └── render/    # mod, window, toolbar, buttons, color, tools
-            └── compositor/        # Runtime compositor (239 file)
-                ├── mod.rs
-                ├── ports/         # mod.rs, input.rs, system.rs — trait nội bộ runtime
-                ├── app/           # State của compositor (21 file)
-                │   ├── mod.rs / state.rs (BabydraState::new, init listener)
-                │   ├── bridge/    # mod, ime, router (IPC -> lệnh compositor)
-                │   ├── bus/       # mod, host, clients, peer, wm, flush
-                │   └── models/
-                │       ├── mod.rs
-                │       ├── bridge/  # mod, overlay, seat, sizing, system, window
-                │       └── facade/  # mod, state (Input/Overlay/Render/Config),
-                │                    #   runtime (BabydraState, RuntimeResources, CalloopData)
-                ├── platform/      # Driver udev/DRM (15 file)
-                │   ├── mod.rs
-                │   └── udev/
-                │       ├── mod.rs / frame.rs
-                │       ├── gpu/       # mod, init, surfaces
-                │       ├── models/    # mod, device, gpu, render
-                │       └── runtime/   # mod, context, handler, init, render
-                ├── modules/       # Năng lực lõi (141 file)
-                │   ├── mod.rs
-                │   ├── auto_rotate/   # mod, controller; models/; runtime/
-                │   ├── blur/          # mod, config, element; engine/; models/;
-                │   │                  #   pipeline/; shaders/
-                │   ├── input/         # mod, dispatch, drag_core, gestures, keymap, transform
-                │   │   ├── keyboard/  # mod, handler, focus, filters, overlay_filter, shortcuts
-                │   │   ├── models/    # mod, config, keyboard, pointer, touch
-                │   │   ├── pointer/   # mod, config, button/, gesture/
-                │   │   ├── touch/     # mod, dispatch/, gesture/
-                │   │   └── touchpad/  # mod, config, gestures, scroll, swipe
-                │   ├── render/        # mod, buffer, frame; elements/, models/
-                │   ├── wayland/       # mod, clipboard; models/; protocols/
-                │   │   └── protocols/ # compositor, layer_shell, xdg_decoration,
-                │   │                  #   xdg_shell/, delegates/{basic,text_input}
-                │   └── window/        # mod, ops, windows, state_data
-                │       ├── animation/ # mod, frame, implementation, lifecycle
-                │       ├── hit_test/  # mod, frame/, window/
-                │       ├── models/    # mod, animation, interaction, registry, titlebar
-                │       ├── registry/  # mod, tests, cursor_impl/, protocol/
-                │       ├── sizing/    # mod, implementation
-                │       └── titlebar/  # mod, paint, renderer, theme
-                └── overlays/      # UI vẽ trong compositor (58 file)
-                    ├── mod.rs
-                    ├── capture/       # mod, implementation, render, state, transform
-                    ├── edge_gesture/  # mod, geometry, render, state
-                    ├── launcher/      # mod, backdrop, render; models/; search/; state/
-                    └── switcher/      # mod, app, draw, render; element/; models/; state/
+    ├── adapters/                                      Adapter nối compositor với hệ thống thật
+    │   ├── inbound/                                   Phía nhận sự kiện từ bên ngoài: Wayland, thiết bị nhập liệu, IPC, công cụ và backend udev/DRM
+    │   │   ├── compositor/                            Runtime của compositor: trạng thái, module lõi, overlay tự vẽ, platform udev/DRM và port nội bộ
+    │   │   │   ├── app/                               Trạng thái của compositor và cầu nối bus IPC
+    │   │   │   │   ├── bridge/                        Dịch gói tin bus thành hành động trên compositor
+    │   │   │   │   │   ├── ime.rs                     Xử lý các yêu cầu IME từ bus: đổi ngôn ngữ, phương pháp và bảng mã, rồi phát `ImeStateChanged`
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: ime, router, window
+    │   │   │   │   │   ├── router.rs                  `dispatch`: dịch gói tin bus thành hành động trên compositor, gồm yêu cầu cửa sổ, chạy lệnh và đăng ký phím tắt
+    │   │   │   │   │   └── window.rs                  Xử lý yêu cầu cửa sổ từ bus: kích hoạt và đóng cửa sổ đích, đóng mọi cửa sổ của một ứng dụng
+    │   │   │   │   ├── bus/                           Phía máy chủ của bus nối với vòng lặp calloop
+    │   │   │   │   │   ├── clients.rs                 Nhận kết nối client mới vào bus và gỡ client khi mất kết nối
+    │   │   │   │   │   ├── flush.rs                   Xả hàng đợi gửi đi của từng peer vào những lúc an toàn trong nhịp vòng lặp
+    │   │   │   │   │   ├── host.rs                    `BusHost`: dựng router bus và nguồn sự kiện của bus cho vòng lặp calloop
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: clients, flush, host, peer, wm
+    │   │   │   │   │   ├── peer.rs                    `drain_peer`: rút và xử lý các frame nhận từ một peer của bus
+    │   │   │   │   │   └── wm.rs                      Callback phía compositor nhận frame từ bus và xử lý khi mặt gửi của compositor bị hủy
+    │   │   │   │   ├── models/                        Mô hình trạng thái và các bridge cài port nội bộ của compositor
+    │   │   │   │   │   ├── bridge/                    Cài các port nội bộ của compositor cho từng nhóm thao tác
+    │   │   │   │   │   │   ├── seat/                  Bridge cho seat và cho bộ gõ
+    │   │   │   │   │   │   │   ├── ime_bridge.rs      Cầu nối IME với seat: quyết định chặn phím thuộc IME và đồng bộ trạng thái bỏ qua IME
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: ime_bridge, sink
+    │   │   │   │   │   │   │   └── sink.rs            Cài `SeatSink`: đọc và đặt trạng thái bàn phím, con trỏ và focus của seat
+    │   │   │   │   │   │   ├── sizing/                Bridge đổi kích thước cửa sổ: thu nhỏ, phóng to và toàn màn hình
+    │   │   │   │   │   │   │   ├── fullscreen.rs      Thao tác toàn màn hình cho cửa sổ: vào, ra khỏi và chuyển đổi toàn màn hình
+    │   │   │   │   │   │   │   ├── maximize.rs        Thao tác phóng to cho cửa sổ: phóng to, khôi phục và chuyển đổi giữa hai trạng thái
+    │   │   │   │   │   │   │   ├── minimize.rs        Thao tác thu nhỏ cho cửa sổ và thao tác hiện desktop
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: fullscreen, maximize, minimize
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: overlay, seat, sizing, system, window
+    │   │   │   │   │   │   ├── overlay.rs             Cài `OverlayBridge` cho launcher: trạng thái hiển thị, điều hướng bằng phím và kích hoạt ứng dụng đã chọn
+    │   │   │   │   │   │   ├── system.rs              Cài các thao tác hệ thống của `SystemActions` cho bridge, gồm sửa chữ trong ô tìm kiếm của launcher
+    │   │   │   │   │   │   └── window.rs              Cài các thao tác cửa sổ cho bridge: danh sách cửa sổ, cửa sổ đang hoạt động và cập nhật focus
+    │   │   │   │   │   ├── facade/                    `facade`: chia trạng thái runtime thành các cụm có chủ sở hữu rõ
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: runtime, state
+    │   │   │   │   │   │   ├── runtime.rs             `BabydraState`, `RuntimeResources` và `CalloopData`: trạng thái và tài nguyên runtime của compositor cho vòng lặp
+    │   │   │   │   │   │   └── state.rs               Chia trạng thái thành `InputState`, `OverlayState`, `RenderState` và `ConfigSnapshot`, kèm hàm nạp lại cấu hình
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: bridge, facade
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: bridge, bus, models, state
+    │   │   │   │   └── state.rs                       `BabydraState::new` và xử lý đầu vào: dựng listener Wayland, đăng ký global, khởi tạo IME và nạp lại cấu hình nhập
+    │   │   │   ├── modules/                           Các năng lực lõi của compositor
+    │   │   │   │   ├── auto_rotate/                   Tự động xoay màn hình theo cảm biến
+    │   │   │   │   │   ├── models/                    Hướng suy ra và góc tham chiếu của từng tư thế máy
+    │   │   │   │   │   │   ├── baselines.rs           `Baselines`: góc tham chiếu của từng tư thế máy và transform đã cấu hình cho từng output
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: baselines, orientation
+    │   │   │   │   │   │   └── orientation.rs         `rotate`: đổi hướng theo chu trình qua tám transform của output
+    │   │   │   │   │   ├── runtime/                   Chạy worker xoay màn hình và áp hướng lên output
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: service, target
+    │   │   │   │   │   │   ├── service.rs             `spawn`: chạy worker tự động xoay màn hình trên vòng lặp calloop
+    │   │   │   │   │   │   └── target.rs              Áp hướng đã suy ra lên từng output qua port display, chỉ khi hướng thật sự thay đổi
+    │   │   │   │   │   ├── controller.rs              `AutoRotate`: quyết định hướng màn hình mới khi cảm biến đổi đủ lâu, có ngưỡng chống rung ở ranh giới hai tư thế
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: controller, models, runtime
+    │   │   │   │   ├── blur/                          Hiệu ứng làm mờ nền sau cửa sổ thuộc danh sách ứng dụng đã cấu hình
+    │   │   │   │   │   ├── engine/                    Quyết định khi nào áp blur và chạy quá trình làm mờ
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: render, rules, tests
+    │   │   │   │   │   │   ├── render.rs              `init_pipeline` và `render_blur`: khởi tạo pipeline blur và chạy làm mờ cho một khung hình
+    │   │   │   │   │   │   ├── rules.rs               Luật áp blur theo ứng dụng và tiêu đề: danh sách ứng dụng bật/tắt, blur toàn cục và tải lại cấu hình
+    │   │   │   │   │   │   └── tests.rs               Kiểm thử luật áp blur theo ứng dụng và tiêu đề của blur engine
+    │   │   │   │   │   ├── models/                    Mô hình dữ liệu của blur
+    │   │   │   │   │   │   ├── cache.rs               `BlurCache`: bộ đệm ảnh đã mờ theo kích thước để tránh làm mờ lại mỗi frame tĩnh
+    │   │   │   │   │   │   ├── element.rs             `BlurRenderElement`: phần tử hiển thị của ảnh đã mờ của một cửa sổ hoặc lớp
+    │   │   │   │   │   │   ├── engine.rs              `BlurEngine`: trạng thái của blur engine gồm pipeline và bộ đệm
+    │   │   │   │   │   │   ├── gl_state.rs            `GlStateSnapshot`: chụp và khôi phục trạng thái GL quanh các lượt blur
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: cache, element, engine, gl_state, shaders
+    │   │   │   │   │   │   └── shaders.rs             Các chương trình shader của blur: thu nhỏ, phóng to và ghép ảnh
+    │   │   │   │   │   ├── pipeline/                  Các lượt làm mờ: thu nhỏ, làm mờ chính và phóng to
+    │   │   │   │   │   │   ├── composite.rs           `run_blur` và `run_composite`: chạy lượt làm mờ chính và ghép ảnh đã mờ vào khung hình
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: composite, passes, projection, state
+    │   │   │   │   │   │   ├── passes.rs              `BlurPassTarget` và `GlRect`: các lượt thu nhỏ và phóng to của pipeline blur
+    │   │   │   │   │   │   ├── projection.rs          `project_rect_to_gl`: chiếu hình chữ nhật cần blur sang tọa độ GL, kể cả khi output đã xoay
+    │   │   │   │   │   │   └── state.rs               `BlurPipeline`: chạy các lượt blur và bảo đảm kích thước texture giữa các lượt
+    │   │   │   │   │   ├── shaders/                   Biên dịch mã GLSL cho các lượt blur
+    │   │   │   │   │   │   ├── compile.rs             Biên dịch và liên kết các shader của blur, đặt tham số texture cho từng lượt
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: compile
+    │   │   │   │   │   ├── config.rs                  `BlurParams`: tham số blur đọc và ghi từ `blur.toml`
+    │   │   │   │   │   ├── element.rs                 Hiện thực phần tử hiển thị `BlurRenderElement` cho Smithay
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: config, element, engine, models, pipeline, shaders
+    │   │   │   │   ├── input/                         Nhập liệu: bàn phím, chuột, cảm ứng và touchpad
+    │   │   │   │   │   ├── keyboard/                  Xử lý phím từ thiết bị
+    │   │   │   │   │   │   ├── filters.rs             Lọc phím theo thứ tự: chord của IME, phím thuộc IME rồi phím tắt hệ thống
+    │   │   │   │   │   │   ├── focus.rs               `cycle_window_focus` và `focus_window`: chuyển focus giữa các cửa sổ bằng bàn phím
+    │   │   │   │   │   │   ├── handler.rs             `handle_keyboard`: điểm vào xử lý một sự kiện phím từ thiết bị
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: filters, focus, handler, overlay_filter, shortcuts
+    │   │   │   │   │   │   ├── overlay_filter.rs      Khi launcher hoặc switcher đang mở, phím đi về overlay tương ứng trước các handler khác
+    │   │   │   │   │   │   └── shortcuts.rs           `check_key_shortcut`: tra phím tắt trong cấu hình đã nạp và thực thi lệnh hoặc thao tác cửa sổ tương ứng
+    │   │   │   │   │   ├── models/                    Trạng thái thuần của bàn phím, con trỏ và cảm ứng
+    │   │   │   │   │   │   ├── config.rs              `MouseConfig` và `TouchpadConfig`: cấu hình chuột và touchpad đã nạp từ cấu hình nhập
+    │   │   │   │   │   │   ├── keyboard.rs            `KeyContext` và `ImeChordState`: phím đã nhấn, modifier đang giữ và trạng thái chord của bộ gõ
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: config, keyboard, pointer, touch
+    │   │   │   │   │   │   ├── pointer.rs             `ButtonContext` và `ButtonForwarding`: trạng thái nút chuột và quyết định có chuyển nút bấm xuống client hay không
+    │   │   │   │   │   │   └── touch.rs               `TouchSlotData`, `TouchGestureBuffer` và `OverlayTouchState`: dữ liệu của từng touch slot và bộ đệm cử chỉ cảm ứng
+    │   │   │   │   │   ├── pointer/                   Xử lý chuột
+    │   │   │   │   │   │   ├── button/                Xử lý nút chuột theo luồng bấm và nhả
+    │   │   │   │   │   │   │   ├── flow/              Nhánh xử lý sau khi đã bấm chuột
+    │   │   │   │   │   │   │   │   ├── handler.rs     `handle_pointer_button`: xử lý nút chuột theo luồng bấm rồi nhả
+    │   │   │   │   │   │   │   │   ├── mod.rs         Khai báo các module con: handler, release
+    │   │   │   │   │   │   │   │   └── release.rs     `release`: xử lý nhả nút sau khi đã bấm và hủy cử chỉ khi con trỏ trượt ra ngoài
+    │   │   │   │   │   │   │   ├── press/             Nhánh xử lý lúc bấm chuột
+    │   │   │   │   │   │   │   │   ├── handler.rs     `press`: điểm vào của nhánh xử lý lúc bấm chuột
+    │   │   │   │   │   │   │   │   ├── layer.rs       Xử lý bấm chuột trên bề mặt layer-shell
+    │   │   │   │   │   │   │   │   ├── mod.rs         Khai báo các module con: handler, layer, ui, window
+    │   │   │   │   │   │   │   │   ├── ui.rs          Xử lý bấm chuột trên phần tử giao diện của chính compositor: launcher và switcher
+    │   │   │   │   │   │   │   │   └── window.rs      Xử lý bấm chuột trên cửa sổ: bắt đầu kéo, bắt đầu đổi kích thước và nút trên titlebar
+    │   │   │   │   │   │   │   ├── focus.rs           Cập nhật hover và focus của con trỏ theo cửa sổ hoặc lớp nằm dưới con trỏ
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: flow, focus, press
+    │   │   │   │   │   │   ├── gesture/               Kéo cửa sổ và di chuyển con trỏ bằng chuột
+    │   │   │   │   │   │   │   ├── drag.rs            Kéo cửa sổ và đổi kích thước cửa sổ bằng cách kéo chuột
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: drag, motion
+    │   │   │   │   │   │   │   └── motion.rs          Di chuyển con trỏ tương đối và tuyệt đối, cập nhật hover trên overlay
+    │   │   │   │   │   │   ├── config.rs              `configure_mouse`: áp cấu hình chuột lên thiết bị, gồm tốc độ và cuộn tự nhiên
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: button, config, gesture
+    │   │   │   │   │   ├── touch/                     Điều phối cảm ứng
+    │   │   │   │   │   │   ├── dispatch/              Nhận sự kiện cảm ứng và định tuyến theo từng điểm chạm
+    │   │   │   │   │   │   │   ├── gesture_state.rs   Trạng thái cử chỉ của các điểm chạm đang hoạt động: bắt đầu, kết thúc và dọn dẹp khi hết điểm chạm
+    │   │   │   │   │   │   │   ├── handlers.rs        Nhận từng sự kiện cảm ứng: chạm xuống, di chuyển, nhả, hủy và khung cảm ứng
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: gesture_state, handlers, overlay, window_touch, tests
+    │   │   │   │   │   │   │   ├── overlay.rs         Xử lý cảm ứng khi lần chạm bắt đầu trên overlay của compositor
+    │   │   │   │   │   │   │   ├── tests.rs           Kiểm thử xoay tọa độ cảm ứng ở hướng 90 độ của output
+    │   │   │   │   │   │   │   └── window_touch.rs    Xử lý cảm ứng chạm xuống trên cửa sổ và hành động trên titlebar bằng cảm ứng
+    │   │   │   │   │   │   ├── gesture/               Cử chỉ cảm ứng: kéo cửa sổ và kéo từ cạnh màn hình
+    │   │   │   │   │   │   │   ├── drag.rs            Kéo cửa sổ và đổi kích thước cửa sổ bằng cảm ứng
+    │   │   │   │   │   │   │   ├── edge_pull.rs       Nhận diện kéo từ cạnh màn hình để mở launcher hoặc switcher bằng cảm ứng
+    │   │   │   │   │   │   │   ├── handlers.rs        Xử lý cử chỉ cảm ứng sau khi định tuyến: kéo cửa sổ, kéo từ cạnh và tổng hợp bấm giữa
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: drag, edge_pull, handlers
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: dispatch, gesture
+    │   │   │   │   │   ├── touchpad/                  Xử lý touchpad: cuộn và cử chỉ nhiều ngón
+    │   │   │   │   │   │   ├── config.rs              `configure_touchpad`: thêm, gỡ thiết bị touchpad và áp cấu hình lên thiết bị
+    │   │   │   │   │   │   ├── gestures.rs            Cử chỉ pinch và giữ nguyên ngón trên touchpad
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: config, gestures, scroll, swipe
+    │   │   │   │   │   │   ├── scroll.rs              Cuộn bằng touchpad, gồm áp dụng cuộn tự nhiên và kiểm thử đảo chiều cuộn
+    │   │   │   │   │   │   └── swipe.rs               Vuốt touchpad: bắt đầu, cập nhật, kết thúc và phát lại cử chỉ đã vuốt
+    │   │   │   │   │   ├── dispatch.rs                Định tuyến sự kiện đầu vào tới đúng handler và thực thi ý định cửa sổ suy ra từ phím, chuột và cảm ứng
+    │   │   │   │   │   ├── drag_core.rs               `advance_window_drag` và `apply_window_resize`: lõi kéo di chuyển và đổi kích thước cửa sổ dùng chung cho chuột và cảm ứng
+    │   │   │   │   │   ├── gestures.rs                Nhận diện quyết định cử chỉ từ dữ liệu đầu vào, gồm swipe của compositor và vuốt/chạm nhiều ngón của touchpad
+    │   │   │   │   │   ├── keymap.rs                  Chuyển đổi khóa cứng xkb thành binding của domain để khớp phím, và chạy lệnh của phím tắt đã khớp
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: dispatch, drag_core, gestures, keyboard, keymap, models, pointer, touch, touchpad, transform
+    │   │   │   │   │   └── transform.rs               `transform_absolute_position`: đổi tọa độ tuyệt đối của thiết bị nhập theo transform của output đang hoạt động
+    │   │   │   │   ├── render/                        Dựng khung hình và các phần tử hiển thị
+    │   │   │   │   │   ├── elements/                  Phần tử hiển thị của cửa sổ và của bề mặt layer-shell
+    │   │   │   │   │   │   ├── layer.rs               `render_layer_surfaces`: tạo phần tử hiển thị cho các bề mặt layer-shell
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: layer, window, window_blur
+    │   │   │   │   │   │   ├── window.rs              `render_window`: tạo phần tử hiển thị của một cửa sổ, gồm bo góc theo bán kính đã cấu hình
+    │   │   │   │   │   │   └── window_blur.rs         `build_window_blur_element`: dựng phần tử blur phía sau một cửa sổ
+    │   │   │   │   │   ├── models/                    Mô hình dữ liệu của render
+    │   │   │   │   │   │   ├── elements.rs            Các kiểu phần tử hiển thị dùng sẵn: bề mặt bị giới hạn, lớp đã co theo tỉ lệ và vùng bị dock cắt
+    │   │   │   │   │   │   ├── frame.rs               `FrameContext`: ngữ cảnh của một khung hình đang được dựng trong compositor
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: elements, frame
+    │   │   │   │   │   ├── buffer.rs                  `render_pixels`: vẽ trực tiếp các pixel của buffer vào khung hình tổng hợp
+    │   │   │   │   │   ├── frame.rs                   `compose_frame`: dựng một khung hình đầy đủ theo thứ tự cửa sổ, layer-shell, blur rồi overlay
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: buffer, elements, frame, models
+    │   │   │   │   ├── wayland/                       Giao thức Wayland và clipboard của compositor
+    │   │   │   │   │   ├── models/                    Mô hình clipboard và runtime Wayland
+    │   │   │   │   │   │   ├── clipboard.rs           `ClipboardState`: nhớ mục clipboard đã chọn và chụp nội dung clipboard bất đồng bộ khi cần
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: clipboard, runtime
+    │   │   │   │   │   │   └── runtime.rs             `WaylandRuntime` và `SeatRuntime`: gom display handle, seat, popup manager và trạng thái giao thức
+    │   │   │   │   │   ├── protocols/                 Các giao thức Wayland do compositor cung cấp
+    │   │   │   │   │   │   ├── delegates/             Các delegate giao thức dùng chung của compositor
+    │   │   │   │   │   │   │   ├── basic/             Seat và selection cơ bản của giao thức
+    │   │   │   │   │   │   │   │   ├── mod.rs         Khai báo các module con: seat, selection
+    │   │   │   │   │   │   │   │   ├── seat.rs        `seat_state`: trạng thái seat gồm bàn phím, chuột, cảm ứng, con trỏ và touch slot
+    │   │   │   │   │   │   │   │   └── selection.rs   Selection và clipboard giữa các client Wayland của seat
+    │   │   │   │   │   │   │   ├── text_input/        Text-input v3 nối với bộ gõ trong `libs/ime`
+    │   │   │   │   │   │   │   │   ├── dispatch.rs    Dispatch giao thức text-input v3: xử lý bind và các yêu cầu của đối tượng text input
+    │   │   │   │   │   │   │   │   ├── events.rs      Tạo sự kiện preedit/commit cho text-input, gồm vị trí con trỏ preedit và đánh dấu nội dung nhạy cảm như mật khẩu
+    │   │   │   │   │   │   │   │   ├── handler.rs     `CompositorTextInputState`: vòng đời text-input v3 theo focus, áp preedit/commit lên client đang focus
+    │   │   │   │   │   │   │   │   └── mod.rs         Khai báo các module con: dispatch, events, handler
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: basic, text_input
+    │   │   │   │   │   │   ├── xdg_shell/             Cửa sổ xdg-shell: vòng đời và yêu cầu kích thước của cửa sổ
+    │   │   │   │   │   │   │   ├── commit.rs          `handle_commit`: xử lý commit của một cửa sổ xdg-shell
+    │   │   │   │   │   │   │   ├── handler.rs         Vòng đời cửa sổ xdg-shell: toplevel mới, metadata của cửa sổ và quan hệ cửa sổ cha
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: commit, handler, window_ops
+    │   │   │   │   │   │   │   └── window_ops.rs      Yêu cầu cửa sổ của xdg-shell: di chuyển, đổi kích thước, phóng to, thu nhỏ và toàn màn hình
+    │   │   │   │   │   │   ├── compositor.rs          Tạo global compositor/surface, xử lý commit buffer và nhận surface mới từ client Wayland
+    │   │   │   │   │   │   ├── layer_shell.rs         Hỗ trợ layer-shell cho shell: bề mặt các lớp, màn hình khóa và hiệu ứng vào của màn hình khóa
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: compositor, delegates, layer_shell, xdg_decoration, xdg_shell
+    │   │   │   │   │   │   └── xdg_decoration.rs      Trang trí cửa sổ phía client/server theo giao thức xdg-decoration
+    │   │   │   │   │   ├── clipboard.rs               `preferred_mime`: chọn định dạng clipboard ưu tiên, ưu tiên các loại text đã biết
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: clipboard, models, protocols
+    │   │   │   │   ├── window/                        Vòng đời cửa sổ và tương tác với cửa sổ
+    │   │   │   │   │   ├── animation/                 Hoạt ảnh mở, đóng, thu nhỏ và khôi phục của cửa sổ
+    │   │   │   │   │   │   ├── frame.rs               `window_animation_frame`: tính hình chữ nhật của cửa sổ tại một thời điểm của hoạt ảnh bằng nội suy giữa hai đầu
+    │   │   │   │   │   │   ├── implementation.rs      `render_animated_window`: vẽ cửa sổ đang trong hoạt ảnh, áp scale và alpha lên phần tử hiển thị
+    │   │   │   │   │   │   ├── lifecycle.rs           Bắt đầu và hủy các hoạt ảnh mở, đóng, thu nhỏ và khôi phục của cửa sổ
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: frame, implementation, lifecycle
+    │   │   │   │   │   ├── hit_test/                  Kiểm tra một điểm thuộc cửa sổ, frame hay bề mặt lớp nào
+    │   │   │   │   │   │   ├── frame/                 Kiểm tra điểm trên frame của cửa sổ và trên bề mặt lớp
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: surface, titlebar
+    │   │   │   │   │   │   │   ├── surface.rs         `surface_under` và `layer_under`: tìm bề mặt cửa sổ hoặc bề mặt lớp nằm dưới một điểm
+    │   │   │   │   │   │   │   └── titlebar.rs        `frame_input` và `hit_test`: kiểm tra một điểm thuộc frame, titlebar hay nút nào của cửa sổ
+    │   │   │   │   │   │   ├── window/                Kiểm tra điểm trên cửa sổ, viền cửa sổ và vùng bị cửa sổ khác che
+    │   │   │   │   │   │   │   ├── border.rs          `window_border_under`: kiểm tra điểm thuộc viền cửa sổ để đổi kích thước, vùng titlebar và quan hệ che khuất của frame
+    │   │   │   │   │   │   │   ├── border_tests.rs    Kiểm thử nhận diện dải viền đổi kích thước ở trong và ngoài frame của cửa sổ
+    │   │   │   │   │   │   │   ├── lookup.rs          `window_under`: tìm cửa sổ nằm trên cùng tại một điểm cho trước
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: border, lookup, occlusion
+    │   │   │   │   │   │   │   └── occlusion.rs       `is_occluded`: kiểm tra một điểm của cửa sổ có bị cửa sổ phía trên che khuất hay không
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: frame, window
+    │   │   │   │   │   ├── models/                    Mô hình dữ liệu của cửa sổ
+    │   │   │   │   │   │   ├── animation.rs           `WindowAnimation` và `GeometryTransition`: mô hình hoạt ảnh hình học của cửa sổ
+    │   │   │   │   │   │   ├── interaction.rs         `MoveState` và `ResizeState`: trạng thái kéo di chuyển và đổi kích thước cửa sổ đang diễn ra
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: animation, interaction, registry, titlebar
+    │   │   │   │   │   │   ├── registry.rs            `WindowRegistry`: danh sách cửa sổ đang map, cửa sổ đang hoạt động và thao tác đưa cửa sổ lên trên cùng
+    │   │   │   │   │   │   └── titlebar.rs            `PaintStyle` và `Controls`: kiểu vẽ và tập nút của titlebar phía server
+    │   │   │   │   │   ├── registry/                  Sổ đăng ký cửa sổ đang mở và con trỏ của cửa sổ
+    │   │   │   │   │   │   ├── cursor_impl/           Con trỏ của cửa sổ: nạp icon và vẽ con trỏ
+    │   │   │   │   │   │   │   ├── handler.rs         Nạp và đăng ký icon con trỏ của cửa sổ theo theme, gồm các frame con trỏ tải sẵn
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: handler, models, render
+    │   │   │   │   │   │   │   ├── models.rs          `Cursor`: mô hình con trỏ của cửa sổ gồm icon hiện tại và kích thước
+    │   │   │   │   │   │   │   └── render.rs          `element`: tạo phần tử hiển thị con trỏ của cửa sổ tại một thời điểm
+    │   │   │   │   │   │   ├── protocol/              Metadata và icon con trỏ theo giao thức của cửa sổ
+    │   │   │   │   │   │   │   ├── cursor.rs          `resize_cursor_icon`: đổi kích thước icon con trỏ theo hướng của cạnh cửa sổ, kèm kiểm thử
+    │   │   │   │   │   │   │   ├── metadata.rs        Sổ metadata giao thức của cửa sổ theo app id, tiêu đề và tiến trình
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: cursor, metadata
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: cursor_impl, protocol, tests
+    │   │   │   │   │   │   └── tests.rs               Kiểm thử của `registry`
+    │   │   │   │   │   ├── sizing/                    Tính kích thước được cấp cho cửa sổ khi đổi kích thước hoặc phóng to
+    │   │   │   │   │   │   ├── implementation.rs      Chuyển đổi điểm, kích thước và hình chữ nhật giữa kiểu thuần của domain và kiểu của Smithay
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: implementation
+    │   │   │   │   │   ├── titlebar/                  Titlebar phía server do chính compositor vẽ
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: paint, renderer, theme
+    │   │   │   │   │   │   ├── paint.rs               Vẽ nền và các nút của titlebar phía server bằng các lệnh vẽ của renderer
+    │   │   │   │   │   │   ├── renderer.rs            `render`: vẽ titlebar phía server thành buffer và tải buffer lên phần tử hiển thị
+    │   │   │   │   │   │   └── theme.rs               `current_color`: lấy màu đại diện của cửa sổ từ buffer dmabuf hoặc shm để tô titlebar theo màu đó
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: animation, hit_test, models, ops, registry, sizing, state_data, titlebar, windows
+    │   │   │   │   │   ├── ops.rs                     Các thao tác cửa sổ: dọn dẹp cửa sổ đã đóng, đưa lên trên cùng, tìm cửa sổ và lấy thông tin cửa sổ đang hoạt động
+    │   │   │   │   │   ├── state_data.rs              `WindowStateData`: dữ liệu gắn với từng cửa sổ và cách lấy hoặc khóa dữ liệu đó
+    │   │   │   │   │   └── windows.rs                 `default_position`, `maximize_target` và `restore_target`: vị trí mặc định, hình học khi phóng to và hình học khi khôi phục của cửa sổ
+    │   │   │   │   └── mod.rs                         Khai báo các module con: auto_rotate, blur, input, render, wayland, window
+    │   │   │   ├── overlays/                          Các bề mặt giao diện do compositor tự vẽ trong cùng tiến trình, không phải cửa sổ GTK
+    │   │   │   │   ├── capture/                       Lớp chụp ảnh toàn màn hình để chọn vùng chụp
+    │   │   │   │   │   ├── implementation.rs          Chuyển đổi dữ liệu ảnh chụp RGBA và ma trận biến đổi tọa độ vùng chọn, kèm kiểm thử chuyển đổi
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: implementation, render, save, state, transform
+    │   │   │   │   │   ├── render.rs                  `capture_screen`: đọc framebuffer và chụp ảnh toàn màn hình hiện tại
+    │   │   │   │   │   ├── save.rs                    Lưu bản xem trước của ảnh chụp ra file và mở trình sửa ảnh chụp trên ảnh vừa chụp
+    │   │   │   │   │   ├── state.rs                   `CaptureState`: yêu cầu chụp đang chờ và phiên chụp hiện tại của lớp capture
+    │   │   │   │   │   └── transform.rs               `transform_matrix`: biến đổi tọa độ vùng chọn sang tọa độ trong ảnh chụp
+    │   │   │   │   ├── edge_gesture/                  Chỉ báo kéo từ cạnh màn hình bằng cảm ứng
+    │   │   │   │   │   ├── geometry.rs                Hình học của đường cong kéo từ cạnh màn hình và vùng overlay tương ứng
+    │   │   │   │   │   ├── geometry_tests.rs          Kiểm thử trích xuất hình dạng kéo từ cạnh trái và cạnh phải của màn hình
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: geometry, render, state
+    │   │   │   │   │   ├── render.rs                  `render`: vẽ chỉ báo kéo từ cạnh màn hình theo hình học đã tính
+    │   │   │   │   │   └── state.rs                   `EdgeGestureOverlay`: trạng thái của lần kéo từ cạnh màn hình đang diễn ra
+    │   │   │   │   ├── launcher/                      Trình khởi chạy ứng dụng toàn màn hình của compositor
+    │   │   │   │   │   ├── models/                    Mô hình trạng thái của launcher
+    │   │   │   │   │   │   ├── input.rs               Trạng thái đóng/mở và điều hướng bằng phím của launcher
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: input, search, state
+    │   │   │   │   │   │   ├── search.rs              Các thao tác tìm kiếm trên mô hình launcher: nhập chữ, di chuyển lựa chọn, thoát tìm kiếm và kích hoạt kết quả
+    │   │   │   │   │   │   └── state.rs               `LauncherState`: trạng thái launcher gồm panel, độ trượt khi mở/đóng và khóa đệm của nền mờ
+    │   │   │   │   │   ├── search/                    Tìm kiếm ứng dụng trong launcher
+    │   │   │   │   │   │   ├── draw/                  Vẽ panel và kết quả tìm kiếm bằng Cairo
+    │   │   │   │   │   │   │   ├── badge.rs           `draw_badge`: vẽ huy hiệu trên một kết quả tìm kiếm của launcher
+    │   │   │   │   │   │   │   ├── implementation.rs  Vẽ panel của launcher bằng Cairo, gồm đặt font, căn đường cơ chữ và kiểm thử vẽ panel phẳng
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: badge, implementation, panel, results
+    │   │   │   │   │   │   │   ├── panel.rs           `draw_panel` và `draw_input`: vẽ panel tìm kiếm và ô nhập chữ của launcher
+    │   │   │   │   │   │   │   └── results.rs         `draw_results`: vẽ các hàng kết quả tìm kiếm của launcher
+    │   │   │   │   │   │   ├── index/                 Lập chỉ mục ứng dụng và file để tìm kiếm
+    │   │   │   │   │   │   │   ├── handler.rs         `build_results`: lập chỉ mục `.desktop` và xếp hạng kết quả theo độ khớp của từ khóa tìm kiếm
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: handler, models
+    │   │   │   │   │   │   │   └── models.rs          `FileIndex`: lập chỉ mục file và ứng dụng để tìm kiếm trong launcher
+    │   │   │   │   │   │   ├── state/                 Trạng thái lựa chọn của tìm kiếm trong launcher
+    │   │   │   │   │   │   │   ├── handler.rs         `sync`: đồng bộ lựa chọn của tìm kiếm với danh sách kết quả, di chuyển lựa chọn và kích hoạt kết quả đã chọn
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: handler, models
+    │   │   │   │   │   │   │   └── models.rs          `SearchState`: trạng thái tìm kiếm gồm chữ đã gõ, con trỏ và vùng chọn chữ
+    │   │   │   │   │   │   ├── text/                  Mô hình và sửa chữ trong ô tìm kiếm của launcher
+    │   │   │   │   │   │   │   ├── edit.rs            Sửa chữ trong ô tìm kiếm: chèn, xóa lùi, xóa tại con trỏ, xóa theo từ và di chuyển con trỏ
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: edit, model, words, tests
+    │   │   │   │   │   │   │   ├── model.rs           `SearchText`: mô hình chữ trong ô tìm kiếm của launcher gồm con trỏ và vùng chọn
+    │   │   │   │   │   │   │   ├── tests.rs           Kiểm thử sửa chữ UTF-8, thay vùng chọn khi chèn và di chuyển con trỏ theo từ
+    │   │   │   │   │   │   │   └── words.rs           Tìm ranh giới từ trong chữ của ô tìm kiếm để xóa và di chuyển con trỏ theo từ
+    │   │   │   │   │   │   ├── buffer.rs              Vùng đệm của panel tìm kiếm và vẽ pixel cho nền mờ của launcher
+    │   │   │   │   │   │   ├── layout.rs              `SearchLayout`: tính hình học của các hàng kết quả và xác định hàng tại một điểm
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: buffer, draw, index, layout, models, state, text
+    │   │   │   │   │   │   └── models.rs              `SearchItem` và `SearchRegion`: một kết quả tìm kiếm và vùng panel của launcher
+    │   │   │   │   │   ├── state/                     Trạng thái hiển thị và bề mặt của launcher
+    │   │   │   │   │   │   ├── context.rs             `SurfaceContext`: ngữ cảnh bề mặt dùng khi vẽ launcher, gồm renderer, tỉ lệ, kích thước màn hình và vùng tìm kiếm
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: context, render, surface
+    │   │   │   │   │   │   ├── render.rs              `render`: vẽ launcher theo trạng thái và ngữ cảnh bề mặt hiện tại
+    │   │   │   │   │   │   └── surface.rs             `render_search` và `collect_elements`: thu thập các phần tử hiển thị của launcher và của tìm kiếm
+    │   │   │   │   │   ├── backdrop.rs                Nền mờ phía sau launcher, gồm vùng đệm, vùng vật lý và mức tối dần về phía mép
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: backdrop, models, render, render_tests, search, state
+    │   │   │   │   │   ├── render.rs                  `draw_scene`: vẽ cảnh launcher gồm icon và nhãn của ứng dụng
+    │   │   │   │   │   └── render_tests.rs            Kiểm thử vẽ launcher: rút gọn chữ quá dài thành dấu ba chấm và vẽ nền mờ gradient
+    │   │   │   │   ├── switcher/                      Trình chuyển cửa sổ kiểu Alt-Tab của compositor
+    │   │   │   │   │   ├── element/                   Các phần tử hiển thị của switcher: nền mờ, vùng chính và preview
+    │   │   │   │   │   │   ├── backdrop.rs            Phần tử nền mờ phía sau switcher
+    │   │   │   │   │   │   ├── foreground.rs          Phần tử vùng chính của switcher chứa capsule và các preview cửa sổ
+    │   │   │   │   │   │   ├── implementation.rs      `render`: dựng các phần tử của switcher, kèm kiểm thử bố cục gồm capsule, preview và vùng kẹp trong màn hình
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: backdrop, foreground, implementation, preview
+    │   │   │   │   │   │   └── preview.rs             `elements` và `render_window_preview`: phần tử xem trước thu nhỏ của từng cửa sổ trong switcher
+    │   │   │   │   │   ├── models/                    Mô hình và hình học của switcher
+    │   │   │   │   │   │   ├── geometry.rs            `Rect` và `SwitcherLayout`: hình học của stage switcher gồm capsule và preview
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: geometry, switcher, switcher_tests
+    │   │   │   │   │   │   ├── switcher.rs            `AltTabSwitcher` và `SwitcherOverlay`: trạng thái switcher gồm danh sách cửa sổ, lựa chọn trực quan và tiến trình stage
+    │   │   │   │   │   │   └── switcher_tests.rs      Kiểm thử chuyển vòng trực tiếp tới icon đầu hoặc cuối trong switcher khi cuộn quá cuối danh sách
+    │   │   │   │   │   ├── state/                     Trạng thái lựa chọn và vuốt chuyển trong switcher
+    │   │   │   │   │   │   ├── handler.rs             `cycle_alt_tab`: chuyển lựa chọn cửa sổ kiểu Alt-Tab sang cửa sổ kế tiếp hoặc trước đó
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: handler, scrub
+    │   │   │   │   │   │   └── scrub.rs               Vuốt để chuyển lựa chọn trong switcher: bắt đầu vuốt, vuốt qua danh sách và xác nhận lựa chọn
+    │   │   │   │   │   ├── app.rs                     `scrub_index`: tính chỉ số cửa sổ khi vuốt ngang qua danh sách trong switcher, có chuyển vòng cuối đầu
+    │   │   │   │   │   ├── draw.rs                    `draw_app_badge`: vẽ huy hiệu ứng dụng trên switcher, kèm kiểm thử vẽ pixbuf icon bằng Cairo
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: app, draw, element, models, render, state
+    │   │   │   │   │   └── render.rs                  `compute_layout` và `draw_switcher_foreground`: tính bố cục và vẽ vùng chính của switcher
+    │   │   │   │   └── mod.rs                         Khai báo các module con: capture, edge_gesture, launcher, switcher
+    │   │   │   ├── platform/                          Backend udev/DRM chạy trực tiếp trên phần cứng qua libseat
+    │   │   │   │   ├── gpu/                           Khởi tạo GPU và tạo bề mặt EGL/GBM
+    │   │   │   │   │   ├── init.rs                    `open_gpu` và `scan_and_init_gpu`: mở GPU khả dụng và khởi tạo renderer trên GPU đó
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: init, surfaces
+    │   │   │   │   │   └── surfaces.rs                `build_surfaces`: tạo các bề mặt EGL/GBM cho GPU đã chọn
+    │   │   │   │   ├── models/                        Trạng thái thiết bị, GPU và render của backend
+    │   │   │   │   │   ├── device.rs                  `UdevSession`, `UdevDrmCompositor` và `SurfaceData`: trạng thái phiên udev, compositor DRM và bề mặt render
+    │   │   │   │   │   ├── gpu.rs                     `GpuInitResult` và `GpuActivation`: kết quả khởi tạo GPU và lần kích hoạt GPU của backend
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: device, gpu, render
+    │   │   │   │   │   └── render.rs                  `FrameRenderContext`: ngữ cảnh render của một frame ở backend udev/DRM
+    │   │   │   │   ├── runtime/                       Vận hành backend: ngữ cảnh, nguồn sự kiện, khởi tạo và vòng render
+    │   │   │   │   │   ├── context.rs                 `claim_seat`: chiếm seat từ libseat để lấy quyền điều khiển thiết bị và màn hình
+    │   │   │   │   │   ├── handler.rs                 Đăng ký các nguồn thông báo của phiên libseat, của DRM và của monitor udev
+    │   │   │   │   │   ├── init.rs                    `init`: mở phiên libseat, liệt kê thiết bị, chọn GPU và khởi tạo backend udev
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: context, handler, init, render
+    │   │   │   │   │   └── render.rs                  `render_frame` và `setup_render_loop`: vòng render của backend gồm hẹn giờ frame và scanout trực tiếp khi buffer phù hợp
+    │   │   │   │   ├── frame.rs                       `begin_frame`, `send_frames` và `end_frame`: nhịp frame của backend, chờ frame được cấp và gửi frame đã vẽ
+    │   │   │   │   └── mod.rs                         Khai báo các module con: frame, gpu, models, runtime
+    │   │   │   ├── ports/                             Các trait nội bộ của runtime compositor, tách khỏi port của application
+    │   │   │   │   ├── input.rs                       `InputContext`, `SeatSink`, `HitTestQuery` và `WindowControl`: các trait nội bộ để handler nhập liệu thao tác trạng thái mà không phụ thuộc trực tiếp toàn bộ `BabydraState`
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: input, system
+    │   │   │   │   └── system.rs                      `SystemActions`, `OverlayBridge` và `RotationTarget`: các trait hệ thống nội bộ của runtime compositor
+    │   │   │   └── mod.rs                             Khai báo các module con: app, modules, overlays, platform, ports
+    │   │   ├── ipc/                                   Router của bus IPC phía compositor trên Unix socket
+    │   │   │   ├── router/                            Định tuyến, phát tin và vòng đời peer của bus
+    │   │   │   │   ├── delivery.rs                    Phát tin cho từng subscriber, giữ tin retained mới nhất theo topic cùng thời gian sống và hết hạn yêu cầu đang chờ
+    │   │   │   │   ├── forwarding.rs                  Định tuyến request, response và event tới đúng peer đích theo `Target`
+    │   │   │   │   ├── lifecycle.rs                   Vòng đời peer: xử lý Hello, chiếm tên, trả Welcome kèm peer hiện có và dọn topic retained của peer đã rời
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: delivery, forwarding, lifecycle, routing, state
+    │   │   │   │   ├── routing.rs                     `route`: quyết định đích cuối của một frame và kiểm tra frame trước khi định tuyến
+    │   │   │   │   └── state.rs                       `Router` và `Pending`: bảng peer, đăng ký theo tên, topic đã đăng ký và yêu cầu đang chờ phản hồi
+    │   │   │   ├── tests/                             Kiểm thử của router IPC
+    │   │   │   │   ├── common.rs                      Helper chung cho kiểm thử IPC: tạo kết nối và frame mẫu
+    │   │   │   │   ├── connection.rs                  Kiểm thử đọc frame, hàng đợi gửi và peer đóng kết nối của IPC
+    │   │   │   │   ├── delivery.rs                    Kiểm thử phát tin theo topic, retained, hết hạn của yêu cầu đang chờ và xả tin ngoại tuyến khi Hello
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: common, connection, delivery, routing, sender
+    │   │   │   │   ├── routing.rs                     Kiểm thử định tuyến request/response, tên peer trùng, phiên bản frame và frame đầu tiên không phải Hello
+    │   │   │   │   └── sender.rs                      Kiểm thử `BusSender` gửi retained kèm thời hạn sống và các frame điều khiển
+    │   │   │   ├── connection.rs                      `Connection`: một kết nối tới một peer, đọc frame theo dòng và giữ hàng đợi gửi đi
+    │   │   │   ├── mod.rs                             Khai báo các module con: connection, router, sender, tests
+    │   │   │   └── sender.rs                          `BusSender`: mặt gửi mà compositor dùng (`request`, `respond`, `publish`, `publish_retained`, `subscribe`, `shutdown`)
+    │   │   ├── tools/                                 Các công cụ GTK chạy độc lập theo tham số dòng lệnh, không mở compositor
+    │   │   │   ├── screenshot/                        Trình sửa ảnh chụp, mở bằng `--screenshot-editor`
+    │   │   │   │   ├── canvas/                        Bề mặt vẽ và chọn vùng của trình sửa ảnh chụp
+    │   │   │   │   │   ├── handler/                   Xử lý kéo, bấm và hoàn tất chọn vùng trên canvas
+    │   │   │   │   │   │   ├── click.rs               `setup_click`: xử lý bấm chuột trên canvas của trình sửa ảnh chụp
+    │   │   │   │   │   │   ├── commit.rs              `finish_drag`: hoàn tất thao tác kéo trên canvas của trình sửa ảnh chụp
+    │   │   │   │   │   │   ├── drag.rs                `setup_drag`: bắt đầu và cập nhật thao tác kéo chọn vùng trên canvas
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: click, commit, drag, setup
+    │   │   │   │   │   │   └── setup.rs               Lắp các cử chỉ kéo và bấm cho canvas của trình sửa ảnh chụp
+    │   │   │   │   │   ├── render/                    Vẽ canvas, chú thích, lớp phủ và bản xem trước của vùng đã chọn
+    │   │   │   │   │   │   ├── annotations.rs         Vẽ chú thích và vùng làm mờ trên canvas của trình sửa ảnh chụp
+    │   │   │   │   │   │   ├── cache.rs               Bề mặt đệm của canvas: vẽ lại đệm, làm mới đệm và sao chép đệm lên canvas
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: annotations, cache, overlays, preview, renderer
+    │   │   │   │   │   │   ├── overlays.rs            Vẽ lớp phủ tối và viền vùng chọn trên canvas của trình sửa ảnh chụp
+    │   │   │   │   │   │   ├── preview.rs             `render_preview`: vẽ bản xem trước của vùng ảnh chụp đang sửa
+    │   │   │   │   │   │   └── renderer.rs            `draw_editor_canvas`: vẽ toàn bộ canvas của trình sửa ảnh chụp
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: handler, render
+    │   │   │   │   ├── handle/                        Lưu ảnh đã sửa và sao chép ảnh vào clipboard
+    │   │   │   │   │   ├── clipboard.rs               `copy_to_clipboard`: sao chép ảnh đã sửa vào clipboard và thông báo đã sao chép
+    │   │   │   │   │   ├── drawing_handler.rs         Xử lý lưu ảnh đã sửa: cắt vùng đã chọn, co theo kích thước vẽ và kích hoạt lưu
+    │   │   │   │   │   ├── drawing_render.rs          Vẽ nét tự do và hình khối lên ảnh chụp theo kiểu nét đã chọn
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: clipboard, drawing_handler, drawing_render
+    │   │   │   │   ├── models/                        Mô hình của trình sửa ảnh chụp và thanh công cụ của nó
+    │   │   │   │   │   ├── editor.rs                  `EditorState` và bộ đệm lớp của trình sửa ảnh chụp
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: editor, toolbar
+    │   │   │   │   │   └── toolbar.rs                 `ToolbarContext` và `ToolbarParts`: ngữ cảnh và các phần của thanh công cụ sửa ảnh chụp
+    │   │   │   │   ├── popovers/                      Popover chọn màu, độ rộng nét và hình khối cho công cụ vẽ
+    │   │   │   │   │   ├── color.rs                   `create_color_popover`: popover chọn màu và độ rộng nét cho công cụ vẽ
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: color, shape
+    │   │   │   │   │   └── shape.rs                   `create_shape_popover`: popover chọn hình khối cho công cụ vẽ
+    │   │   │   │   ├── render/                        Vẽ cửa sổ và thanh công cụ của trình sửa ảnh chụp
+    │   │   │   │   │   ├── buttons.rs                 Các nút thanh công cụ và dấu phân cách trong trình sửa ảnh chụp
+    │   │   │   │   │   ├── color.rs                   `build`: dựng phần chọn màu của thanh công cụ sửa ảnh chụp
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: buttons, color, toolbar, tools, window
+    │   │   │   │   │   ├── toolbar.rs                 Dựng thanh công cụ và nối các nút hành động của trình sửa ảnh chụp
+    │   │   │   │   │   ├── tools.rs                   `wire`: nối các công cụ vẽ của thanh công cụ với canvas
+    │   │   │   │   │   └── window.rs                  `build_editor_ui`: cửa sổ trình sửa ảnh chụp và canvas của nó
+    │   │   │   │   ├── handler.rs                     `setup_editor_keys`: nối phím tắt cho trình sửa ảnh chụp
+    │   │   │   │   ├── launch.rs                      `open_editor`: mở trình sửa ảnh chụp trên một file ảnh cho trước
+    │   │   │   │   └── mod.rs                         Khai báo các module con: canvas, handle, handler, launch, models, popovers, render
+    │   │   │   ├── settings/                          Ứng dụng Settings, mở bằng `--settings`
+    │   │   │   │   ├── chrome/                        Khung cửa sổ, sidebar và ngăn xếp trang của Settings
+    │   │   │   │   │   ├── icons.rs                   `build_nav_icon`: dựng icon điều hướng cho sidebar của Settings
+    │   │   │   │   │   ├── mod.rs                     Khai báo các module con: icons, pages, placeholder, sidebar, window
+    │   │   │   │   │   ├── pages.rs                   `build_stack`: chồng các trang Settings và bọc từng trang trong vùng cuộn
+    │   │   │   │   │   ├── placeholder.rs             `build_placeholder_page`: trang dự phòng cho mục Settings chưa có nội dung thật
+    │   │   │   │   │   ├── sidebar.rs                 `build_sidebar`: sidebar điều hướng của Settings với các nút chọn trang
+    │   │   │   │   │   └── window.rs                  `open` và `build_window`: cửa sổ chính của Settings
+    │   │   │   │   ├── sections/                      Các mục cài đặt của Settings
+    │   │   │   │   │   ├── connectivity/              Mục kết nối của Settings: Wi-Fi, Bluetooth, VPN và bảo mật
+    │   │   │   │   │   │   ├── bluetooth/             Trang Bluetooth của Settings
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: page, polling, rows
+    │   │   │   │   │   │   │   ├── page.rs            `build_bluetooth`: trang Bluetooth của Settings
+    │   │   │   │   │   │   │   ├── polling.rs         Đọc trạng thái Bluetooth định kỳ và làm mới trang Bluetooth theo nhịp đọc
+    │   │   │   │   │   │   │   └── rows.rs            Danh sách thiết bị Bluetooth và hàng dự phòng khi chưa có thiết bị nào được tìm thấy
+    │   │   │   │   │   │   ├── security/              Trang bảo mật của Settings: chứng chỉ CA và hosts
+    │   │   │   │   │   │   │   ├── certificates.rs    Trang chứng chỉ CA của Settings: thẻ chứng chỉ và tải lại danh sách chứng chỉ
+    │   │   │   │   │   │   │   ├── hosts.rs           Trang hosts của Settings: đọc file hosts của hệ thống
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: certificates, hosts
+    │   │   │   │   │   │   ├── wifi/                  Trang Wi-Fi của Settings
+    │   │   │   │   │   │   │   ├── actions.rs         Phần đầu trang Wi-Fi, thanh nhập mật khẩu và widget hành động cho một mạng Wi-Fi
+    │   │   │   │   │   │   │   ├── list.rs            `populate_wifi_list`: đổ danh sách mạng Wi-Fi quét được vào trang Wi-Fi
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: actions, list, page, rows
+    │   │   │   │   │   │   │   ├── page.rs            `build_wifi`: trang Wi-Fi của Settings
+    │   │   │   │   │   │   │   └── rows.rs            Hàng mạng Wi-Fi và tiêu đề nhóm theo loại mạng trong trang Wi-Fi
+    │   │   │   │   │   │   ├── mod.rs                 Khai báo các module con: bluetooth, security, vpn, vpn_card, wifi
+    │   │   │   │   │   │   ├── vpn.rs                 `build_vpn`: trang VPN của Settings kèm tải lại danh sách kết nối VPN
+    │   │   │   │   │   │   └── vpn_card.rs            `build_vpn_card`: thẻ của một kết nối VPN trong trang VPN
+    │   │   │   │   │   ├── personalization/           Mục cá nhân hóa của Settings
+    │   │   │   │   │   │   ├── appearance/            Trang appearance của Settings
+    │   │   │   │   │   │   │   ├── grid.rs            Trường dropdown và lưới tĩnh dùng trong trang appearance của Settings
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: grid, page, pickers, pictures, theme_grid
+    │   │   │   │   │   │   │   ├── page.rs            `build_appearance`: trang appearance của Settings
+    │   │   │   │   │   │   │   ├── pickers.rs         Nối nút chọn hình nền và nút chọn avatar trong trang appearance
+    │   │   │   │   │   │   │   ├── pictures.rs        Liệt kê ảnh tĩnh làm hình nền, đặt hình nền hoặc avatar từ đường dẫn và dựng ảnh thu nhỏ bìa
+    │   │   │   │   │   │   │   └── theme_grid.rs      `build_theme_grid`: lưới chọn theme sáng/tối trong trang appearance
+    │   │   │   │   │   │   ├── display/               Trang display của Settings
+    │   │   │   │   │   │   │   ├── card.rs            `build_monitor_card`: thẻ thông tin của một màn hình trong trang display
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: card, page
+    │   │   │   │   │   │   │   └── page.rs            `build_display`: trang display của Settings
+    │   │   │   │   │   │   ├── general/               Mục general của Settings: clipboard và hiệu ứng âm thanh
+    │   │   │   │   │   │   │   ├── clipboard.rs       `build_clipboard`: mục clipboard trong trang general của Settings
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: clipboard, sound_effects
+    │   │   │   │   │   │   │   └── sound_effects.rs   Mục hiệu ứng âm thanh của Settings, kèm huy hiệu thông báo trên hàng cài đặt
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: appearance, display, general
+    │   │   │   │   │   ├── system/                    Mục hệ thống của Settings
+    │   │   │   │   │   │   ├── apps/                  Trang apps của Settings: cài và gỡ ứng dụng/gói
+    │   │   │   │   │   │   │   ├── handler/           Xử lý hành động và tải dữ liệu cho trang apps
+    │   │   │   │   │   │   │   │   ├── actions.rs     `wire_actions`: nối các nút hành động trên danh sách ứng dụng và gói phần mềm
+    │   │   │   │   │   │   │   │   ├── console.rs     Nối ô nhập console của trang apps và cập nhật tiến độ tác vụ cài/gỡ chạy trên luồng nền
+    │   │   │   │   │   │   │   │   ├── mod.rs         Khai báo các module con: actions, console, widgets
+    │   │   │   │   │   │   │   │   └── widgets.rs     `AppsWidgets`: các widget của trang apps và tải danh sách ứng dụng/gói bất đồng bộ
+    │   │   │   │   │   │   │   ├── view/              Giao diện của trang apps
+    │   │   │   │   │   │   │   │   ├── console.rs     Lớp phủ console của trang apps: dựng vùng console, nút hành động và hàng dự phòng khi danh sách trống
+    │   │   │   │   │   │   │   │   ├── dialog.rs      `PasswordDialog`: hộp thoại nhập mật khẩu xác thực cho tác vụ cài/gỡ ứng dụng
+    │   │   │   │   │   │   │   │   ├── mod.rs         Khai báo các module con: console, dialog, page, rows
+    │   │   │   │   │   │   │   │   ├── page.rs        `build_apps`: trang apps của Settings
+    │   │   │   │   │   │   │   │   └── rows.rs        Các hàng ứng dụng và gói phần mềm trong trang apps, kèm nút của hành động đang chờ xử lý
+    │   │   │   │   │   │   │   └── mod.rs             Khai báo các module con: handler, view
+    │   │   │   │   │   │   ├── power/                 Trang power của Settings
+    │   │   │   │   │   │   │   ├── battery.rs         Thẻ pin trong trang power: đồ họa pin và các thông số pin
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: battery, page, performance, saver
+    │   │   │   │   │   │   │   ├── page.rs            `build_power`: trang power của Settings
+    │   │   │   │   │   │   │   ├── performance.rs     Mục hiệu năng trong trang power: nút chọn cấu hình hiệu năng và huy hiệu CPU
+    │   │   │   │   │   │   │   └── saver.rs           Mục tiết kiệm pin trong trang power của Settings
+    │   │   │   │   │   │   ├── startup/               Trang startup của Settings: các mục khởi động cùng phiên
+    │   │   │   │   │   │   │   ├── card.rs            Thẻ của một mục autostart trong trang startup, kèm kiểm thử suy tiêu đề từ lệnh chạy
+    │   │   │   │   │   │   │   ├── editor.rs          `reload_startup`: tải lại danh sách autostart vào trang startup
+    │   │   │   │   │   │   │   ├── mod.rs             Khai báo các module con: card, editor, page
+    │   │   │   │   │   │   │   └── page.rs            `build_startup`: trang startup của Settings
+    │   │   │   │   │   │   ├── about.rs               `build_about`: trang about của Settings gồm thẻ giới thiệu và thẻ donate
+    │   │   │   │   │   │   ├── env.rs                 `build_env`: trang biến môi trường của Settings
+    │   │   │   │   │   │   ├── hardware.rs            `build_hardware`: trang hardware của Settings
+    │   │   │   │   │   │   └── mod.rs                 Khai báo các module con: about, apps, env, hardware, power, startup
+    │   │   │   │   │   └── mod.rs                     Khai báo các module con: connectivity, personalization, system
+    │   │   │   │   ├── handler.rs                     `SettingsLauncher`: chạy Settings như một tiến trình con và thu hồi các tiến trình con đã kết thúc
+    │   │   │   │   ├── mod.rs                         Khai báo các module con: chrome, handler, models, sections, ui
+    │   │   │   │   ├── models.rs                      `SystemInfo`: thông tin hệ thống đọc cho trang Settings, gồm hàm định dạng bộ nhớ
+    │   │   │   │   └── ui.rs                          Các hàm dựng widget dùng chung cho Settings: tiêu đề trang, thẻ, lưới thẻ và vùng cuộn
+    │   │   │   ├── filedialog.rs                      `dispatch` của hộp thoại chọn file: phân tích tham số dòng lệnh và chạy trình chọn file
+    │   │   │   └── mod.rs                             Khai báo các module con: filedialog, screenshot, settings
+    │   │   └── mod.rs                                 Khai báo các module con: compositor, ipc, tools
+    │   ├── outbound/                                  Phần gọi ra ngoài: cấu hình, tiến trình và hệ thống cho Settings
+    │   │   ├── configuration/                         Đọc keymap và gesture policy từ cấu hình
+    │   │   │   ├── gesture.rs                         `gesture_policy`: đọc `GestureConfig` từ services và ánh xạ sang `domain::GesturePolicy` thuần dữ liệu
+    │   │   │   ├── keymap.rs                          `KeymapRepository`: đọc `keymap.toml` ở vị trí mới trước và vị trí cũ dự phòng; `spawn_watcher` theo dõi file để nạp lại phím tắt
+    │   │   │   └── mod.rs                             Khai báo các module con: gesture, keymap
+    │   │   ├── host/                                  Cài các port gọi ra hệ thống cho Settings và cho tiến trình
+    │   │   │   ├── bluetooth.rs                       `BluetoothAdapter`: cài port Bluetooth cho Settings bằng `libs/services`
+    │   │   │   ├── display.rs                         `configured_transform` và `to_transform`: đổi hướng màn hình đã cấu hình thành `Transform` của Smithay, kèm transform dự phòng ngang
+    │   │   │   ├── mod.rs                             Khai báo các module con: bluetooth, display, monitors, process, system
+    │   │   │   ├── monitors.rs                        `DisplayAdapter`: liệt kê màn hình và áp cấu hình màn hình cho trang Settings
+    │   │   │   ├── process.rs                         `ProcessLauncher` cài `AutostartLauncher`; `ShortcutCommandLauncher` cài `CommandLauncher` cho phím tắt
+    │   │   │   └── system.rs                          `SystemAdapter` và `system_ports()`: cài và gom các port hệ thống của Settings thành `SystemPorts`
+    │   │   └── mod.rs                                 Khai báo các module con: configuration, host
+    │   └── mod.rs                                     Khai báo các module con: inbound, outbound
+    ├── application/                                   Use case và port của compositor; không tham chiếu Smithay hay GTK
+    │   ├── ports/                                     Các port mà use case cần từ bên ngoài
+    │   │   ├── errors.rs                              `ConfigError` và `LaunchError`: lỗi chuẩn hóa từ tầng ngoài về cho application
+    │   │   ├── mod.rs                                 Khai báo các module con: errors, system, usecase
+    │   │   ├── system.rs                              Các port cho trang Settings: `WifiPort`, Bluetooth, VPN, chứng chỉ và `DisplayPort`, gom trong `SystemPorts`
+    │   │   └── usecase.rs                             `ShortcutRepository`, `CommandLauncher`, `AutostartLauncher` và kiểu hàm `LoadGesturePolicy`
+    │   ├── shortcuts/                                 Registry và service phím tắt
+    │   │   ├── registry/                              Lưu binding phím tắt theo owner
+    │   │   │   ├── entry.rs                           `Entry` và `resolve`: phân giải một binding đã đăng ký thành modifier và keysym để khớp với phím vừa đến
+    │   │   │   ├── mod.rs                             Khai báo các module con: entry, store, tests
+    │   │   │   ├── store.rs                           `ShortcutRegistry`: lưu binding theo owner; binding của owner tự bị gỡ khi owner ngắt kết nối
+    │   │   │   └── tests.rs                           Kiểm thử của `registry`
+    │   │   ├── service/                               Nạp lại danh sách phím tắt và thực thi lệnh của phím tắt
+    │   │   │   ├── mod.rs                             Khai báo các module con: shortcut_service, tests
+    │   │   │   ├── shortcut_service.rs                `ShortcutService`: nạp lại danh sách phím tắt từ repository, đối chiếu thay đổi và gọi `CommandLauncher`
+    │   │   │   └── tests.rs                           Kiểm thử của `service`
+    │   │   └── mod.rs                                 Khai báo các module con: registry, service
+    │   └── mod.rs                                     Khai báo các module con: ports, shortcuts
+    ├── bootstrap/                                     Composition root duy nhất: nối các implementation cụ thể và khởi động compositor
+    │   ├── autostart.rs                               Đọc danh sách autostart trong cấu hình và chạy các lệnh đã bật bằng `ProcessLauncher`
+    │   ├── cli.rs                                     `dispatch`: kiểm tra tham số dòng lệnh cho Settings, hộp thoại chọn file và trình sửa ảnh chụp trước khi dựng compositor
+    │   ├── container.rs                               `build_state` và `Wiring`: tạo shortcut service, event loop, bus và `BabydraState`, rồi nối các dependency
+    │   ├── env.rs                                     Khởi tạo tracing ra file, bảo đảm `XDG_RUNTIME_DIR`, xuất biến môi trường toolkit và `WAYLAND_DISPLAY` cho ứng dụng con
+    │   ├── mod.rs                                     Khai báo các module của bootstrap và xuất điểm vào `run`
+    │   └── runtime.rs                                 `run_loop`: khởi tạo backend udev/DRM, phát thông báo ready, chạy autostart và vòng lặp calloop
+    ├── domain/                                        Quy tắc nghiệp vụ thuần, không phụ thuộc Smithay, GTK hay tiến trình ngoài
+    │   ├── screenshot/                                Quy tắc thuần cho phiên sửa ảnh chụp
+    │   │   ├── drawing.rs                             `DrawingExt`: các nét vẽ hình học cho chú thích ảnh chụp gồm nét tự do, đường thẳng, hình chữ nhật, ellipse và mũi tên
+    │   │   ├── hit_test.rs                            `drawing_hit_test`: kiểm tra một điểm có thuộc nét chú thích đã chọn hay không, gồm cả vùng làm mờ
+    │   │   ├── interaction.rs                         Tương tác chọn vùng và chú thích trên ảnh chụp: bắt đầu, cập nhật, hoàn tất và xóa vùng chọn
+    │   │   ├── mod.rs                                 Khai báo các module con: drawing, hit_test, interaction, session, tests
+    │   │   ├── session.rs                             `EditorSession`: phiên sửa ảnh chụp gồm vùng chọn, chú thích, phần tử đang chọn và xóa chú thích
+    │   │   └── tests.rs                               Kiểm thử của `screenshot`
+    │   ├── shortcuts/                                 Mô hình, đọc cấu hình và khớp phím tắt ở dạng thuần dữ liệu
+    │   │   ├── matcher.rs                             `command_for`: khớp phím vừa đến với binding theo modifier và keysym chính xác
+    │   │   ├── mod.rs                                 Khai báo các module con: matcher, models, parser
+    │   │   ├── models.rs                              `Shortcut`, `Mods` và `ResolvedShortcut`: biểu diễn phím tắt và phân giải tổ hợp phím thành phím tắt đã phân giải
+    │   │   └── parser.rs                              `parse_modifiers`, `parse_combo` và `to_keysym`: đọc chuỗi cấu hình phím tắt thành binding
+    │   ├── window/                                    Hình học, titlebar và trạng thái hình ảnh của cửa sổ ở dạng thuần
+    │   │   ├── geometry.rs                            `Point`, `Size` và `Rectangle`: hình học thuần dùng cho bố cục cửa sổ
+    │   │   ├── mod.rs                                 Khai báo các module con: geometry, titlebar, visual
+    │   │   ├── titlebar.rs                            `TitlebarLayout` và `TitlebarButton`: bố cục titlebar và kiểm tra điểm bấm thuộc vùng nào của titlebar
+    │   │   └── visual.rs                              `WindowVisualState` và `WindowMetadata`: trạng thái hình ảnh và metadata của cửa sổ, gồm cửa sổ picture-in-picture
+    │   ├── gesture.rs                                 `GesturePolicy`: ngưỡng và quyết định cho swipe, tap và cử chỉ cảm ứng ở dạng dữ liệu thuần
+    │   ├── mod.rs                                     Khai báo các module con: gesture, motion, screenshot, shortcuts, window
+    │   └── motion.rs                                  Các preset chuyển động cho panel Settings và toolbar của trình sửa ảnh chụp của chính compositor
+    ├── lib.rs                                         `run()`: chạy bootstrap, rồi tắt các worker đã đăng ký khi vòng lặp dừng
+    └── main.rs                                        Điểm vào: gọi `babydra_wm::run()`
 ```
 
 ## 4. Tầng `domain` và `application`

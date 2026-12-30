@@ -43,36 +43,32 @@ compositor.
 
 ```text
 crates/BabyDraLogin/
-├── Cargo.toml
-├── resources/
-│   └── greeter.css         # CSS riêng cho màn hình đăng nhập
+├── resources/              Tài nguyên của greeter
+│   └── greeter.css         CSS riêng cho màn hình đăng nhập
+├── Cargo.toml              Định nghĩa crate greeter và các phụ thuộc
 └── src/
-    ├── main.rs             # Điểm vào: khởi tạo log, cảnh báo thiếu GREETD_SOCK,
-    │                       #   tạo GTK Application, qua orientation rồi dựng UI
-    ├── auth.rs             # Giao tiếp socket với greetd: CreateSession,
-    │                       #   trả lời các bước xác thực, StartSession/CancelSession
-    ├── config.rs           # last_user, đường dẫn cấu hình/avatar/hình nền theo
-    │                       #   từng user (đọc /etc/passwd, load lockscreen config)
-    ├── orientation/
-    │   ├── mod.rs
-    │   ├── apply.rs        # Áp hướng màn hình đã lưu trước khi dựng giao diện
-    │   ├── auto.rs         # Hướng tự động từ cảm biến khi đọc được
-    │   ├── config.rs       # Đọc cấu hình hướng của người dùng
-    │   ├── outputs.rs      # Liệt kê output Wayland hiện tại
-    │   └── tests.rs
-    └── ui/
-        ├── mod.rs
-        ├── application/
-        │   ├── mod.rs
-        │   ├── render.rs   # build_greeter_ui: lắp cửa sổ layer-shell toàn màn hình
-        │   └── handler.rs  # setup_handlers: nối phím Enter, nút đăng nhập,
-        │                   #   chuyển trường nhập, xử lý kết quả xác thực
-        └── widgets/
-            ├── mod.rs
-            ├── avatar.rs   # Ảnh đại diện người dùng (xén tròn, dự phòng)
-            ├── login.rs    # Form đăng nhập: tên, mật khẩu, trạng thái lỗi
-            ├── splash.rs   # Màn hình chào/mở đầu ngắn trước form
-            └── top_bar.rs  # Thanh trên: đồng hồ, ngày tháng, chỉ báo phiên
+    ├── orientation/        Đặt hướng màn hình trước khi dựng giao diện
+    │   ├── apply.rs        Áp hướng màn hình đã chọn lên các output
+    │   ├── auto.rs         Tự động xoay màn hình theo cảm biến khi đọc được cảm biến
+    │   ├── config.rs       Đọc hướng màn hình đã cấu hình của người dùng
+    │   ├── mod.rs          Khai báo các module con: apply, auto, config, outputs, tests
+    │   ├── outputs.rs      Liệt kê các output Wayland của phiên tạm thời và lắng nghe thay đổi của chúng
+    │   └── tests.rs        Kiểm thử việc đổi hướng của output
+    ├── ui/                 Giao diện GTK của màn hình đăng nhập
+    │   ├── application/    Dựng cửa sổ greeter và nối hành vi cho giao diện
+    │   │   ├── handler.rs  Nối đồng hồ, chuyển từ màn hình chào sang form đăng nhập, nút nguồn và luồng đăng nhập
+    │   │   ├── mod.rs      Khai báo các module con: handler, render
+    │   │   └── render.rs   Dựng cửa sổ layer-shell toàn màn hình, hình nền theo người dùng và đặt tên `GreeterWidgets` cho các widget đã dựng
+    │   ├── widgets/        Các widget của màn hình đăng nhập
+    │   │   ├── avatar.rs   Ảnh đại diện của người dùng, xén tròn
+    │   │   ├── login.rs    Form đăng nhập: danh sách người dùng hệ thống để chọn, ô nhập mật khẩu và dòng hiển thị lỗi
+    │   │   ├── mod.rs      Khai báo các module con: avatar, login, splash, top_bar
+    │   │   ├── splash.rs   Màn hình chào ngắn hiển thị trước khi form đăng nhập sẵn sàng
+    │   │   └── top_bar.rs  Thanh trên: đồng hồ, ngày tháng và nút nguồn
+    │   └── mod.rs          Khai báo các module con: application, widgets
+    ├── auth.rs             Giao tiếp với greetd qua socket: `CreateSession`, trả lời các bước xác thực, `StartSession` và `CancelSession`
+    ├── config.rs           Người dùng đăng nhập lần cuối, đường dẫn cấu hình, hình nền khóa và avatar theo từng người dùng
+    └── main.rs             Điểm vào: khởi tạo log, cảnh báo khi thiếu `GREETD_SOCK`, tạo GTK Application rồi dựng giao diện
 ```
 
 ## 4. Mô tả từng phần
