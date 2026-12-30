@@ -167,7 +167,20 @@ impl MediaPopover {
             .css_classes(["media-player-art"])
             .build();
         art_container.set_size_request(CARD_WIDTH, CARD_HEIGHT);
-        card.set_child(Some(&art_container));
+        let art_frame = gtk4::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk4::PolicyType::Never)
+            .vscrollbar_policy(gtk4::PolicyType::Never)
+            .propagate_natural_width(false)
+            .propagate_natural_height(false)
+            .min_content_width(CARD_WIDTH)
+            .min_content_height(CARD_HEIGHT)
+            .has_frame(false)
+            .hexpand(true)
+            .vexpand(true)
+            .overflow(gtk4::Overflow::Hidden)
+            .build();
+        art_frame.set_child(Some(&art_container));
+        card.set_child(Some(&art_frame));
         card.add_overlay(&build_edge_vignette());
         card.add_overlay(&create_popover_visualizer(cava_source, playing_state));
 

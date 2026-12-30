@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 const POPOVER_CAVA_BAR_COUNT: usize = 32;
-const POPOVER_CAVA_HEIGHT: i32 = 22;
+const POPOVER_CAVA_MAX_HEIGHT: i32 = (super::popover::CARD_HEIGHT * 2) / 5;
 
 pub fn create_visualizer() -> (gtk4::Box, Rc<Cell<bool>>, Rc<RefCell<CavaSource>>) {
     let visualizer_box = gtk4::Box::builder()
@@ -64,10 +64,11 @@ pub(crate) fn create_popover_visualizer(
     is_playing: Rc<Cell<bool>>,
 ) -> gtk4::DrawingArea {
     let visualizer = gtk4::DrawingArea::new();
-    visualizer.set_size_request(-1, POPOVER_CAVA_HEIGHT);
+    visualizer.set_size_request(-1, POPOVER_CAVA_MAX_HEIGHT);
     visualizer.set_hexpand(true);
     visualizer.set_halign(gtk4::Align::Fill);
-    visualizer.set_valign(gtk4::Align::Start);
+    visualizer.set_valign(gtk4::Align::End);
+    visualizer.set_vexpand(false);
     visualizer.set_can_target(false);
     visualizer.add_css_class("media-player-cava");
 
@@ -89,9 +90,11 @@ pub(crate) fn create_popover_visualizer(
             if !level.is_finite() || *level <= 0.0 {
                 continue;
             }
-            let bar_height = (f64::from(level.clamp(0.0, 1.0)) * max_height).max(2.0);
+            let bar_height = (f64::from(level.clamp(0.0, 1.0)) * max_height)
+                .max(2.0)
+                .min(max_height);
             let x = slot as f64 * slot_width + (slot_width - bar_width) / 2.0;
-            rounded_top_bar(context, x, bar_width, bar_height.min(max_height));
+            rounded_top_bar(context, x, max_height - bar_height, bar_width, bar_height);
             let _ = context.fill();
         }
     });
@@ -105,40 +108,26 @@ pub(crate) fn create_popover_visualizer(
     visualizer
 }
 
-fn rounded_top_bar(context: &gtk4::cairo::Context, x: f64, width: f64, height: f64) {
+fn rounded_top_bar(context: &gtk4::cairo::Context, x: f64, y: f64, width: f64, height: f64) {
+    let bottom = y + height;
     let radius = (width / 2.0).min(height / 2.0).clamp(0.0, 4.0);
-    context.move_to(x + radius, 0.0);
-    context.line_to(x + width - radius, 0.0);
-    context.arc(
-        x + width - radius,
-        radius,
-        radius,
-        -0.5 * std::f64::consts::PI,
-        0.0,
-    );
-    context.line_to(x + width, height - radius);
-    context.arc(
-        x + width - radius,
-        height - radius,
-        radius,
-        0.0,
-        0.5 * std::f64::consts::PI,
-    );
-    context.line_to(x + radius, height);
+    context.move_to(x, bottom);
+    context.line_to(x, y + radius);
     context.arc(
         x + radius,
-        height - radius,
-        radius,
-        0.5 * std::f64::consts::PI,
-        std::f64::consts::PI,
-    );
-    context.line_to(x, radius);
-    context.arc(
-        x + radius,
-        radius,
+        y + radius,
         radius,
         std::f64::consts::PI,
         1.5 * std::f64::consts::PI,
     );
+    context.line_to(x + width - radius, y);
+    context.arc(
+        x + width - radius,
+        y + radius,
+        radius,
+        -0.5 * std::f64::consts::PI,
+        0.0,
+    );
+    context.line_to(x + width, bottom);
     context.close_path();
 }
