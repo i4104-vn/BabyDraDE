@@ -57,9 +57,10 @@ impl CavaSource {
                 if is_program_available(self.config.program()) {
                     self.mode = CavaMode::Cava;
                 } else {
-                    tracing::warn!(
-                        "cava is not installed; using fallback animation for the island music visualizer"
-                    );
+                    tracing::warn!(concat!(
+                        "cava is not installed; using fallback animation ",
+                        "for the island music visualizer"
+                    ));
                     self.mode = CavaMode::Fallback;
                     return;
                 }
@@ -80,7 +81,11 @@ impl CavaSource {
                     Ok(service) => self.service = Some(service),
                     Err(error) => {
                         tracing::warn!(
-                            "failed to start installed cava; visualizer bars stay idle until retry: {error}"
+                            concat!(
+                                "failed to start installed cava; ",
+                                "visualizer bars stay idle until retry: {}"
+                            ),
+                            error
                         );
                     }
                 }

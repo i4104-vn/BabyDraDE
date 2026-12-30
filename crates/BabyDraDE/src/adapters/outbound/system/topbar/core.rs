@@ -44,7 +44,11 @@ impl SystemTopbarAdapter {
         let client = ShortcutClient::new(BABYDRA_APPLICATION_ID);
         for (id, combo, method) in ISLAND_SHORTCUTS {
             let target = ShortcutTarget::Command(format!(
-                "gdbus call --session --dest {ISLAND_BUS_NAME} --object-path {ISLAND_OBJECT_PATH} --method {ISLAND_INTERFACE}.{method}"
+                concat!(
+                    "gdbus call --session --dest {} --object-path {} ",
+                    "--method {}.{}"
+                ),
+                ISLAND_BUS_NAME, ISLAND_OBJECT_PATH, ISLAND_INTERFACE, method
             ));
             if let Err(error) = client.bind(id, combo, target) {
                 tracing::warn!("cannot register island shortcut {id}: {error}");

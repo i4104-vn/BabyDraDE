@@ -117,9 +117,11 @@ mod tests {
 
     #[test]
     fn proc_wireless_level_yields_the_interface_dbm() {
-        let output = "Inter-| sta-|   Quality        |   Discarded packets               | Missed | WE\n\
-                      \x20face | tus | link level noise |  nwid  crypt   frag  retry   misc | beacon | 22\n\
-                      \x20wlan0: 0000   47.  -63.  -256        0      0      0      2    112        0\n";
+        let output = concat!(
+            "Inter-| sta-|   Quality        |   Discarded packets               | Missed | WE\n",
+            " face | tus | link level noise |  nwid  crypt   frag  retry   misc | beacon | 22\n",
+            " wlan0: 0000   47.  -63.  -256        0      0      0      2    112        0\n",
+        );
         assert_eq!(parse_proc_wireless_level(output, "wlan0"), Some(-63));
         assert_eq!(parse_proc_wireless_level(output, "wlan1"), None);
     }
