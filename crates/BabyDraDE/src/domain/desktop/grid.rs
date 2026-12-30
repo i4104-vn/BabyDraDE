@@ -5,7 +5,7 @@ use common::constants::desktop::{
 };
 
 pub fn max_rows(window_height: i32) -> usize {
-    let height = (window_height as f64).max(DESKTOP_GRID_MIN_WINDOW_HEIGHT);
+    let height = f64::from(window_height).max(DESKTOP_GRID_MIN_WINDOW_HEIGHT);
     ((height - DESKTOP_GRID_TOP_INSET - DESKTOP_GRID_BOTTOM_INSET) / DESKTOP_GRID_ICON_HEIGHT)
         .max(DESKTOP_GRID_MIN_ROWS as f64) as usize
 }

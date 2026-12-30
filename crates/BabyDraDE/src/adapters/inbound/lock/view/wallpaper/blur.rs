@@ -56,10 +56,10 @@ pub(super) fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius:
         for dx in -(radius as isize)..=(radius as isize) {
             let x = dx.clamp(0, width as isize - 1) as usize;
             let idx = row_offset + x * 4;
-            r_sum += buf[idx] as u32;
-            g_sum += buf[idx + 1] as u32;
-            b_sum += buf[idx + 2] as u32;
-            a_sum += buf[idx + 3] as u32;
+            r_sum += u32::from(buf[idx]);
+            g_sum += u32::from(buf[idx + 1]);
+            b_sum += u32::from(buf[idx + 2]);
+            a_sum += u32::from(buf[idx + 3]);
         }
 
         for x in 0..width {
@@ -74,10 +74,10 @@ pub(super) fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius:
             let left_idx = row_offset + left_x * 4;
             let right_idx = row_offset + right_x * 4;
 
-            r_sum = r_sum + buf[right_idx] as u32 - buf[left_idx] as u32;
-            g_sum = g_sum + buf[right_idx + 1] as u32 - buf[left_idx + 1] as u32;
-            b_sum = b_sum + buf[right_idx + 2] as u32 - buf[left_idx + 2] as u32;
-            a_sum = a_sum + buf[right_idx + 3] as u32 - buf[left_idx + 3] as u32;
+            r_sum = r_sum + u32::from(buf[right_idx]) - u32::from(buf[left_idx]);
+            g_sum = g_sum + u32::from(buf[right_idx + 1]) - u32::from(buf[left_idx + 1]);
+            b_sum = b_sum + u32::from(buf[right_idx + 2]) - u32::from(buf[left_idx + 2]);
+            a_sum = a_sum + u32::from(buf[right_idx + 3]) - u32::from(buf[left_idx + 3]);
         }
     }
 
@@ -90,10 +90,10 @@ pub(super) fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius:
         for dy in -(radius as isize)..=(radius as isize) {
             let y = dy.clamp(0, height as isize - 1) as usize;
             let idx = (y * width + x) * 4;
-            r_sum += temp[idx] as u32;
-            g_sum += temp[idx + 1] as u32;
-            b_sum += temp[idx + 2] as u32;
-            a_sum += temp[idx + 3] as u32;
+            r_sum += u32::from(temp[idx]);
+            g_sum += u32::from(temp[idx + 1]);
+            b_sum += u32::from(temp[idx + 2]);
+            a_sum += u32::from(temp[idx + 3]);
         }
 
         for y in 0..height {
@@ -108,10 +108,10 @@ pub(super) fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius:
             let top_idx = (top_y * width + x) * 4;
             let bot_idx = (bot_y * width + x) * 4;
 
-            r_sum = r_sum + temp[bot_idx] as u32 - temp[top_idx] as u32;
-            g_sum = g_sum + temp[bot_idx + 1] as u32 - temp[top_idx + 1] as u32;
-            b_sum = b_sum + temp[bot_idx + 2] as u32 - temp[top_idx + 2] as u32;
-            a_sum = a_sum + temp[bot_idx + 3] as u32 - temp[top_idx + 3] as u32;
+            r_sum = r_sum + u32::from(temp[bot_idx]) - u32::from(temp[top_idx]);
+            g_sum = g_sum + u32::from(temp[bot_idx + 1]) - u32::from(temp[top_idx + 1]);
+            b_sum = b_sum + u32::from(temp[bot_idx + 2]) - u32::from(temp[top_idx + 2]);
+            a_sum = a_sum + u32::from(temp[bot_idx + 3]) - u32::from(temp[top_idx + 3]);
         }
     }
 }

@@ -7,10 +7,10 @@ use ui_kit::icons::get_icon_colored;
 fn format_size(bytes: u64) -> String {
     let gb = bytes as f64 / (1024.0 * 1024.0 * 1024.0);
     if gb >= 1.0 {
-        format!("{:.1} GB", gb)
+        format!("{gb:.1} GB")
     } else {
         let mb = bytes as f64 / (1024.0 * 1024.0);
-        format!("{:.0} MB", mb)
+        format!("{mb:.0} MB")
     }
 }
 
@@ -56,7 +56,7 @@ pub fn create_disk_list_box(reader: Arc<dyn MetricsReadPort>) -> gtk4::Box {
         label_box.append(&usage_label);
 
         let progress = gtk4::ProgressBar::new();
-        progress.set_fraction((disk.used_percent as f64) / 100.0);
+        progress.set_fraction(f64::from(disk.used_percent) / 100.0);
         progress.set_hexpand(true);
 
         disk_item.append(&label_box);

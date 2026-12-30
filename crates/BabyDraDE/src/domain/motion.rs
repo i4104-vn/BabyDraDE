@@ -42,7 +42,7 @@ pub fn island_collapse_width(start_width: i32, start_height: i32, elapsed: Durat
     let duration = Duration::from_millis(MOTION_EXPAND_MS);
     let t = (elapsed.as_secs_f64() / duration.as_secs_f64()).clamp(0.0, 1.0);
     let eased = 1.0 - (1.0 - t).powi(3);
-    let width = start_width as f64 + (start_height - start_width) as f64 * eased;
+    let width = f64::from(start_width) + f64::from(start_height - start_width) * eased;
     width.round() as i32
 }
 

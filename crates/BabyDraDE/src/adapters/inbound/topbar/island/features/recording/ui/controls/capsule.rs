@@ -52,8 +52,8 @@ impl RecordingCapsuleWidget {
         indicator.set_margin_end(6);
 
         indicator.set_draw_func(|_, context, width, height| {
-            let center_x = width as f64 / 2.0;
-            let center_y = height as f64 / 2.0;
+            let center_x = f64::from(width) / 2.0;
+            let center_y = f64::from(height) / 2.0;
             let pi = std::f64::consts::PI;
 
             context.set_source_rgba(0.937, 0.267, 0.267, 0.90);

@@ -88,7 +88,7 @@ pub fn create_desktop_grid(
 
             for (idx, entry) in entries.iter().enumerate() {
                 let (x, y) = if let Some(pos) = positions.get(entry.name()) {
-                    (pos.0 as f64, pos.1 as f64)
+                    (f64::from(pos.0), f64::from(pos.1))
                 } else {
                     grid::default_position(idx, max_rows)
                 };

@@ -201,9 +201,9 @@ fn decode_and_blur_wallpaper(
 
     let src_w = source.width().max(1);
     let src_h = source.height().max(1);
-    let scale = (LOCK_WALLPAPER_MAX_DIMENSION as f64 / src_w.max(src_h) as f64).min(1.0);
-    let dst_w = ((src_w as f64 * scale).round() as i32).max(1);
-    let dst_h = ((src_h as f64 * scale).round() as i32).max(1);
+    let scale = (f64::from(LOCK_WALLPAPER_MAX_DIMENSION) / f64::from(src_w.max(src_h))).min(1.0);
+    let dst_w = ((f64::from(src_w) * scale).round() as i32).max(1);
+    let dst_h = ((f64::from(src_h) * scale).round() as i32).max(1);
 
     let scaled = if dst_w != src_w || dst_h != src_h {
         source.scale_simple(dst_w, dst_h, InterpType::Bilinear)?

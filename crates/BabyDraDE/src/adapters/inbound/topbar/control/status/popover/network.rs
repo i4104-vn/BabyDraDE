@@ -23,8 +23,8 @@ pub fn build_network_update(
         let active_net = reader.active_network();
         let (rx_speed, tx_speed) = reader.network_speed();
 
-        let rx_cls = speed_color_class(rx_speed as f64);
-        let tx_cls = speed_color_class(tx_speed as f64);
+        let rx_cls = speed_color_class(f64::from(rx_speed));
+        let tx_cls = speed_color_class(f64::from(tx_speed));
 
         let rows = if !active_net.connected {
             vec![TooltipRow::new("Status", "Disconnected", None)]
@@ -45,12 +45,12 @@ pub fn build_network_update(
                 TooltipRow::new("IP Address", &active_net.ip_address, None),
                 TooltipRow::new(
                     "Download",
-                    &format!("↓ {}", format_speed(rx_speed as f64)),
+                    &format!("↓ {}", format_speed(f64::from(rx_speed))),
                     Some(rx_cls),
                 ),
                 TooltipRow::new(
                     "Upload",
-                    &format!("↑ {}", format_speed(tx_speed as f64)),
+                    &format!("↑ {}", format_speed(f64::from(tx_speed))),
                     Some(tx_cls),
                 ),
             ]

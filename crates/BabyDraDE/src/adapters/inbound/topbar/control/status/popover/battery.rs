@@ -22,12 +22,12 @@ pub fn build_battery_update(
                 ));
                 rows.push(TooltipRow::new("State", info.status(), None));
                 if let Some(w) = info.power_watts() {
-                    rows.push(TooltipRow::new("Power Draw", &format!("{:.1} W", w), None));
+                    rows.push(TooltipRow::new("Power Draw", &format!("{w:.1} W"), None));
                 }
                 if let (Some(now), Some(full)) = (info.energy_now_wh(), info.energy_full_wh()) {
                     rows.push(TooltipRow::new(
                         "Capacity",
-                        &format!("{:.1} / {:.1} Wh", now, full),
+                        &format!("{now:.1} / {full:.1} Wh"),
                         None,
                     ));
                 }

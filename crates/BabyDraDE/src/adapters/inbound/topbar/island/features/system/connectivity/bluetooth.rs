@@ -18,7 +18,7 @@ fn presentation(devices: &[ConnectedDevice]) -> (String, String) {
             device.name().to_string(),
             device
                 .battery()
-                .map(|level| format!("{}%", level))
+                .map(|level| format!("{level}%"))
                 .unwrap_or_default(),
         ),
         None => (trans("island.disconnected"), String::new()),

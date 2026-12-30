@@ -67,8 +67,8 @@ pub fn create_monitor_icon(
     let values = Rc::new(RefCell::new((initial.cpu_percent, initial.ram_percent)));
     let draw_values = values.clone();
     icon.set_draw_func(move |_, cr, width, height| {
-        let w = width as f64;
-        let h = height as f64;
+        let w = f64::from(width);
+        let h = f64::from(height);
         let bar_h = 4.0;
         let gap = 3.0;
         let top = (h - (2.0 * bar_h + gap)) / 2.0;

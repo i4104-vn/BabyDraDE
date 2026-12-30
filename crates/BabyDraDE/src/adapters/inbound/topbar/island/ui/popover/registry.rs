@@ -103,9 +103,9 @@ pub fn dismiss_outside(window: &gtk4::Widget, x: f64, y: f64) {
                 .translate_coordinates(window, 0.0, 0.0)
                 .map(|(cx, cy)| {
                     x >= cx
-                        && x <= cx + capsule.width() as f64
+                        && x <= cx + f64::from(capsule.width())
                         && y >= cy
-                        && y <= cy + capsule.height() as f64
+                        && y <= cy + f64::from(capsule.height())
                 })
                 .unwrap_or(false)
         })

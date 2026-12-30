@@ -37,9 +37,9 @@ pub fn build_volume_update(
         let dev_name = reader.volume_output_name();
 
         let vol_str = if is_m {
-            format!("Muted ({:.0}%)", vol_pct)
+            format!("Muted ({vol_pct:.0}%)")
         } else {
-            format!("{:.0}%", vol_pct)
+            format!("{vol_pct:.0}%")
         };
 
         let mut rows = vec![TooltipRow::new("Volume", &vol_str, None)];

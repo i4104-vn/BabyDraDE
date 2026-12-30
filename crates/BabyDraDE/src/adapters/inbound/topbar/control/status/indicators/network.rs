@@ -72,8 +72,8 @@ pub fn create_network_widget(
         let dark = is_dark_mode();
         draw_cairo_ethernet_desktop(
             cr,
-            width as f64,
-            height as f64,
+            f64::from(width),
+            f64::from(height),
             dark,
             conn_draw.get(),
             true,

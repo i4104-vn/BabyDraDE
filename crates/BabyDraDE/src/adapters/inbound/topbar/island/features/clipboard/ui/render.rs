@@ -41,7 +41,7 @@ pub fn render_popover(
 
     popover
         .counter_label
-        .set_text(&format!("{}/{}", total, max_items));
+        .set_text(&format!("{total}/{max_items}"));
 
     if total == 0 {
         popover.empty_label.set_visible(true);

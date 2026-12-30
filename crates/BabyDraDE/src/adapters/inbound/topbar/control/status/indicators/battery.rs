@@ -29,8 +29,8 @@ pub fn create_battery_w(
         let dark = is_dark_mode();
         draw_cairo_battery(
             cr,
-            width as f64,
-            height as f64,
+            f64::from(width),
+            f64::from(height),
             u32::from(info.percentage()),
             info.is_charging(),
             dark,

@@ -11,7 +11,7 @@ use std::sync::Arc;
 use ui_kit::overlay::context_menu;
 
 fn projected_left_edge(current_x: f64, current_width: i32, target_width: i32) -> f64 {
-    current_x - (target_width - current_width) as f64
+    current_x - f64::from(target_width - current_width)
 }
 
 pub(super) fn active_window_changed(

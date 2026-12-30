@@ -87,6 +87,6 @@ pub fn setup_chart_draw(
     chart.set_draw_func(move |_, cr, width, height| {
         let history = history.borrow();
         let slice: Vec<f64> = history.iter().copied().collect();
-        draw_metric_chart(cr, width as f64, height as f64, &slice, color_hex);
+        draw_metric_chart(cr, f64::from(width), f64::from(height), &slice, color_hex);
     });
 }

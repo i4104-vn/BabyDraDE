@@ -55,8 +55,8 @@ pub(in crate::adapters::inbound::lock) fn build_black_screen(
             if let Some((percentage, charging)) = *draw_cache.borrow() {
                 draw_cairo_battery(
                     cr,
-                    width as f64,
-                    height as f64,
+                    f64::from(width),
+                    f64::from(height),
                     u32::from(percentage),
                     charging,
                     true,

@@ -20,7 +20,7 @@ pub(super) fn bar_height(level: f32, max_height: f32) -> f64 {
     if level <= 0.0 || max_height <= 0.0 {
         return 0.0;
     }
-    (level * max_height).clamp(2.0, max_height) as f64
+    f64::from((level * max_height).clamp(2.0, max_height))
 }
 
 pub(super) fn bar_height_cap(area_height: f32, card_bottom_y: f32) -> f32 {
@@ -71,9 +71,9 @@ fn draw_levels(
     }
 
     let slots = bars_for_width(width);
-    let slot_width = width as f64 / slots as f64;
+    let slot_width = f64::from(width) / slots as f64;
     let bar_width = (slot_width * 0.7).max(1.0);
-    let bottom = height as f64;
+    let bottom = f64::from(height);
     ctx.set_source_rgba(rgba.0, rgba.1, rgba.2, rgba.3);
     for slot in 0..slots {
         let bar_height = bar_height(level_at(levels, slot, slots), max_height);

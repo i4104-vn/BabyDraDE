@@ -9,8 +9,8 @@ pub fn setup_click_outside_dismiss(win: &gtk4::ApplicationWindow, target: &gtk4:
         let (bx, by) = target_c
             .translate_coordinates(&win_c, 0.0, 0.0)
             .unwrap_or((0.0, 0.0));
-        let w = target_c.width() as f64;
-        let h = target_c.height() as f64;
+        let w = f64::from(target_c.width());
+        let h = f64::from(target_c.height());
         if x < bx || x > bx + w || y < by || y > by + h {
             win_c.close();
         }
