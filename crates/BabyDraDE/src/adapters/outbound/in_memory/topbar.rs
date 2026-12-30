@@ -64,10 +64,7 @@ impl WindowCommandPort for InMemoryTopbarAdapter {
 
 impl AudioReadPort for InMemoryTopbarAdapter {
     fn volume_state(&self) -> VolumeState {
-        *self
-            .volume
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        *lock(&self.volume)
     }
 
     fn volume_output_name(&self) -> Option<String> {
@@ -77,10 +74,7 @@ impl AudioReadPort for InMemoryTopbarAdapter {
 
 impl AudioCommandPort for InMemoryTopbarAdapter {
     fn set_volume(&self, volume: f64) {
-        let mut state = self
-            .volume
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut state = lock(&self.volume);
         let mute_state = if state.muted() {
             common::enums::MuteState::Muted
         } else {
@@ -90,10 +84,7 @@ impl AudioCommandPort for InMemoryTopbarAdapter {
     }
 
     fn set_muted(&self, muted: bool) {
-        let mut state = self
-            .volume
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut state = lock(&self.volume);
         let mute_state = if muted {
             common::enums::MuteState::Muted
         } else {
@@ -105,46 +96,31 @@ impl AudioCommandPort for InMemoryTopbarAdapter {
 
 impl BrightnessReadPort for InMemoryTopbarAdapter {
     fn brightness(&self) -> f64 {
-        *self
-            .brightness
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        *lock(&self.brightness)
     }
 }
 
 impl BrightnessCommandPort for InMemoryTopbarAdapter {
     fn set_brightness(&self, brightness: f64) {
-        *self
-            .brightness
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = brightness;
+        *lock(&self.brightness) = brightness;
     }
 }
 
 impl NightLightReadPort for InMemoryTopbarAdapter {
     fn night_light_active(&self) -> bool {
-        *self
-            .night_light
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        *lock(&self.night_light)
     }
 }
 
 impl NightLightCommandPort for InMemoryTopbarAdapter {
     fn set_night_light_active(&self, enabled: bool) {
-        *self
-            .night_light
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = enabled;
+        *lock(&self.night_light) = enabled;
     }
 }
 
 impl NetworkReadPort for InMemoryTopbarAdapter {
     fn vpn_active(&self) -> bool {
-        *self
-            .vpn_active
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        *lock(&self.vpn_active)
     }
 
     fn active_network(&self) -> NetworkStatus {

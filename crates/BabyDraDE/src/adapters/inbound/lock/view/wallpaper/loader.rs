@@ -1,4 +1,4 @@
-use super::blur::{box_blur_rgba, pixbuf_to_rgba, rgba_to_texture};
+use super::blur::{box_blur_rgba_passes, pixbuf_to_rgba, rgba_to_texture};
 use crate::adapters::inbound::preload;
 use crate::application::ports::DesktopPort;
 use common::constants::lock::{LOCK_WALLPAPER_BLUR_RADIUS, LOCK_WALLPAPER_MAX_DIMENSION};
@@ -212,17 +212,12 @@ fn decode_and_blur_wallpaper(
     };
 
     let (mut rgba, width, height) = pixbuf_to_rgba(&scaled)?;
-    box_blur_rgba(
+    box_blur_rgba_passes(
         &mut rgba,
         width as usize,
         height as usize,
         LOCK_WALLPAPER_BLUR_RADIUS,
-    );
-    box_blur_rgba(
-        &mut rgba,
-        width as usize,
-        height as usize,
-        LOCK_WALLPAPER_BLUR_RADIUS,
+        2,
     );
 
     Some(DecodedRgba {

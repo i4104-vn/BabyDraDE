@@ -49,7 +49,7 @@ pub fn create_visualizer() -> (gtk4::Box, Rc<Cell<bool>>, Rc<RefCell<CavaSource>
             tick_source
                 .borrow_mut()
                 .poll(playback, VISUALIZER_BAR_COUNT);
-            tick_source.borrow().cached_levels()
+            tick_source.borrow().cached_levels().map(<[f32]>::to_vec)
         },
     );
 

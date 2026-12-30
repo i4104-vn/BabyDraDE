@@ -69,7 +69,7 @@ impl IslandFeature for BluetoothFeature {
                 if devices == *last.borrow() {
                     return;
                 }
-                *last.borrow_mut() = devices.clone();
+                (*last.borrow_mut()).clone_from(&devices);
                 let (title, value) = presentation(&devices);
                 widgets.update_all("bluetooth", &title, &value);
                 ctx.override_show_for(BLUETOOTH_SHOW_DURATION);

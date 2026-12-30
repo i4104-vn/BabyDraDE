@@ -212,7 +212,7 @@ impl LockState {
             let was_active = inner.player_active;
             let view = inner.view;
             let revealed = inner.entry_revealed;
-            inner.last_raw = raw.clone();
+            inner.last_raw.clone_from(&raw);
             let (metadata, active) = raw.as_deref().map(parse_metadata).unwrap_or_default();
             let merged = merge_transient_metadata(&inner.metadata, metadata);
             inner.metadata = merged.clone();

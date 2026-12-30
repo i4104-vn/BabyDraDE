@@ -48,15 +48,15 @@ pub fn merge_transient_metadata(
     }
 
     if incoming.title.is_empty() {
-        incoming.title = previous.title.clone();
-        incoming.artist = previous.artist.clone();
-        incoming.art_url = previous.art_url.clone();
+        incoming.title.clone_from(&previous.title);
+        incoming.artist.clone_from(&previous.artist);
+        incoming.art_url.clone_from(&previous.art_url);
     } else if incoming.title == previous.title {
         if incoming.artist.is_empty() {
-            incoming.artist = previous.artist.clone();
+            incoming.artist.clone_from(&previous.artist);
         }
         if incoming.art_url.is_empty() {
-            incoming.art_url = previous.art_url.clone();
+            incoming.art_url.clone_from(&previous.art_url);
         }
     }
 

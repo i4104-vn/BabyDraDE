@@ -49,7 +49,7 @@ impl MediaFeature {
     fn refresh(&mut self, ctx: &IslandCtx) {
         let raw_changed = self.latest.borrow().as_deref() != self.last_raw.as_deref();
         if raw_changed {
-            self.last_raw = self.latest.borrow().clone();
+            self.last_raw.clone_from(&self.latest.borrow());
             let (metadata, active) = self
                 .last_raw
                 .as_deref()

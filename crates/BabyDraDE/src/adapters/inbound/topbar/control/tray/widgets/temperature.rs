@@ -63,10 +63,10 @@ pub(crate) fn create_temperature_widget(
         move |(cpu_temp, readings)| {
             let text = format_cpu_temp(cpu_temp);
             if *last_text.borrow() != text {
-                *last_text.borrow_mut() = text.clone();
+                (*last_text.borrow_mut()).clone_from(&text);
                 label.set_text(&text);
             }
-            *latest_readings.borrow_mut() = readings.clone();
+            (*latest_readings.borrow_mut()).clone_from(&readings);
             if tooltip.popover.is_visible() {
                 let card = TooltipPopover::build_card("Temperatures", &temperature_rows(&readings));
                 tooltip.popover.set_child(Some(&card));

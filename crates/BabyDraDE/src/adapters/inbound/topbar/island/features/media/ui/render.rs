@@ -69,7 +69,7 @@ impl MediaFeature {
         }
 
         if !meta.art_url.is_empty() {
-            *self.current_art_url.borrow_mut() = meta.art_url.clone();
+            (*self.current_art_url.borrow_mut()).clone_from(&meta.art_url);
             let url = meta.art_url.clone();
             let sender = self.art_tx.clone();
             let reader = self.reader.clone();

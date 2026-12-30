@@ -38,80 +38,94 @@ pub(super) fn rgba_to_texture(rgba: Vec<u8>, width: i32, height: i32) -> gdk::Te
     gdk::MemoryTexture::new(width, height, gdk::MemoryFormat::R8g8b8a8, &bytes, stride).upcast()
 }
 
-pub(super) fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius: usize) {
-    if width == 0 || height == 0 || radius == 0 || buf.len() < width * height * 4 {
+fn add_rgba_pixel(sums: &mut [u32; 4], buf: &[u8], idx: usize) {
+    for (sum, byte) in sums.iter_mut().zip(&buf[idx..idx + 4]) {
+        *sum += u32::from(*byte);
+    }
+}
+
+fn step_rgba_window(sums: &mut [u32; 4], buf: &[u8], out_idx: usize, in_idx: usize) {
+    for ((sum, out_byte), in_byte) in sums
+        .iter_mut()
+        .zip(&buf[out_idx..out_idx + 4])
+        .zip(&buf[in_idx..in_idx + 4])
+    {
+        *sum = *sum + u32::from(*in_byte) - u32::from(*out_byte);
+    }
+}
+
+fn write_rgba_average(dst: &mut [u8], out: usize, sums: &[u32; 4], window: u32) {
+    for (dst_byte, sum) in dst[out..out + 4].iter_mut().zip(sums) {
+        *dst_byte = (*sum / window) as u8;
+    }
+}
+
+fn clamped_index(coord: isize, limit: usize) -> usize {
+    coord.clamp(0, limit as isize - 1) as usize
+}
+
+pub(super) fn box_blur_rgba_passes(
+    buf: &mut [u8],
+    width: usize,
+    height: usize,
+    radius: usize,
+    passes: usize,
+) {
+    let required = width * height * 4;
+    if width == 0 || height == 0 || radius == 0 || passes == 0 || buf.len() < required {
         return;
     }
 
     let mut temp = vec![0u8; buf.len()];
     let window = (radius * 2 + 1) as u32;
+    let radius_i = radius as isize;
 
-    for y in 0..height {
-        let row_offset = y * width * 4;
-        let mut r_sum: u32 = 0;
-        let mut g_sum: u32 = 0;
-        let mut b_sum: u32 = 0;
-        let mut a_sum: u32 = 0;
+    for _ in 0..passes {
+        for y in 0..height {
+            let row_offset = y * width * 4;
+            let mut sums = [0u32; 4];
 
-        for dx in -(radius as isize)..=(radius as isize) {
-            let x = dx.clamp(0, width as isize - 1) as usize;
-            let idx = row_offset + x * 4;
-            r_sum += u32::from(buf[idx]);
-            g_sum += u32::from(buf[idx + 1]);
-            b_sum += u32::from(buf[idx + 2]);
-            a_sum += u32::from(buf[idx + 3]);
+            for dx in -radius_i..=radius_i {
+                let x = clamped_index(dx, width);
+                add_rgba_pixel(&mut sums, buf, row_offset + x * 4);
+            }
+
+            for x in 0..width {
+                let out = row_offset + x * 4;
+                write_rgba_average(&mut temp, out, &sums, window);
+
+                let left_x = clamped_index(x as isize - radius_i, width);
+                let right_x = clamped_index(x as isize + radius_i + 1, width);
+                step_rgba_window(
+                    &mut sums,
+                    buf,
+                    row_offset + left_x * 4,
+                    row_offset + right_x * 4,
+                );
+            }
         }
 
         for x in 0..width {
-            let out = row_offset + x * 4;
-            temp[out] = (r_sum / window) as u8;
-            temp[out + 1] = (g_sum / window) as u8;
-            temp[out + 2] = (b_sum / window) as u8;
-            temp[out + 3] = (a_sum / window) as u8;
+            let mut sums = [0u32; 4];
 
-            let left_x = (x as isize - radius as isize).clamp(0, width as isize - 1) as usize;
-            let right_x = (x as isize + radius as isize + 1).clamp(0, width as isize - 1) as usize;
-            let left_idx = row_offset + left_x * 4;
-            let right_idx = row_offset + right_x * 4;
+            for dy in -radius_i..=radius_i {
+                let y = clamped_index(dy, height);
+                add_rgba_pixel(&mut sums, &temp, (y * width + x) * 4);
+            }
 
-            r_sum = r_sum + u32::from(buf[right_idx]) - u32::from(buf[left_idx]);
-            g_sum = g_sum + u32::from(buf[right_idx + 1]) - u32::from(buf[left_idx + 1]);
-            b_sum = b_sum + u32::from(buf[right_idx + 2]) - u32::from(buf[left_idx + 2]);
-            a_sum = a_sum + u32::from(buf[right_idx + 3]) - u32::from(buf[left_idx + 3]);
-        }
-    }
+            for y in 0..height {
+                let out = (y * width + x) * 4;
+                write_rgba_average(buf, out, &sums, window);
 
-    for x in 0..width {
-        let mut r_sum: u32 = 0;
-        let mut g_sum: u32 = 0;
-        let mut b_sum: u32 = 0;
-        let mut a_sum: u32 = 0;
-
-        for dy in -(radius as isize)..=(radius as isize) {
-            let y = dy.clamp(0, height as isize - 1) as usize;
-            let idx = (y * width + x) * 4;
-            r_sum += u32::from(temp[idx]);
-            g_sum += u32::from(temp[idx + 1]);
-            b_sum += u32::from(temp[idx + 2]);
-            a_sum += u32::from(temp[idx + 3]);
-        }
-
-        for y in 0..height {
-            let out = (y * width + x) * 4;
-            buf[out] = (r_sum / window) as u8;
-            buf[out + 1] = (g_sum / window) as u8;
-            buf[out + 2] = (b_sum / window) as u8;
-            buf[out + 3] = (a_sum / window) as u8;
-
-            let top_y = (y as isize - radius as isize).clamp(0, height as isize - 1) as usize;
-            let bot_y = (y as isize + radius as isize + 1).clamp(0, height as isize - 1) as usize;
-            let top_idx = (top_y * width + x) * 4;
-            let bot_idx = (bot_y * width + x) * 4;
-
-            r_sum = r_sum + u32::from(temp[bot_idx]) - u32::from(temp[top_idx]);
-            g_sum = g_sum + u32::from(temp[bot_idx + 1]) - u32::from(temp[top_idx + 1]);
-            b_sum = b_sum + u32::from(temp[bot_idx + 2]) - u32::from(temp[top_idx + 2]);
-            a_sum = a_sum + u32::from(temp[bot_idx + 3]) - u32::from(temp[top_idx + 3]);
+                let top_y = clamped_index(y as isize - radius_i, height);
+                let bot_y = clamped_index(y as isize + radius_i + 1, height);
+                step_rgba_window(
+                    &mut sums,
+                    &temp,
+                    (top_y * width + x) * 4,
+                    (bot_y * width + x) * 4,
+                );
+            }
         }
     }
 }

@@ -100,9 +100,9 @@ impl CavaSource {
     }
 
     #[must_use]
-    pub fn cached_levels(&self) -> Option<Vec<f32>> {
+    pub fn cached_levels(&self) -> Option<&[f32]> {
         match self.mode {
-            CavaMode::Cava => Some(self.levels.clone()),
+            CavaMode::Cava => Some(&self.levels),
             CavaMode::Undecided | CavaMode::Fallback => None,
         }
     }
@@ -215,12 +215,12 @@ mod tests {
             CavaMode::Cava,
             "installed cava must stay selected even when it fails to run"
         );
-        assert_eq!(source.cached_levels(), Some(vec![0.0, 0.0, 0.0]));
+        assert_eq!(source.cached_levels(), Some([0.0, 0.0, 0.0].as_slice()));
 
         std::thread::sleep(Duration::from_millis(50));
         source.poll(PlaybackState::Playing, 3);
         assert_eq!(source.mode, CavaMode::Cava);
-        assert_eq!(source.cached_levels(), Some(vec![0.0, 0.0, 0.0]));
+        assert_eq!(source.cached_levels(), Some([0.0, 0.0, 0.0].as_slice()));
 
         source.poll(PlaybackState::Paused, 3);
         assert_eq!(source.cached_levels(), None);
@@ -241,11 +241,12 @@ mod tests {
         let mut source = CavaSource::with_config(config);
 
         let deadline = Instant::now() + Duration::from_secs(5);
-        while source.cached_levels() != Some(vec![0.125, 0.75]) && Instant::now() < deadline {
+        while source.cached_levels() != Some([0.125, 0.75].as_slice()) && Instant::now() < deadline
+        {
             source.poll(PlaybackState::Playing, 2);
             std::thread::sleep(Duration::from_millis(10));
         }
-        assert_eq!(source.cached_levels(), Some(vec![0.125, 0.75]));
+        assert_eq!(source.cached_levels(), Some([0.125, 0.75].as_slice()));
 
         source.poll(PlaybackState::Paused, 2);
         assert_eq!(source.cached_levels(), None);
