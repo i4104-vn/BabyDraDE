@@ -1,19 +1,13 @@
-use super::arbitration;
+use super::arbitration::{self, ViewRecord};
 use super::context::{IslandCtx, IslandFeature};
 use super::handle::IslandViewHandle;
-use super::shell::build_shell;
+use super::shell::{build_shell, sync_brackets};
 use crate::domain::island::{current_seq, ViewState};
 use common::enums::IslandBracketVisibility;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Instant;
-
-pub(crate) struct ViewRecord {
-    pub(crate) feature: Rc<RefCell<dyn IslandFeature>>,
-    pub(crate) container: gtk4::Box,
-    pub(crate) state: Rc<ViewState>,
-}
 
 pub struct IslandEngine {
     pub(crate) root: gtk4::Box,
@@ -114,20 +108,7 @@ impl IslandEngine {
             common::enums::HoverState::Idle
         };
         arbitration::refresh_requests(&self.views, now, hover);
-
-        for view in self.views.iter() {
-            let ctx = IslandCtx::new(
-                self.capsule.clone(),
-                IslandViewHandle {
-                    state: view.state.clone(),
-                },
-                self.self_weak.clone(),
-                view.feature.borrow().id(),
-            );
-            if let Ok(mut feature) = view.feature.try_borrow_mut() {
-                feature.tick(&ctx);
-            }
-        }
+        arbitration::tick_features(&self.views, &self.capsule, &self.self_weak);
 
         let stack = arbitration::ordered_requests(&self.views);
         let bracket_vis = if stack.len() > 1 {
@@ -135,7 +116,7 @@ impl IslandEngine {
         } else {
             IslandBracketVisibility::Single
         };
-        self.sync_brackets(bracket_vis);
+        sync_brackets(&self.left_bracket, &self.right_bracket, bracket_vis);
         self.clear_stale_manual(&stack);
         let winner = self.manual.or_else(|| stack.first().copied());
 
@@ -173,17 +154,16 @@ impl IslandEngine {
             return false;
         }
 
-        let current = self.manual.or(self.displayed);
-        let position = current
-            .and_then(|index| stack.iter().position(|&candidate| candidate == index))
-            .unwrap_or(0);
-        let len = stack.len() as i32;
-        let next = (position as i32 + direction).rem_euclid(len) as usize;
-        let target = stack[next];
+        let target =
+            arbitration::next_stack_target(&stack, self.manual.or(self.displayed), direction);
 
         self.manual = Some(target);
         self.manual_seq = current_seq();
-        self.sync_brackets(IslandBracketVisibility::Stacked);
+        sync_brackets(
+            &self.left_bracket,
+            &self.right_bracket,
+            IslandBracketVisibility::Stacked,
+        );
 
         if self.displayed == Some(target) {
             return true;
@@ -199,34 +179,10 @@ impl IslandEngine {
         true
     }
 
-    fn sync_brackets(&self, visibility: IslandBracketVisibility) {
-        let stacked = matches!(visibility, IslandBracketVisibility::Stacked);
-        if self.left_bracket.is_visible() != stacked {
-            self.left_bracket.set_visible(stacked);
-            self.right_bracket.set_visible(stacked);
-        }
-    }
-
     fn clear_stale_manual(&mut self, stack: &[usize]) {
-        let Some(manual) = self.manual else {
-            return;
-        };
-        if !stack.contains(&manual) {
-            self.manual = None;
-            return;
-        }
-        let Some(auto) = stack.first().copied() else {
-            self.manual = None;
-            return;
-        };
-        if auto == manual {
-            return;
-        }
-
-        let auto_priority = self.views[auto].feature.borrow().priority();
-        let auto_seq = self.views[auto].state.request_seq();
-        let manual_priority = self.views[manual].feature.borrow().priority();
-        if auto_priority > manual_priority && auto_seq > self.manual_seq {
+        if self.manual.is_some_and(|m| {
+            arbitration::manual_should_clear(&self.views, stack, m, self.manual_seq)
+        }) {
             self.manual = None;
         }
     }

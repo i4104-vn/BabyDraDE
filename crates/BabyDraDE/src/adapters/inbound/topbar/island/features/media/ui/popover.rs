@@ -27,6 +27,73 @@ impl Deref for MediaPopover {
     }
 }
 
+fn build_progress_section() -> (gtk4::Box, gtk4::ProgressBar, gtk4::Label, gtk4::Label) {
+    let progress_container = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(4)
+        .css_classes(["media-popover-progress-container"])
+        .margin_start(16)
+        .margin_end(16)
+        .margin_top(10)
+        .margin_bottom(6)
+        .build();
+    let progress_bar = gtk4::ProgressBar::builder()
+        .fraction(0.0)
+        .css_classes(["media-popover-progress-bar"])
+        .build();
+    let time_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    time_box.add_css_class("media-popover-time-box");
+    let position_lbl = gtk4::Label::builder()
+        .label("0:00")
+        .css_classes(["media-popover-time-label"])
+        .halign(gtk4::Align::Start)
+        .build();
+    let spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    spacer.set_hexpand(true);
+    let length_lbl = gtk4::Label::builder()
+        .label("0:00")
+        .css_classes(["media-popover-time-label"])
+        .halign(gtk4::Align::End)
+        .build();
+    time_box.append(&position_lbl);
+    time_box.append(&spacer);
+    time_box.append(&length_lbl);
+    progress_container.append(&progress_bar);
+    progress_container.append(&time_box);
+    (progress_container, progress_bar, position_lbl, length_lbl)
+}
+
+fn build_controls_row(commands: Arc<dyn TopbarCommandPort>) -> (gtk4::Box, gtk4::Image) {
+    let controls = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Horizontal)
+        .spacing(18)
+        .halign(gtk4::Align::Center)
+        .css_classes(["media-popover-controls"])
+        .build();
+
+    let prev = gtk4::Button::new();
+    prev.add_css_class("media-control-btn");
+    prev.set_child(Some(&get_icon("previous", 16)));
+    let previous_commands = commands.clone();
+    prev.connect_clicked(move |_| previous_commands.control_media("previous"));
+    controls.append(&prev);
+
+    let play_btn_icon = get_icon("play", 22);
+    let play = gtk4::Button::new();
+    play.add_css_class("media-control-btn");
+    play.set_child(Some(&play_btn_icon));
+    let play_commands = commands.clone();
+    play.connect_clicked(move |_| play_commands.control_media("play-pause"));
+    controls.append(&play);
+
+    let next = gtk4::Button::new();
+    next.add_css_class("media-control-btn");
+    next.set_child(Some(&get_icon("next", 16)));
+    next.connect_clicked(move |_| commands.control_media("next"));
+    controls.append(&next);
+    (controls, play_btn_icon)
+}
+
 impl MediaPopover {
     pub fn new(capsule: &gtk4::Box, commands: Arc<dyn TopbarCommandPort>) -> Self {
         let base = IslandPopover::new_slide(capsule, "media-popover", "media-popover-box", 450);
@@ -66,67 +133,10 @@ impl MediaPopover {
         base.popover_box.append(&title);
         base.popover_box.append(&artist);
 
-        let progress_container = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Vertical)
-            .spacing(4)
-            .css_classes(["media-popover-progress-container"])
-            .margin_start(16)
-            .margin_end(16)
-            .margin_top(10)
-            .margin_bottom(6)
-            .build();
-        let progress_bar = gtk4::ProgressBar::builder()
-            .fraction(0.0)
-            .css_classes(["media-popover-progress-bar"])
-            .build();
-        let time_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-        time_box.add_css_class("media-popover-time-box");
-        let position_lbl = gtk4::Label::builder()
-            .label("0:00")
-            .css_classes(["media-popover-time-label"])
-            .halign(gtk4::Align::Start)
-            .build();
-        let spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-        spacer.set_hexpand(true);
-        let length_lbl = gtk4::Label::builder()
-            .label("0:00")
-            .css_classes(["media-popover-time-label"])
-            .halign(gtk4::Align::End)
-            .build();
-        time_box.append(&position_lbl);
-        time_box.append(&spacer);
-        time_box.append(&length_lbl);
-        progress_container.append(&progress_bar);
-        progress_container.append(&time_box);
+        let (progress_container, progress_bar, position_lbl, length_lbl) = build_progress_section();
         base.popover_box.append(&progress_container);
 
-        let controls = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(18)
-            .halign(gtk4::Align::Center)
-            .css_classes(["media-popover-controls"])
-            .build();
-
-        let prev = gtk4::Button::new();
-        prev.add_css_class("media-control-btn");
-        prev.set_child(Some(&get_icon("previous", 16)));
-        let previous_commands = commands.clone();
-        prev.connect_clicked(move |_| previous_commands.control_media("previous"));
-        controls.append(&prev);
-
-        let play_btn_icon = get_icon("play", 22);
-        let play = gtk4::Button::new();
-        play.add_css_class("media-control-btn");
-        play.set_child(Some(&play_btn_icon));
-        let play_commands = commands.clone();
-        play.connect_clicked(move |_| play_commands.control_media("play-pause"));
-        controls.append(&play);
-
-        let next = gtk4::Button::new();
-        next.add_css_class("media-control-btn");
-        next.set_child(Some(&get_icon("next", 16)));
-        next.connect_clicked(move |_| commands.control_media("next"));
-        controls.append(&next);
+        let (controls, play_btn_icon) = build_controls_row(commands);
         base.popover_box.append(&controls);
 
         Self {

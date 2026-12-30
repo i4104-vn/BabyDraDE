@@ -7,4 +7,3 @@ mod shell;
 pub use common::constants::island::{CAPSULE_HEIGHT, CAPSULE_WIDTH, PLAYER_CAPSULE_WIDTH};
 pub use context::{IslandCtx, IslandFeature};
 pub use core::IslandEngine;
-pub(crate) use core::ViewRecord;

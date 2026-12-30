@@ -1,5 +1,18 @@
+use common::enums::IslandBracketVisibility;
 use gtk4::prelude::*;
 use std::cell::Cell;
+
+pub(super) fn sync_brackets(
+    left: &gtk4::Label,
+    right: &gtk4::Label,
+    visibility: IslandBracketVisibility,
+) {
+    let stacked = matches!(visibility, IslandBracketVisibility::Stacked);
+    if left.is_visible() != stacked {
+        left.set_visible(stacked);
+        right.set_visible(stacked);
+    }
+}
 
 pub(crate) struct Shell {
     pub(crate) root: gtk4::Box,

@@ -29,20 +29,7 @@ pub struct SettingsCardWidgets {
     pub open_folder: Button,
 }
 
-pub fn create_settings_card(recording: &dyn RecordingPort) -> SettingsCardWidgets {
-    let settings = gtk4::Box::new(Orientation::Vertical, 4);
-    settings.add_css_class("recording-settings-card");
-
-    let mode_dropdown = DropDown::from_strings(&[
-        &trans("recorder.mode_fullscreen"),
-        &trans("recorder.mode_display"),
-        &trans("recorder.mode_area"),
-    ]);
-
-    let output_names = recording.display_output_names();
-    let output_refs: Vec<&str> = output_names.iter().map(String::as_str).collect();
-    let output_dropdown = DropDown::from_strings(&output_refs);
-
+fn build_area_selector() -> (gtk4::Box, Button, Label) {
     let area_button_box = gtk4::Box::new(Orientation::Horizontal, 6);
     area_button_box.set_valign(Align::Center);
     let area_icon = get_icon("rect", 13);
@@ -61,8 +48,49 @@ pub fn create_settings_card(recording: &dyn RecordingPort) -> SettingsCardWidget
     area_box.set_valign(Align::Center);
     area_box.append(&area_button);
     area_box.append(&area_label);
+    (area_box, area_button, area_label)
+}
 
-    let mode_row = setting_row("th-large", &trans("recorder.mode_header"), &mode_dropdown);
+fn build_action_row() -> (gtk4::Box, Button, Button) {
+    let action_row = gtk4::Box::new(Orientation::Horizontal, 8);
+    action_row.add_css_class("recording-action-row");
+    action_row.set_halign(Align::End);
+    action_row.set_margin_top(8);
+
+    let open_folder = create_icon_button(IconButtonContext {
+        icon_name: "folder",
+        size: 18,
+        classes: &["connect-pill-btn"],
+        tooltip: Some(&trans("recorder.open_folder")),
+        on_click: || {},
+    });
+    let start_button = create_icon_button(IconButtonContext {
+        icon_name: "camera",
+        size: 18,
+        classes: &["suggested-action"],
+        tooltip: Some(&trans("recorder.start")),
+        on_click: || {},
+    });
+    action_row.append(&open_folder);
+    action_row.append(&start_button);
+    (action_row, open_folder, start_button)
+}
+
+pub fn create_settings_card(recording: &dyn RecordingPort) -> SettingsCardWidgets {
+    let settings = gtk4::Box::new(Orientation::Vertical, 4);
+    settings.add_css_class("recording-settings-card");
+
+    let mode_dropdown = DropDown::from_strings(&[
+        &trans("recorder.mode_fullscreen"),
+        &trans("recorder.mode_display"),
+        &trans("recorder.mode_area"),
+    ]);
+
+    let output_names = recording.display_output_names();
+    let output_refs: Vec<&str> = output_names.iter().map(String::as_str).collect();
+    let output_dropdown = DropDown::from_strings(&output_refs);
+    let (area_box, area_button, area_label) = build_area_selector();
+
     let display_output_row = setting_row(
         "display",
         &trans("recorder.display_output"),
@@ -71,7 +99,11 @@ pub fn create_settings_card(recording: &dyn RecordingPort) -> SettingsCardWidget
     display_output_row.set_visible(false);
     let area_row = setting_row("rect", &trans("recorder.mode_area"), &area_box);
     area_row.set_visible(false);
-    settings.append(&mode_row);
+    settings.append(&setting_row(
+        "th-large",
+        &trans("recorder.mode_header"),
+        &mode_dropdown,
+    ));
     settings.append(&display_output_row);
     settings.append(&area_row);
 
@@ -115,27 +147,7 @@ pub fn create_settings_card(recording: &dyn RecordingPort) -> SettingsCardWidget
     ));
     settings.append(&audio_device_row);
 
-    let action_row = gtk4::Box::new(Orientation::Horizontal, 8);
-    action_row.add_css_class("recording-action-row");
-    action_row.set_halign(Align::End);
-    action_row.set_margin_top(8);
-
-    let open_folder = create_icon_button(IconButtonContext {
-        icon_name: "folder",
-        size: 18,
-        classes: &["connect-pill-btn"],
-        tooltip: Some(&trans("recorder.open_folder")),
-        on_click: || {},
-    });
-    let start_button = create_icon_button(IconButtonContext {
-        icon_name: "camera",
-        size: 18,
-        classes: &["suggested-action"],
-        tooltip: Some(&trans("recorder.start")),
-        on_click: || {},
-    });
-    action_row.append(&open_folder);
-    action_row.append(&start_button);
+    let (action_row, open_folder, start_button) = build_action_row();
 
     SettingsCardWidgets {
         card: settings,
