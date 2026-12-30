@@ -18,6 +18,33 @@ use smithay::{
 };
 use std::path::PathBuf;
 
+fn read_framebuffer_rgba(renderer: &mut GlowRenderer, width: i32, height: i32) -> Option<Vec<u8>> {
+    // SAFETY: `renderer` owns a valid EGL context used on the compositor render thread.
+    if let Err(e) = unsafe { renderer.egl_context().make_current() } {
+        tracing::warn!("[screenshot] make_current failed: {:?}", e);
+        return None;
+    }
+    // SAFETY: the EGL context is current on this thread, so symbol lookup resolves GL fns.
+    let gl = Gles2::load_with(|symbol| unsafe { get_proc_address(symbol) });
+
+    let mut rgba = vec![0u8; width as usize * height as usize * 4];
+    // SAFETY: EGL context is current and `rgba` has exact capacity `width * height * 4` bytes.
+    unsafe {
+        gl.ReadBuffer(smithay::backend::renderer::gles::ffi::COLOR_ATTACHMENT0);
+        gl.ReadPixels(
+            0,
+            0,
+            width,
+            height,
+            smithay::backend::renderer::gles::ffi::RGBA,
+            smithay::backend::renderer::gles::ffi::UNSIGNED_BYTE,
+            rgba.as_mut_ptr() as *mut _,
+        );
+    }
+    tracing::debug!("[screenshot] ReadPixels done");
+    Some(rgba)
+}
+
 pub(crate) fn capture_screen<E>(
     renderer: &mut GlowRenderer,
     elements: &[E],
@@ -65,30 +92,8 @@ where
         return None;
     }
 
-    // SAFETY: `renderer` owns a valid EGL context used on the compositor render thread.
-    if let Err(e) = unsafe { renderer.egl_context().make_current() } {
-        tracing::warn!("[screenshot] make_current failed: {:?}", e);
-        return None;
-    }
-    // SAFETY: the EGL context is current on this thread, so symbol lookup resolves GL fns.
-    let gl = Gles2::load_with(|symbol| unsafe { get_proc_address(symbol) });
-
+    let rgba = read_framebuffer_rgba(renderer, raw.w, raw.h)?;
     let (width, height) = (raw.w as usize, raw.h as usize);
-    let mut rgba = vec![0u8; width * height * 4];
-    // SAFETY: EGL context is current and `rgba` has exact capacity `width * height * 4` bytes.
-    unsafe {
-        gl.ReadBuffer(smithay::backend::renderer::gles::ffi::COLOR_ATTACHMENT0);
-        gl.ReadPixels(
-            0,
-            0,
-            raw.w,
-            raw.h,
-            smithay::backend::renderer::gles::ffi::RGBA,
-            smithay::backend::renderer::gles::ffi::UNSIGNED_BYTE,
-            rgba.as_mut_ptr() as *mut _,
-        );
-    }
-    tracing::debug!("[screenshot] ReadPixels done");
 
     let save_path = get_screenshot_path();
     let worker_path = save_path.clone();

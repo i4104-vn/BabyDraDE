@@ -1,21 +1,19 @@
-use super::{CustomRenderElements, WindowBlurId};
-use crate::adapters::inbound::compositor::modules::blur::{BlurEngine, BlurRenderElement};
+use super::window_blur::build_window_blur_element;
+use super::CustomRenderElements;
+use crate::adapters::inbound::compositor::modules::blur::BlurEngine;
 use crate::adapters::inbound::compositor::modules::window::animation::{
     render_animated_window, WindowAnimationRenderParams,
 };
 use crate::adapters::inbound::compositor::modules::window::titlebar;
 use crate::domain::window::geometry;
 use crate::domain::window::visual::WindowVisualState;
-use common::TITLEBAR_HEIGHT;
 use smithay::{
     backend::renderer::{
-        element::{surface::WaylandSurfaceRenderElement, AsRenderElements, Id},
+        element::{surface::WaylandSurfaceRenderElement, AsRenderElements},
         glow::GlowRenderer,
     },
     desktop::Window,
-    reexports::wayland_protocols::xdg::{
-        decoration::zv1::server::zxdg_toplevel_decoration_v1, shell::server::xdg_toplevel,
-    },
+    reexports::wayland_protocols::xdg::shell::server::xdg_toplevel,
     utils::{Logical, Point, Rectangle, Scale},
 };
 use std::sync::{Arc, Mutex};
@@ -117,44 +115,12 @@ pub(crate) fn render_window(
 
     if should_blur {
         if let Some(engine_lock) = blur_engine {
-            let bbox = window.bbox();
-            let geo = window.geometry();
-            let blur_size = if geo.size.w > 0 && geo.size.h > 0 {
-                geo.size
-            } else {
-                bbox.size
-            };
-            let blur_loc = if geo.size.w > 0 && geo.size.h > 0 {
-                location
-            } else {
-                location + bbox.loc
-            };
-
-            let has_floating_server_titlebar = window.toplevel().is_some_and(|toplevel| {
-                let state = toplevel.current_state();
-                state.decoration_mode == Some(zxdg_toplevel_decoration_v1::Mode::ServerSide)
-                    && !state.states.contains(xdg_toplevel::State::Maximized)
-                    && !state.states.contains(xdg_toplevel::State::Fullscreen)
-            });
-
-            let blur_area = if has_floating_server_titlebar {
-                Rectangle::new(
-                    blur_loc - Point::from((0, TITLEBAR_HEIGHT)),
-                    blur_size + smithay::utils::Size::from((0, TITLEBAR_HEIGHT)),
-                )
-            } else {
-                Rectangle::new(blur_loc, blur_size)
-            };
-
-            let blur_id = window
-                .user_data()
-                .get_or_insert(|| WindowBlurId(Id::new()))
-                .0
-                .clone();
-
-            let blur_elem =
-                BlurRenderElement::new(blur_id, blur_area, corner_radius, engine_lock.clone());
-            elements.push(CustomRenderElements::Blur(blur_elem));
+            elements.push(build_window_blur_element(
+                window,
+                location,
+                corner_radius,
+                engine_lock,
+            ));
         }
     }
 

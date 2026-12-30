@@ -9,6 +9,84 @@ use smithay::{
     input::keyboard::{keysyms, xkb, KeysymHandle},
 };
 
+fn selection_mode(modifiers: &smithay::input::keyboard::ModifiersState) -> CaretSelection {
+    if modifiers.shift {
+        CaretSelection::Extend
+    } else {
+        CaretSelection::Move
+    }
+}
+
+fn handle_launcher_arrow<C: InputContext>(
+    ctx: &mut KeyContext<'_, C>,
+    search_active: bool,
+) -> Option<bool> {
+    let direction = match ctx.sym {
+        keysyms::KEY_Up => -1,
+        keysyms::KEY_Down => 1,
+        _ => return None,
+    };
+    match ctx.key_state {
+        KeyState::Pressed => {
+            if search_active {
+                ctx.state.launcher_search_move(direction);
+            } else if ctx.state.launcher_arrow_pressed(direction) {
+                ctx.state.launcher_move_selection(direction);
+            }
+        }
+        KeyState::Released if !search_active => ctx.state.launcher_arrow_released(direction),
+        KeyState::Released => {}
+    }
+    Some(true)
+}
+
+fn handle_launcher_editing<C: InputContext>(
+    ctx: &mut KeyContext<'_, C>,
+    search_active: bool,
+) -> bool {
+    let selection = selection_mode(ctx.modifiers);
+    match ctx.sym {
+        keysyms::KEY_Return | keysyms::KEY_KP_Enter => {
+            ctx.state.launcher_activate();
+            true
+        }
+        keysyms::KEY_Escape => {
+            if !ctx.state.launcher_search_escape() {
+                ctx.state.launcher_close();
+            }
+            true
+        }
+        keysyms::KEY_BackSpace => {
+            let search = ctx.state.launcher_search_text_mut();
+            if ctx.modifiers.ctrl {
+                search.delete_word();
+            } else {
+                search.backspace();
+            }
+            true
+        }
+        keysyms::KEY_Delete | keysyms::KEY_KP_Delete if search_active => {
+            ctx.state.launcher_search_text_mut().delete();
+            true
+        }
+        keysyms::KEY_Home | keysyms::KEY_KP_Home if search_active => {
+            ctx.state.launcher_search_text_mut().home(selection);
+            true
+        }
+        keysyms::KEY_End | keysyms::KEY_KP_End if search_active => {
+            ctx.state.launcher_search_text_mut().end(selection);
+            true
+        }
+        keysyms::KEY_a | keysyms::KEY_A
+            if search_active && ctx.modifiers.ctrl && !ctx.modifiers.logo && !ctx.modifiers.alt =>
+        {
+            ctx.state.launcher_search_text_mut().select_all();
+            true
+        }
+        _ => false,
+    }
+}
+
 pub(crate) fn handle_launcher<C: InputContext>(
     ctx: &mut KeyContext<'_, C>,
     handle: &KeysymHandle<'_>,
@@ -18,107 +96,34 @@ pub(crate) fn handle_launcher<C: InputContext>(
     }
 
     let search_active = ctx.state.launcher_search_is_active();
-    let sym = ctx.sym;
-    let modifiers = ctx.modifiers;
-
-    let arrow = match sym {
-        keysyms::KEY_Up => Some(-1),
-        keysyms::KEY_Down => Some(1),
-        _ => None,
-    };
-    if let Some(direction) = arrow {
-        match ctx.key_state {
-            KeyState::Pressed => {
-                if search_active {
-                    ctx.state.launcher_search_move(direction);
-                } else if ctx.state.launcher_arrow_pressed(direction) {
-                    ctx.state.launcher_move_selection(direction);
-                }
-            }
-            KeyState::Released => {
-                if !search_active {
-                    ctx.state.launcher_arrow_released(direction);
-                }
-            }
-        }
-        return true;
+    if let Some(handled) = handle_launcher_arrow(ctx, search_active) {
+        return handled;
     }
-
     if ctx.key_state != KeyState::Pressed {
         return false;
     }
-
-    match sym {
-        keysyms::KEY_Return | keysyms::KEY_KP_Enter => {
-            ctx.state.launcher_activate();
-            return true;
-        }
-        keysyms::KEY_Escape => {
-            if !ctx.state.launcher_search_escape() {
-                ctx.state.launcher_close();
-            }
-            return true;
-        }
-        keysyms::KEY_BackSpace => {
-            let search = ctx.state.launcher_search_text_mut();
-            if modifiers.ctrl {
-                search.delete_word();
-            } else {
-                search.backspace();
-            }
-            return true;
-        }
-        keysyms::KEY_Delete | keysyms::KEY_KP_Delete if search_active => {
-            ctx.state.launcher_search_text_mut().delete();
-            return true;
-        }
-        keysyms::KEY_Home | keysyms::KEY_KP_Home if search_active => {
-            let selection = if modifiers.shift {
-                CaretSelection::Extend
-            } else {
-                CaretSelection::Move
-            };
-            ctx.state.launcher_search_text_mut().home(selection);
-            return true;
-        }
-        keysyms::KEY_End | keysyms::KEY_KP_End if search_active => {
-            let selection = if modifiers.shift {
-                CaretSelection::Extend
-            } else {
-                CaretSelection::Move
-            };
-            ctx.state.launcher_search_text_mut().end(selection);
-            return true;
-        }
-        keysyms::KEY_a | keysyms::KEY_A
-            if search_active && modifiers.ctrl && !modifiers.logo && !modifiers.alt =>
-        {
-            ctx.state.launcher_search_text_mut().select_all();
-            return true;
-        }
-        _ => {}
+    if handle_launcher_editing(ctx, search_active) {
+        return true;
     }
 
+    let modifiers = ctx.modifiers;
     if search_active && !modifiers.logo && !modifiers.alt {
-        let caret_move = match sym {
-            keysyms::KEY_Left | keysyms::KEY_KP_Left => Some((-1, modifiers.ctrl)),
-            keysyms::KEY_Right | keysyms::KEY_KP_Right => Some((1, modifiers.ctrl)),
+        let caret_move = match ctx.sym {
+            keysyms::KEY_Left | keysyms::KEY_KP_Left => Some(-1),
+            keysyms::KEY_Right | keysyms::KEY_KP_Right => Some(1),
             _ => None,
         };
-        if let Some((direction, word)) = caret_move {
-            let unit = if word {
+        if let Some(direction) = caret_move {
+            let unit = if modifiers.ctrl {
                 CaretUnit::Word
             } else {
                 CaretUnit::Character
             };
-            let selection = if modifiers.shift {
-                CaretSelection::Extend
-            } else {
-                CaretSelection::Move
-            };
-            ctx.state
-                .launcher_search_text_mut()
-                .move_caret(direction, unit, selection);
+            ctx.state.launcher_search_text_mut().move_caret(
+                direction,
+                unit,
+                selection_mode(modifiers),
+            );
             return true;
         }
     }

@@ -1,5 +1,6 @@
 pub(crate) mod layer;
 pub(crate) mod window;
+mod window_blur;
 
 pub(crate) use crate::adapters::inbound::compositor::modules::render::models::elements::{
     ConstrainedSurface, CustomRenderElements, LayerBlurId, WindowBlurId,

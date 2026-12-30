@@ -1,4 +1,5 @@
 pub(crate) mod drawing;
+mod hit_test;
 mod interaction;
 pub(crate) mod session;
 
