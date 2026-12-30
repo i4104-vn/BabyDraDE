@@ -1,3 +1,4 @@
+use common::enums::RecordingAlertState;
 use gtk4::prelude::*;
 use gtk4::Button;
 use std::cell::RefCell;
@@ -42,8 +43,8 @@ impl RecordingButtonWidget {
         }
     }
 
-    pub fn set_alert(&self, is_alert: bool) {
-        if is_alert {
+    pub fn set_alert(&self, state: RecordingAlertState) {
+        if matches!(state, RecordingAlertState::Alert) {
             self.button.add_css_class("delete-btn");
         } else {
             self.button.remove_css_class("delete-btn");

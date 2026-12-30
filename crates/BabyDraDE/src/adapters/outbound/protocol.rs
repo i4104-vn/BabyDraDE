@@ -1,4 +1,5 @@
 use common::constants::application::BABYDRA_APPLICATION_ID;
+use common::enums::PointerLockState;
 use services::protocol::{
     Bus, Event, Incoming, PointerState, CONFIG_RELOAD_TOPIC, IME_TOPIC, LOCK_TOPIC,
 };
@@ -36,14 +37,13 @@ pub(crate) fn notify_lock_exiting() -> bool {
     .is_ok()
 }
 
-pub(crate) fn set_pointer_hidden_locked(locked: bool) -> bool {
+pub(crate) fn set_pointer_hidden_locked(lock_state: PointerLockState) -> bool {
     let Ok(bus) = bus() else {
         return false;
     };
-    let state = if locked {
-        PointerState::HiddenLocked
-    } else {
-        PointerState::Normal
+    let state = match lock_state {
+        PointerLockState::Locked => PointerState::HiddenLocked,
+        PointerLockState::Unlocked => PointerState::Normal,
     };
     bus.request(
         "wm",

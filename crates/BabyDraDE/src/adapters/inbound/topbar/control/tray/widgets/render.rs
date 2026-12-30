@@ -2,6 +2,7 @@ use crate::domain::topbar::TrayItem;
 use common::constants::topbar::{
     TRAY_BOX_H_PADDING, TRAY_CELL_SPACING, TRAY_COMPACT_ICON_COUNT, TRAY_ICON_SIZE,
 };
+use common::enums::TrayIconSync;
 use gtk4::prelude::*;
 use ui_kit::icons::get_theme_or_svg_icon;
 
@@ -45,11 +46,11 @@ pub fn build_tray_button(item: &TrayItem) -> gtk4::Button {
     btn.set_halign(gtk4::Align::Center);
     btn.set_receives_default(false);
     btn.set_focusable(false);
-    update_tray_button(&btn, item, true);
+    update_tray_button(&btn, item, TrayIconSync::Changed);
     btn
 }
 
-pub(crate) fn update_tray_button(btn: &gtk4::Button, item: &TrayItem, icon_changed: bool) {
+pub(crate) fn update_tray_button(btn: &gtk4::Button, item: &TrayItem, icon_sync: TrayIconSync) {
     let tooltip = if item.title.trim().is_empty() {
         if item.icon_name.is_empty() {
             &item.service
@@ -60,7 +61,7 @@ pub(crate) fn update_tray_button(btn: &gtk4::Button, item: &TrayItem, icon_chang
         &item.title
     };
     btn.set_tooltip_text(Some(tooltip));
-    if icon_changed {
+    if matches!(icon_sync, TrayIconSync::Changed) {
         btn.set_child(Some(&get_theme_or_svg_icon(
             &item.icon_name,
             TRAY_ICON_SIZE,

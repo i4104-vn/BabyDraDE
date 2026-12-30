@@ -3,6 +3,7 @@ use crate::adapters::outbound::island::media;
 use animation::gtk::{play, AnimationGeneration, GpuLayerBox, PlayOptions};
 use animation::lock_art_spin_spec;
 use common::constants::lock::{LOCK_ART_REVOLUTION, LOCK_MEDIA_ART_SIZE};
+use common::enums::PlaybackState;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -60,7 +61,8 @@ pub(in crate::adapters::inbound::lock) fn build_art_area() -> Rc<MediaArt> {
 }
 
 impl MediaArt {
-    pub(in crate::adapters::inbound::lock) fn set_playing(self: &Rc<Self>, playing: bool) {
+    pub(in crate::adapters::inbound::lock) fn set_playing(self: &Rc<Self>, state: PlaybackState) {
+        let playing = matches!(state, PlaybackState::Playing);
         if self.playing.get() == playing {
             return;
         }

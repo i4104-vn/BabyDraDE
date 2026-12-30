@@ -424,7 +424,9 @@ impl LockState {
         self.refresh_battery(true);
         self.inner.borrow_mut().black = true;
         self.black_screen.set_visible(true);
-        let _ = crate::adapters::outbound::protocol::set_pointer_hidden_locked(true);
+        let _ = crate::adapters::outbound::protocol::set_pointer_hidden_locked(
+            common::enums::PointerLockState::Locked,
+        );
         let guard = self.black_generation.begin();
         play(
             &self.black_screen,
@@ -437,7 +439,9 @@ impl LockState {
     }
 
     fn exit_black(&self) {
-        let _ = crate::adapters::outbound::protocol::set_pointer_hidden_locked(false);
+        let _ = crate::adapters::outbound::protocol::set_pointer_hidden_locked(
+            common::enums::PointerLockState::Unlocked,
+        );
         self.inner.borrow_mut().black = false;
         self.touch();
         let guard = self.black_generation.begin();
@@ -552,7 +556,12 @@ impl LockState {
             (merged, active, was_active, view, revealed)
         };
 
-        self.media_art.set_playing(active && merged.playing);
+        let playback = if active && merged.playing {
+            common::enums::PlaybackState::Playing
+        } else {
+            common::enums::PlaybackState::Paused
+        };
+        self.media_art.set_playing(playback);
         self.media_art.load_artwork(&merged.art_url);
         self.media_title.set_text(if merged.title.is_empty() {
             "Unknown title"

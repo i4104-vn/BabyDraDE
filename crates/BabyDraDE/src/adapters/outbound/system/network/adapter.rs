@@ -89,7 +89,12 @@ pub fn snapshot() -> NetworkSnapshot {
     } else {
         0
     };
-    NetworkSnapshot::new(active.is_connected, kind, active.name, strength)
+    let connection = if active.is_connected {
+        common::enums::NetworkConnectionState::Connected
+    } else {
+        common::enums::NetworkConnectionState::Disconnected
+    };
+    NetworkSnapshot::new(connection, kind, active.name, strength)
 }
 
 #[cfg(test)]

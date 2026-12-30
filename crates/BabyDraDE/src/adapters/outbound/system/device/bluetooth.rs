@@ -1,5 +1,6 @@
 use crate::domain::island::ConnectedDevice;
 use common::constants::island::{BLUETOOTH_COMMAND_POLL_INTERVAL, BLUETOOTH_COMMAND_TIMEOUT};
+use common::enums::BluetoothPowerState;
 use common::threading;
 use std::io::Read;
 use std::process::{Command, Output, Stdio};
@@ -90,8 +91,11 @@ pub fn enabled() -> bool {
         .is_some_and(|output| String::from_utf8_lossy(&output.stdout).contains("Powered: yes"))
 }
 
-pub fn set_enabled(enabled: bool) {
-    let argument = if enabled { "on" } else { "off" };
+pub fn set_enabled(state: BluetoothPowerState) {
+    let argument = match state {
+        BluetoothPowerState::Enabled => "on",
+        BluetoothPowerState::Disabled => "off",
+    };
     let _ = output_with_timeout(
         "bluetoothctl",
         &["power", argument],

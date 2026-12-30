@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::components::overlay::popover::tooltip::{TooltipPopover, TooltipRow};
 
-fn get_speed_color_class(bytes_per_sec: f64) -> &'static str {
+fn speed_color_class(bytes_per_sec: f64) -> &'static str {
     match true {
         _ if bytes_per_sec > 1_048_576.0 => "speed-high",
         _ if bytes_per_sec > 102_400.0 => "speed-medium",
@@ -23,8 +23,8 @@ pub fn build_network_update(
         let active_net = reader.active_network();
         let (rx_speed, tx_speed) = reader.network_speed();
 
-        let rx_cls = get_speed_color_class(rx_speed as f64);
-        let tx_cls = get_speed_color_class(tx_speed as f64);
+        let rx_cls = speed_color_class(rx_speed as f64);
+        let tx_cls = speed_color_class(tx_speed as f64);
 
         let rows = if !active_net.connected {
             vec![TooltipRow::new("Status", "Disconnected", None)]

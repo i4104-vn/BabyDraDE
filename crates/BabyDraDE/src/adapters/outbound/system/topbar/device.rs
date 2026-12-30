@@ -11,7 +11,12 @@ use services::system::volume::get_active_output_name;
 impl AudioReadPort for SystemTopbarAdapter {
     fn volume_state(&self) -> VolumeState {
         let (volume, muted) = volume::get_volume_state();
-        VolumeState::new(volume, muted)
+        let mute_state = if muted {
+            common::enums::MuteState::Muted
+        } else {
+            common::enums::MuteState::Unmuted
+        };
+        VolumeState::new(volume, mute_state)
     }
 
     fn volume_output_name(&self) -> Option<String> {

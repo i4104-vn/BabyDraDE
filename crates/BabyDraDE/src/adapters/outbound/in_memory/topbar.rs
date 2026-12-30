@@ -88,7 +88,12 @@ impl AudioCommandPort for InMemoryTopbarAdapter {
             .volume
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        *state = VolumeState::new(volume, state.muted());
+        let mute_state = if state.muted() {
+            common::enums::MuteState::Muted
+        } else {
+            common::enums::MuteState::Unmuted
+        };
+        *state = VolumeState::new(volume, mute_state);
     }
 
     fn set_muted(&self, muted: bool) {
@@ -96,7 +101,12 @@ impl AudioCommandPort for InMemoryTopbarAdapter {
             .volume
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        *state = VolumeState::new(state.volume(), muted);
+        let mute_state = if muted {
+            common::enums::MuteState::Muted
+        } else {
+            common::enums::MuteState::Unmuted
+        };
+        *state = VolumeState::new(state.volume(), mute_state);
     }
 }
 

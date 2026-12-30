@@ -1,3 +1,4 @@
+use common::enums::NightLightState;
 use std::process::Command;
 
 pub fn active() -> bool {
@@ -12,8 +13,8 @@ pub fn active() -> bool {
     process_running("gammastep") || process_running("wl-gammarelay")
 }
 
-pub fn set(enabled: bool) {
-    if enabled {
+pub fn set(state: NightLightState) {
+    if matches!(state, NightLightState::Enabled) {
         let _ = Command::new("gammastep")
             .args(["-O", "4500", "-b", "1.0:1.0"])
             .spawn();

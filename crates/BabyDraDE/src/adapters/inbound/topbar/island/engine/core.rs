@@ -107,7 +107,12 @@ impl IslandEngine {
     pub fn tick(&mut self, engine_rc: &Rc<RefCell<IslandEngine>>) {
         let now = Instant::now();
         let hovered = self.hovered.get();
-        arbitration::refresh_requests(&self.views, now, hovered);
+        let hover = if hovered {
+            common::enums::HoverState::Hovered
+        } else {
+            common::enums::HoverState::Idle
+        };
+        arbitration::refresh_requests(&self.views, now, hover);
 
         for view in self.views.iter() {
             let ctx = IslandCtx::new(

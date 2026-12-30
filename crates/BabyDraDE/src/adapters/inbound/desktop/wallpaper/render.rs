@@ -1,4 +1,5 @@
 use super::imp;
+use common::enums::WallpaperFreeze;
 use gtk4::gdk;
 use gtk4::gdk_pixbuf::PixbufLoader;
 use gtk4::glib;
@@ -24,7 +25,8 @@ impl WallpaperWidget {
         self.queue_draw();
     }
 
-    pub fn set_frozen(&self, frozen: bool) {
+    pub fn set_frozen(&self, freeze: WallpaperFreeze) {
+        let frozen = matches!(freeze, WallpaperFreeze::Frozen);
         self.imp().frozen.set(frozen);
         if !frozen {
             self.queue_draw();

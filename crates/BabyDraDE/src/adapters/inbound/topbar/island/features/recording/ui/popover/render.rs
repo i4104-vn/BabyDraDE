@@ -77,7 +77,11 @@ impl RecordingPopover {
         self.btn_mute_audio
             .set_icon_and_title(audio_icon, &trans(audio_hint));
         self.btn_mute_audio
-            .set_alert(state.is_audio_muted && state.audio_enabled);
+            .set_alert(if state.is_audio_muted && state.audio_enabled {
+                common::enums::RecordingAlertState::Alert
+            } else {
+                common::enums::RecordingAlertState::Normal
+            });
 
         self.btn_mute_mic.button.set_sensitive(state.audio_enabled);
         let mic_icon = if state.is_mic_muted {
@@ -93,6 +97,10 @@ impl RecordingPopover {
         self.btn_mute_mic
             .set_icon_and_title(mic_icon, &trans(mic_hint));
         self.btn_mute_mic
-            .set_alert(state.is_mic_muted && state.audio_enabled);
+            .set_alert(if state.is_mic_muted && state.audio_enabled {
+                common::enums::RecordingAlertState::Alert
+            } else {
+                common::enums::RecordingAlertState::Normal
+            });
     }
 }

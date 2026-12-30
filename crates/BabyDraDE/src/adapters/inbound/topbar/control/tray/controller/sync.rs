@@ -64,7 +64,12 @@ impl TrayController {
                 let btn = buttons[index].clone();
                 let icon_changed = old.icon_name != item.icon_name;
                 if icon_changed || old.title != item.title {
-                    update_tray_button(&btn, item, icon_changed);
+                    let icon_sync = if icon_changed {
+                        common::enums::TrayIconSync::Changed
+                    } else {
+                        common::enums::TrayIconSync::Unchanged
+                    };
+                    update_tray_button(&btn, item, icon_sync);
                 }
                 let width = if icon_changed {
                     let measured = natural_width(&btn);

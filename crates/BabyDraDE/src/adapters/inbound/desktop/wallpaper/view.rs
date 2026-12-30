@@ -109,7 +109,12 @@ pub fn create_wallpaper_w(
             texture,
         } = data;
         let mut current = path_for_apply.borrow_mut();
-        if !should_apply(ready_for_apply.get(), current.as_deref(), next.as_deref()) {
+        let readiness = if ready_for_apply.get() {
+            common::enums::WallpaperReadiness::Ready
+        } else {
+            common::enums::WallpaperReadiness::Pending
+        };
+        if !should_apply(readiness, current.as_deref(), next.as_deref()) {
             return;
         }
         let was_ready = ready_for_apply.get();
@@ -149,7 +154,12 @@ pub fn create_wallpaper_w(
     container.set_child(Some(&wallpaper_widget));
     let widget_freeze = wallpaper_widget.clone();
     let set_frozen = Rc::new(move |should_freeze| {
-        widget_freeze.set_frozen(should_freeze);
+        let freeze = if should_freeze {
+            common::enums::WallpaperFreeze::Frozen
+        } else {
+            common::enums::WallpaperFreeze::Live
+        };
+        widget_freeze.set_frozen(freeze);
     });
 
     (

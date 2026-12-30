@@ -1,5 +1,5 @@
 use common::constants::island::{WIFI_STRENGTH_MIN_DBM, WIFI_STRENGTH_RANGE_DBM};
-pub use common::enums::{NetworkKind, WifiSignalLevel};
+pub use common::enums::{NetworkConnectionState, NetworkKind, WifiSignalLevel};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NetworkStatus {
@@ -50,9 +50,14 @@ impl NetworkSnapshot {
         }
     }
 
-    pub fn new(connected: bool, kind: NetworkKind, name: impl Into<String>, strength: u8) -> Self {
+    pub fn new(
+        connection: NetworkConnectionState,
+        kind: NetworkKind,
+        name: impl Into<String>,
+        strength: u8,
+    ) -> Self {
         Self {
-            connected,
+            connected: matches!(connection, NetworkConnectionState::Connected),
             kind,
             name: name.into(),
             strength,
@@ -125,9 +130,24 @@ mod tests {
 
     #[test]
     fn signal_level_quantizes_strength_percent() {
-        let low = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 20);
-        let normal = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 50);
-        let high = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 90);
+        let low = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            20,
+        );
+        let normal = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            50,
+        );
+        let high = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            90,
+        );
 
         assert_eq!(low.signal_level(), WifiSignalLevel::Low);
         assert_eq!(normal.signal_level(), WifiSignalLevel::Normal);
@@ -137,9 +157,24 @@ mod tests {
     #[test]
     fn connection_change_covers_connect_disconnect_and_network_switch() {
         let disconnected = NetworkSnapshot::disconnected();
-        let connected = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 50);
-        let other_network = NetworkSnapshot::new(true, NetworkKind::Wifi, "Cafe", 50);
-        let ethernet = NetworkSnapshot::new(true, NetworkKind::Ethernet, "Ethernet", 0);
+        let connected = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            50,
+        );
+        let other_network = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Cafe",
+            50,
+        );
+        let ethernet = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Ethernet,
+            "Ethernet",
+            0,
+        );
 
         assert!(connected.has_connection_changed_from(&disconnected));
         assert!(disconnected.has_connection_changed_from(&connected));
@@ -149,10 +184,30 @@ mod tests {
 
     #[test]
     fn signal_only_change_is_not_a_connection_change() {
-        let before = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 61);
-        let jittered = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 64);
-        let tier_changed = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 80);
-        let identical = NetworkSnapshot::new(true, NetworkKind::Wifi, "Home", 61);
+        let before = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            61,
+        );
+        let jittered = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            64,
+        );
+        let tier_changed = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            80,
+        );
+        let identical = NetworkSnapshot::new(
+            NetworkConnectionState::Connected,
+            NetworkKind::Wifi,
+            "Home",
+            61,
+        );
 
         assert!(!jittered.has_connection_changed_from(&before));
         assert!(!tier_changed.has_connection_changed_from(&before));

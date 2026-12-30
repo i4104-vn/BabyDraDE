@@ -8,7 +8,7 @@ use std::sync::Arc;
 use ui_kit::components::{create_slider_header, PillSlider};
 use ui_kit::icons::get_icon_colored;
 
-fn get_brightness_icon_name(val: f64) -> &'static str {
+fn brightness_icon_name(val: f64) -> &'static str {
     match true {
         _ if val <= 20.0 => "brightness-low",
         _ if val <= 70.0 => "brightness-medium",
@@ -33,12 +33,12 @@ pub fn create_brightness(
     icon_container.set_halign(gtk4::Align::Start);
     icon_container.set_margin_start(10);
 
-    let current_icon_name = Rc::new(RefCell::new(get_brightness_icon_name(initial_val)));
+    let current_icon_name = Rc::new(RefCell::new(brightness_icon_name(initial_val)));
     let update_icon = {
         let icon_container = icon_container.clone();
         let current_icon_name = current_icon_name.clone();
         Rc::new(move |val: f64| {
-            let new_name = get_brightness_icon_name(val);
+            let new_name = brightness_icon_name(val);
             if *current_icon_name.borrow() != new_name {
                 *current_icon_name.borrow_mut() = new_name;
                 if let Some(old) = icon_container.first_child() {
@@ -51,7 +51,7 @@ pub fn create_brightness(
         })
     };
 
-    let initial_icon = get_icon_colored(get_brightness_icon_name(initial_val), 16, "#ffffff");
+    let initial_icon = get_icon_colored(brightness_icon_name(initial_val), 16, "#ffffff");
     initial_icon.add_css_class("slider-overlay-icon");
     icon_container.append(&initial_icon);
 

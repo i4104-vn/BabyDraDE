@@ -154,7 +154,7 @@ mod tests {
     #[test]
     fn collects_topbar_preload_snapshot() {
         let adapter = Arc::new(InMemoryTopbarAdapter::default());
-        *adapter.volume.lock().unwrap() = VolumeState::new(65.0, false);
+        *adapter.volume.lock().unwrap() = VolumeState::new(65.0, common::enums::MuteState::Unmuted);
         *adapter.vpn_active.lock().unwrap() = true;
         *adapter.brightness.lock().unwrap() = 80.0;
         *adapter.clipboard_enabled.lock().unwrap() = true;

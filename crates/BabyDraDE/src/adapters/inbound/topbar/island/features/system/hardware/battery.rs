@@ -41,9 +41,14 @@ impl BatteryFeature {
         reader: Arc<dyn TopbarReadPort>,
     ) -> Self {
         let (icon, title, value) = presentation(initial.clone());
+        let source = if ac_plugged {
+            common::enums::PowerSource::Ac
+        } else {
+            common::enums::PowerSource::Battery
+        };
         Self {
             widgets: NotchWidget::with_value(icon, &title, &value),
-            state: Rc::new(RefCell::new(BatteryWatch::new(initial, ac_plugged))),
+            state: Rc::new(RefCell::new(BatteryWatch::new(initial, source))),
             reader,
         }
     }
@@ -77,9 +82,12 @@ impl IslandFeature for BatteryFeature {
                 let Some(reading) = reading else {
                     return;
                 };
-                let notice = state
-                    .borrow_mut()
-                    .observe(reading.clone(), reader_on_change.ac_online());
+                let source = if reader_on_change.ac_online() {
+                    common::enums::PowerSource::Ac
+                } else {
+                    common::enums::PowerSource::Battery
+                };
+                let notice = state.borrow_mut().observe(reading.clone(), source);
                 let title = match notice {
                     Some(BatteryNotice::ChargingStarted) => trans("island.charging"),
                     Some(BatteryNotice::LowBattery) => trans("island.low_battery"),

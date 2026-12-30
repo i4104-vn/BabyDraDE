@@ -16,7 +16,12 @@ pub fn toggle_audio_mute_action(button: &RecordingButtonWidget, recording: &dyn 
             "recorder.audio_mute"
         }),
     );
-    button.set_alert(muted);
+    let alert = if muted {
+        common::enums::RecordingAlertState::Alert
+    } else {
+        common::enums::RecordingAlertState::Normal
+    };
+    button.set_alert(alert);
 }
 
 pub fn toggle_mic_mute_action(button: &RecordingButtonWidget, recording: &dyn RecordingPort) {
@@ -33,5 +38,10 @@ pub fn toggle_mic_mute_action(button: &RecordingButtonWidget, recording: &dyn Re
             "recorder.mic_mute"
         }),
     );
-    button.set_alert(muted);
+    let alert = if muted {
+        common::enums::RecordingAlertState::Alert
+    } else {
+        common::enums::RecordingAlertState::Normal
+    };
+    button.set_alert(alert);
 }

@@ -1,3 +1,5 @@
+use common::enums::MuteState;
+
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct VolumeState {
     volume: f64,
@@ -5,7 +7,7 @@ pub struct VolumeState {
 }
 
 impl VolumeState {
-    pub fn new(volume: f64, muted: bool) -> Self {
+    pub fn new(volume: f64, mute_state: MuteState) -> Self {
         let clamped = if volume.is_finite() {
             volume.clamp(0.0, 150.0)
         } else {
@@ -13,7 +15,7 @@ impl VolumeState {
         };
         Self {
             volume: clamped,
-            muted,
+            muted: matches!(mute_state, MuteState::Muted),
         }
     }
 
@@ -32,7 +34,7 @@ mod tests {
 
     #[test]
     fn state_exposes_its_reading() {
-        let state = VolumeState::new(42.5, true);
+        let state = VolumeState::new(42.5, MuteState::Muted);
 
         assert_eq!(state.volume(), 42.5);
         assert!(state.muted());
@@ -40,8 +42,8 @@ mod tests {
 
     #[test]
     fn state_clamps_out_of_range_and_non_finite_volumes() {
-        assert_eq!(VolumeState::new(-10.0, false).volume(), 0.0);
-        assert_eq!(VolumeState::new(250.0, false).volume(), 150.0);
-        assert_eq!(VolumeState::new(f64::NAN, false).volume(), 0.0);
+        assert_eq!(VolumeState::new(-10.0, MuteState::Unmuted).volume(), 0.0);
+        assert_eq!(VolumeState::new(250.0, MuteState::Unmuted).volume(), 150.0);
+        assert_eq!(VolumeState::new(f64::NAN, MuteState::Unmuted).volume(), 0.0);
     }
 }
