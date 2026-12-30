@@ -1,14 +1,7 @@
 use common::constants::shell::cava::CAVA_SPAWN_RETRY_DELAY;
-use common::enums::PlaybackState;
+use common::enums::{CavaMode, PlaybackState};
 use services::cava::{is_program_available, CavaConfig, CavaService};
 use std::time::Instant;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum CavaMode {
-    Undecided,
-    Cava,
-    Fallback,
-}
 
 #[derive(Debug)]
 pub struct CavaSource {
@@ -124,8 +117,8 @@ impl CavaSource {
 
 #[cfg(test)]
 mod tests {
-    use super::{CavaMode, CavaSource};
-    use common::enums::PlaybackState;
+    use super::CavaSource;
+    use common::enums::{CavaMode, PlaybackState};
     use services::cava::CavaConfig;
     #[cfg(unix)]
     use std::io::Write;

@@ -35,3 +35,6 @@ pub const LOCK_ART_REVOLUTION: Duration = Duration::from_secs(24);
 pub const LOCK_BLACK_CLOCK_OPACITY: f64 = 0.55;
 pub const LOCK_BLACK_CAVA_OPACITY: f64 = 0.35;
 pub const LOCK_BLACK_BATTERY_POLL_INTERVAL: Duration = Duration::from_secs(5);
+pub const LOCK_WALLPAPER_MAX_DIMENSION: i32 = 960;
+pub const LOCK_WALLPAPER_BLUR_RADIUS: usize = 10;
+pub const LOCK_BACKDROP_WIDGET_NAME: &str = "BabyDraLockBackdropWidget";

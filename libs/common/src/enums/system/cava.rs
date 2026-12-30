@@ -1,4 +1,11 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CavaMode {
+    Undecided,
+    Cava,
+    Fallback,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PlaybackState {
     Playing,
     Paused,

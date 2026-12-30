@@ -17,6 +17,7 @@ use common::constants::lock::{
     LOCK_IDLE_BLACK_DELAY, LOCK_STATE_TICK_INTERVAL, LOCK_VIEW_SLIDE_DISTANCE,
     LOCK_VIEW_TRANSITION_MS,
 };
+use common::enums::LockView;
 use gtk4::glib::{self, Propagation};
 use gtk4::prelude::*;
 use services::system::hardware::battery::BatteryReader;
@@ -24,12 +25,6 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 use ui_kit::drawing::draw_cairo_battery;
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum LockView {
-    Media,
-    Password,
-}
 
 struct StateInner {
     view: LockView,

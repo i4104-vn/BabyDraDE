@@ -1,5 +1,6 @@
 use animation::gtk::{play_all, AnimationGeneration, GpuLayerBox, PlayOptions};
 use animation::{LockPose, LockScreenMotion, SlotId};
+use common::constants::lock::LOCK_BACKDROP_WIDGET_NAME;
 use gtk4::gdk;
 use gtk4::glib;
 use gtk4::graphene;
@@ -19,7 +20,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for LockBackdropWidget {
-        const NAME: &'static str = "BabyDraLockBackdropWidget";
+        const NAME: &'static str = LOCK_BACKDROP_WIDGET_NAME;
         type Type = super::LockBackdropWidget;
         type ParentType = gtk4::Widget;
     }

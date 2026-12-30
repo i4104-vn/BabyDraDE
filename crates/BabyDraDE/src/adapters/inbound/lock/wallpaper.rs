@@ -1,5 +1,6 @@
 use crate::adapters::inbound::preload;
 use crate::application::ports::DesktopPort;
+use common::constants::lock::{LOCK_WALLPAPER_BLUR_RADIUS, LOCK_WALLPAPER_MAX_DIMENSION};
 use gtk4::gdk;
 use gtk4::gdk_pixbuf::{InterpType, Pixbuf, PixbufLoader};
 use gtk4::glib;
@@ -8,9 +9,6 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::Arc;
 use ui_kit::icons::get_icon;
-
-const MAX_WALLPAPER_DIMENSION: i32 = 960;
-const BLUR_RADIUS: usize = 10;
 
 #[derive(Clone)]
 struct CachedWallpaper {
@@ -199,7 +197,7 @@ fn decode_and_blur_wallpaper(
 
     let src_w = source.width().max(1);
     let src_h = source.height().max(1);
-    let scale = (MAX_WALLPAPER_DIMENSION as f64 / src_w.max(src_h) as f64).min(1.0);
+    let scale = (LOCK_WALLPAPER_MAX_DIMENSION as f64 / src_w.max(src_h) as f64).min(1.0);
     let dst_w = ((src_w as f64 * scale).round() as i32).max(1);
     let dst_h = ((src_h as f64 * scale).round() as i32).max(1);
 
@@ -210,8 +208,18 @@ fn decode_and_blur_wallpaper(
     };
 
     let (mut rgba, width, height) = pixbuf_to_rgba(&scaled)?;
-    box_blur_rgba(&mut rgba, width as usize, height as usize, BLUR_RADIUS);
-    box_blur_rgba(&mut rgba, width as usize, height as usize, BLUR_RADIUS);
+    box_blur_rgba(
+        &mut rgba,
+        width as usize,
+        height as usize,
+        LOCK_WALLPAPER_BLUR_RADIUS,
+    );
+    box_blur_rgba(
+        &mut rgba,
+        width as usize,
+        height as usize,
+        LOCK_WALLPAPER_BLUR_RADIUS,
+    );
 
     Some(DecodedRgba {
         path,

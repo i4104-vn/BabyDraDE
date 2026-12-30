@@ -5,7 +5,7 @@ use crate::application::queries::LeftPillPreload;
 use crate::domain::topbar::ProcessUsage;
 use common::constants::topbar::{
     APP_WINDOWS_POPOVER_GROUP_THRESHOLD, APP_WINDOWS_POPOVER_TITLE_MAX_CHARS,
-    APP_WINDOWS_POPOVER_TOGGLE_GUARD_MS, LAYOUT_HOVER_GRACE,
+    APP_WINDOWS_POPOVER_TOGGLE_GUARD_MS, BYTES_PER_MIB, LAYOUT_HOVER_GRACE,
 };
 use common::protocol::ActiveWindowInfo;
 use gtk4::glib;
@@ -321,8 +321,7 @@ fn usage_text(usage: Option<ProcessUsage>) -> String {
 }
 
 fn format_ram_bytes(bytes: u64) -> String {
-    const MIB: u64 = 1024 * 1024;
-    let mib = bytes / MIB;
+    let mib = bytes / BYTES_PER_MIB;
     if mib >= 1024 {
         format!("{:.1} GB", mib as f64 / 1024.0)
     } else {

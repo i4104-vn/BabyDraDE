@@ -21,6 +21,12 @@ pub enum LockKeyboardRole {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LockView {
+    Media,
+    Password,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LockError {
     AlreadyActive,
 }
