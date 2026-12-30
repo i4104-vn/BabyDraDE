@@ -1,4 +1,4 @@
-use super::media::{build_art_area, MediaArt};
+use super::super::runtime::media::{build_art_area, MediaArt};
 use super::wallpaper::build_avatar_widget;
 use crate::application::ports::DesktopPort;
 use animation::gtk::GpuLayerBox;
@@ -8,22 +8,22 @@ use services::i18n::trans;
 use std::rc::Rc;
 use ui_kit::icons::get_icon;
 
-pub(super) struct PrimaryCard {
-    pub(super) card_layer: GpuLayerBox,
-    pub(super) card_box: gtk4::Box,
-    pub(super) entry_layer: GpuLayerBox,
-    pub(super) entry: gtk4::PasswordEntry,
-    pub(super) status_label: gtk4::Label,
-    pub(super) password_page: GpuLayerBox,
-    pub(super) media_page: GpuLayerBox,
-    pub(super) media_art: Rc<MediaArt>,
-    pub(super) media_title: gtk4::Label,
-    pub(super) media_artist: gtk4::Label,
-    pub(super) media_progress: gtk4::ProgressBar,
-    pub(super) media_position: gtk4::Label,
-    pub(super) media_length: gtk4::Label,
-    pub(super) media_prev_btn: gtk4::Button,
-    pub(super) media_next_btn: gtk4::Button,
+pub(in crate::adapters::inbound::lock) struct PrimaryCard {
+    pub(in crate::adapters::inbound::lock) card_layer: GpuLayerBox,
+    pub(in crate::adapters::inbound::lock) card_box: gtk4::Box,
+    pub(in crate::adapters::inbound::lock) entry_layer: GpuLayerBox,
+    pub(in crate::adapters::inbound::lock) entry: gtk4::PasswordEntry,
+    pub(in crate::adapters::inbound::lock) status_label: gtk4::Label,
+    pub(in crate::adapters::inbound::lock) password_page: GpuLayerBox,
+    pub(in crate::adapters::inbound::lock) media_page: GpuLayerBox,
+    pub(in crate::adapters::inbound::lock) media_art: Rc<MediaArt>,
+    pub(in crate::adapters::inbound::lock) media_title: gtk4::Label,
+    pub(in crate::adapters::inbound::lock) media_artist: gtk4::Label,
+    pub(in crate::adapters::inbound::lock) media_progress: gtk4::ProgressBar,
+    pub(in crate::adapters::inbound::lock) media_position: gtk4::Label,
+    pub(in crate::adapters::inbound::lock) media_length: gtk4::Label,
+    pub(in crate::adapters::inbound::lock) media_prev_btn: gtk4::Button,
+    pub(in crate::adapters::inbound::lock) media_next_btn: gtk4::Button,
 }
 
 pub(super) fn build_clock_labels() -> (gtk4::Label, gtk4::Label) {

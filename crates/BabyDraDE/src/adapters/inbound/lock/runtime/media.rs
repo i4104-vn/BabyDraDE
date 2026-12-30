@@ -9,8 +9,8 @@ use std::rc::Rc;
 use ui_kit::drawing::crop_circle;
 use ui_kit::icons::get_logo_paintable;
 
-pub(super) struct MediaArt {
-    pub(super) area: GpuLayerBox,
+pub(in crate::adapters::inbound::lock) struct MediaArt {
+    pub(in crate::adapters::inbound::lock) area: GpuLayerBox,
     picture: gtk4::Picture,
     fallback: Option<gtk4::gdk::Texture>,
     playing: Rc<Cell<bool>>,
@@ -18,7 +18,7 @@ pub(super) struct MediaArt {
     current_url: Rc<RefCell<String>>,
 }
 
-pub(super) fn build_art_area() -> Rc<MediaArt> {
+pub(in crate::adapters::inbound::lock) fn build_art_area() -> Rc<MediaArt> {
     let picture = gtk4::Picture::new();
     picture.set_size_request(LOCK_MEDIA_ART_SIZE, LOCK_MEDIA_ART_SIZE);
     picture.set_halign(gtk4::Align::Center);
@@ -60,7 +60,7 @@ pub(super) fn build_art_area() -> Rc<MediaArt> {
 }
 
 impl MediaArt {
-    pub(super) fn set_playing(self: &Rc<Self>, playing: bool) {
+    pub(in crate::adapters::inbound::lock) fn set_playing(self: &Rc<Self>, playing: bool) {
         if self.playing.get() == playing {
             return;
         }
@@ -89,7 +89,7 @@ impl MediaArt {
         );
     }
 
-    pub(super) fn load_artwork(self: &Rc<Self>, url: &str) {
+    pub(in crate::adapters::inbound::lock) fn load_artwork(self: &Rc<Self>, url: &str) {
         if *self.current_url.borrow() == url {
             return;
         }

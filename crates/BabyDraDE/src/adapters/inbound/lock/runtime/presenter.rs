@@ -1,5 +1,5 @@
-use super::transition::{reverse_lock_transition, LockTransition};
-use super::window::create_lock_window;
+use super::super::view::transition::{reverse_lock_transition, LockTransition};
+use super::super::view::window::create_lock_window;
 use crate::application::commands::lock::AuthenticateHandler;
 use crate::application::ports::{DesktopPort, LockScreenPresenter, PasswordVerifier};
 use common::constants::lock::LOCK_FADE_OUT_DURATION;

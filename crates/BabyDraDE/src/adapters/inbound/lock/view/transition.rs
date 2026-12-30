@@ -90,7 +90,7 @@ pub(super) fn create_motion_box(child: &impl IsA<gtk4::Widget>) -> GpuLayerBox {
 }
 
 #[derive(Clone)]
-pub(super) struct LockTransition {
+pub(in crate::adapters::inbound::lock) struct LockTransition {
     pub(super) backdrop: LockBackdropWidget,
     pub(super) motion_box: GpuLayerBox,
     pub(super) generation: AnimationGeneration,
@@ -136,7 +136,10 @@ pub(super) fn animate_lock_enter(transition: LockTransition) {
     );
 }
 
-pub(super) fn reverse_lock_transition(transitions: Vec<LockTransition>, on_complete: Rc<dyn Fn()>) {
+pub(in crate::adapters::inbound::lock) fn reverse_lock_transition(
+    transitions: Vec<LockTransition>,
+    on_complete: Rc<dyn Fn()>,
+) {
     if transitions.is_empty() {
         on_complete();
         return;

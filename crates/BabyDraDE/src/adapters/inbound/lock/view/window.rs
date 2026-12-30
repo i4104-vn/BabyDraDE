@@ -1,3 +1,4 @@
+use super::super::runtime::state;
 use super::transition::{
     animate_lock_enter, create_motion_box, LockBackdropWidget, LockTransition,
 };
@@ -91,7 +92,9 @@ fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
     });
 }
 
-pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
+pub(in crate::adapters::inbound::lock) fn create_lock_window<
+    V: PasswordVerifier + Send + Sync + 'static,
+>(
     app: &gtk4::Application,
     monitor: Option<&gtk4::gdk::Monitor>,
     keyboard_role: LockKeyboardRole,
@@ -175,9 +178,8 @@ pub(super) fn create_lock_window<V: PasswordVerifier + Send + Sync + 'static>(
             bottom_cava = Some(bottom_bar);
         }
 
-        let black =
-            super::state::build_black_screen(cava_started.then_some(black_bar), monitor_height);
-        super::state::setup_lock_state(&window, &card_box, &black);
+        let black = state::build_black_screen(cava_started.then_some(black_bar), monitor_height);
+        state::setup_lock_state(&window, &card_box, &black);
         black_screen = Some(black);
     } else {
         let (clock_label, date_label) = build_clock_labels();

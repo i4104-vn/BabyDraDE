@@ -1,5 +1,5 @@
+use super::super::view::widgets::PrimaryCard;
 use super::media::MediaArt;
-use super::widgets::PrimaryCard;
 use crate::adapters::inbound::preload;
 use crate::adapters::outbound::island::media as player_media;
 use crate::domain::island::{
@@ -43,9 +43,9 @@ struct StateInner {
     length_secs: f64,
 }
 
-pub(super) struct BlackScreen {
-    pub(super) screen: GpuLayerBox,
-    pub(super) height: i32,
+pub(in crate::adapters::inbound::lock) struct BlackScreen {
+    pub(in crate::adapters::inbound::lock) screen: GpuLayerBox,
+    pub(in crate::adapters::inbound::lock) height: i32,
     clock: gtk4::Label,
     date: gtk4::Label,
     battery_box: gtk4::Box,
@@ -100,7 +100,7 @@ fn grab_entry_focus(entry: &gtk4::PasswordEntry) {
     });
 }
 
-pub(super) fn build_black_screen(
+pub(in crate::adapters::inbound::lock) fn build_black_screen(
     cava_area: Option<gtk4::DrawingArea>,
     screen_height: i32,
 ) -> BlackScreen {
@@ -675,7 +675,7 @@ impl LockState {
     }
 }
 
-pub(super) fn setup_lock_state(
+pub(in crate::adapters::inbound::lock) fn setup_lock_state(
     window: &gtk4::ApplicationWindow,
     card: &PrimaryCard,
     black: &BlackScreen,
