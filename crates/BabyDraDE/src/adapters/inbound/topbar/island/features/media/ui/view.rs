@@ -91,20 +91,25 @@ impl MediaFeature {
                 if url != *current_url.borrow() {
                     continue;
                 }
-                let loader = gdk_pixbuf::PixbufLoader::new();
-                if loader.write(&bytes).is_err() || loader.close().is_err() {
-                    continue;
-                }
-                let Some(pixbuf) = loader.pixbuf() else {
-                    continue;
-                };
+                let texture = gtk4::gdk::Texture::from_bytes(&gtk4::glib::Bytes::from(&bytes)).ok();
                 if let Some(circle) = crop_circle(&bytes, 18) {
                     capsule_art.set_pixbuf(Some(&circle));
-                } else {
-                    capsule_art.set_pixbuf(Some(&pixbuf));
                 }
-                popover_art.set_pixbuf(Some(&pixbuf));
-                loaded.set(true);
+                if let Some(texture) = texture.as_ref() {
+                    popover_art.set_paintable(Some(texture));
+                    loaded.set(true);
+                } else {
+                    let loader = gdk_pixbuf::PixbufLoader::new();
+                    if loader.write(&bytes).is_ok() && loader.close().is_ok() {
+                        if let Some(pixbuf) = loader.pixbuf() {
+                            if capsule_art.paintable().is_none() {
+                                capsule_art.set_pixbuf(Some(&pixbuf));
+                            }
+                            popover_art.set_pixbuf(Some(&pixbuf));
+                            loaded.set(true);
+                        }
+                    }
+                }
             }
         });
     }

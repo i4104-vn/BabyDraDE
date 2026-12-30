@@ -129,21 +129,25 @@ impl IslandFeature for ClipboardFeature {
             if !reader_for_trigger.clipboard_enabled() {
                 return;
             }
+            let Some(popover) = trigger_popover.borrow().as_ref().cloned() else {
+                return;
+            };
+            if popover.is_visible() {
+                popover.popdown();
+                ctx_for_trigger.release_override();
+                ctx_for_trigger.hide();
+                ctx_for_trigger.tick();
+                return;
+            }
             trigger_selected.set(0);
             ctx_for_trigger.dismiss_popovers();
             ctx_for_trigger.override_show_for(CLIPBOARD_POPUP_DURATION);
             ctx_for_trigger.tick();
             let entries = reader_for_trigger.clipboard_history();
-            if let Some(popover) = trigger_popover.borrow().as_ref() {
-                if popover.root().is_some() {
-                    render_popover(
-                        popover,
-                        &entries,
-                        0,
-                        reader_for_trigger.clipboard_max_items(),
-                    );
-                    popover.popup();
-                }
+            if popover.root().is_some() {
+                let max = reader_for_trigger.clipboard_max_items();
+                render_popover(&popover, &entries, 0, max);
+                popover.popup_when_ready();
             }
         });
 
@@ -175,26 +179,21 @@ impl IslandFeature for ClipboardFeature {
     }
 
     fn on_click(&mut self) {
-        if let Some(popover) = self.popover.borrow().as_ref() {
-            if !popover.is_visible() {
-                self.selected.set(0);
-                render_popover(
-                    popover,
-                    &self.reader.clipboard_history(),
-                    0,
-                    self.reader.clipboard_max_items(),
-                );
-            }
-            popover.toggle();
+        let Some(popover) = self.popover.borrow().as_ref().cloned() else {
+            return;
+        };
+        if !popover.is_visible() {
+            self.selected.set(0);
+            let entries = self.reader.clipboard_history();
+            render_popover(&popover, &entries, 0, self.reader.clipboard_max_items());
         }
+        popover.toggle();
     }
 
     fn on_hide(&mut self) {
-        if let Some(popover) = self.popover.borrow().as_ref() {
-            if popover.is_visible() {
-                self.suppress_close_grace.set(true);
-                popover.popdown();
-            }
+        if let Some(popover) = self.popover.borrow().as_ref().filter(|p| p.is_visible()) {
+            self.suppress_close_grace.set(true);
+            popover.popdown();
         }
     }
 }

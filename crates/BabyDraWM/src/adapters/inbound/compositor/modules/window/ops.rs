@@ -12,6 +12,19 @@ use smithay::{
 use std::time::Duration;
 
 impl BabydraState {
+    pub(crate) fn request_close_all_windows(&self) -> usize {
+        let mut closed_windows = 0;
+
+        for window in self.windows.iter().filter(|window| window.alive()) {
+            if let Some(toplevel) = window.toplevel() {
+                toplevel.send_close();
+                closed_windows += 1;
+            }
+        }
+
+        closed_windows
+    }
+
     pub(crate) fn restack_always_on_top_windows(&mut self) {
         let always_on_top: Vec<Window> = self
             .windows

@@ -97,15 +97,23 @@ impl IslandFeature for PowerFeature {
         let selected_for_trigger = selected.clone();
         let ctx_for_trigger = ctx.clone();
         ctx.on_trigger(move || {
+            let Some(popover) = popover_for_trigger.borrow().as_ref().cloned() else {
+                return;
+            };
+            if popover.is_visible() {
+                popover.popdown();
+                ctx_for_trigger.release_override();
+                ctx_for_trigger.hide();
+                ctx_for_trigger.tick();
+                return;
+            }
             selected_for_trigger.set(0);
             ctx_for_trigger.dismiss_popovers();
             ctx_for_trigger.override_show_for(POWER_POPUP_DURATION);
             ctx_for_trigger.tick();
-            if let Some(popover) = popover_for_trigger.borrow().as_ref() {
-                if popover.root().is_some() {
-                    highlight_selection(popover, 0);
-                    popover.popup();
-                }
+            if popover.root().is_some() {
+                highlight_selection(&popover, 0);
+                popover.popup_when_ready();
             }
         });
 

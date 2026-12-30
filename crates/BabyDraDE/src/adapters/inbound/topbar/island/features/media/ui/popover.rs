@@ -1,9 +1,21 @@
+use super::super::cava::CavaSource;
+use super::vignette::build_edge_vignette;
+use super::visualizer::create_popover_visualizer;
 use crate::adapters::inbound::topbar::island::ui::IslandPopover;
 use crate::application::ports::TopbarCommandPort;
 use gtk4::prelude::*;
+use std::cell::{Cell, RefCell};
 use std::ops::Deref;
+use std::rc::Rc;
 use std::sync::Arc;
-use ui_kit::icons::get_icon;
+use ui_kit::icons::get_icon_colored;
+
+pub(super) const CARD_WIDTH: i32 = 300;
+pub(super) const CARD_HEIGHT: i32 = 380;
+const CONTROL_BUTTON_SIZE: i32 = 36;
+const PLAY_BUTTON_SIZE: i32 = 42;
+const CONTROL_ICON_SIZE: i32 = 13;
+pub(super) const PLAY_ICON_SIZE: i32 = 20;
 
 #[derive(Clone)]
 pub struct MediaPopover {
@@ -11,6 +23,7 @@ pub struct MediaPopover {
     pub title: gtk4::Label,
     pub artist: gtk4::Label,
     pub art_container: gtk4::Picture,
+    pub app_icon: gtk4::Image,
     pub app_name: gtk4::Label,
     pub play_btn_icon: gtk4::Image,
     pub _progress_container: gtk4::Box,
@@ -27,34 +40,29 @@ impl Deref for MediaPopover {
     }
 }
 
+fn time_label(halign: gtk4::Align) -> gtk4::Label {
+    gtk4::Label::builder()
+        .label("0:00")
+        .css_classes(["media-popover-time-label", "media-player-time-label"])
+        .halign(halign)
+        .build()
+}
+
 fn build_progress_section() -> (gtk4::Box, gtk4::ProgressBar, gtk4::Label, gtk4::Label) {
     let progress_container = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Vertical)
         .spacing(4)
-        .css_classes(["media-popover-progress-container"])
-        .margin_start(16)
-        .margin_end(16)
-        .margin_top(10)
-        .margin_bottom(6)
+        .css_classes(["media-popover-progress-container", "media-player-progress"])
         .build();
     let progress_bar = gtk4::ProgressBar::builder()
         .fraction(0.0)
-        .css_classes(["media-popover-progress-bar"])
+        .css_classes(["media-popover-progress-bar", "media-player-progress-bar"])
         .build();
     let time_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     time_box.add_css_class("media-popover-time-box");
-    let position_lbl = gtk4::Label::builder()
-        .label("0:00")
-        .css_classes(["media-popover-time-label"])
-        .halign(gtk4::Align::Start)
-        .build();
-    let spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    spacer.set_hexpand(true);
-    let length_lbl = gtk4::Label::builder()
-        .label("0:00")
-        .css_classes(["media-popover-time-label"])
-        .halign(gtk4::Align::End)
-        .build();
+    let position_lbl = time_label(gtk4::Align::Start);
+    let spacer = gtk4::Box::builder().hexpand(true).build();
+    let length_lbl = time_label(gtk4::Align::End);
     time_box.append(&position_lbl);
     time_box.append(&spacer);
     time_box.append(&length_lbl);
@@ -63,87 +71,167 @@ fn build_progress_section() -> (gtk4::Box, gtk4::ProgressBar, gtk4::Label, gtk4:
     (progress_container, progress_bar, position_lbl, length_lbl)
 }
 
+fn control_button(
+    size: i32,
+    icon: &gtk4::Image,
+    extra_class: Option<&str>,
+    commands: Arc<dyn TopbarCommandPort>,
+    action: &'static str,
+) -> gtk4::Button {
+    let button = gtk4::Button::new();
+    button.add_css_class("media-control-btn");
+    button.add_css_class("media-player-control-btn");
+    if let Some(class) = extra_class {
+        button.add_css_class(class);
+    }
+    button.set_size_request(size, size);
+    button.set_halign(gtk4::Align::Center);
+    button.set_valign(gtk4::Align::Center);
+    button.set_cursor_from_name(Some("pointer"));
+    button.set_child(Some(icon));
+    button.connect_clicked(move |_| commands.control_media(action));
+    button
+}
+
 fn build_controls_row(commands: Arc<dyn TopbarCommandPort>) -> (gtk4::Box, gtk4::Image) {
     let controls = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
-        .spacing(18)
+        .spacing(10)
         .halign(gtk4::Align::Center)
-        .css_classes(["media-popover-controls"])
+        .valign(gtk4::Align::Center)
+        .css_classes(["media-popover-controls", "media-player-controls"])
         .build();
 
-    let prev = gtk4::Button::new();
-    prev.add_css_class("media-control-btn");
-    prev.set_child(Some(&get_icon("previous", 16)));
-    let previous_commands = commands.clone();
-    prev.connect_clicked(move |_| previous_commands.control_media("previous"));
+    let prev = control_button(
+        CONTROL_BUTTON_SIZE,
+        &get_icon_colored("previous", CONTROL_ICON_SIZE, "#ffffff"),
+        None,
+        commands.clone(),
+        "previous",
+    );
+    let play_btn_icon = get_icon_colored("play", PLAY_ICON_SIZE, "#111111");
+    let play = control_button(
+        PLAY_BUTTON_SIZE,
+        &play_btn_icon,
+        Some("media-player-play-btn"),
+        commands.clone(),
+        "play-pause",
+    );
+    let next = control_button(
+        CONTROL_BUTTON_SIZE,
+        &get_icon_colored("next", CONTROL_ICON_SIZE, "#ffffff"),
+        None,
+        commands,
+        "next",
+    );
     controls.append(&prev);
-
-    let play_btn_icon = get_icon("play", 22);
-    let play = gtk4::Button::new();
-    play.add_css_class("media-control-btn");
-    play.set_child(Some(&play_btn_icon));
-    let play_commands = commands.clone();
-    play.connect_clicked(move |_| play_commands.control_media("play-pause"));
     controls.append(&play);
-
-    let next = gtk4::Button::new();
-    next.add_css_class("media-control-btn");
-    next.set_child(Some(&get_icon("next", 16)));
-    next.connect_clicked(move |_| commands.control_media("next"));
     controls.append(&next);
     (controls, play_btn_icon)
 }
 
-impl MediaPopover {
-    pub fn new(capsule: &gtk4::Box, commands: Arc<dyn TopbarCommandPort>) -> Self {
-        let base = IslandPopover::new_slide(capsule, "media-popover", "media-popover-box", 450);
+fn text_label(text: &str, max_chars: i32, classes: &[&str]) -> gtk4::Label {
+    gtk4::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .ellipsize(gtk4::pango::EllipsizeMode::End)
+        .max_width_chars(max_chars)
+        .css_classes(classes)
+        .build()
+}
 
-        let header = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-        header.add_css_class("media-popover-header");
-        header.set_valign(gtk4::Align::Center);
+impl MediaPopover {
+    pub fn new(
+        capsule: &gtk4::Box,
+        commands: Arc<dyn TopbarCommandPort>,
+        cava_source: Rc<RefCell<CavaSource>>,
+        playing_state: Rc<Cell<bool>>,
+    ) -> Self {
+        let base = IslandPopover::new_slide(capsule, "media-popover", "media-popover-box", 450);
+        base.popover.add_css_class("media-player-popover");
+        base.popover_box.add_css_class("media-player-card");
+        base.popover_box.set_size_request(CARD_WIDTH, CARD_HEIGHT);
+
+        let card = gtk4::Overlay::builder()
+            .overflow(gtk4::Overflow::Hidden)
+            .width_request(CARD_WIDTH)
+            .height_request(CARD_HEIGHT)
+            .css_classes(["media-player-overlay"])
+            .build();
+        card.set_size_request(CARD_WIDTH, CARD_HEIGHT);
+        let art_container = gtk4::Picture::builder()
+            .content_fit(gtk4::ContentFit::Contain)
+            .can_shrink(true)
+            .hexpand(true)
+            .vexpand(true)
+            .css_classes(["media-player-art"])
+            .build();
+        art_container.set_size_request(CARD_WIDTH, CARD_HEIGHT);
+        card.set_child(Some(&art_container));
+        card.add_overlay(&build_edge_vignette());
+        card.add_overlay(&create_popover_visualizer(cava_source, playing_state));
+
+        let header = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Horizontal)
+            .spacing(6)
+            .halign(gtk4::Align::Start)
+            .valign(gtk4::Align::Start)
+            .margin_start(20)
+            .margin_top(16)
+            .css_classes(["media-popover-header", "media-player-header"])
+            .build();
+        let app_icon = gtk4::Image::from_icon_name("audio-x-generic");
+        app_icon.set_pixel_size(14);
         let app_name = gtk4::Label::builder()
             .label("Music Player")
-            .css_classes(["media-popover-app-name", "tile-title"])
+            .xalign(0.0)
+            .css_classes([
+                "media-popover-app-name",
+                "tile-title",
+                "media-player-app-name",
+            ])
             .build();
-        header.append(&get_icon("logo", 14));
+        header.append(&app_icon);
         header.append(&app_name);
-        base.popover_box.append(&header);
+        card.add_overlay(&header);
 
-        let art_container = gtk4::Picture::new();
-        art_container.add_css_class("media-popover-art");
-        art_container.set_width_request(120);
-        base.popover_box.append(&art_container);
-
-        let title = gtk4::Label::builder()
-            .label("Unknown title")
-            .css_classes(["media-popover-title"])
-            .halign(gtk4::Align::Center)
-            .justify(gtk4::Justification::Center)
-            .wrap(true)
-            .max_width_chars(25)
+        let bottom = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Vertical)
+            .spacing(4)
+            .valign(gtk4::Align::End)
+            .hexpand(true)
+            .css_classes(["media-player-bottom"])
             .build();
-        let artist = gtk4::Label::builder()
-            .label("Unknown artist")
-            .css_classes(["media-popover-artist", "tile-subtitle"])
-            .halign(gtk4::Align::Center)
-            .justify(gtk4::Justification::Center)
-            .wrap(true)
-            .max_width_chars(30)
-            .build();
-        base.popover_box.append(&title);
-        base.popover_box.append(&artist);
+        let title = text_label(
+            "Unknown title",
+            42,
+            &["media-popover-title", "media-player-title"],
+        );
+        let artist = text_label(
+            "Unknown artist",
+            44,
+            &[
+                "media-popover-artist",
+                "tile-subtitle",
+                "media-player-artist",
+            ],
+        );
+        bottom.append(&title);
+        bottom.append(&artist);
 
         let (progress_container, progress_bar, position_lbl, length_lbl) = build_progress_section();
-        base.popover_box.append(&progress_container);
-
+        bottom.append(&progress_container);
         let (controls, play_btn_icon) = build_controls_row(commands);
-        base.popover_box.append(&controls);
+        bottom.append(&controls);
+        card.add_overlay(&bottom);
+        base.popover_box.append(&card);
 
         Self {
             base,
             title,
             artist,
             art_container,
+            app_icon,
             app_name,
             play_btn_icon,
             _progress_container: progress_container,

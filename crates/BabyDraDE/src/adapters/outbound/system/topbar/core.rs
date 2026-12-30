@@ -14,6 +14,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 static SHORTCUTS_REGISTERED: AtomicBool = AtomicBool::new(false);
+const ISLAND_SHORTCUT_RETRY_DELAY: Duration = Duration::from_secs(1);
 
 pub struct SystemTopbarAdapter {
     pub(super) network_reader: Mutex<NetworkReader>,
@@ -37,11 +38,12 @@ impl SystemTopbarAdapter {
     }
 
     fn register_island_shortcuts() {
-        if SHORTCUTS_REGISTERED.swap(true, Ordering::SeqCst) {
+        if SHORTCUTS_REGISTERED.load(Ordering::Acquire) {
             return;
         }
 
         let client = ShortcutClient::new(BABYDRA_APPLICATION_ID);
+        let mut registered = 0;
         for (id, combo, method) in ISLAND_SHORTCUTS {
             let target = ShortcutTarget::Command(format!(
                 concat!(
@@ -52,12 +54,28 @@ impl SystemTopbarAdapter {
             ));
             if let Err(error) = client.bind(id, combo, target) {
                 tracing::warn!("cannot register island shortcut {id}: {error}");
+            } else {
+                registered += 1;
             }
         }
-        tracing::info!(
-            "published {} island shortcuts to the compositor",
-            ISLAND_SHORTCUTS.len()
-        );
+
+        if registered == ISLAND_SHORTCUTS.len() {
+            SHORTCUTS_REGISTERED.store(true, Ordering::Release);
+            tracing::info!(
+                "published {} island shortcuts to the compositor",
+                ISLAND_SHORTCUTS.len()
+            );
+        } else {
+            tracing::warn!(
+                "published {registered}/{} island shortcuts; retrying in {}s",
+                ISLAND_SHORTCUTS.len(),
+                ISLAND_SHORTCUT_RETRY_DELAY.as_secs()
+            );
+            glib::timeout_add_local_once(
+                ISLAND_SHORTCUT_RETRY_DELAY,
+                Self::register_island_shortcuts,
+            );
+        }
     }
 }
 

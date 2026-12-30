@@ -128,6 +128,36 @@ impl IslandPopover {
         self.popover.popup();
     }
 
+    pub fn popup_when_ready(&self) {
+        if self
+            .popover
+            .parent()
+            .is_some_and(|parent| parent.is_mapped() && parent.width() > 0)
+        {
+            self.popup();
+            return;
+        }
+
+        let popover = self.clone();
+        let mut attempts = 0_u8;
+        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(16), move || {
+            attempts += 1;
+            let ready = popover
+                .popover
+                .parent()
+                .is_some_and(|parent| parent.is_mapped() && parent.width() > 0);
+            if ready {
+                popover.popup();
+                return gtk4::glib::ControlFlow::Break;
+            }
+            if attempts >= 25 {
+                popover.popup();
+                return gtk4::glib::ControlFlow::Break;
+            }
+            gtk4::glib::ControlFlow::Continue
+        });
+    }
+
     pub fn popdown(&self) {
         animation::popdown_animated(
             &self.popover,

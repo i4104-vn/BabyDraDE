@@ -1,7 +1,7 @@
 use super::super::MediaFeature;
 use crate::domain::island::format_time;
 use common::threading;
-use ui_kit::icons::set_image_from_icon;
+use ui_kit::icons::{get_app_icon_pixbuf_any, get_icon_colored};
 
 impl MediaFeature {
     pub(crate) fn update_view(&mut self) {
@@ -58,17 +58,31 @@ impl MediaFeature {
                     .unwrap_or_default()
             };
             popover.app_name.set_text(&player);
+            if let Some(icon) = get_app_icon_pixbuf_any(&meta.player, 14) {
+                popover.app_icon.set_from_pixbuf(Some(&icon));
+            } else {
+                popover.app_icon.set_icon_name(Some("audio-x-generic"));
+                popover.app_icon.set_pixel_size(14);
+            }
         }
 
         if self.play_state.get() != Some(meta.playing) {
             if let Some(popover) = self.popover.borrow().as_ref() {
                 let icon = if meta.playing { "pause" } else { "play" };
-                set_image_from_icon(&popover.play_btn_icon, icon, 22);
+                let colored = get_icon_colored(icon, super::popover::PLAY_ICON_SIZE, "#111111");
+                popover
+                    .play_btn_icon
+                    .set_paintable(colored.paintable().as_ref());
+                popover
+                    .play_btn_icon
+                    .set_pixel_size(super::popover::PLAY_ICON_SIZE);
                 self.play_state.set(Some(meta.playing));
             }
         }
 
-        if !meta.art_url.is_empty() {
+        if !meta.art_url.is_empty()
+            && (*self.current_art_url.borrow() != meta.art_url || !self.art_loaded.get())
+        {
             (*self.current_art_url.borrow_mut()).clone_from(&meta.art_url);
             let url = meta.art_url.clone();
             let sender = self.art_tx.clone();

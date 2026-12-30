@@ -95,16 +95,26 @@ impl IslandFeature for RecordingFeature {
         let ctx_for_trigger = ctx.clone();
         let recording_for_trigger = recording.clone();
         ctx.on_trigger(move || {
+            let Some(popover) = popover_for_trigger.borrow().as_ref().cloned() else {
+                return;
+            };
+            if popover.is_visible() {
+                popover.popdown();
+                if !recording_for_trigger.is_recording() {
+                    ctx_for_trigger.release_override();
+                    ctx_for_trigger.hide();
+                    ctx_for_trigger.tick();
+                }
+                return;
+            }
             ctx_for_trigger.dismiss_popovers();
             ctx_for_trigger.override_show_for(RECORDING_POPUP_DURATION);
             ctx_for_trigger.tick();
-            if let Some(popover) = popover_for_trigger.borrow().as_ref() {
-                if !recording_for_trigger.is_recording() {
-                    popover.reset_to_config();
-                }
-                if popover.root().is_some() {
-                    popover.popup();
-                }
+            if !recording_for_trigger.is_recording() {
+                popover.reset_to_config();
+            }
+            if popover.root().is_some() {
+                popover.popup_when_ready();
             }
         });
 

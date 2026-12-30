@@ -22,12 +22,16 @@ pub fn artwork(url: &str) -> Option<Vec<u8>> {
     match url.strip_prefix("file://") {
         Some(path) => std::fs::read(path).ok(),
         None if Path::new(url).is_absolute() => std::fs::read(url).ok(),
-        None if url.starts_with("http") => Command::new("curl")
-            .args(["-s", "-L", "--max-time", "5", url])
-            .output()
-            .ok()
-            .filter(|output| output.status.success())
-            .map(|output| output.stdout),
+        None if url.starts_with("http") => download_artwork(url),
         None => Some(Vec::new()),
     }
+}
+
+fn download_artwork(url: &str) -> Option<Vec<u8>> {
+    Command::new("curl")
+        .args(["-sS", "-fL", "--max-time", "5", url])
+        .output()
+        .ok()
+        .filter(|output| output.status.success() && !output.stdout.is_empty())
+        .map(|output| output.stdout)
 }

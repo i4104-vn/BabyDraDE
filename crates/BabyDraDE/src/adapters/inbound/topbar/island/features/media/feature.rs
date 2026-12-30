@@ -125,7 +125,12 @@ impl IslandFeature for MediaFeature {
     }
 
     fn build(&mut self, ctx: &IslandCtx) -> gtk4::Widget {
-        let popover = MediaPopover::new(&ctx.capsule(), self.commands.clone());
+        let popover = MediaPopover::new(
+            &ctx.capsule(),
+            self.commands.clone(),
+            self.cava_source.clone(),
+            self.playing_state.clone(),
+        );
         self.start_art_receiver(popover.art_container.clone());
         *self.popover.borrow_mut() = Some(popover);
         self.container.clone().upcast()

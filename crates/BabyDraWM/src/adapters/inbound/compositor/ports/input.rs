@@ -47,7 +47,7 @@ pub(crate) trait WindowControl {
     fn windows(&self) -> &[Window];
     fn active_window(&self) -> Option<Window>;
     fn update_active_window(&self, window: Option<&Window>);
-    fn stop_loop(&self);
+    fn stop_loop(&mut self);
     fn raise_window(&mut self, window: &Window);
     fn cleanup_windows(&mut self);
     fn unminimize_window(&mut self, window: &Window);

@@ -15,7 +15,7 @@ pub fn crop_square_pixbuf(pixbuf: &gdk_pixbuf::Pixbuf, size: i32) -> Option<gdk_
     let y = (h - min_dim) / 2;
 
     let sub = pixbuf.new_subpixbuf(x, y, min_dim, min_dim);
-    sub.scale_simple(size, size, gdk_pixbuf::InterpType::Bilinear)
+    sub.scale_simple(size, size, gdk_pixbuf::InterpType::Hyper)
 }
 
 pub fn apply_circular_mask(pixbuf: &gdk_pixbuf::Pixbuf) -> gdk_pixbuf::Pixbuf {

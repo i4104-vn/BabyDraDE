@@ -1,6 +1,6 @@
 use common::constants::shell::cava::CAVA_SPAWN_RETRY_DELAY;
 use common::enums::{CavaMode, PlaybackState};
-use services::cava::{is_program_available, CavaConfig, CavaService};
+use services::cava::{is_program_available, CavaConfig, CavaService, SpectrumFrame};
 use std::time::Instant;
 
 #[derive(Debug)]
@@ -9,6 +9,7 @@ pub struct CavaSource {
     mode: CavaMode,
     service: Option<CavaService>,
     levels: Vec<f32>,
+    latest_frame: Option<SpectrumFrame>,
     last_spawn_attempt: Option<Instant>,
 }
 
@@ -25,6 +26,7 @@ impl CavaSource {
             mode: CavaMode::Undecided,
             service: None,
             levels: Vec::new(),
+            latest_frame: None,
             last_spawn_attempt: None,
         }
     }
@@ -36,6 +38,7 @@ impl CavaSource {
             mode: CavaMode::Undecided,
             service: None,
             levels: Vec::new(),
+            latest_frame: None,
             last_spawn_attempt: None,
         }
     }
@@ -86,6 +89,7 @@ impl CavaSource {
         }
         let frame = self.service.as_ref().and_then(CavaService::latest);
         if let Some(frame) = frame {
+            self.latest_frame = Some(frame.clone());
             self.levels = frame.downsampled(target_bars);
             return;
         }
@@ -96,6 +100,7 @@ impl CavaSource {
         {
             self.service = None;
             self.levels.fill(0.0);
+            self.latest_frame = None;
         }
     }
 
@@ -107,9 +112,20 @@ impl CavaSource {
         }
     }
 
+    pub fn levels_for(&self, target_bars: usize) -> Option<Vec<f32>> {
+        match self.mode {
+            CavaMode::Cava => self
+                .latest_frame
+                .as_ref()
+                .map(|frame| frame.downsampled(target_bars)),
+            CavaMode::Undecided | CavaMode::Fallback => None,
+        }
+    }
+
     fn stop(&mut self) {
         self.service = None;
         self.levels.clear();
+        self.latest_frame = None;
         self.mode = CavaMode::Undecided;
         self.last_spawn_attempt = None;
     }
@@ -117,7 +133,7 @@ impl CavaSource {
 
 #[cfg(test)]
 mod tests {
-    use super::CavaSource;
+    use super::{CavaSource, SpectrumFrame};
     use common::enums::{CavaMode, PlaybackState};
     use services::cava::CavaConfig;
     #[cfg(unix)]
@@ -133,6 +149,15 @@ mod tests {
         source.poll(PlaybackState::Paused, 4);
         assert_eq!(source.cached_levels(), None);
         assert_eq!(source.mode, CavaMode::Undecided);
+    }
+
+    #[test]
+    fn levels_for_resamples_the_latest_cava_frame() {
+        let mut source = CavaSource::new();
+        source.mode = CavaMode::Cava;
+        source.latest_frame = Some(SpectrumFrame::new(vec![0.0, 1.0, 0.5, 0.5]));
+
+        assert_eq!(source.levels_for(2), Some(vec![0.5, 0.5]));
     }
 
     #[test]

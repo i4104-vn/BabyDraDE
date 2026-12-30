@@ -42,7 +42,14 @@ impl WindowControl for BabydraState {
         BabydraState::update_active_window(self, window);
     }
 
-    fn stop_loop(&self) {
+    fn stop_loop(&mut self) {
+        let closed_windows = BabydraState::request_close_all_windows(self);
+        if let Err(error) = self.wayland.display_handle.flush_clients() {
+            tracing::warn!("failed to flush close requests during shutdown: {error}");
+        }
+        tracing::info!(
+            "Requested close for {closed_windows} application window(s) before stopping BabyDraWM"
+        );
         self.resources.loop_signal.stop();
     }
 
