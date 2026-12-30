@@ -507,13 +507,14 @@ popover.media-popover.media-player-popover>contents {
     border-radius: 9999px;
     background-color: #ffffff;
     border: none;
-    box-shadow: none;
+    /* Positive x-offset concentrates the soft glow at the leading edge while playing. */
+    box-shadow: 3px 0 8px 1px rgba(255, 255, 255, 0.60);
 }
 
 .media-player-overlay .media-player-time-label {
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.72);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 700;
     font-family: sans-serif;
 }
 
@@ -522,9 +523,10 @@ popover.media-popover.media-player-popover>contents {
 }
 
 .media-player-bottom .media-player-control-btn {
-    background-color: rgba(0, 0, 0, 0.30);
+    background-color: rgba(18, 18, 22, 0.55);
     background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 50%;
     color: #ffffff;
     min-width: 36px;
@@ -534,8 +536,8 @@ popover.media-popover.media-player-popover>contents {
 }
 
 .media-player-bottom .media-player-control-btn:hover {
-    background-color: rgba(0, 0, 0, 0.42);
-    border-color: rgba(255, 255, 255, 0.52);
+    background-color: rgba(28, 28, 34, 0.70);
+    border-color: rgba(255, 255, 255, 0.46);
     box-shadow: none;
 }
 
