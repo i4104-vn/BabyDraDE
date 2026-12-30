@@ -23,6 +23,7 @@ pub struct MediaPopover {
     pub title: gtk4::Label,
     pub artist: gtk4::Label,
     pub art_container: gtk4::Picture,
+    pub art_frame: gtk4::ScrolledWindow,
     pub app_icon: gtk4::Image,
     pub app_name: gtk4::Label,
     pub play_btn_icon: gtk4::Image,
@@ -162,8 +163,8 @@ impl MediaPopover {
         let art_container = gtk4::Picture::builder()
             .content_fit(gtk4::ContentFit::Contain)
             .can_shrink(true)
-            .hexpand(true)
-            .vexpand(true)
+            .halign(gtk4::Align::Center)
+            .valign(gtk4::Align::Start)
             .css_classes(["media-player-art"])
             .build();
         art_container.set_size_request(CARD_WIDTH, CARD_HEIGHT);
@@ -178,6 +179,7 @@ impl MediaPopover {
             .hexpand(true)
             .vexpand(true)
             .overflow(gtk4::Overflow::Hidden)
+            .css_classes(["media-player-art-frame"])
             .build();
         art_frame.set_child(Some(&art_container));
         card.set_child(Some(&art_frame));
@@ -190,7 +192,7 @@ impl MediaPopover {
             .can_target(false)
             .css_classes(["media-player-bottom-scrim"])
             .build();
-        bottom_scrim.set_size_request(CARD_WIDTH, CARD_HEIGHT / 2);
+        bottom_scrim.set_size_request(CARD_WIDTH, CARD_HEIGHT * 3 / 4);
         card.add_overlay(&bottom_scrim);
         card.add_overlay(&create_popover_visualizer(cava_source, playing_state));
 
@@ -254,6 +256,7 @@ impl MediaPopover {
             title,
             artist,
             art_container,
+            art_frame,
             app_icon,
             app_name,
             play_btn_icon,
@@ -262,5 +265,21 @@ impl MediaPopover {
             position_lbl,
             length_lbl,
         }
+    }
+
+    pub(crate) fn set_artwork_dimensions(&self, width: i32, height: i32) {
+        if width <= 0 || height <= 0 {
+            return;
+        }
+
+        let scale = (CARD_WIDTH as f64 / width as f64).min(CARD_HEIGHT as f64 / height as f64);
+        let fitted_width = (width as f64 * scale).round().max(1.0) as i32;
+        let fitted_height = (height as f64 * scale).round().max(1.0) as i32;
+
+        self.art_container
+            .set_size_request(fitted_width, fitted_height);
+        self.art_container.set_halign(gtk4::Align::Center);
+        self.art_container.set_valign(gtk4::Align::Start);
+        self.art_frame.vadjustment().set_value(0.0);
     }
 }

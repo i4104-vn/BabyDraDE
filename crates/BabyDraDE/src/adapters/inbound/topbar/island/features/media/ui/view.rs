@@ -79,11 +79,12 @@ impl MediaFeature {
         }
     }
 
-    pub(crate) fn start_art_receiver(&mut self, popover_art: gtk4::Picture) {
+    pub(crate) fn start_art_receiver(&mut self, popover: super::popover::MediaPopover) {
         let Some(mut receiver) = self.art_rx.take() else {
             return;
         };
         let capsule_art = self.art.clone();
+        let popover_art = popover.art_container.clone();
         let current_url = self.current_art_url.clone();
         let loaded = self.art_loaded.clone();
         glib::MainContext::default().spawn_local(async move {
@@ -96,7 +97,10 @@ impl MediaFeature {
                     capsule_art.set_pixbuf(Some(&circle));
                 }
                 if let Some(texture) = texture.as_ref() {
+                    let width = texture.width();
+                    let height = texture.height();
                     popover_art.set_paintable(Some(texture));
+                    popover.set_artwork_dimensions(width, height);
                     loaded.set(true);
                 } else {
                     let loader = gdk_pixbuf::PixbufLoader::new();
@@ -106,6 +110,7 @@ impl MediaFeature {
                                 capsule_art.set_pixbuf(Some(&pixbuf));
                             }
                             popover_art.set_pixbuf(Some(&pixbuf));
+                            popover.set_artwork_dimensions(pixbuf.width(), pixbuf.height());
                             loaded.set(true);
                         }
                     }

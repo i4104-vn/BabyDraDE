@@ -131,7 +131,7 @@ impl IslandFeature for MediaFeature {
             self.cava_source.clone(),
             self.playing_state.clone(),
         );
-        self.start_art_receiver(popover.art_container.clone());
+        self.start_art_receiver(popover.clone());
         *self.popover.borrow_mut() = Some(popover);
         self.container.clone().upcast()
     }
