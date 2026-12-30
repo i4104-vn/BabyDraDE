@@ -1,4 +1,4 @@
-use super::super::{menu, render};
+use super::super::widgets::{menu, render};
 use super::TrayController;
 use crate::adapters::inbound::topbar::trigger_icon_pop;
 use crate::domain::topbar::TrayItem;

@@ -1,7 +1,4 @@
 mod controller;
-mod ime;
-mod menu;
-mod render;
-mod temperature;
+mod widgets;
 
 pub(super) use controller::TrayController;

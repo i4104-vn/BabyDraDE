@@ -1,5 +1,5 @@
 use super::tray::TrayController;
-use crate::application::ports::TopbarReadPort;
+use crate::application::ports::{TopbarReadPort, WindowReadPort};
 use common::constants::topbar::{
     ISLAND_GAP, ISLAND_RESTORE_DELAY, LAYOUT_HOVER_GRACE, LAYOUT_POLL_INTERVAL,
 };
@@ -12,6 +12,19 @@ use ui_kit::overlay::context_menu;
 
 fn projected_left_edge(current_x: f64, current_width: i32, target_width: i32) -> f64 {
     current_x - (target_width - current_width) as f64
+}
+
+pub(super) fn active_window_changed(
+    last: &RefCell<Option<(String, String)>>,
+    reader: &dyn WindowReadPort,
+) -> bool {
+    let current = reader
+        .active_window()
+        .map(|window| (window.app_id, window.title));
+    let mut last = last.borrow_mut();
+    let changed = last.as_ref() != current.as_ref();
+    *last = current;
+    changed
 }
 
 fn tray_reaches_island(projected_left: f64, island_right: f64) -> bool {
@@ -128,10 +141,8 @@ impl LayoutCoordinator {
         let menu_open = context_menu::any_open();
         let needs_tracking = menu_open || self.inner.expanded.get();
         if needs_tracking {
-            let changed = super::active_window_changed(
-                &self.inner.last_active_window,
-                self.inner.reader.as_ref(),
-            );
+            let changed =
+                active_window_changed(&self.inner.last_active_window, self.inner.reader.as_ref());
             if self.inner.tracking_active_window.get() && changed {
                 context_menu::dismiss_all();
                 self.inner.pointer_in_tray.set(false);

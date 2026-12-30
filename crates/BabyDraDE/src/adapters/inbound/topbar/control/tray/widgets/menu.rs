@@ -10,13 +10,13 @@ use std::sync::Arc;
 use std::time::Duration;
 use ui_kit::overlay::context_menu::ContextMenu;
 
-pub(super) struct ClickContext {
+pub(in crate::adapters::inbound::topbar::control::tray) struct ClickContext {
     pub x: i32,
     pub y: i32,
     pub button_num: u32,
 }
 
-pub(super) fn show_menu(
+pub(in crate::adapters::inbound::topbar::control::tray) fn show_menu(
     item: &TrayItem,
     button: &gtk4::Button,
     click: ClickContext,
@@ -69,7 +69,7 @@ fn present(menu: ContextMenu) {
     menu.popup();
 }
 
-pub(super) fn attach_tray_click_gesture(
+pub(in crate::adapters::inbound::topbar::control::tray) fn attach_tray_click_gesture(
     btn: &gtk4::Button,
     item: &TrayItem,
     window: &gtk4::ApplicationWindow,

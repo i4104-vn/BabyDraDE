@@ -1,2 +1,4 @@
-mod buttons;
-pub use buttons::pill::LeftPill;
+mod logo_button;
+mod pill;
+
+pub use pill::LeftPill;
