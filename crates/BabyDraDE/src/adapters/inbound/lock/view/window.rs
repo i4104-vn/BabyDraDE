@@ -23,7 +23,7 @@ fn shake_lock_card(card: &GpuLayerBox, generation: &AnimationGeneration) {
 
     play(
         card.upcast_ref::<gtk4::Widget>(),
-        crate::domain::motion::lock_shake(),
+        animation::shake(),
         PlayOptions::new().cancel(guard),
     );
 }

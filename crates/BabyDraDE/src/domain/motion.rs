@@ -1,6 +1,6 @@
 use animation::{
-    fade, fade_layer, lock_enter_spec, lock_exit_spec, pop, pop_after, resize_size, resize_width,
-    resize_width_pop, shake, slide_in, slide_out, AnimationSpec, LockPose, SlotId,
+    fade, fade_layer, pop, pop_after, resize_size, resize_width, resize_width_pop, slide_in,
+    slide_out, AnimationSpec, SlotId,
 };
 use common::constants::topbar::{
     ICON_REVEAL_ANIMATION_MS, ICON_REVEAL_BASE_DELAY_MS, ICON_REVEAL_STAGGER_MS, MOTION_EXPAND_MS,
@@ -92,18 +92,6 @@ pub fn wallpaper_fade() -> AnimationSpec {
         Duration::from_micros(WALLPAPER_REVEAL_DURATION_US as u64),
         Easing::EaseOutCubic,
     )
-}
-
-pub fn lock_enter() -> AnimationSpec {
-    lock_enter_spec()
-}
-
-pub fn lock_exit(pose: LockPose) -> AnimationSpec {
-    lock_exit_spec(pose)
-}
-
-pub fn lock_shake() -> AnimationSpec {
-    shake()
 }
 
 #[cfg(test)]

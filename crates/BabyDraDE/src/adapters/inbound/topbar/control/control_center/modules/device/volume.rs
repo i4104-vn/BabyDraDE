@@ -1,4 +1,3 @@
-use super::topbar::update_topbar_volume_state;
 use crate::application::commands::topbar::{
     AudioCommandHandler, SetMutedCommand, SetVolumeCommand,
 };
@@ -10,7 +9,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
 use ui_kit::components::{create_popover, create_slider_header, PillSlider};
-use ui_kit::icons::{get_icon, get_icon_colored};
+use ui_kit::icons::{get_icon, get_icon_colored, set_image_from_icon, volume_icon_for};
+
+fn update_topbar_volume_state(vol_icon: &gtk4::Image, vol: f64, muted: bool) {
+    set_image_from_icon(vol_icon, volume_icon_for(vol, muted), 14);
+}
 
 pub fn create_volume_row(
     on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>,

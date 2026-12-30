@@ -121,7 +121,7 @@ pub(super) fn animate_lock_enter(transition: LockTransition) {
     transition.effect.replace(Some(motion));
 
     play_all(
-        crate::domain::motion::lock_enter(),
+        animation::lock_enter_spec(),
         [
             (
                 SlotId::BACKDROP,
@@ -169,7 +169,7 @@ pub(in crate::adapters::inbound::lock) fn reverse_lock_transition(
         };
 
         play_all(
-            crate::domain::motion::lock_exit(start_frame),
+            animation::lock_exit_spec(start_frame),
             [
                 (
                     SlotId::BACKDROP,
