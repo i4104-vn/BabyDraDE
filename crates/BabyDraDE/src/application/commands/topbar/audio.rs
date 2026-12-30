@@ -1,4 +1,5 @@
 use crate::application::ports::AudioCommandPort;
+use common::enums::MuteState;
 use std::sync::Arc;
 
 pub struct SetVolumeCommand {
@@ -6,7 +7,7 @@ pub struct SetVolumeCommand {
 }
 
 pub struct SetMutedCommand {
-    pub muted: bool,
+    pub mute: MuteState,
 }
 
 pub struct AudioCommandHandler {
@@ -23,7 +24,7 @@ impl AudioCommandHandler {
     }
 
     pub fn set_muted(&self, command: SetMutedCommand) {
-        self.port.set_muted(command.muted);
+        self.port.set_muted(command.mute);
     }
 }
 
@@ -39,7 +40,9 @@ mod tests {
         let handler = AudioCommandHandler::new(adapter.clone());
 
         handler.set_volume(SetVolumeCommand { volume: 220.0 });
-        handler.set_muted(SetMutedCommand { muted: true });
+        handler.set_muted(SetMutedCommand {
+            mute: MuteState::Muted,
+        });
 
         let state = adapter.volume_state();
         assert_eq!(state.volume(), 150.0);

@@ -53,7 +53,7 @@ impl IslandFeature for RecordingFeature {
     }
 
     fn is_alive(&self) -> bool {
-        self.state.borrow().is_recording || self.is_popover_open()
+        self.state.borrow().is_recording() || self.is_popover_open()
     }
 
     fn is_popover_open(&self) -> bool {
@@ -84,7 +84,7 @@ impl IslandFeature for RecordingFeature {
         let ctx_for_closed = ctx.clone();
         let recording_for_closed = recording.clone();
         popover.popover.connect_closed(move |_| {
-            if !state.borrow().is_recording && !recording_for_closed.is_recording() {
+            if !state.borrow().is_recording() && !recording_for_closed.is_recording() {
                 ctx_for_closed.release_override();
                 ctx_for_closed.hide();
                 ctx_for_closed.tick();
@@ -132,7 +132,7 @@ impl IslandFeature for RecordingFeature {
         let is_recording = self.recording.is_recording();
         let mut state = self.state.borrow().clone();
         if !is_recording {
-            state.is_recording = false;
+            state.status = common::enums::RecordingStatus::Idle;
         }
 
         if self.is_popover_open() {
@@ -144,7 +144,7 @@ impl IslandFeature for RecordingFeature {
             }
         }
 
-        if state.is_recording {
+        if state.is_recording() {
             ctx.show();
             let elapsed = state.elapsed_secs;
             let time = if elapsed >= 3600 {
@@ -157,7 +157,7 @@ impl IslandFeature for RecordingFeature {
             } else {
                 format!("{:02}:{:02}", elapsed / 60, elapsed % 60)
             };
-            let timer_text = if state.is_paused {
+            let timer_text = if state.is_paused() {
                 format!("PAUSED {time}")
             } else {
                 time

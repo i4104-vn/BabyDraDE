@@ -3,6 +3,7 @@ use crate::application::ports::{TopbarReadPort, WindowReadPort};
 use common::constants::topbar::{
     ISLAND_GAP, ISLAND_RESTORE_DELAY, LAYOUT_HOVER_GRACE, LAYOUT_POLL_INTERVAL,
 };
+use common::enums::TrayExpansionState;
 use gtk4::glib;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -109,7 +110,7 @@ impl LayoutCoordinator {
     fn enter(&self) {
         self.bump_generation();
         self.inner.pointer_in_tray.set(true);
-        self.set_expanded(true);
+        self.set_expanded(TrayExpansionState::Expanded);
     }
 
     fn leave(&self) {
@@ -132,7 +133,7 @@ impl LayoutCoordinator {
                 && !coordinator.inner.pointer_in_tray.get()
                 && !context_menu::any_open()
             {
-                coordinator.set_expanded(false);
+                coordinator.set_expanded(TrayExpansionState::Compact);
             }
         });
     }
@@ -147,7 +148,7 @@ impl LayoutCoordinator {
                 context_menu::dismiss_all();
                 self.inner.pointer_in_tray.set(false);
                 self.bump_generation();
-                self.set_expanded(false);
+                self.set_expanded(TrayExpansionState::Compact);
             }
             self.inner.tracking_active_window.set(true);
         } else {
@@ -158,7 +159,7 @@ impl LayoutCoordinator {
             self.inner.was_menu_open.set(menu_open);
             if menu_open {
                 self.bump_generation();
-                self.set_expanded(true);
+                self.set_expanded(TrayExpansionState::Expanded);
             } else if !self.inner.pointer_in_tray.get() {
                 self.schedule_collapse();
             }
@@ -191,8 +192,10 @@ impl LayoutCoordinator {
         }
     }
 
-    fn set_expanded(&self, expanded: bool) {
-        self.inner.expanded.set(expanded);
+    fn set_expanded(&self, state: TrayExpansionState) {
+        self.inner
+            .expanded
+            .set(matches!(state, TrayExpansionState::Expanded));
         self.inner.last_signature.set(self.signature());
         self.recompute();
     }

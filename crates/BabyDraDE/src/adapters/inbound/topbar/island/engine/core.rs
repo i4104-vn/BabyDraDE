@@ -3,6 +3,7 @@ use super::context::{IslandCtx, IslandFeature};
 use super::handle::IslandViewHandle;
 use super::shell::build_shell;
 use crate::domain::island::{current_seq, ViewState};
+use common::enums::IslandBracketVisibility;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
@@ -129,7 +130,12 @@ impl IslandEngine {
         }
 
         let stack = arbitration::ordered_requests(&self.views);
-        self.sync_brackets(stack.len() > 1);
+        let bracket_vis = if stack.len() > 1 {
+            IslandBracketVisibility::Stacked
+        } else {
+            IslandBracketVisibility::Single
+        };
+        self.sync_brackets(bracket_vis);
         self.clear_stale_manual(&stack);
         let winner = self.manual.or_else(|| stack.first().copied());
 
@@ -177,7 +183,7 @@ impl IslandEngine {
 
         self.manual = Some(target);
         self.manual_seq = current_seq();
-        self.sync_brackets(true);
+        self.sync_brackets(IslandBracketVisibility::Stacked);
 
         if self.displayed == Some(target) {
             return true;
@@ -193,7 +199,8 @@ impl IslandEngine {
         true
     }
 
-    fn sync_brackets(&self, stacked: bool) {
+    fn sync_brackets(&self, visibility: IslandBracketVisibility) {
+        let stacked = matches!(visibility, IslandBracketVisibility::Stacked);
         if self.left_bracket.is_visible() != stacked {
             self.left_bracket.set_visible(stacked);
             self.right_bracket.set_visible(stacked);

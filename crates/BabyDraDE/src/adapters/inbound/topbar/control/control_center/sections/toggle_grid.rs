@@ -11,7 +11,12 @@ pub fn create_night_tile(
 ) -> gtk4::Button {
     let active = reader.night_light_active();
     create_square_tile("night-light", "", active, move |new_active| {
-        commands.set_night_light_active(new_active);
+        let state = if new_active {
+            common::enums::NightLightState::Enabled
+        } else {
+            common::enums::NightLightState::Disabled
+        };
+        commands.set_night_light_active(state);
     })
 }
 

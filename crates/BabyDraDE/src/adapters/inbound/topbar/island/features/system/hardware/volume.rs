@@ -8,6 +8,7 @@ use common::constants::island::VOLUME_PRIORITY;
 use common::constants::island::{
     VOLUME_CHANGE_THRESHOLD, VOLUME_POLL_INTERVAL, VOLUME_SHOW_DURATION,
 };
+use common::enums::MuteState;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::{Cell, RefCell};
@@ -15,8 +16,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 use ui_kit::icons::volume_icon_for;
 
-fn label_for(volume: f64, muted: bool) -> String {
-    if muted {
+fn label_for(volume: f64, mute: MuteState) -> String {
+    if matches!(mute, MuteState::Muted) {
         "Mute".to_string()
     } else {
         format!("{:.0}%", volume.round())
@@ -36,7 +37,14 @@ impl VolumeFeature {
             widgets: NotchWidget::with_value(
                 volume_icon_for(initial.volume(), initial.muted()),
                 &trans("volume.title"),
-                &label_for(initial.volume(), initial.muted()),
+                &label_for(
+                    initial.volume(),
+                    if initial.muted() {
+                        MuteState::Muted
+                    } else {
+                        MuteState::Unmuted
+                    },
+                ),
             ),
             last: Rc::new(RefCell::new(initial)),
             initialized: Rc::new(Cell::new(false)),
@@ -81,7 +89,14 @@ impl IslandFeature for VolumeFeature {
                     *last.borrow_mut() = state;
                     widgets.update(
                         volume_icon_for(state.volume(), state.muted()),
-                        &label_for(state.volume(), state.muted()),
+                        &label_for(
+                            state.volume(),
+                            if state.muted() {
+                                MuteState::Muted
+                            } else {
+                                MuteState::Unmuted
+                            },
+                        ),
                     );
                     ctx.override_show_for(VOLUME_SHOW_DURATION);
                     ctx.tick();

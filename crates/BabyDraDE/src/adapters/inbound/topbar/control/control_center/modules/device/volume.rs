@@ -2,6 +2,7 @@ use crate::application::commands::topbar::{
     AudioCommandHandler, SetMutedCommand, SetVolumeCommand,
 };
 use crate::application::ports::{AudioCommandPort, AudioReadPort};
+use common::enums::MuteState;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::cell::Cell;
@@ -11,8 +12,12 @@ use ui_kit::components::overlay::{max_popover_height, max_popover_width, EDGE_MA
 use ui_kit::components::{create_popover, create_slider_header, PillSlider};
 use ui_kit::icons::{get_icon, get_icon_colored, set_image_from_icon, volume_icon_for};
 
-fn update_topbar_volume_state(vol_icon: &gtk4::Image, vol: f64, muted: bool) {
-    set_image_from_icon(vol_icon, volume_icon_for(vol, muted), 14);
+fn update_topbar_volume_state(vol_icon: &gtk4::Image, vol: f64, mute: MuteState) {
+    set_image_from_icon(
+        vol_icon,
+        volume_icon_for(vol, matches!(mute, MuteState::Muted)),
+        14,
+    );
 }
 
 pub fn create_volume_row(
@@ -70,10 +75,15 @@ pub fn create_volume_row(
         let audio_handler = audio_handler.clone();
         mute_btn.connect_clicked(move |_| {
             let new_mute = !muted_state_clone.get();
+            let mute_enum = if new_mute {
+                MuteState::Muted
+            } else {
+                MuteState::Unmuted
+            };
             muted_state_clone.set(new_mute);
-            audio_handler.set_muted(SetMutedCommand { muted: new_mute });
+            audio_handler.set_muted(SetMutedCommand { mute: mute_enum });
             update_mute_icon_clone(new_mute);
-            update_topbar_volume_state(&vol_icon_c, current_val_c.get(), new_mute);
+            update_topbar_volume_state(&vol_icon_c, current_val_c.get(), mute_enum);
         });
     }
     update_mute_icon(muted_state.get());
@@ -90,11 +100,18 @@ pub fn create_volume_row(
         current_val_c2.set(val);
         audio_handler.set_volume(SetVolumeCommand { volume: val });
         if val > 0.0 && muted_state_c.get() {
-            audio_handler.set_muted(SetMutedCommand { muted: false });
+            audio_handler.set_muted(SetMutedCommand {
+                mute: MuteState::Unmuted,
+            });
             muted_state_c.set(false);
             update_mute_icon_c(false);
         }
-        update_topbar_volume_state(&vol_icon_c2, val, muted_state_c.get());
+        let mute_enum = if muted_state_c.get() {
+            MuteState::Muted
+        } else {
+            MuteState::Unmuted
+        };
+        update_topbar_volume_state(&vol_icon_c2, val, mute_enum);
     });
 
     let menu_btn = gtk4::Button::new();

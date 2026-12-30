@@ -123,3 +123,23 @@ pub enum HoverState {
     Hovered,
     Idle,
 }
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum RecordingStatus {
+    #[default]
+    Idle,
+    Recording,
+    Paused,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrayExpansionState {
+    Expanded,
+    Compact,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IslandBracketVisibility {
+    Stacked,
+    Single,
+}

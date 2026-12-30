@@ -64,7 +64,8 @@ impl WindowCommandPort for SystemTopbarAdapter {
         launch_app_window(app_id, title, process_id);
     }
 
-    fn cycle_windows(&self, backwards: bool) {
+    fn cycle_windows(&self, direction: common::enums::SwitcherDirection) {
+        let backwards = matches!(direction, common::enums::SwitcherDirection::Backward);
         send_wm_request(&Request::SystemAction {
             target: ShortcutTarget::Action(KeyboardAction::AltTabStep { backwards }),
         });

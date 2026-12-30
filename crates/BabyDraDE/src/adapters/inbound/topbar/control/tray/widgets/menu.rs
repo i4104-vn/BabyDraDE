@@ -43,17 +43,8 @@ pub(in crate::adapters::inbound::topbar::control::tray) fn show_menu(
             present(populate(menu, &items, &service, &path, commands.clone()));
             glib::ControlFlow::Break
         }
-        Ok(_) => {
-            fallback_commands.activate_tray_item(
-                &fallback_item,
-                click.x,
-                click.y,
-                click.button_num,
-            );
-            glib::ControlFlow::Break
-        }
         Err(mpsc::TryRecvError::Empty) => glib::ControlFlow::Continue,
-        Err(mpsc::TryRecvError::Disconnected) => {
+        Ok(_) | Err(mpsc::TryRecvError::Disconnected) => {
             fallback_commands.activate_tray_item(
                 &fallback_item,
                 click.x,

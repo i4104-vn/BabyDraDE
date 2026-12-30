@@ -1,4 +1,5 @@
 use crate::domain::topbar::{MenuItem, ProcessUsage, TrayItem};
+use common::enums::SwitcherDirection;
 use common::protocol::ActiveWindowInfo;
 
 pub trait WindowReadPort: Send + Sync {
@@ -13,7 +14,7 @@ pub trait WindowCommandPort: Send + Sync {
     fn activate_window(&self, app_id: &str, title: &str);
     fn close_all_windows(&self, app_id: &str);
     fn new_window(&self, app_id: &str, title: &str, process_id: Option<u32>);
-    fn cycle_windows(&self, backwards: bool);
+    fn cycle_windows(&self, direction: SwitcherDirection);
     fn commit_window_cycle(&self);
 }
 

@@ -10,8 +10,11 @@ impl RecordingPort for SystemRecordingAdapter {
     fn state(&self) -> RecordingState {
         let mut state = RecordingState::default();
         if self.is_recording() {
-            state.is_recording = true;
-            state.is_paused = self.is_paused();
+            state.status = if self.is_paused() {
+                common::enums::RecordingStatus::Paused
+            } else {
+                common::enums::RecordingStatus::Recording
+            };
             state.elapsed_secs = self.elapsed_secs();
             state.is_audio_muted = false;
             state.is_mic_muted = false;

@@ -1,4 +1,5 @@
 use crate::domain::island::VolumeState;
+use common::enums::{MuteState, NightLightState};
 
 pub trait AudioReadPort: Send + Sync {
     fn volume_state(&self) -> VolumeState;
@@ -7,7 +8,7 @@ pub trait AudioReadPort: Send + Sync {
 
 pub trait AudioCommandPort: Send + Sync {
     fn set_volume(&self, volume: f64);
-    fn set_muted(&self, muted: bool);
+    fn set_muted(&self, mute: MuteState);
 }
 
 pub trait BrightnessReadPort: Send + Sync {
@@ -23,5 +24,5 @@ pub trait NightLightReadPort: Send + Sync {
 }
 
 pub trait NightLightCommandPort: Send + Sync {
-    fn set_night_light_active(&self, enabled: bool);
+    fn set_night_light_active(&self, state: NightLightState);
 }

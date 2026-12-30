@@ -58,7 +58,7 @@ impl WindowCommandPort for InMemoryTopbarAdapter {
     fn activate_window(&self, _app_id: &str, _title: &str) {}
     fn close_all_windows(&self, _app_id: &str) {}
     fn new_window(&self, _app_id: &str, _title: &str, _process_id: Option<u32>) {}
-    fn cycle_windows(&self, _backwards: bool) {}
+    fn cycle_windows(&self, _direction: common::enums::SwitcherDirection) {}
     fn commit_window_cycle(&self) {}
 }
 
@@ -83,14 +83,9 @@ impl AudioCommandPort for InMemoryTopbarAdapter {
         *state = VolumeState::new(volume, mute_state);
     }
 
-    fn set_muted(&self, muted: bool) {
+    fn set_muted(&self, mute: common::enums::MuteState) {
         let mut state = lock(&self.volume);
-        let mute_state = if muted {
-            common::enums::MuteState::Muted
-        } else {
-            common::enums::MuteState::Unmuted
-        };
-        *state = VolumeState::new(state.volume(), mute_state);
+        *state = VolumeState::new(state.volume(), mute);
     }
 }
 
@@ -113,8 +108,8 @@ impl NightLightReadPort for InMemoryTopbarAdapter {
 }
 
 impl NightLightCommandPort for InMemoryTopbarAdapter {
-    fn set_night_light_active(&self, enabled: bool) {
-        *lock(&self.night_light) = enabled;
+    fn set_night_light_active(&self, state: common::enums::NightLightState) {
+        *lock(&self.night_light) = matches!(state, common::enums::NightLightState::Enabled);
     }
 }
 

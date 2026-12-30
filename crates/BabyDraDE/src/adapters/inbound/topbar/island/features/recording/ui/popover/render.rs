@@ -16,7 +16,7 @@ impl RecordingPopover {
     }
 
     pub(crate) fn update_data(&self, state: &RecordingState) {
-        if !state.is_recording {
+        if !state.is_recording() {
             self.reset_to_config();
             return;
         }
@@ -35,7 +35,7 @@ impl RecordingPopover {
         self.status_badge.remove_css_class("badge-ready");
         self.status_badge.remove_css_class("badge-recording");
         self.status_badge.remove_css_class("badge-paused");
-        if state.is_paused {
+        if state.is_paused() {
             self.status_badge.add_css_class("badge-paused");
             self.status_badge.set_text(&trans("recorder.status_paused"));
         } else {
@@ -44,7 +44,7 @@ impl RecordingPopover {
                 .set_text(&trans("recorder.status_recording"));
         }
 
-        let (pause_icon, pause_hint) = if state.is_paused {
+        let (pause_icon, pause_hint) = if state.is_paused() {
             ("media-playback-start", "recorder.resume")
         } else {
             ("media-playback-pause", "recorder.pause")

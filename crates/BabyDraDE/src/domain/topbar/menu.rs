@@ -4,6 +4,10 @@ pub struct MenuAction {
     pub object_path: String,
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Represents D-Bus MenuItem boolean properties"
+)]
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MenuItem {
     pub id: i32,

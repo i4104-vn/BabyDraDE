@@ -23,11 +23,12 @@ pub use ipc::{IpcPeerState, PeerReadError};
 pub use screenshot::{Drawing, ScreenshotTool, SelectionFinish};
 pub use system::{island, lock, power};
 pub use system::{
-    ApplicationError, BatteryNotice, CavaInputMethod, CavaMode, HoverState, IslandIpcCommand,
-    LockAuthenticationOutcome, LockError, LockKeyboardRole, LockState, LockView, MuteState,
-    NetworkConnectionState, NetworkKind, NightLightState, PlaybackState, PointerLockState,
-    PowerAction, PowerSource, RecordingAlertState, RecordingArea, RecordingError, RecordingMode,
-    RegistrationError, TrayIconSync, TraySyncMode, WallpaperFreeze, WallpaperReadiness,
-    WifiSignalLevel,
+    ApplicationError, BatteryNotice, BatteryRefreshMode, CavaInputMethod, CavaMode, HoverState,
+    IslandBracketVisibility, IslandIpcCommand, LockAuthenticationOutcome, LockEntryReveal,
+    LockError, LockKeyboardRole, LockState, LockView, MuteState, NetworkConnectionState,
+    NetworkKind, NightLightState, PlaybackState, PointerLockState, PowerAction, PowerSource,
+    RecordingAlertState, RecordingArea, RecordingError, RecordingMode, RecordingStatus,
+    RegistrationError, TrayExpansionState, TrayIconSync, TraySyncMode, WallpaperFreeze,
+    WallpaperReadiness, WifiSignalLevel,
 };
 pub use tools::{AppPackageAction, ChooserAction, PowerProfile, SettingsIconKind};

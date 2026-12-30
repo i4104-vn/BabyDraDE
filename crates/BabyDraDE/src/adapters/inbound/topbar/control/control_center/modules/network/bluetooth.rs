@@ -24,7 +24,12 @@ pub fn create_bt_tile(
             initial_on_clone.store(new_active, Ordering::SeqCst);
             let commands = commands.clone();
             let _ = threading::spawn_named("babydra-bluetooth-toggle", move || {
-                commands.set_bluetooth_enabled(new_active);
+                let state = if new_active {
+                    common::enums::BluetoothPowerState::Enabled
+                } else {
+                    common::enums::BluetoothPowerState::Disabled
+                };
+                commands.set_bluetooth_enabled(state);
             });
         },
     });

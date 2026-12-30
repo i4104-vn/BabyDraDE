@@ -7,7 +7,7 @@ use common::constants::island::MEDIA_POLL_INTERVAL;
 use common::constants::lock::{
     LOCK_EMPTY_INPUT_DELAY, LOCK_FOCUS_DELAY, LOCK_IDLE_BLACK_DELAY, LOCK_STATE_TICK_INTERVAL,
 };
-use common::enums::LockView;
+use common::enums::{BatteryRefreshMode, LockEntryReveal, LockView};
 use gtk4::glib::{self, Propagation};
 use gtk4::prelude::*;
 use services::system::hardware::battery::BatteryReader;
@@ -184,7 +184,7 @@ impl LockState {
         match view {
             LockView::Media => {
                 if is_typing_key(keyval) {
-                    self.show_password(true);
+                    self.show_password(LockEntryReveal::Reveal);
                     if let Some(ch) = printable {
                         self.insert_at_end(ch);
                     }
@@ -271,7 +271,7 @@ impl LockState {
             self.black_clock.set_text(&now.format("%H:%M").to_string());
             self.black_date
                 .set_text(&format_black_date(&now.naive_local()));
-            self.refresh_battery(false);
+            self.refresh_battery(BatteryRefreshMode::PollIfDue);
         }
 
         self.check_empty_input();
@@ -303,7 +303,7 @@ pub(in crate::adapters::inbound::lock) fn setup_lock_state(
         card.media_prev_btn.connect_clicked(move |_| {
             state.touch();
             player_media::control("previous");
-            state.show_password(true);
+            state.show_password(LockEntryReveal::Reveal);
         });
     }
     {
@@ -311,7 +311,7 @@ pub(in crate::adapters::inbound::lock) fn setup_lock_state(
         card.media_next_btn.connect_clicked(move |_| {
             state.touch();
             player_media::control("next");
-            state.show_password(true);
+            state.show_password(LockEntryReveal::Reveal);
         });
     }
 

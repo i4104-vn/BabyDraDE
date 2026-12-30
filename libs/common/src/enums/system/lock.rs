@@ -27,6 +27,18 @@ pub enum LockView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LockEntryReveal {
+    Reveal,
+    KeepHidden,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BatteryRefreshMode {
+    Force,
+    PollIfDue,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LockError {
     AlreadyActive,
 }

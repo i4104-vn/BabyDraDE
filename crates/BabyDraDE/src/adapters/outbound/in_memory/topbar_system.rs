@@ -20,8 +20,9 @@ impl BluetoothReadPort for InMemoryTopbarAdapter {
 }
 
 impl BluetoothCommandPort for InMemoryTopbarAdapter {
-    fn set_bluetooth_enabled(&self, enabled: bool) {
-        *lock(&self.bluetooth_enabled) = enabled;
+    fn set_bluetooth_enabled(&self, state: common::enums::BluetoothPowerState) {
+        *lock(&self.bluetooth_enabled) =
+            matches!(state, common::enums::BluetoothPowerState::Enabled);
     }
 }
 

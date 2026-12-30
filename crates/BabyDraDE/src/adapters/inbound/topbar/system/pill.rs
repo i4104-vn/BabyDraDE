@@ -221,7 +221,12 @@ impl LeftPill {
                 .borrow()
                 .is_none_or(|at| at.elapsed() >= Duration::from_millis(80));
             if step_due {
-                scroll_commands.cycle_windows(dy < 0.0);
+                let direction = if dy < 0.0 {
+                    common::enums::SwitcherDirection::Backward
+                } else {
+                    common::enums::SwitcherDirection::Forward
+                };
+                scroll_commands.cycle_windows(direction);
                 *last_scroll_step.borrow_mut() = Some(now);
             }
             let generation = scroll_generation.get().wrapping_add(1);

@@ -1,4 +1,4 @@
-pub use common::enums::{RecordingArea, RecordingMode};
+pub use common::enums::{RecordingArea, RecordingMode, RecordingStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecordingConfig {
@@ -29,8 +29,7 @@ impl Default for RecordingConfig {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RecordingState {
-    pub is_recording: bool,
-    pub is_paused: bool,
+    pub status: RecordingStatus,
     pub elapsed_secs: u64,
     pub mode_name: String,
     pub format: String,
@@ -39,4 +38,16 @@ pub struct RecordingState {
     pub audio_enabled: bool,
     pub is_audio_muted: bool,
     pub is_mic_muted: bool,
+}
+
+impl RecordingState {
+    #[must_use]
+    pub fn is_recording(&self) -> bool {
+        !matches!(self.status, RecordingStatus::Idle)
+    }
+
+    #[must_use]
+    pub fn is_paused(&self) -> bool {
+        matches!(self.status, RecordingStatus::Paused)
+    }
 }

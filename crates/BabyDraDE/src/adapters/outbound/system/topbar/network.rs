@@ -42,12 +42,7 @@ impl BluetoothReadPort for SystemTopbarAdapter {
 }
 
 impl BluetoothCommandPort for SystemTopbarAdapter {
-    fn set_bluetooth_enabled(&self, enabled: bool) {
-        let state = if enabled {
-            common::enums::BluetoothPowerState::Enabled
-        } else {
-            common::enums::BluetoothPowerState::Disabled
-        };
+    fn set_bluetooth_enabled(&self, state: common::enums::BluetoothPowerState) {
         bluetooth::set_enabled(state);
     }
 }
@@ -59,12 +54,7 @@ impl NightLightReadPort for SystemTopbarAdapter {
 }
 
 impl NightLightCommandPort for SystemTopbarAdapter {
-    fn set_night_light_active(&self, enabled: bool) {
-        let state = if enabled {
-            common::enums::NightLightState::Enabled
-        } else {
-            common::enums::NightLightState::Disabled
-        };
+    fn set_night_light_active(&self, state: common::enums::NightLightState) {
         display::set_night_light(state);
     }
 }

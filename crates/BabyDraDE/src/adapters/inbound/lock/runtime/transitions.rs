@@ -12,14 +12,14 @@ use common::constants::lock::{
     LOCK_BLACK_BATTERY_POLL_INTERVAL, LOCK_BLACK_TRANSITION_MS, LOCK_ENTRY_REVEAL_MS,
     LOCK_ENTRY_SLIDE_DISTANCE, LOCK_VIEW_SLIDE_DISTANCE, LOCK_VIEW_TRANSITION_MS,
 };
-use common::enums::LockView;
+use common::enums::{BatteryRefreshMode, LockEntryReveal, LockView};
 use gtk4::prelude::*;
 use services::system::media as player_media;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 impl LockState {
-    pub(super) fn show_password(&self, reveal_entry: bool) {
+    pub(super) fn show_password(&self, reveal: LockEntryReveal) {
         self.password_page.set_visible(true);
         self.inner.borrow_mut().view = LockView::Password;
         let guard = self.view_generation.begin();
@@ -44,7 +44,7 @@ impl LockState {
                 .on_complete(hide_media)
                 .on_cancel(hide_media_on_cancel),
         );
-        if reveal_entry {
+        if matches!(reveal, LockEntryReveal::Reveal) {
             self.reveal_entry();
         }
     }
@@ -124,7 +124,8 @@ impl LockState {
         );
     }
 
-    pub(super) fn refresh_battery(&self, force: bool) {
+    pub(super) fn refresh_battery(&self, mode: BatteryRefreshMode) {
+        let force = matches!(mode, BatteryRefreshMode::Force);
         let due = {
             let mut inner = self.inner.borrow_mut();
             if force || inner.last_battery_at.elapsed() >= LOCK_BLACK_BATTERY_POLL_INTERVAL {
@@ -159,7 +160,7 @@ impl LockState {
         self.black_clock.set_text(&now.format("%H:%M").to_string());
         self.black_date
             .set_text(&format_black_date(&now.naive_local()));
-        self.refresh_battery(true);
+        self.refresh_battery(BatteryRefreshMode::Force);
         self.inner.borrow_mut().black = true;
         self.black_screen.set_visible(true);
         let _ = crate::adapters::outbound::protocol::set_pointer_hidden_locked(
@@ -247,7 +248,7 @@ impl LockState {
             self.show_media();
         }
         if !active && was_active && view == LockView::Media {
-            self.show_password(false);
+            self.show_password(LockEntryReveal::KeepHidden);
         }
     }
 

@@ -29,8 +29,8 @@ impl AudioCommandPort for SystemTopbarAdapter {
         volume::set_volume(value);
     }
 
-    fn set_muted(&self, muted: bool) {
-        volume::set_muted(muted);
+    fn set_muted(&self, mute: common::enums::MuteState) {
+        volume::set_muted(matches!(mute, common::enums::MuteState::Muted));
     }
 }
 

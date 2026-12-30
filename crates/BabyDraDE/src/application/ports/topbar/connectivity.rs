@@ -1,4 +1,5 @@
 use crate::domain::island::{ConnectedDevice, NetworkSnapshot, NetworkStatus};
+use common::enums::BluetoothPowerState;
 
 pub trait NetworkReadPort: Send + Sync {
     fn vpn_active(&self) -> bool;
@@ -13,7 +14,7 @@ pub trait BluetoothReadPort: Send + Sync {
 }
 
 pub trait BluetoothCommandPort: Send + Sync {
-    fn set_bluetooth_enabled(&self, enabled: bool);
+    fn set_bluetooth_enabled(&self, state: BluetoothPowerState);
 }
 
 pub trait ImeCommandPort: Send + Sync {
