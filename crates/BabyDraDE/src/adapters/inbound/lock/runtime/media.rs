@@ -1,10 +1,10 @@
 use crate::adapters::inbound::preload;
-use crate::adapters::outbound::island::media;
 use animation::gtk::{play, AnimationGeneration, GpuLayerBox, PlayOptions};
 use animation::lock_art_spin_spec;
 use common::constants::lock::{LOCK_ART_REVOLUTION, LOCK_MEDIA_ART_SIZE};
 use common::enums::PlaybackState;
 use gtk4::prelude::*;
+use services::system::media;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use ui_kit::drawing::crop_circle;

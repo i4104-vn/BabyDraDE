@@ -7,4 +7,4 @@ pub mod protocol;
 pub mod system;
 pub mod tray;
 
-pub use island::{clipboard, media};
+pub use island::clipboard;

@@ -1,7 +1,6 @@
 use super::super::view::widgets::PrimaryCard;
 use super::black_screen::format_black_date;
 use super::media::MediaArt;
-use crate::adapters::outbound::island::media as player_media;
 use crate::domain::island::PlayerMetadata;
 use animation::gtk::{AnimationGeneration, GpuLayerBox};
 use common::constants::island::MEDIA_POLL_INTERVAL;
@@ -12,6 +11,7 @@ use common::enums::LockView;
 use gtk4::glib::{self, Propagation};
 use gtk4::prelude::*;
 use services::system::hardware::battery::BatteryReader;
+use services::system::media as player_media;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};

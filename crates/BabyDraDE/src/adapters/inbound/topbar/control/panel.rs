@@ -69,9 +69,10 @@ pub(crate) fn create_status_section(
         .halign(gtk4::Align::End)
         .valign(gtk4::Align::Center)
         .build();
-    let app = window
-        .application()
-        .expect("Window must have an application");
+    let Some(app) = window.application() else {
+        tracing::warn!("Topbar panel window missing associated GtkApplication");
+        return container;
+    };
     let cc_slot = Rc::new(RefCell::new(None));
     let status = status::create_status_icons(&app, cc_slot, preload, reader, commands);
     let clock = clock.clone();

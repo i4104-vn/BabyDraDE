@@ -1,5 +1,5 @@
 use super::core::SystemTopbarAdapter;
-use crate::adapters::outbound::{clipboard, media};
+use crate::adapters::outbound::clipboard;
 use crate::application::ports::{
     ClipboardCommandPort, ClipboardReadPort, MediaCommandPort, MediaReadPort, MetricsReadPort,
 };
@@ -7,7 +7,7 @@ use crate::domain::island::ClipboardEntry;
 use crate::domain::topbar::{HostDetails, StorageUsage, SystemMetrics, Temperature};
 use services::config::load_clipboard_config;
 use services::system::resources::disk::DiskReader;
-use services::system::{get_cpu_temperature, get_important_temperatures, HostInfoReader};
+use services::system::{get_cpu_temperature, get_important_temperatures, media, HostInfoReader};
 use std::process::Command;
 
 impl ClipboardReadPort for SystemTopbarAdapter {

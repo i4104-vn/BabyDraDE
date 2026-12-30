@@ -1,12 +1,12 @@
 use super::core::{send_wm_request, SystemTopbarAdapter};
-use crate::adapters::outbound::system::{bluetooth, device::night_light, network};
+use crate::adapters::outbound::system::{bluetooth, network};
 use crate::application::ports::{
     BluetoothCommandPort, BluetoothReadPort, ImeCommandPort, NetworkReadPort,
     NightLightCommandPort, NightLightReadPort,
 };
 use crate::domain::island::{ConnectedDevice, NetworkSnapshot, NetworkStatus};
 use common::protocol::Request;
-use services::system::is_vpn_active;
+use services::system::{display, is_vpn_active};
 
 impl NetworkReadPort for SystemTopbarAdapter {
     fn vpn_active(&self) -> bool {
@@ -54,7 +54,7 @@ impl BluetoothCommandPort for SystemTopbarAdapter {
 
 impl NightLightReadPort for SystemTopbarAdapter {
     fn night_light_active(&self) -> bool {
-        night_light::active()
+        display::is_night_light_active()
     }
 }
 
@@ -65,7 +65,7 @@ impl NightLightCommandPort for SystemTopbarAdapter {
         } else {
             common::enums::NightLightState::Disabled
         };
-        night_light::set(state);
+        display::set_night_light(state);
     }
 }
 

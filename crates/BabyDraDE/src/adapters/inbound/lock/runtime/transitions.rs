@@ -1,7 +1,6 @@
 use super::black_screen::format_black_date;
 use super::state::{grab_entry_focus, hide_when, progress_fraction, LockState};
 use crate::adapters::inbound::preload;
-use crate::adapters::outbound::island::media as player_media;
 use crate::domain::island::{format_time, merge_transient_metadata, parse_metadata};
 use animation::gtk::{play, play_all, PlayOptions};
 use animation::{
@@ -15,6 +14,7 @@ use common::constants::lock::{
 };
 use common::enums::LockView;
 use gtk4::prelude::*;
+use services::system::media as player_media;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 

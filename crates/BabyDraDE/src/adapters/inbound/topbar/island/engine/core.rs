@@ -1,6 +1,5 @@
 use super::arbitration;
-use super::context::IslandCtx;
-use super::feature::IslandFeature;
+use super::context::{IslandCtx, IslandFeature};
 use super::handle::IslandViewHandle;
 use super::shell::build_shell;
 use crate::domain::island::{current_seq, ViewState};

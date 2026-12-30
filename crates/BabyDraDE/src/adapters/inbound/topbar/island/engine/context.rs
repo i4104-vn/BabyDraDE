@@ -2,6 +2,7 @@ use super::handle::IslandViewHandle;
 use super::IslandEngine;
 use crate::adapters::inbound::topbar::island::services::ipc;
 use crate::adapters::inbound::topbar::island::ui::popover::dismiss_all_popovers;
+use common::constants::island::{CAPSULE_HEIGHT, CAPSULE_WIDTH};
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Weak;
@@ -84,4 +85,39 @@ impl IslandCtx {
     pub fn on_trigger<F: Fn() + 'static>(&self, callback: F) {
         ipc::register_trigger(self.feature_id, callback);
     }
+}
+
+pub trait IslandFeature {
+    fn id(&self) -> &'static str;
+
+    fn priority(&self) -> u32 {
+        50
+    }
+
+    fn size(&self) -> (i32, i32) {
+        (CAPSULE_WIDTH, CAPSULE_HEIGHT)
+    }
+
+    fn hover_keep(&self) -> bool {
+        false
+    }
+
+    fn capsule_class(&self) -> Option<&'static str> {
+        None
+    }
+
+    fn is_alive(&self) -> bool {
+        false
+    }
+
+    fn is_popover_open(&self) -> bool {
+        false
+    }
+
+    fn build(&mut self, ctx: &IslandCtx) -> gtk4::Widget;
+
+    fn tick(&mut self, _ctx: &IslandCtx) {}
+    fn on_show(&mut self) {}
+    fn on_hide(&mut self) {}
+    fn on_click(&mut self) {}
 }
