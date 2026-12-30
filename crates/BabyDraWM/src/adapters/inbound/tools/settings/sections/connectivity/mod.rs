@@ -1,6 +1,7 @@
 mod bluetooth;
 mod security;
 mod vpn;
+mod vpn_card;
 mod wifi;
 pub(crate) use bluetooth::build_bluetooth;
 pub(crate) use security::build_certificates;

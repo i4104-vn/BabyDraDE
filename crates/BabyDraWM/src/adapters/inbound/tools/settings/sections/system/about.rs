@@ -3,15 +3,7 @@ use crate::adapters::inbound::tools::settings::ui;
 use gtk4::prelude::*;
 use services::i18n::trans;
 
-pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
-    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
-    section.add_css_class("settings-about-section");
-
-    let page_title = ui::page_title(&trans("settings.about_title"));
-    page_title.set_xalign(0.0);
-    page_title.set_margin_bottom(4);
-    section.append(&page_title);
-
+fn build_hero_card(info: &SystemInfo) -> gtk4::Overlay {
     let hero_card = gtk4::Box::new(gtk4::Orientation::Horizontal, 24);
     hero_card.add_css_class("glass-panel");
     hero_card.set_valign(gtk4::Align::Start);
@@ -74,15 +66,10 @@ pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
 
     hero_card.append(&version_box);
     hero_card.append(&uptime_box);
-    section.append(&ui_kit::components::wrap_with_spotlight(&hero_card, 16.0));
+    ui_kit::components::wrap_with_spotlight(&hero_card, 16.0)
+}
 
-    let donate_label = gtk4::Label::new(Some(&trans("settings.about_donate_title")));
-    donate_label.add_css_class("settings-row-desc");
-    donate_label.set_xalign(0.0);
-    donate_label.set_margin_start(4);
-    donate_label.set_margin_top(4);
-    section.append(&donate_label);
-
+fn build_donate_card() -> gtk4::Overlay {
     let donate_card = gtk4::Box::new(gtk4::Orientation::Horizontal, 24);
     donate_card.add_css_class("glass-panel");
     donate_card.add_css_class("about-donate-card");
@@ -123,7 +110,26 @@ pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
     donate_info.append(&donate_desc);
 
     donate_card.append(&donate_info);
-    section.append(&ui_kit::components::wrap_with_spotlight(&donate_card, 16.0));
+    ui_kit::components::wrap_with_spotlight(&donate_card, 16.0)
+}
+
+pub(crate) fn build_about(info: &SystemInfo) -> gtk4::Widget {
+    let section = gtk4::Box::new(gtk4::Orientation::Vertical, 16);
+    section.add_css_class("settings-about-section");
+
+    let page_title = ui::page_title(&trans("settings.about_title"));
+    page_title.set_xalign(0.0);
+    page_title.set_margin_bottom(4);
+    section.append(&page_title);
+    section.append(&build_hero_card(info));
+
+    let donate_label = gtk4::Label::new(Some(&trans("settings.about_donate_title")));
+    donate_label.add_css_class("settings-row-desc");
+    donate_label.set_xalign(0.0);
+    donate_label.set_margin_start(4);
+    donate_label.set_margin_top(4);
+    section.append(&donate_label);
+    section.append(&build_donate_card());
 
     section.upcast()
 }

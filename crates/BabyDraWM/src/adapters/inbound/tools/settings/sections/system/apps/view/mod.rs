@@ -1,3 +1,4 @@
+mod console;
 pub(crate) mod dialog;
 pub(crate) mod page;
 pub(crate) mod rows;

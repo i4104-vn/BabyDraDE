@@ -1,3 +1,4 @@
+use super::console::{clear_list, placeholder_row, wire_action_button};
 use crate::adapters::inbound::tools::settings::ui;
 use common::enums::AppPackageAction as AppAction;
 use gtk4::prelude::*;
@@ -14,51 +15,8 @@ pub(crate) struct PendingAction {
     pub(crate) parent: gtk4::ListBox,
 }
 
-fn clear_list(list: &gtk4::ListBox) {
-    while let Some(child) = list.first_child() {
-        list.remove(&child);
-    }
-}
-
-fn placeholder_row(text: &str) -> gtk4::ListBoxRow {
-    let row = gtk4::ListBoxRow::new();
-    row.set_selectable(false);
-    row.set_activatable(false);
-    let label = gtk4::Label::new(Some(text));
-    label.add_css_class("settings-row-desc");
-    label.set_halign(gtk4::Align::Center);
-    label.set_valign(gtk4::Align::Center);
-    row.set_child(Some(&label));
-    row
-}
-
 fn action_button(icon: &str, tooltip: &str, kind: &str) -> gtk4::Button {
     ui::icon_button(icon, tooltip, 16, Some(kind))
-}
-
-fn wire_action_button(
-    button: &gtk4::Button,
-    action: AppAction,
-    pkg_name: &str,
-    row: &gtk4::Box,
-    list: &gtk4::ListBox,
-    pending: &Rc<RefCell<Option<PendingAction>>>,
-    on_action: &Rc<dyn Fn(AppAction, String, gtk4::Box, gtk4::ListBox)>,
-) {
-    let pkg = pkg_name.to_string();
-    let row_c = row.clone();
-    let list_c = list.clone();
-    let pending_c = Rc::clone(pending);
-    let action_c = Rc::clone(on_action);
-    button.connect_clicked(move |_| {
-        *pending_c.borrow_mut() = Some(PendingAction {
-            action,
-            pkg_name: pkg.clone(),
-            row: row_c.clone(),
-            parent: list_c.clone(),
-        });
-        action_c(action, pkg.clone(), row_c.clone(), list_c.clone());
-    });
 }
 
 fn build_row(
@@ -145,6 +103,27 @@ fn build_row(
     row
 }
 
+fn render_list<T>(
+    list: &gtk4::ListBox,
+    items: &[T],
+    loading: bool,
+    empty_message: &str,
+    mut build_item_row: impl FnMut(&T) -> gtk4::ListBoxRow,
+) {
+    clear_list(list);
+    if loading && items.is_empty() {
+        list.append(&placeholder_row("Loading..."));
+        return;
+    }
+    if items.is_empty() {
+        list.append(&placeholder_row(empty_message));
+        return;
+    }
+    for item in items {
+        list.append(&build_item_row(item));
+    }
+}
+
 pub(crate) fn render_apps_list(
     list: &gtk4::ListBox,
     apps: &[AppItem],
@@ -152,27 +131,24 @@ pub(crate) fn render_apps_list(
     pending: &Rc<RefCell<Option<PendingAction>>>,
     on_action: Rc<dyn Fn(AppAction, String, gtk4::Box, gtk4::ListBox)>,
 ) {
-    clear_list(list);
-    if loading && apps.is_empty() {
-        list.append(&placeholder_row("Loading..."));
-        return;
-    }
-    if apps.is_empty() {
-        list.append(&placeholder_row(&trans("settings.apps_no_apps")));
-        return;
-    }
-    for app in apps {
-        list.append(&build_row(
-            &app.name,
-            &app.exec,
-            app.icon.as_deref(),
-            app.can_downgrade,
-            &app.pkg_name,
-            list,
-            pending,
-            &on_action,
-        ));
-    }
+    render_list(
+        list,
+        apps,
+        loading,
+        &trans("settings.apps_no_apps"),
+        |app| {
+            build_row(
+                &app.name,
+                &app.exec,
+                app.icon.as_deref(),
+                app.can_downgrade,
+                &app.pkg_name,
+                list,
+                pending,
+                &on_action,
+            )
+        },
+    );
 }
 
 pub(crate) fn render_pkgs_list(
@@ -182,25 +158,22 @@ pub(crate) fn render_pkgs_list(
     pending: &Rc<RefCell<Option<PendingAction>>>,
     on_action: Rc<dyn Fn(AppAction, String, gtk4::Box, gtk4::ListBox)>,
 ) {
-    clear_list(list);
-    if loading && pkgs.is_empty() {
-        list.append(&placeholder_row("Loading..."));
-        return;
-    }
-    if pkgs.is_empty() {
-        list.append(&placeholder_row(&trans("settings.apps_no_packages")));
-        return;
-    }
-    for pkg in pkgs {
-        list.append(&build_row(
-            &pkg.name,
-            &pkg.version,
-            Some(&pkg.name),
-            pkg.can_downgrade,
-            &pkg.name,
-            list,
-            pending,
-            &on_action,
-        ));
-    }
+    render_list(
+        list,
+        pkgs,
+        loading,
+        &trans("settings.apps_no_packages"),
+        |pkg| {
+            build_row(
+                &pkg.name,
+                &pkg.version,
+                Some(&pkg.name),
+                pkg.can_downgrade,
+                &pkg.name,
+                list,
+                pending,
+                &on_action,
+            )
+        },
+    );
 }

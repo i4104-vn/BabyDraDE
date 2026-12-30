@@ -1,8 +1,8 @@
+use super::actions::{build_password_bar, build_wifi_header};
 use super::list::{populate_wifi_list, WifiListContext};
 use crate::adapters::inbound::tools::settings::ui;
 use crate::application::ports::{WifiNetwork, WifiPort};
 use gtk4::prelude::*;
-use services::i18n::trans;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -12,43 +12,12 @@ pub(crate) fn build_wifi(wifi: Arc<dyn WifiPort>) -> gtk4::Widget {
     main_box.set_vexpand(true);
     main_box.set_valign(gtk4::Align::Fill);
 
-    let header_row = ui::page_header(&trans("settings.wifi_title"));
-
-    let search_entry = gtk4::Entry::new();
-    search_entry.set_placeholder_text(Some(&trans("settings.wifi_search_placeholder")));
-    search_entry.add_css_class("sidebar-search-entry");
-    search_entry.set_width_request(200);
-    header_row.append(&search_entry);
-
-    let refresh_btn = ui::icon_button("refresh", &trans("settings.refresh"), 16, None);
-    refresh_btn.set_size_request(34, 34);
-    header_row.append(&refresh_btn);
-
     let initial_enabled = wifi.enabled();
-    let status_lbl = gtk4::Label::new(Some(if initial_enabled { "On" } else { "Off" }));
-    status_lbl.add_css_class("settings-row-desc");
-    status_lbl.set_valign(gtk4::Align::Center);
-    header_row.append(&status_lbl);
-
-    let toggle = gtk4::Switch::new();
-    toggle.set_active(initial_enabled);
-    toggle.set_valign(gtk4::Align::Center);
-    toggle.set_cursor_from_name(Some("pointer"));
-    header_row.append(&toggle);
+    let (header_row, search_entry, refresh_btn, status_lbl, toggle) =
+        build_wifi_header(initial_enabled);
     main_box.append(&header_row);
 
-    let pw_bar = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
-    pw_bar.add_css_class("glass-panel");
-    pw_bar.set_visible(false);
-    let pw_entry = gtk4::PasswordEntry::new();
-    pw_entry.set_show_peek_icon(true);
-    pw_entry.set_hexpand(true);
-    let pw_connect_btn = gtk4::Button::with_label("Connect");
-    pw_connect_btn.add_css_class("suggested-action");
-    let pw_cancel_btn = gtk4::Button::with_label("Cancel");
-    pw_bar.append(&pw_entry);
-    pw_bar.append(&pw_connect_btn);
-    pw_bar.append(&pw_cancel_btn);
+    let (pw_bar, pw_entry, pw_connect_btn, pw_cancel_btn) = build_password_bar();
     main_box.append(&pw_bar);
 
     let glass_card = gtk4::Box::new(gtk4::Orientation::Vertical, 0);

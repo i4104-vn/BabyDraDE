@@ -8,6 +8,51 @@ use std::rc::Rc;
 use std::sync::mpsc::TryRecvError;
 use std::time::Duration;
 
+fn spawn_action_worker(
+    action: AppAction,
+    pkg_name: String,
+    password: String,
+) -> std::sync::mpsc::Receiver<String> {
+    let (tx, rx) = std::sync::mpsc::channel::<String>();
+    let progress_tx = tx.clone();
+    let _ = common::threading::spawn_named("babydra-apps-action", move || {
+        let result = service::run_pacman_action(action, &pkg_name, &password, move |line| {
+            let _ = progress_tx.send(line);
+        });
+        match result {
+            Ok(()) => {
+                let key = match action {
+                    AppAction::Uninstall => "settings.apps_uninstall_success",
+                    AppAction::Downgrade => "settings.apps_downgrade_success",
+                };
+                let message = trans(key).replace("{}", &pkg_name);
+                let _ = tx.send(format!("\n{message}"));
+            }
+            Err(err) => {
+                let _ = tx.send(format!("\nError: {err}"));
+            }
+        }
+    });
+    rx
+}
+
+fn update_console_progress(progress: &gtk4::ProgressBar, line: &str) {
+    if line.contains("checking dependencies") || line.contains("loading packages") {
+        progress.set_fraction(0.25);
+    } else if line.contains("removing")
+        || line.contains("downgrading")
+        || line.contains("upgrading")
+    {
+        progress.set_fraction(0.50);
+    } else if line.contains("post-transaction hooks") || line.contains("(1/") {
+        progress.set_fraction(0.75);
+    } else if line.contains("(2/") {
+        progress.set_fraction(0.90);
+    } else {
+        progress.pulse();
+    }
+}
+
 pub(super) fn wire_console_submit(
     dialog: &PasswordDialog,
     pending: &Rc<RefCell<Option<PendingAction>>>,
@@ -45,46 +90,14 @@ pub(super) fn wire_console_submit(
         };
         console_title.set_text(&format!("{} - {}", trans(title_key), action.pkg_name));
 
-        let (tx, rx) = std::sync::mpsc::channel::<String>();
-        let action_type = action.action;
-        let pkg_name = action.pkg_name;
-        let row = action.row;
-        let parent = action.parent;
-
-        let thread_action = action_type;
-        let thread_pkg = pkg_name.clone();
-        let thread_password = password;
-        let progress_tx = tx.clone();
-        let _ = common::threading::spawn_named("babydra-apps-action", move || {
-            let result = service::run_pacman_action(
-                thread_action,
-                &thread_pkg,
-                &thread_password,
-                move |line| {
-                    let _ = progress_tx.send(line);
-                },
-            );
-            match result {
-                Ok(()) => {
-                    let key = match thread_action {
-                        AppAction::Uninstall => "settings.apps_uninstall_success",
-                        AppAction::Downgrade => "settings.apps_downgrade_success",
-                    };
-                    let message = trans(key).replace("{}", &thread_pkg);
-                    let _ = tx.send(format!("\n{message}"));
-                }
-                Err(err) => {
-                    let _ = tx.send(format!("\nError: {err}"));
-                }
-            }
-        });
+        let check_action = action.action;
+        let rx = spawn_action_worker(action.action, action.pkg_name, password);
 
         let buffer_c = text_buffer.clone();
         let scroll_c = console_scroll.clone();
         let progress_c = progress_bar.clone();
-        let row_c = row.clone();
-        let parent_c = parent.clone();
-        let check_action = action_type;
+        let row_c = action.row;
+        let parent_c = action.parent;
 
         let _ = glib::timeout_add_local(Duration::from_millis(50), move || loop {
             match rx.try_recv() {
@@ -95,20 +108,7 @@ pub(super) fn wire_console_submit(
                     let adjustment = scroll_c.vadjustment();
                     adjustment.set_value(adjustment.upper() - adjustment.page_size());
 
-                    if line.contains("checking dependencies") || line.contains("loading packages") {
-                        progress_c.set_fraction(0.25);
-                    } else if line.contains("removing")
-                        || line.contains("downgrading")
-                        || line.contains("upgrading")
-                    {
-                        progress_c.set_fraction(0.50);
-                    } else if line.contains("post-transaction hooks") || line.contains("(1/") {
-                        progress_c.set_fraction(0.75);
-                    } else if line.contains("(2/") {
-                        progress_c.set_fraction(0.90);
-                    } else {
-                        progress_c.pulse();
-                    }
+                    update_console_progress(&progress_c, &line);
 
                     if line.contains("Error:")
                         || line.contains("thành công")

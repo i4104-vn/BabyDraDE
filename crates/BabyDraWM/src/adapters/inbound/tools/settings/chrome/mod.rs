@@ -1,3 +1,4 @@
+mod icons;
 mod pages;
 mod placeholder;
 mod sidebar;

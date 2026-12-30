@@ -1,4 +1,4 @@
-use crate::adapters::inbound::tools::settings::ui;
+use super::actions::build_network_action_widget;
 use crate::application::ports::{WifiNetwork, WifiPort};
 use gtk4::prelude::*;
 use services::i18n::trans;
@@ -116,85 +116,16 @@ pub(super) fn build_network_row(
     click_box.append(&text_col);
     box_row.append(&click_box);
 
-    if net.active {
-        let disc_btn = gtk4::Button::new();
-        disc_btn.add_css_class("flat");
-        disc_btn.add_css_class("wifi-info-btn");
-        disc_btn.set_valign(gtk4::Align::Center);
-        disc_btn.set_cursor_from_name(Some("pointer"));
-        disc_btn.set_tooltip_text(Some("Disconnect"));
-        disc_btn.set_child(Some(&ui_kit::get_icon("info", 16)));
-        let ssid = net.ssid.clone();
-        let reload = on_reload.clone();
-        let wifi_disc = Arc::clone(&wifi);
-        disc_btn.connect_clicked(move |btn| {
-            btn.set_sensitive(false);
-            let ssid_c = ssid.clone();
-            let reload_c = reload.clone();
-            let w = Arc::clone(&wifi_disc);
-            ui::spawn_and_poll(
-                "babydra-wifi-disconnect",
-                move || w.disconnect(&ssid_c),
-                std::time::Duration::from_millis(50),
-                move |_| reload_c(),
-            );
-        });
-        box_row.append(&disc_btn);
-    } else {
-        let gesture = gtk4::GestureClick::new();
-        let ssid = net.ssid.clone();
-        let needs_pw = !net.saved && !net.security.is_empty() && net.security != "--";
-        let pw_bar_c = pw_bar.clone();
-        let pw_entry_c = pw_entry.clone();
-        let pending_c = Rc::clone(pending_ssid);
-        let reload = on_reload.clone();
-        let wifi_gesture = Arc::clone(&wifi);
-        gesture.connect_pressed(move |_, _, _, _| {
-            if needs_pw {
-                *pending_c.borrow_mut() = Some(ssid.clone());
-                pw_entry_c.set_text("");
-                pw_bar_c.set_visible(true);
-                pw_entry_c.grab_focus();
-                return;
-            }
-            let ssid_c = ssid.clone();
-            let reload_c = reload.clone();
-            let w = Arc::clone(&wifi_gesture);
-            ui::spawn_and_poll(
-                "babydra-wifi-connect",
-                move || w.connect(&ssid_c, None),
-                std::time::Duration::from_millis(50),
-                move |_| reload_c(),
-            );
-        });
-        click_box.add_controller(gesture);
-
-        let info_btn = gtk4::Button::new();
-        info_btn.add_css_class("flat");
-        info_btn.add_css_class("wifi-info-btn");
-        info_btn.set_valign(gtk4::Align::Center);
-        info_btn.set_cursor_from_name(Some("pointer"));
-        info_btn.set_tooltip_text(Some(&trans("settings.wifi_details")));
-        info_btn.set_child(Some(&ui_kit::get_icon("info", 16)));
-        if net.saved {
-            let ssid_f = net.ssid.clone();
-            let reload_f = on_reload;
-            let wifi_forget = Arc::clone(&wifi);
-            info_btn.connect_clicked(move |btn| {
-                btn.set_sensitive(false);
-                let ssid_c = ssid_f.clone();
-                let reload_c = reload_f.clone();
-                let w = Arc::clone(&wifi_forget);
-                ui::spawn_and_poll(
-                    "babydra-wifi-forget",
-                    move || w.forget(&ssid_c),
-                    std::time::Duration::from_millis(50),
-                    move |_| reload_c(),
-                );
-            });
-        }
-        box_row.append(&info_btn);
-    }
+    let action_btn = build_network_action_widget(
+        net,
+        &click_box,
+        pw_bar,
+        pw_entry,
+        pending_ssid,
+        on_reload,
+        wifi,
+    );
+    box_row.append(&action_btn);
 
     row.set_child(Some(&box_row));
     row

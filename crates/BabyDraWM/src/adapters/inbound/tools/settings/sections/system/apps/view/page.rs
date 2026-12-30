@@ -1,4 +1,5 @@
 use super::super::handler::{self, AppsWidgets};
+use super::console::build_console_overlay;
 use super::dialog::PasswordDialog;
 use super::rows::{self, PendingAction};
 use crate::adapters::inbound::tools::settings::ui;
@@ -101,53 +102,10 @@ pub(crate) fn build_apps() -> gtk4::Widget {
 
     container.append(&stack);
 
-    let console_card = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
-    console_card.add_css_class("auth-dialog-card");
-    console_card.set_halign(gtk4::Align::Center);
-    console_card.set_valign(gtk4::Align::Center);
-    console_card.set_width_request(480);
-    console_card.set_visible(false);
-
-    let console_header = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
-    console_header.set_hexpand(true);
-    let console_icon = ui_kit::get_icon("terminal", 18);
-    console_icon.set_pixel_size(18);
-    console_header.append(&console_icon);
-    let console_title = gtk4::Label::new(Some(&trans("settings.apps_uninstall_log_title")));
-    console_title.add_css_class("settings-row-title");
-    console_title.set_halign(gtk4::Align::Start);
-    console_title.set_hexpand(true);
-    console_header.append(&console_title);
-    console_card.append(&console_header);
-
-    let progress_bar = gtk4::ProgressBar::new();
-    progress_bar.add_css_class("console-progress");
-    progress_bar.set_fraction(0.0);
-    console_card.append(&progress_bar);
-
-    let text_view = gtk4::TextView::new();
-    text_view.set_editable(false);
-    text_view.set_cursor_visible(false);
-    text_view.set_monospace(true);
-    text_view.add_css_class("console-log-text");
-    let text_buffer = text_view.buffer();
-    let console_scroll = gtk4::ScrolledWindow::new();
-    console_scroll.set_policy(gtk4::PolicyType::Automatic, gtk4::PolicyType::Automatic);
-    console_scroll.set_height_request(240);
-    console_scroll.set_child(Some(&text_view));
-    console_card.append(&console_scroll);
-
-    let actions = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    actions.set_halign(gtk4::Align::End);
-    let console_close_btn = gtk4::Button::with_label(&trans("explore.settings_close"));
-    console_close_btn.add_css_class("connect-pill-btn");
-    console_close_btn.set_cursor_from_name(Some("pointer"));
-    actions.append(&console_close_btn);
-    console_card.append(&actions);
-
+    let console = build_console_overlay();
     let dialog = Rc::new(PasswordDialog::new());
     root.add_overlay(&dialog.container);
-    root.add_overlay(&console_card);
+    root.add_overlay(&console.card);
 
     let widgets = AppsWidgets {
         apps_list: apps_list.clone(),
@@ -157,12 +115,12 @@ pub(crate) fn build_apps() -> gtk4::Widget {
         tab_apps_btn: tab_apps_btn.clone(),
         tab_pkgs_btn: tab_pkgs_btn.clone(),
         stack: stack.clone(),
-        console_card: console_card.clone(),
-        console_title: console_title.clone(),
-        console_close_btn: console_close_btn.clone(),
-        console_scroll: console_scroll.clone(),
-        progress_bar: progress_bar.clone(),
-        text_buffer: text_buffer.clone(),
+        console_card: console.card,
+        console_title: console.title,
+        console_close_btn: console.close_btn,
+        console_scroll: console.scroll,
+        progress_bar: console.progress,
+        text_buffer: console.buffer,
     };
 
     let pending: Rc<RefCell<Option<PendingAction>>> = Rc::new(RefCell::new(None));
