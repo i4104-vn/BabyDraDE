@@ -137,3 +137,14 @@ pub fn history() -> Vec<ClipboardEntry> {
 pub fn clear_history() {
     let _ = fs::write(history_path(), "[]");
 }
+
+pub fn copy_bytes_to_wl_clipboard(data: &[u8]) {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    if let Ok(mut child) = Command::new("wl-copy").stdin(Stdio::piped()).spawn() {
+        if let Some(mut stdin) = child.stdin.take() {
+            let _ = stdin.write_all(data);
+        }
+    }
+}

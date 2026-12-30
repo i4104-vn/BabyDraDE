@@ -38,32 +38,11 @@ impl RecordingPort for SystemRecordingAdapter {
     }
 
     fn select_geometry(&self) -> Option<String> {
-        let output = std::process::Command::new("slurp").output().ok()?;
-        if !output.status.success() {
-            return None;
-        }
-        let geometry = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        (!geometry.is_empty()).then_some(geometry)
+        services::system::display::select_screen_geometry()
     }
 
     fn display_output_names(&self) -> Vec<String> {
-        let names: Vec<String> = std::process::Command::new("xrandr")
-            .arg("--query")
-            .output()
-            .map(|output| {
-                String::from_utf8_lossy(&output.stdout)
-                    .lines()
-                    .filter(|line| line.contains(" connected"))
-                    .filter_map(|line| line.split_whitespace().next().map(str::to_string))
-                    .collect()
-            })
-            .unwrap_or_default();
-
-        if names.is_empty() {
-            vec!["Display 1".to_string()]
-        } else {
-            names
-        }
+        services::system::display::display_output_names()
     }
 
     fn start(&self, _config: &RecordingConfig) -> Result<(), RecordingError> {

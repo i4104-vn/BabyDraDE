@@ -3,12 +3,11 @@ use crate::domain::desktop::DesktopEntry;
 use gtk4::gio;
 use gtk4::gio::prelude::*;
 use services::config::{desktop_layout, get_babydra_dir, load_lockscreen_config};
-use services::desktop::{desktop_dir, fetch_desktop_entries};
+use services::desktop::{desktop_dir, fetch_desktop_entries, open_terminal};
 use services::filedialog::open::open_target;
 use services::wallpaper::{get_default_wallpaper_bytes, get_wallpaper, set_wallpaper};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 #[derive(Default)]
 pub struct SystemDesktopAdapter;
@@ -44,17 +43,7 @@ impl DesktopPort for SystemDesktopAdapter {
     }
 
     fn open_terminal(&self, directory: &Path) -> bool {
-        Command::new("alacritty")
-            .arg("--working-directory")
-            .arg(directory)
-            .spawn()
-            .or_else(|_| {
-                Command::new("foot")
-                    .arg("--working-directory")
-                    .arg(directory)
-                    .spawn()
-            })
-            .is_ok()
+        open_terminal(directory)
     }
 
     fn open_terminal_on_desktop(&self) {

@@ -272,3 +272,32 @@ pub fn set_night_light(state: NightLightState) {
         let _ = Command::new("pkill").arg("-x").arg("gammastep").status();
     }
 }
+
+pub fn select_screen_geometry() -> Option<String> {
+    let output = Command::new("slurp").output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let geometry = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    (!geometry.is_empty()).then_some(geometry)
+}
+
+pub fn display_output_names() -> Vec<String> {
+    let names: Vec<String> = Command::new("xrandr")
+        .arg("--query")
+        .output()
+        .map(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .lines()
+                .filter(|line| line.contains(" connected"))
+                .filter_map(|line| line.split_whitespace().next().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+
+    if names.is_empty() {
+        vec!["Display 1".to_string()]
+    } else {
+        names
+    }
+}

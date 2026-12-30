@@ -7,6 +7,7 @@ pub mod env;
 pub mod filedialog;
 pub mod hardware;
 pub mod host;
+pub mod media;
 pub mod monitor;
 pub mod network;
 pub mod packages;

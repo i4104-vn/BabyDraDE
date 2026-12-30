@@ -1,7 +1,5 @@
 use crate::domain::island::ClipboardEntry;
 use std::cell::RefCell;
-use std::io::Write;
-use std::process::{Command, Stdio};
 use std::time::Instant;
 
 use common::constants::island::{
@@ -58,11 +56,7 @@ pub fn invalidate_revision() {
 }
 
 pub fn copy_to_system(entry: &ClipboardEntry) {
-    if let Ok(mut child) = Command::new("wl-copy").stdin(Stdio::piped()).spawn() {
-        if let Some(mut stdin) = child.stdin.take() {
-            let _ = stdin.write_all(&entry.data);
-        }
-    }
+    clipboard::copy_bytes_to_wl_clipboard(&entry.data);
     clipboard::store_selection(&entry.mime, &[], &entry.data);
     invalidate_revision();
 }

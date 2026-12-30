@@ -5,7 +5,8 @@ pub use crate::config::{load_desktop_config, save_desktop_config};
 pub use crate::models::DesktopConfig;
 pub use files::{scan_home, FileEntry, MAX_DEPTH, MAX_ENTRIES, SKIP_DIRS};
 pub use screenshot::{copy_to_clipboard, get_screenshot_path, notify, save_png};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 pub use wallpaper::{
     get_default_wallpaper_bytes, get_wallpaper, get_wallpaper_dir, set_wallpaper, WallpaperMode,
     DEFAULT_WALLPAPER_BYTES,
@@ -69,4 +70,18 @@ pub fn fetch_desktop_entries() -> Vec<DesktopEntry> {
     });
 
     entries
+}
+
+pub fn open_terminal(directory: &Path) -> bool {
+    Command::new("alacritty")
+        .arg("--working-directory")
+        .arg(directory)
+        .spawn()
+        .or_else(|_| {
+            Command::new("foot")
+                .arg("--working-directory")
+                .arg(directory)
+                .spawn()
+        })
+        .is_ok()
 }
