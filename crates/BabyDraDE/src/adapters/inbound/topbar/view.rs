@@ -20,16 +20,7 @@ use std::sync::Arc;
 use system::LeftPill;
 use ui_kit::overlay::context_menu;
 
-pub(crate) fn attach(
-    app: &Application,
-    left_query: Arc<LeftPillQueryHandler>,
-    topbar_query: Arc<TopbarQueryHandler>,
-    topbar_reader: Arc<dyn TopbarReadPort>,
-    power_action: Arc<ExecutePowerActionHandler>,
-    topbar_commands: Arc<dyn TopbarCommandPort>,
-    desktop: Arc<dyn DesktopPort>,
-    recording: Arc<dyn RecordingPort>,
-) {
+fn build_panel_window(app: &Application) -> ApplicationWindow {
     let window = ApplicationWindow::builder()
         .application(app)
         .title("BabyDraDE TopBar")
@@ -58,6 +49,96 @@ pub(crate) fn attach(
     window.set_margin(Edge::Right, PANEL_MARGIN_X);
     window.set_exclusive_zone(TOPBAR_EXCLUSIVE_ZONE);
     window.set_keyboard_mode(KeyboardMode::None);
+    window
+}
+
+struct StartupStacks {
+    left_stack: gtk4::Stack,
+    center_stack: gtk4::Stack,
+    gate: StatusGate,
+}
+
+fn spawn_startup_loads(
+    left_query: Arc<LeftPillQueryHandler>,
+    topbar_query: Arc<TopbarQueryHandler>,
+    power_action: Arc<ExecutePowerActionHandler>,
+    stacks: StartupStacks,
+) {
+    let reader_for_left = stacks.gate.reader.clone();
+    let commands_for_left = stacks.gate.commands.clone();
+    let apply_left_stack = stacks.left_stack;
+    let power_for_left = power_action.clone();
+    preload::spawn_preload(
+        "babydra-topbar-left-startup",
+        move || left_query.execute(),
+        move |loaded| {
+            let left_pill = LeftPill::new(
+                &loaded,
+                reader_for_left.clone(),
+                power_for_left,
+                commands_for_left,
+            );
+            apply_left_stack.add_named(left_pill.widget(), Some("content"));
+            apply_left_stack.set_visible_child_name("content");
+        },
+    );
+
+    let apply_island = stacks.gate.island.clone();
+    let apply_center_stack = stacks.center_stack;
+    let topbar_query_for_island = topbar_query.clone();
+    let island_gate = stacks.gate.clone();
+    preload::spawn_preload(
+        "babydra-topbar-island-startup",
+        move || topbar_query_for_island.execute_island(),
+        move |loaded| {
+            let loaded = Rc::new(loaded);
+            let island = IslandCapsule::new(
+                &loaded,
+                power_action,
+                island_gate.reader.clone(),
+                island_gate.commands.clone(),
+                island_gate.desktop.clone(),
+                island_gate.recording.clone(),
+            );
+            apply_center_stack.add_named(island.widget(), Some("content"));
+            apply_center_stack.set_visible_child_name("content");
+            *apply_island.borrow_mut() = Some(island);
+        },
+    );
+
+    let apply_system = stacks.gate.clone();
+    let topbar_query_for_system = topbar_query.clone();
+    preload::spawn_preload(
+        "babydra-topbar-system-startup",
+        move || topbar_query_for_system.execute_system(),
+        move |loaded| {
+            *apply_system.preload.borrow_mut() = Some(Rc::new(loaded));
+            apply_system.schedule();
+        },
+    );
+
+    let apply_tray = stacks.gate;
+    preload::spawn_preload(
+        "babydra-topbar-tray-startup",
+        move || topbar_query.execute_tray(),
+        move |loaded| {
+            *apply_tray.tray_preload.borrow_mut() = Some(Rc::new(loaded));
+            apply_tray.schedule();
+        },
+    );
+}
+
+pub(crate) fn attach(
+    app: &Application,
+    left_query: Arc<LeftPillQueryHandler>,
+    topbar_query: Arc<TopbarQueryHandler>,
+    topbar_reader: Arc<dyn TopbarReadPort>,
+    power_action: Arc<ExecutePowerActionHandler>,
+    topbar_commands: Arc<dyn TopbarCommandPort>,
+    desktop: Arc<dyn DesktopPort>,
+    recording: Arc<dyn RecordingPort>,
+) {
+    let window = build_panel_window(app);
 
     let center_box = CenterBox::builder()
         .css_classes(["panel-box"])
@@ -93,8 +174,6 @@ pub(crate) fn attach(
         started: Rc::new(Cell::new(false)),
         tray_started: Rc::new(Cell::new(false)),
     };
-    let reader_for_left = gate.reader.clone();
-    let commands_for_left = gate.commands.clone();
 
     let map_gate = gate.clone();
     window.connect_map(move |_| {
@@ -106,67 +185,14 @@ pub(crate) fn attach(
 
     window.present();
 
-    let apply_left_stack = left_stack;
-    let left_query = left_query.clone();
-    let power_for_left = power_action.clone();
-    preload::spawn_preload(
-        "babydra-topbar-left-startup",
-        move || left_query.execute(),
-        move |loaded| {
-            let left_pill = LeftPill::new(
-                &loaded,
-                reader_for_left.clone(),
-                power_for_left,
-                commands_for_left,
-            );
-            apply_left_stack.add_named(left_pill.widget(), Some("content"));
-            apply_left_stack.set_visible_child_name("content");
-        },
-    );
-
-    let apply_island = gate.island.clone();
-    let apply_center_stack = center_stack.clone();
-    let topbar_query_for_island = topbar_query.clone();
-    let power_action_for_island = power_action.clone();
-    let island_gate = gate.clone();
-    preload::spawn_preload(
-        "babydra-topbar-island-startup",
-        move || topbar_query_for_island.execute_island(),
-        move |loaded| {
-            let loaded = Rc::new(loaded);
-
-            let island = IslandCapsule::new(
-                &loaded,
-                power_action_for_island,
-                island_gate.reader.clone(),
-                island_gate.commands.clone(),
-                island_gate.desktop.clone(),
-                island_gate.recording.clone(),
-            );
-            apply_center_stack.add_named(island.widget(), Some("content"));
-            apply_center_stack.set_visible_child_name("content");
-            *apply_island.borrow_mut() = Some(island);
-        },
-    );
-
-    let apply_system = gate.clone();
-    let topbar_query_for_system = topbar_query.clone();
-    preload::spawn_preload(
-        "babydra-topbar-system-startup",
-        move || topbar_query_for_system.execute_system(),
-        move |loaded| {
-            *apply_system.preload.borrow_mut() = Some(Rc::new(loaded));
-            apply_system.schedule();
-        },
-    );
-
-    let apply_tray = gate;
-    preload::spawn_preload(
-        "babydra-topbar-tray-startup",
-        move || topbar_query.execute_tray(),
-        move |loaded| {
-            *apply_tray.tray_preload.borrow_mut() = Some(Rc::new(loaded));
-            apply_tray.schedule();
+    spawn_startup_loads(
+        left_query,
+        topbar_query,
+        power_action,
+        StartupStacks {
+            left_stack,
+            center_stack,
+            gate,
         },
     );
 

@@ -1,17 +1,9 @@
-use super::modules::{backlight, storage, volume};
-use super::panel::build_control_center;
-pub use super::panel::setup_click_outside_dismiss;
-use super::sections::header::create_header_row;
-use super::sections::toggle_grid::create_cc_grid;
 use crate::adapters::inbound::topbar::overlay::dismiss_all;
-use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use animation::gtk::{AnimationGeneration, GpuLayerBox};
 use gtk4::glib;
 use gtk4::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::Arc;
-use ui_kit::components::wrap_with_spotlight;
 
 pub type WindowSlot = Rc<RefCell<Option<gtk4::ApplicationWindow>>>;
 
@@ -124,86 +116,4 @@ pub fn attach_panel_lifecycle(
 
 fn unregister_panel(window: &gtk4::ApplicationWindow) {
     OPEN_PANELS.with(|panels| panels.borrow_mut().retain(|entry| &entry.window != window));
-}
-
-fn rebuild_cc_contents(
-    main_box: &gtk4::Box,
-    on_popover_toggled: Option<Rc<dyn Fn(bool) + 'static>>,
-    vol_icon: gtk4::Image,
-    reader: Arc<dyn TopbarReadPort>,
-    commands: Arc<dyn TopbarCommandPort>,
-) {
-    while let Some(child) = main_box.first_child() {
-        main_box.remove(&child);
-    }
-
-    main_box.append(&create_header_row(commands.clone()));
-
-    main_box.append(&create_cc_grid(
-        on_popover_toggled.clone(),
-        reader.clone(),
-        commands.clone(),
-    ));
-
-    let volume_row = volume::create_volume_row(
-        on_popover_toggled,
-        vol_icon,
-        reader.clone(),
-        commands.clone(),
-    );
-    main_box.append(&wrap_with_spotlight(&volume_row, 16.0));
-
-    let brightness_row = backlight::create_brightness(reader.clone(), commands);
-    main_box.append(&wrap_with_spotlight(&brightness_row, 16.0));
-
-    main_box.append(&storage::create_disk_list_box(reader));
-}
-
-pub fn create_cc_window(
-    app: &gtk4::Application,
-    control_center_window: WindowSlot,
-    vol_icon: gtk4::Image,
-    reader: Arc<dyn TopbarReadPort>,
-    commands: Arc<dyn TopbarCommandPort>,
-) -> gtk4::ApplicationWindow {
-    let (q_win, blur_host, main_box, motion_layer) = build_control_center(app);
-
-    let popover_active = Rc::new(std::cell::Cell::new(false));
-    let popover_active_clone = popover_active.clone();
-    let q_win_weak = q_win.downgrade();
-
-    let motion_controller = gtk4::EventControllerMotion::new();
-    main_box.add_controller(motion_controller.clone());
-    let motion_c = motion_controller;
-
-    let on_popover_toggled = Rc::new(move |is_open: bool| {
-        popover_active_clone.set(is_open);
-        if !is_open && !motion_c.contains_pointer() {
-            if let Some(win) = q_win_weak.upgrade() {
-                win.close();
-            }
-        }
-    }) as Rc<dyn Fn(bool)>;
-
-    let on_popover_toggled_opt = Some(on_popover_toggled.clone());
-    rebuild_cc_contents(
-        &main_box,
-        on_popover_toggled_opt,
-        vol_icon,
-        reader,
-        commands,
-    );
-
-    setup_click_outside_dismiss(&q_win, &blur_host);
-
-    let popover_active_notify = popover_active;
-    q_win.connect_is_active_notify(move |win| {
-        if !win.is_active() && !popover_active_notify.get() {
-            win.close();
-        }
-    });
-
-    attach_panel_lifecycle(&q_win, &motion_layer, control_center_window);
-    q_win.present();
-    q_win
 }

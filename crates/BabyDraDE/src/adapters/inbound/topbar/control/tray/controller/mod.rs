@@ -1,3 +1,4 @@
+mod animation;
 mod state;
 mod sync;
 

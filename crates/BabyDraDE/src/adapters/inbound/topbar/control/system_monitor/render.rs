@@ -1,9 +1,70 @@
+use cairo::Context;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::collections::VecDeque;
+use std::f64::consts::FRAC_PI_2;
 use std::rc::Rc;
 use ui_kit::drawing::draw_metric_chart;
 use ui_kit::overlay::popover::{TooltipAlign, TooltipPopover};
+
+fn rounded_bar(cr: &Context, x: f64, y: f64, width: f64, height: f64) {
+    if width <= 0.0 || height <= 0.0 {
+        return;
+    }
+    let radius = (height / 2.0).min(width / 2.0);
+    cr.new_sub_path();
+    cr.arc(x + width - radius, y + radius, radius, -FRAC_PI_2, 0.0);
+    cr.arc(
+        x + width - radius,
+        y + height - radius,
+        radius,
+        0.0,
+        FRAC_PI_2,
+    );
+    cr.arc(
+        x + radius,
+        y + height - radius,
+        radius,
+        FRAC_PI_2,
+        std::f64::consts::PI,
+    );
+    cr.arc(
+        x + radius,
+        y + radius,
+        radius,
+        std::f64::consts::PI,
+        3.0 * FRAC_PI_2,
+    );
+    cr.close_path();
+}
+
+pub(super) fn attach_icon_draw(icon: &gtk4::DrawingArea, values: &Rc<RefCell<(f64, f64)>>) {
+    let draw_values = values.clone();
+    icon.set_draw_func(move |_, cr, width, height| {
+        let w = f64::from(width);
+        let h = f64::from(height);
+        let bar_h = 4.0;
+        let gap = 3.0;
+        let top = (h - (2.0 * bar_h + gap)) / 2.0;
+        let (cpu, ram) = *draw_values.borrow();
+        for (index, (value, red, green, blue)) in
+            [(cpu, 0.133, 0.773, 0.369), (ram, 0.961, 0.620, 0.043)]
+                .into_iter()
+                .enumerate()
+        {
+            let y = top + index as f64 * (bar_h + gap);
+            rounded_bar(cr, 0.0, y, w, bar_h);
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.14);
+            let _ = cr.fill();
+            let filled = (value / 100.0).clamp(0.0, 1.0) * w;
+            if filled > 0.0 {
+                rounded_bar(cr, 0.0, y, filled, bar_h);
+                cr.set_source_rgb(red, green, blue);
+                let _ = cr.fill();
+            }
+        }
+    });
+}
 
 pub fn build_sys_monitor(
     parent: &gtk4::Widget,

@@ -1,4 +1,5 @@
-use super::grouping::{same_app_windows, update_app_icon};
+use super::grouping::same_app_windows;
+use super::presentation::update_app_icon;
 use super::window_list::{build_window_usage_box, window_row};
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use crate::domain::topbar::ProcessUsage;

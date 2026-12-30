@@ -1,3 +1,4 @@
+use super::volume_popover::create_volume_menu_button;
 use crate::application::commands::topbar::{
     AudioCommandHandler, SetMutedCommand, SetVolumeCommand,
 };
@@ -8,9 +9,8 @@ use services::i18n::trans;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
-use ui_kit::components::overlay::{max_popover_height, max_popover_width, EDGE_MARGIN};
-use ui_kit::components::{create_popover, create_slider_header, PillSlider};
-use ui_kit::icons::{get_icon, get_icon_colored, set_image_from_icon, volume_icon_for};
+use ui_kit::components::{create_slider_header, PillSlider};
+use ui_kit::icons::{get_icon_colored, set_image_from_icon, volume_icon_for};
 
 fn update_topbar_volume_state(vol_icon: &gtk4::Image, vol: f64, mute: MuteState) {
     set_image_from_icon(
@@ -18,6 +18,53 @@ fn update_topbar_volume_state(vol_icon: &gtk4::Image, vol: f64, mute: MuteState)
         volume_icon_for(vol, matches!(mute, MuteState::Muted)),
         14,
     );
+}
+
+fn render_mute_icon(container: &gtk4::Box, muted: bool) {
+    if let Some(old) = container.first_child() {
+        container.remove(&old);
+    }
+    let name = if muted { "volume-mute" } else { "volume" };
+    let icon_widget = get_icon_colored(name, 16, "#ffffff");
+    icon_widget.add_css_class("slider-icon");
+    container.append(&icon_widget);
+}
+
+fn build_mute_button(
+    audio_handler: &Arc<AudioCommandHandler>,
+    muted_state: &Rc<Cell<bool>>,
+    current_val: &Rc<Cell<f64>>,
+    vol_icon: &gtk4::Image,
+    icon_container: &gtk4::Box,
+) -> gtk4::Button {
+    let mute_btn = gtk4::Button::new();
+    mute_btn.add_css_class("slider-overlay-mute-btn");
+    mute_btn.set_child(Some(icon_container));
+    mute_btn.set_halign(gtk4::Align::Start);
+    mute_btn.set_valign(gtk4::Align::Center);
+    mute_btn.set_margin_start(10);
+    mute_btn.set_can_focus(false);
+    mute_btn.set_focus_on_click(false);
+
+    let icon_container_c = icon_container.clone();
+    let muted_state_c = muted_state.clone();
+    let vol_icon_c = vol_icon.clone();
+    let current_val_c = current_val.clone();
+    let audio_handler_c = audio_handler.clone();
+    mute_btn.connect_clicked(move |_| {
+        let new_mute = !muted_state_c.get();
+        let mute_enum = if new_mute {
+            MuteState::Muted
+        } else {
+            MuteState::Unmuted
+        };
+        muted_state_c.set(new_mute);
+        audio_handler_c.set_muted(SetMutedCommand { mute: mute_enum });
+        render_mute_icon(&icon_container_c, new_mute);
+        update_topbar_volume_state(&vol_icon_c, current_val_c.get(), mute_enum);
+    });
+    render_mute_icon(icon_container, muted_state.get());
+    mute_btn
 }
 
 pub fn create_volume_row(
@@ -31,174 +78,49 @@ pub fn create_volume_row(
 
     let initial_state = reader.volume_state();
     let initial_val = initial_state.volume();
-    let initial_muted = initial_state.muted();
     let current_val = Rc::new(Cell::new(initial_val));
     let (header_box, value_label) = create_slider_header(&trans("volume.title"), initial_val);
-
     let row_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-
     let icon_container = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     icon_container.set_valign(gtk4::Align::Center);
+    let muted_state = Rc::new(Cell::new(initial_state.muted()));
+    let audio_handler = Arc::new(AudioCommandHandler::new(commands));
 
-    let muted_state = Rc::new(Cell::new(initial_muted));
-    let update_mute_icon = {
-        let icon_container = icon_container.clone();
-        Rc::new(move |is_muted_val: bool| {
-            if let Some(old) = icon_container.first_child() {
-                icon_container.remove(&old);
-            }
-            let icon_widget = if is_muted_val {
-                get_icon_colored("volume-mute", 16, "#ffffff")
-            } else {
-                get_icon_colored("volume", 16, "#ffffff")
-            };
-            icon_widget.add_css_class("slider-icon");
-            icon_container.append(&icon_widget);
-        })
-    };
-
-    let mute_btn = gtk4::Button::new();
-    mute_btn.add_css_class("slider-overlay-mute-btn");
-    mute_btn.set_child(Some(&icon_container));
-    mute_btn.set_halign(gtk4::Align::Start);
-    mute_btn.set_valign(gtk4::Align::Center);
-    mute_btn.set_margin_start(10);
-    mute_btn.set_can_focus(false);
-    mute_btn.set_focus_on_click(false);
-
-    let audio_handler = Arc::new(AudioCommandHandler::new(commands.clone()));
-    {
-        let update_mute_icon_clone = update_mute_icon.clone();
-        let muted_state_clone = muted_state.clone();
-        let vol_icon_c = vol_icon.clone();
-        let current_val_c = current_val.clone();
-        let audio_handler = audio_handler.clone();
-        mute_btn.connect_clicked(move |_| {
-            let new_mute = !muted_state_clone.get();
-            let mute_enum = if new_mute {
-                MuteState::Muted
-            } else {
-                MuteState::Unmuted
-            };
-            muted_state_clone.set(new_mute);
-            audio_handler.set_muted(SetMutedCommand { mute: mute_enum });
-            update_mute_icon_clone(new_mute);
-            update_topbar_volume_state(&vol_icon_c, current_val_c.get(), mute_enum);
-        });
-    }
-    update_mute_icon(muted_state.get());
+    let mute_btn = build_mute_button(
+        &audio_handler,
+        &muted_state,
+        &current_val,
+        &vol_icon,
+        &icon_container,
+    );
 
     let slider = PillSlider::new(initial_val, |_| {});
     slider.bind_label(&value_label);
     slider.add_scroll_to(&row_box);
 
-    let vol_icon_c2 = vol_icon.clone();
-    let update_mute_icon_c = update_mute_icon.clone();
-    let muted_state_c = muted_state.clone();
-    let current_val_c2 = current_val.clone();
+    let vol_icon_c = vol_icon;
+    let icon_container_c = icon_container;
+    let muted_state_c = muted_state;
+    let current_val_c = current_val;
     slider.connect_debounced(80, move |val| {
-        current_val_c2.set(val);
+        current_val_c.set(val);
         audio_handler.set_volume(SetVolumeCommand { volume: val });
         if val > 0.0 && muted_state_c.get() {
             audio_handler.set_muted(SetMutedCommand {
                 mute: MuteState::Unmuted,
             });
             muted_state_c.set(false);
-            update_mute_icon_c(false);
+            render_mute_icon(&icon_container_c, false);
         }
         let mute_enum = if muted_state_c.get() {
             MuteState::Muted
         } else {
             MuteState::Unmuted
         };
-        update_topbar_volume_state(&vol_icon_c2, val, mute_enum);
+        update_topbar_volume_state(&vol_icon_c, val, mute_enum);
     });
 
-    let menu_btn = gtk4::Button::new();
-    menu_btn.add_css_class("slider-popover-btn");
-    menu_btn.set_valign(gtk4::Align::Center);
-    let menu_icon = get_icon("go-up-symbolic", 12);
-    menu_btn.set_child(Some(&menu_icon));
-
-    let popover = create_popover(&menu_btn, gtk4::PositionType::Bottom, "audio-menu-popover");
-    popover.set_halign(gtk4::Align::End);
-    popover.set_offset(0, 8);
-    let side_padding = 8;
-    let max_width =
-        max_popover_width(menu_btn.upcast_ref::<gtk4::Widget>(), EDGE_MARGIN).unwrap_or(248);
-    let content_width = max_width.saturating_sub(side_padding).clamp(1, 240);
-    let dev_box = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
-    dev_box.set_size_request(content_width, -1);
-    dev_box.set_margin_start(4);
-    dev_box.set_margin_end(4);
-
-    let title = gtk4::Label::new(Some(&trans("volume.output_devices")));
-    title.add_css_class("audio-menu-section-title");
-    title.set_xalign(0.0);
-    dev_box.append(&title);
-
-    let dev_name = reader
-        .volume_output_name()
-        .unwrap_or_else(|| "Default Audio Sink".to_string());
-    let dev_item = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    let dev_icon = get_icon_colored("speaker", 14, "#ffffff");
-    let dev_lbl = gtk4::Label::new(Some(&dev_name));
-    dev_lbl.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-    dev_lbl.set_halign(gtk4::Align::Start);
-    dev_lbl.set_hexpand(true);
-    dev_lbl.set_width_request(1);
-    let check = gtk4::Label::new(Some("✓"));
-    check.add_css_class("audio-menu-item-check");
-
-    dev_item.append(&dev_icon);
-    dev_item.append(&dev_lbl);
-    dev_item.append(&check);
-
-    let dev_row = gtk4::Button::new();
-    dev_row.add_css_class("audio-menu-item-btn");
-    dev_row.add_css_class("active");
-    dev_row.set_child(Some(&dev_item));
-    dev_box.append(&dev_row);
-
-    let scrolled = gtk4::ScrolledWindow::new();
-    scrolled.set_hscrollbar_policy(gtk4::PolicyType::Never);
-    scrolled.set_vscrollbar_policy(gtk4::PolicyType::Automatic);
-    scrolled.set_propagate_natural_width(true);
-    scrolled.set_propagate_natural_height(true);
-    scrolled.set_max_content_width(max_width);
-    if let Some(max_height) = max_popover_height(menu_btn.upcast_ref::<gtk4::Widget>(), EDGE_MARGIN)
-    {
-        scrolled.set_max_content_height(max_height);
-    }
-    scrolled.set_child(Some(&dev_box));
-    popover.set_child(Some(&scrolled));
-
-    let popover_c = popover.clone();
-    let on_popover_toggled_c = on_popover_toggled.clone();
-    let menu_btn_c = menu_btn.clone();
-    let dev_box_c = dev_box.clone();
-    let scrolled_c = scrolled.clone();
-    menu_btn.connect_clicked(move |_| {
-        if let Some(width) = max_popover_width(menu_btn_c.upcast_ref::<gtk4::Widget>(), EDGE_MARGIN)
-        {
-            scrolled_c.set_max_content_width(width.min(max_width));
-            dev_box_c.set_size_request(width.saturating_sub(side_padding).clamp(1, 240), -1);
-        }
-        popover_c.set_position(gtk4::PositionType::Bottom);
-        popover_c.set_halign(gtk4::Align::End);
-        popover_c.set_offset(0, 8);
-        popover_c.popup();
-        if let Some(ref cb) = on_popover_toggled_c {
-            cb(true);
-        }
-    });
-
-    let on_popover_toggled_c2 = on_popover_toggled;
-    popover.connect_closed(move |_| {
-        if let Some(ref cb) = on_popover_toggled_c2 {
-            cb(false);
-        }
-    });
+    let menu_btn = create_volume_menu_button(on_popover_toggled, reader.as_ref());
 
     let overlay = gtk4::Overlay::new();
     overlay.set_hexpand(true);

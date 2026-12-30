@@ -3,8 +3,6 @@ use crate::adapters::inbound::topbar::control::layout::active_window_changed;
 use crate::application::ports::{TopbarCommandPort, TopbarReadPort};
 use crate::application::queries::TopbarPreload;
 use crate::domain::topbar::TrayItem;
-use animation::gtk::{play, PlayOptions};
-use common::constants::topbar::{TRAY_EXPAND_STAGGER_MS, TRAY_FALLBACK_CELL_WIDTH};
 use common::enums::TraySyncMode;
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -105,100 +103,5 @@ impl TrayController {
     }
     pub(in crate::adapters::inbound::topbar::control) fn full_width(&self) -> i32 {
         self.full_width.get()
-    }
-    pub(in crate::adapters::inbound::topbar::control) fn set_target_width(&self, width: i32) {
-        let width = width.max(0);
-        let desired = self.visible_icon_count(width);
-        let current = self.visible_count.get();
-        if desired == current {
-            return;
-        }
-        let generation = self.generation.get().wrapping_add(1);
-        self.generation.set(generation);
-        self.target_width.set(width);
-        self.visible_count.set(desired);
-        let count = self.item_count.get();
-        let buttons = self.buttons.borrow();
-        let widths = self.icon_widths.borrow();
-        let generation_state = self.generation.clone();
-        if desired > current {
-            for step in 0..desired - current {
-                let index = count.saturating_sub(desired) + step;
-                let Some(button) = buttons.get(index) else {
-                    break;
-                };
-                let button = button.clone();
-                let natural = widths
-                    .get(index)
-                    .copied()
-                    .unwrap_or(TRAY_FALLBACK_CELL_WIDTH)
-                    .max(0);
-                let gen = generation_state.clone();
-                glib::timeout_add_local(
-                    Duration::from_millis(TRAY_EXPAND_STAGGER_MS * step as u64),
-                    move || {
-                        if gen.get() != generation {
-                            return glib::ControlFlow::Break;
-                        }
-                        button.set_visible(true);
-                        button.set_width_request(0);
-                        button.set_size_request(natural, -1);
-                        let finished = button.clone();
-                        let cancelled = button.clone();
-                        play(
-                            button.upcast_ref::<gtk4::Widget>(),
-                            crate::domain::motion::tray_width_expand(0, natural),
-                            PlayOptions::new()
-                                .on_complete(move || {
-                                    finished.set_size_request(natural, -1);
-                                })
-                                .on_cancel(move || {
-                                    cancelled.set_size_request(0, -1);
-                                    cancelled.set_opacity(1.0);
-                                }),
-                        );
-                        glib::ControlFlow::Break
-                    },
-                );
-            }
-        } else {
-            for step in 0..current - desired {
-                let index = count.saturating_sub(current) + step;
-                let Some(button) = buttons.get(index) else {
-                    break;
-                };
-                let button = button.clone();
-                if !button.is_visible() {
-                    continue;
-                }
-                let natural = widths
-                    .get(index)
-                    .copied()
-                    .unwrap_or(TRAY_FALLBACK_CELL_WIDTH)
-                    .max(0);
-                let requested = button.width_request();
-                let from = if requested > 0 { requested } else { natural };
-                let gen = generation_state.clone();
-                let finishing = button.clone();
-                let cancelled = button.clone();
-                button.set_size_request(from.max(0), -1);
-                play(
-                    button.upcast_ref::<gtk4::Widget>(),
-                    crate::domain::motion::tray_width_collapse(from, 0),
-                    PlayOptions::new()
-                        .on_complete(move || {
-                            finishing.set_size_request(0, -1);
-                            if gen.get() != generation {
-                                return;
-                            }
-                            finishing.set_visible(false);
-                        })
-                        .on_cancel(move || {
-                            cancelled.set_size_request(from.max(0), -1);
-                            cancelled.set_opacity(1.0);
-                        }),
-                );
-            }
-        }
     }
 }

@@ -74,7 +74,7 @@ fn build_ime_menu(
     let vi_label = label.clone();
     let en_commands = commands.clone();
     let vi_commands = commands.clone();
-    let mut menu = ContextMenu::new(button)
+    let menu = ContextMenu::new(button)
         .with_position(PositionType::Bottom)
         .item(english, "", move || {
             en_commands.set_ime_language("en");
@@ -85,59 +85,54 @@ fn build_ime_menu(
             apply_local_state(&vi_state, &vi_label, "vi", None, None);
         });
 
-    if vietnamese {
-        let method_state = local.clone();
-        let method_label = label.clone();
-        let charset_state = local.clone();
-        let charset_label = label.clone();
-        let current_method = state.method.clone();
-        let current_charset = state.charset.clone();
-        let method_commands = commands.clone();
-        let charset_commands = commands.clone();
-
-        menu = menu
-            .separator()
-            .submenu("Kiểu gõ", None, move |menu| {
-                let mut menu = menu;
-                for (id, name) in IME_METHODS {
-                    let item = if current_method == id {
-                        format!("✓ {name}")
-                    } else {
-                        name.to_string()
-                    };
-                    let selected_state = method_state.clone();
-                    let selected_label = method_label.clone();
-                    let method_commands = method_commands.clone();
-                    menu = menu.item(&item, "", move || {
-                        method_commands.set_ime_language("vi");
-                        method_commands.set_ime_method(id);
-                        apply_local_state(&selected_state, &selected_label, "vi", Some(id), None);
-                    });
-                }
-                menu
-            })
-            .submenu("Bảng mã", None, move |menu| {
-                let mut menu = menu;
-                for (id, name) in IME_CHARSETS {
-                    let item = if current_charset == id {
-                        format!("✓ {name}")
-                    } else {
-                        name.to_string()
-                    };
-                    let selected_state = charset_state.clone();
-                    let selected_label = charset_label.clone();
-                    let charset_commands = charset_commands.clone();
-                    menu = menu.item(&item, "", move || {
-                        charset_commands.set_ime_language("vi");
-                        charset_commands.set_ime_charset(id);
-                        apply_local_state(&selected_state, &selected_label, "vi", None, Some(id));
-                    });
-                }
-                menu
-            });
+    if !vietnamese {
+        return menu;
     }
 
-    menu
+    let method_state = local.clone();
+    let method_label = label.clone();
+    let charset_state = local.clone();
+    let charset_label = label.clone();
+    let current_method = state.method.clone();
+    let current_charset = state.charset.clone();
+    let method_commands = commands.clone();
+    menu.separator()
+        .submenu("Kiểu gõ", None, move |mut menu| {
+            for (id, name) in IME_METHODS {
+                let item = if current_method == id {
+                    format!("✓ {name}")
+                } else {
+                    name.to_string()
+                };
+                let selected_state = method_state.clone();
+                let selected_label = method_label.clone();
+                let method_commands = method_commands.clone();
+                menu = menu.item(&item, "", move || {
+                    method_commands.set_ime_language("vi");
+                    method_commands.set_ime_method(id);
+                    apply_local_state(&selected_state, &selected_label, "vi", Some(id), None);
+                });
+            }
+            menu
+        })
+        .submenu("Bảng mã", None, move |mut menu| {
+            for (id, name) in IME_CHARSETS {
+                let item = if current_charset == id {
+                    format!("✓ {name}")
+                } else {
+                    name.to_string()
+                };
+                let selected_state = charset_state.clone();
+                let selected_label = charset_label.clone();
+                let charset_commands = commands.clone();
+                menu = menu.item(&item, "", move || {
+                    charset_commands.set_ime_language("vi");
+                    charset_commands.set_ime_charset(id);
+                    apply_local_state(&selected_state, &selected_label, "vi", None, Some(id));
+                });
+            }
+            menu
+        })
 }
 
 pub(crate) fn create_ime_widget(commands: Arc<dyn TopbarCommandPort>) -> gtk4::Button {
