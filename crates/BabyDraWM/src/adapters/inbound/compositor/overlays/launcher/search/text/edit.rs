@@ -50,7 +50,6 @@ impl SearchText {
         selection: CaretSelection,
     ) {
         let word = unit == CaretUnit::Word;
-        let extend = selection == CaretSelection::Extend;
         let current = self.cursor;
         let target = if direction < 0 {
             if word {
@@ -63,16 +62,16 @@ impl SearchText {
         } else {
             (current + 1).min(self.text.chars().count())
         };
-        self.set_caret(target, extend);
+        self.set_caret(target, selection);
     }
 
     pub(crate) fn home(&mut self, selection: CaretSelection) {
-        self.set_caret(0, selection == CaretSelection::Extend);
+        self.set_caret(0, selection);
     }
 
     pub(crate) fn end(&mut self, selection: CaretSelection) {
         let end = self.text.chars().count();
-        self.set_caret(end, selection == CaretSelection::Extend);
+        self.set_caret(end, selection);
     }
 
     pub(crate) fn select_all(&mut self) {
@@ -85,8 +84,8 @@ impl SearchText {
         self.cursor = index.min(self.text.chars().count());
     }
 
-    fn set_caret(&mut self, target: usize, extend: bool) {
-        if extend {
+    fn set_caret(&mut self, target: usize, selection: CaretSelection) {
+        if selection == CaretSelection::Extend {
             if self.anchor.is_none() {
                 self.anchor = Some(self.cursor);
             }

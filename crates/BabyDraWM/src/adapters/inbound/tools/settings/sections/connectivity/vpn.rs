@@ -77,7 +77,14 @@ fn build_vpn_card(
         let vpn_t = Arc::clone(&vpn_toggle);
         ui::spawn_and_poll(
             "babydra-vpn-toggle",
-            move || vpn_t.set_active(&uuid_c, active),
+            move || {
+                let state = if active {
+                    common::enums::VpnConnectionState::Active
+                } else {
+                    common::enums::VpnConnectionState::Inactive
+                };
+                vpn_t.set_active(&uuid_c, state)
+            },
             std::time::Duration::from_millis(60),
             move |_| reload_c(),
         );

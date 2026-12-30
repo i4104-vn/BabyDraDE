@@ -16,9 +16,7 @@ pub(crate) struct Controls {
     pub(crate) max_x: f64,
     pub(crate) min_x: f64,
     pub(crate) cy: f64,
-    pub(crate) hover_close: bool,
-    pub(crate) hover_max: bool,
-    pub(crate) hover_min: bool,
+    pub(crate) hovered_button: Option<Action>,
     pub(crate) in_cluster: bool,
 }
 
@@ -48,21 +46,23 @@ impl Controls {
             && local_pointer.y >= 0.0
             && local_pointer.y <= f64::from(TITLEBAR_HEIGHT);
 
-        let hover_close =
-            (local_pointer.x - close_x).hypot(local_pointer.y - cy) <= TITLEBAR_BUTTON_RADIUS;
-        let hover_max =
-            (local_pointer.x - max_x).hypot(local_pointer.y - cy) <= TITLEBAR_BUTTON_RADIUS;
-        let hover_min =
-            (local_pointer.x - min_x).hypot(local_pointer.y - cy) <= TITLEBAR_BUTTON_RADIUS;
+        let hovered_button = [
+            (Action::Close, close_x),
+            (Action::Maximize, max_x),
+            (Action::Minimize, min_x),
+        ]
+        .into_iter()
+        .find_map(|(action, bx)| {
+            ((local_pointer.x - bx).hypot(local_pointer.y - cy) <= TITLEBAR_BUTTON_RADIUS)
+                .then_some(action)
+        });
 
         Self {
             close_x,
             max_x,
             min_x,
             cy,
-            hover_close,
-            hover_max,
-            hover_min,
+            hovered_button,
             in_cluster,
         }
     }

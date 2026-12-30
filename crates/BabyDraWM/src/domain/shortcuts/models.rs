@@ -8,6 +8,10 @@ pub(crate) struct Shortcut {
     pub(crate) enabled: bool,
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Modifier keys are independent orthogonal flags"
+)]
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub(crate) struct Mods {
     pub(crate) shift: bool,

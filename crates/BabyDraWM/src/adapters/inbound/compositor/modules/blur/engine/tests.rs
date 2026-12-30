@@ -31,10 +31,10 @@ fn test_blur_engine_rules_and_matching() {
     assert!(!toggled_off);
     assert!(!engine.matches_app_or_title(Some("my-custom-terminal"), None));
 
-    engine.set_blur_all(true);
+    engine.set_blur_all(common::enums::BlurAllMode::AllWindows);
     assert!(!engine.matches_layer("random-layer"));
     assert!(!engine.matches_layer("babydra-topbar"));
-    engine.set_blur_all(false);
+    engine.set_blur_all(common::enums::BlurAllMode::RulesOnly);
     assert!(engine.matches_layer("babydra-panel"));
     assert!(!engine.matches_layer("babydra-topbar"));
     assert!(!engine.matches_layer("random-layer"));

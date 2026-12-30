@@ -5,6 +5,7 @@ use crate::adapters::inbound::compositor::modules::input::touch::gesture::{
 use crate::adapters::inbound::compositor::modules::input::{
     touch::drag, transform_absolute_position, InputContext,
 };
+use common::enums::CursorVisibility;
 use smithay::{
     backend::input::{
         InputBackend, TouchCancelEvent, TouchDownEvent, TouchFrameEvent, TouchMotionEvent,
@@ -24,7 +25,7 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
     };
 
     state.set_pointer_location(position);
-    state.set_cursor_visible(false);
+    state.set_cursor_visible(CursorVisibility::Hidden);
     gesture_state::begin_contact(state, event.slot());
 
     if overlay::handle_overlay_touch_down(state, event.slot(), position) {
@@ -61,7 +62,7 @@ pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
     };
 
     state.set_pointer_location(position);
-    state.set_cursor_visible(false);
+    state.set_cursor_visible(CursorVisibility::Hidden);
 
     on_touch_motion(state, event.slot(), position);
 

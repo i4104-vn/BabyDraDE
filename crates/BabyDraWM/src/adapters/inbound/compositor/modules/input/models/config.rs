@@ -22,6 +22,10 @@ impl MouseConfig {
     }
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent libinput touchpad boolean configuration options"
+)]
 pub(crate) struct TouchpadConfig {
     pub(crate) tap_to_click: bool,
     pub(crate) tap_drag: bool,

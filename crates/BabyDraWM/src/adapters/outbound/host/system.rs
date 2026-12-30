@@ -1,6 +1,7 @@
 use crate::application::ports::{
     CaCertificate, CertificatePort, SystemPorts, VpnConnection, VpnPort, WifiNetwork, WifiPort,
 };
+use common::enums::{VpnConnectionState, WifiPowerState};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -11,8 +12,8 @@ impl WifiPort for SystemAdapter {
         services::system::wifi::get_wifi_enabled()
     }
 
-    fn set_enabled(&self, enabled: bool) -> Result<(), String> {
-        services::system::wifi::set_wifi_enabled(enabled)
+    fn set_enabled(&self, power: WifiPowerState) -> Result<(), String> {
+        services::system::wifi::set_wifi_enabled(matches!(power, WifiPowerState::Enabled))
     }
 
     fn scan(&self) -> Vec<WifiNetwork> {
@@ -62,8 +63,8 @@ impl VpnPort for SystemAdapter {
         services::system::vpn::delete_vpn(uuid)
     }
 
-    fn set_active(&self, uuid: &str, active: bool) -> Result<(), String> {
-        services::system::vpn::set_vpn_active(uuid, active)
+    fn set_active(&self, uuid: &str, state: VpnConnectionState) -> Result<(), String> {
+        services::system::vpn::set_vpn_active(uuid, matches!(state, VpnConnectionState::Active))
     }
 }
 

@@ -5,6 +5,7 @@ use crate::adapters::inbound::compositor::modules::input::{
 use crate::adapters::inbound::compositor::modules::window::models::interaction::{
     MoveState, ResizeState, TrackpadSwipeBuffer,
 };
+use common::enums::CursorVisibility;
 use common::Action;
 pub(crate) use common::{CaretSelection, CaretUnit};
 use ime::{EngineRegistry, EngineUpdate};
@@ -92,7 +93,7 @@ pub(crate) trait InteractionBuffer {
     fn pointer_pressed_buttons_mut(&mut self) -> &mut HashSet<u32>;
     fn pointer_location(&self) -> Point<f64, Logical>;
     fn set_pointer_location(&mut self, position: Point<f64, Logical>);
-    fn set_cursor_visible(&mut self, visible: bool);
+    fn set_cursor_visible(&mut self, visibility: CursorVisibility);
     fn pointer_input_locked(&self) -> bool;
     fn touch_transform(&self) -> Option<Transform>;
     fn set_touch_transform(&mut self, transform: Option<Transform>);

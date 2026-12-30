@@ -151,7 +151,14 @@ pub(crate) fn build_wifi(wifi: Arc<dyn WifiPort>) -> gtk4::Widget {
         let wifi_set = Arc::clone(&wifi_toggle);
         ui::spawn_and_poll(
             "babydra-wifi-toggle",
-            move || wifi_set.set_enabled(active),
+            move || {
+                let power = if active {
+                    common::enums::WifiPowerState::Enabled
+                } else {
+                    common::enums::WifiPowerState::Disabled
+                };
+                wifi_set.set_enabled(power)
+            },
             std::time::Duration::from_millis(60),
             move |_| scan_c(),
         );

@@ -120,7 +120,12 @@ pub(crate) fn build_bluetooth(bluetooth: Arc<dyn BluetoothPort>) -> gtk4::Widget
         }));
         let bt_set = Arc::clone(&bt_power);
         let _ = common::threading::spawn_named("babydra-bt-power", move || {
-            bt_set.set_enabled(active);
+            let power = if active {
+                common::enums::BluetoothPowerState::Enabled
+            } else {
+                common::enums::BluetoothPowerState::Disabled
+            };
+            bt_set.set_enabled(power);
         });
         {
             let mut state_ref = switch_state.borrow_mut();

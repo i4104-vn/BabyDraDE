@@ -208,7 +208,8 @@ impl BlurEngine {
     }
 
     #[cfg(test)]
-    pub(crate) fn set_blur_all(&mut self, blur_all: bool) {
+    pub(crate) fn set_blur_all(&mut self, mode: common::enums::BlurAllMode) {
+        let blur_all = matches!(mode, common::enums::BlurAllMode::AllWindows);
         self.params.blur_all = blur_all;
         config::save(&self.params);
         info!("BabyDraDE BlurEngine: blur_all set to {}", blur_all);

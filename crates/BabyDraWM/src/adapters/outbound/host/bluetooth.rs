@@ -9,12 +9,7 @@ impl BluetoothPort for BluetoothAdapter {
         bluetooth::is_enabled()
     }
 
-    fn set_enabled(&self, enabled: bool) {
-        let power = if enabled {
-            BluetoothPowerState::Enabled
-        } else {
-            BluetoothPowerState::Disabled
-        };
+    fn set_enabled(&self, power: BluetoothPowerState) {
         bluetooth::set_enabled(power);
     }
 

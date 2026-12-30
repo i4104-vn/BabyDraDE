@@ -27,8 +27,8 @@ impl WindowAnimation {
             Self::Opening(effect)
             | Self::Closing(effect)
             | Self::Minimizing(effect)
-            | Self::Restoring(effect) => effect.is_animating_at(now),
-            Self::Transition { effect, .. } => effect.is_animating_at(now),
+            | Self::Restoring(effect)
+            | Self::Transition { effect, .. } => effect.is_animating_at(now),
         }
     }
 
@@ -37,8 +37,8 @@ impl WindowAnimation {
             Self::Opening(effect)
             | Self::Closing(effect)
             | Self::Minimizing(effect)
-            | Self::Restoring(effect) => effect.frame_at(now),
-            Self::Transition { effect, .. } => effect.frame_at(now),
+            | Self::Restoring(effect)
+            | Self::Transition { effect, .. } => effect.frame_at(now),
         }
     }
 }

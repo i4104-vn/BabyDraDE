@@ -13,7 +13,8 @@ pub use greeter::GreeterAuthStep;
 pub use interaction::{action, dock, gesture, keyboard};
 pub use interaction::{Action, DockSide, KeyboardAction, SwipeDirection, WindowIntent};
 pub use interaction::{
-    BluetoothPowerState, CaretSelection, CaretUnit, FileEntryKind, SwitcherDirection, TouchEdge,
+    BluetoothPowerState, BlurAllMode, CaretSelection, CaretUnit, CursorVisibility, FileEntryKind,
+    SwitchCheckedState, SwitcherDirection, TouchEdge, VpnConnectionState, WifiPowerState,
     WindowPlacementMode,
 };
 #[cfg(feature = "serde")]

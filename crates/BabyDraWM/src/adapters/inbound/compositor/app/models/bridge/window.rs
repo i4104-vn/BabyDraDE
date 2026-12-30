@@ -7,6 +7,7 @@ use crate::adapters::inbound::compositor::modules::window::{
     state_data::lock_window_state,
 };
 use crate::adapters::inbound::compositor::ports::{HitTestQuery, InteractionBuffer, WindowControl};
+use common::enums::CursorVisibility;
 use common::Action;
 use smithay::{
     backend::input::TouchSlot,
@@ -180,8 +181,8 @@ impl InteractionBuffer for BabydraState {
         self.input.pointer_location = position;
     }
 
-    fn set_cursor_visible(&mut self, visible: bool) {
-        self.input.cursor_visible = visible;
+    fn set_cursor_visible(&mut self, visibility: CursorVisibility) {
+        self.input.cursor_visible = matches!(visibility, CursorVisibility::Visible);
     }
 
     fn pointer_input_locked(&self) -> bool {

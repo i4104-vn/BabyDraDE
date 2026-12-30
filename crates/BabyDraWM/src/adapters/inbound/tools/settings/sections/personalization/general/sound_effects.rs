@@ -2,12 +2,13 @@ use common::constants::tools::{
     SOUND_HEAD_SPACING as HEAD_SPACING, SOUND_ICON_SIZE as ICON_SIZE,
     SOUND_TEXT_SPACING as TEXT_SPACING, TEST_SOUND_FEEDBACK_MS,
 };
+use common::enums::SwitchCheckedState;
 use gtk4::prelude::*;
 use services::i18n::trans;
 use std::rc::Rc;
 
-fn apply_switch_state(switch: &gtk4::Button, item: &gtk4::Box, checked: bool) {
-    if checked {
+fn apply_switch_state(switch: &gtk4::Button, item: &gtk4::Box, state: SwitchCheckedState) {
+    if matches!(state, SwitchCheckedState::Checked) {
         switch.add_css_class("is-checked");
         item.remove_css_class("is-off");
     } else {
@@ -81,7 +82,12 @@ fn switch_row(
     thumb.set_valign(gtk4::Align::Center);
     switch.set_child(Some(&thumb));
 
-    apply_switch_state(&switch, &item, initially_checked);
+    let initial_state = if initially_checked {
+        SwitchCheckedState::Checked
+    } else {
+        SwitchCheckedState::Unchecked
+    };
+    apply_switch_state(&switch, &item, initial_state);
 
     if animations {
         switch.connect_state_flags_changed(|button, _| {
@@ -110,7 +116,12 @@ fn connect_toggle(
     let switches = Rc::clone(switches);
     switch.connect_clicked(move |button| {
         let checked = !button.has_css_class("is-checked");
-        apply_switch_state(button, &item, checked);
+        let next_state = if checked {
+            SwitchCheckedState::Checked
+        } else {
+            SwitchCheckedState::Unchecked
+        };
+        apply_switch_state(button, &item, next_state);
         if animations {
             button.remove_css_class("is-pressed");
         }

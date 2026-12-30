@@ -155,8 +155,8 @@ impl CompositorTextInputState {
                         instance.sensitive = sensitive;
                     }
                 }
-                zwp_text_input_v3::Request::Destroy => {}
-                zwp_text_input_v3::Request::SetSurroundingText { .. }
+                zwp_text_input_v3::Request::Destroy
+                | zwp_text_input_v3::Request::SetSurroundingText { .. }
                 | zwp_text_input_v3::Request::SetTextChangeCause { .. }
                 | zwp_text_input_v3::Request::SetCursorRectangle { .. } => {}
                 _ => unreachable!("unknown text-input-v3 request"),

@@ -1,4 +1,4 @@
-pub(super) use common::enums::PowerProfile as Profile;
+pub(super) use common::enums::{PowerProfile as Profile, PowerSource};
 use gtk4::prelude::*;
 use services::i18n::trans;
 use services::system::{BatteryInfo, BatteryStatus};
@@ -17,9 +17,10 @@ impl ProfileExt for Profile {
     }
 }
 
-fn build_battery_graphic(percentage: u8, charging_or_ac: bool) -> gtk4::Image {
+fn build_battery_graphic(percentage: u8, power_source: PowerSource) -> gtk4::Image {
     let pct = percentage.min(100);
     let fill_width = ((74.0 * f64::from(pct)) / 100.0).max(4.0);
+    let charging_or_ac = matches!(power_source, PowerSource::Ac);
     let fill_color = if charging_or_ac || pct > 20 {
         "#22C55E"
     } else {
@@ -83,7 +84,12 @@ pub(super) fn build_battery_card(
         Some(bat) => (bat.capacity, bat.is_charging),
         None => (100, true),
     };
-    let graphic = build_battery_graphic(pct, charging_or_ac);
+    let power_source = if charging_or_ac {
+        PowerSource::Ac
+    } else {
+        PowerSource::Battery
+    };
+    let graphic = build_battery_graphic(pct, power_source);
     graphic.set_size_request(96, 52);
 
     let left_text_box = gtk4::Box::new(gtk4::Orientation::Vertical, 2);

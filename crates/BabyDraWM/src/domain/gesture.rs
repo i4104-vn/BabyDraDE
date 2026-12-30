@@ -1,3 +1,7 @@
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent user gesture toggles loaded from settings config"
+)]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct GesturePolicy {
     pub(crate) swipe_threshold: f64,

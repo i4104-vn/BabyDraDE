@@ -21,10 +21,10 @@ pub(crate) fn cycle_window_focus<C: InputContext>(
         return false;
     }
 
-    let next_window = match (windows.len() == 1, forward) {
-        (true, _) => windows.first().cloned(),
-        (false, true) => windows.iter().rev().nth(1).cloned(),
-        (false, false) => windows.first().cloned(),
+    let next_window = if windows.len() > 1 && forward {
+        windows.iter().rev().nth(1).cloned()
+    } else {
+        windows.first().cloned()
     };
 
     let Some(next_window) = next_window else {

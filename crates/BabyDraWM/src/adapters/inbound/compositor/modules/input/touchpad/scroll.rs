@@ -1,4 +1,5 @@
 use super::super::InputContext;
+use common::enums::CursorVisibility;
 use smithay::{
     backend::input::{Axis, AxisRelativeDirection, AxisSource, InputBackend, PointerAxisEvent},
     input::pointer::AxisFrame,
@@ -33,7 +34,7 @@ where
     B: InputBackend,
     E: PointerAxisEvent<B>,
 {
-    state.set_cursor_visible(true);
+    state.set_cursor_visible(CursorVisibility::Visible);
 
     let source = event.source();
 

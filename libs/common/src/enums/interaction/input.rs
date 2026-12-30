@@ -40,3 +40,33 @@ pub enum BluetoothPowerState {
     Enabled,
     Disabled,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WifiPowerState {
+    Enabled,
+    Disabled,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VpnConnectionState {
+    Active,
+    Inactive,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CursorVisibility {
+    Visible,
+    Hidden,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BlurAllMode {
+    AllWindows,
+    RulesOnly,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SwitchCheckedState {
+    Checked,
+    Unchecked,
+}

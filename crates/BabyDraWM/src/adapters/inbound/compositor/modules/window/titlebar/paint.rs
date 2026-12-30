@@ -5,6 +5,7 @@ use crate::domain::window::geometry;
 use cairo::Context;
 use common::constants::{CORNER_RADIUS, TITLEBAR_HEIGHT};
 use common::enums::WindowPlacementMode;
+use common::Action;
 use smithay::utils::{Logical, Point};
 
 pub(crate) fn to_pure_location(location: Point<i32, Logical>) -> geometry::Point<i32> {
@@ -71,8 +72,9 @@ pub(crate) fn draw_buttons(
     let min_x = controls.min_x;
     let cy = controls.cy;
 
+    let hover_close = controls.hovered_button == Some(Action::Close);
     ctx.arc(close_x, cy, 6.0, 0.0, std::f64::consts::TAU);
-    if controls.hover_close {
+    if hover_close {
         ctx.set_source_rgb(1.0, 0.38, 0.35);
     } else {
         ctx.set_source_rgb(0.95, 0.32, 0.30);
@@ -80,7 +82,7 @@ pub(crate) fn draw_buttons(
     ctx.fill().ok()?;
 
     if controls.in_cluster {
-        let alpha = if controls.hover_close { 0.95 } else { 0.65 };
+        let alpha = if hover_close { 0.95 } else { 0.65 };
         ctx.set_source_rgba(0.30, 0.0, 0.0, alpha);
         ctx.set_line_width(1.2);
         ctx.set_line_cap(cairo::LineCap::Round);
@@ -95,8 +97,9 @@ pub(crate) fn draw_buttons(
         ctx.stroke().ok()?;
     }
 
+    let hover_max = controls.hovered_button == Some(Action::Maximize);
     ctx.arc(max_x, cy, 6.0, 0.0, std::f64::consts::TAU);
-    if controls.hover_max {
+    if hover_max {
         ctx.set_source_rgb(1.0, 0.78, 0.30);
     } else {
         ctx.set_source_rgb(0.98, 0.72, 0.25);
@@ -104,7 +107,7 @@ pub(crate) fn draw_buttons(
     ctx.fill().ok()?;
 
     if controls.in_cluster {
-        let alpha = if controls.hover_max { 0.95 } else { 0.65 };
+        let alpha = if hover_max { 0.95 } else { 0.65 };
         ctx.set_source_rgba(0.35, 0.20, 0.0, alpha);
         ctx.set_line_width(1.1);
         ctx.set_line_cap(cairo::LineCap::Square);
@@ -122,8 +125,9 @@ pub(crate) fn draw_buttons(
         }
     }
 
+    let hover_min = controls.hovered_button == Some(Action::Minimize);
     ctx.arc(min_x, cy, 6.0, 0.0, std::f64::consts::TAU);
-    if controls.hover_min {
+    if hover_min {
         ctx.set_source_rgb(0.35, 0.88, 0.50);
     } else {
         ctx.set_source_rgb(0.30, 0.82, 0.45);
@@ -131,7 +135,7 @@ pub(crate) fn draw_buttons(
     ctx.fill().ok()?;
 
     if controls.in_cluster {
-        let alpha = if controls.hover_min { 0.95 } else { 0.65 };
+        let alpha = if hover_min { 0.95 } else { 0.65 };
         ctx.set_source_rgba(0.05, 0.25, 0.10, alpha);
         ctx.set_line_width(1.2);
         ctx.set_line_cap(cairo::LineCap::Round);

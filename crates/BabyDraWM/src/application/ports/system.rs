@@ -1,3 +1,4 @@
+use common::enums::{BluetoothPowerState, VpnConnectionState, WifiPowerState};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -46,7 +47,7 @@ pub(crate) struct MonitorInfo {
 
 pub(crate) trait WifiPort: Send + Sync {
     fn enabled(&self) -> bool;
-    fn set_enabled(&self, enabled: bool) -> Result<(), String>;
+    fn set_enabled(&self, power: WifiPowerState) -> Result<(), String>;
     fn scan(&self) -> Vec<WifiNetwork>;
     fn connect(&self, ssid: &str, password: Option<&str>) -> Result<(), String>;
     fn disconnect(&self, ssid: &str) -> Result<(), String>;
@@ -55,7 +56,7 @@ pub(crate) trait WifiPort: Send + Sync {
 
 pub(crate) trait BluetoothPort: Send + Sync {
     fn enabled(&self) -> bool;
-    fn set_enabled(&self, enabled: bool);
+    fn set_enabled(&self, power: BluetoothPowerState);
     fn devices(&self) -> Vec<BtDevice>;
     fn connect(&self, mac: &str) -> bool;
     fn disconnect(&self, mac: &str) -> bool;
@@ -65,7 +66,7 @@ pub(crate) trait VpnPort: Send + Sync {
     fn list(&self) -> Vec<VpnConnection>;
     fn import(&self, path: &Path) -> Result<(), String>;
     fn delete(&self, uuid: &str) -> Result<(), String>;
-    fn set_active(&self, uuid: &str, active: bool) -> Result<(), String>;
+    fn set_active(&self, uuid: &str, state: VpnConnectionState) -> Result<(), String>;
 }
 
 pub(crate) trait CertificatePort: Send + Sync {

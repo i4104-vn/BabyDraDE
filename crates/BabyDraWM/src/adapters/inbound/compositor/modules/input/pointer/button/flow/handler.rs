@@ -1,6 +1,7 @@
 use super::release;
 use crate::adapters::inbound::compositor::modules::input::pointer::button::{press, ButtonContext};
 use crate::adapters::inbound::compositor::modules::input::InputContext;
+use common::enums::CursorVisibility;
 use smithay::{
     backend::input::{ButtonState, InputBackend, PointerButtonEvent},
     input::pointer::ButtonEvent,
@@ -11,7 +12,7 @@ pub(crate) fn handle_pointer_button<B: InputBackend, P: PointerButtonEvent<B>>(
     state: &mut impl InputContext,
     event: P,
 ) {
-    state.set_cursor_visible(true);
+    state.set_cursor_visible(CursorVisibility::Visible);
     let serial = SERIAL_COUNTER.next_serial();
     let button_code = event.button_code();
     let time = event.time_msec();
