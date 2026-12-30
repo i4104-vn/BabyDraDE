@@ -1,9 +1,7 @@
 use super::{RegistrationError, ShortcutRegistry};
 use crate::domain::shortcuts::Mods;
-use common::constants::keyboard::{KEY_E, KEY_F1, KEY_T};
+use common::constants::keyboard::{KEY_E, KEY_F4, KEY_T};
 use common::{KeyboardAction, ShortcutBinding, ShortcutManifest, ShortcutTarget};
-
-const KEY_F4: u32 = KEY_F1 + 3;
 
 fn binding(id: &str, combo: &str, target: ShortcutTarget) -> ShortcutBinding {
     ShortcutBinding {

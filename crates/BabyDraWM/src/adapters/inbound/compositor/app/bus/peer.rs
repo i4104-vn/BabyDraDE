@@ -1,9 +1,6 @@
 use crate::adapters::inbound::compositor::app::state::CalloopData;
-use crate::adapters::inbound::ipc::{
-    connection::{Connection, ReadResult},
-    PeerId,
-};
-pub(super) use common::enums::PeerReadError;
+use crate::adapters::inbound::ipc::{connection::Connection, PeerId};
+pub(super) use common::enums::{PeerReadError, ReadResult};
 use std::{cell::RefCell, io, rc::Rc};
 
 pub(super) fn drain_peer(

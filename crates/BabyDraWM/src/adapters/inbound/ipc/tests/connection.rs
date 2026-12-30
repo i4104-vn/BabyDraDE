@@ -1,5 +1,6 @@
 use super::common::connection_frame;
-use crate::adapters::inbound::ipc::connection::{Connection, ReadResult};
+use crate::adapters::inbound::ipc::connection::Connection;
+use common::enums::ReadResult;
 use std::io::{ErrorKind, Write};
 use std::os::unix::net::UnixStream;
 

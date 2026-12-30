@@ -31,6 +31,7 @@ pub const KEY_END: u32 = 0xff57;
 pub const KEY_PRINT: u32 = 0xff61;
 pub const KEY_INSERT: u32 = 0xff63;
 pub const KEY_F1: u32 = 0xffbe;
+pub const KEY_F4: u32 = 0xffc1;
 pub const KEY_F12: u32 = 0xffc9;
 pub const KEY_XF86_BACK: u32 = 0x1008_ff26;
 pub const KEY_XF86_AUDIO_LOWER_VOLUME: u32 = 0x1008_ff11;

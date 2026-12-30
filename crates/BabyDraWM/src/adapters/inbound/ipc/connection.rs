@@ -1,3 +1,4 @@
+use common::enums::ReadResult;
 use common::protocol::{abstract_addr, decode, encode, CodecError, Envelope, LineBuffer};
 use std::io::{self, ErrorKind, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -6,13 +7,6 @@ pub fn bind() -> io::Result<UnixListener> {
     let listener = UnixListener::bind_addr(&abstract_addr()?)?;
     listener.set_nonblocking(true)?;
     Ok(listener)
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ReadResult {
-    Messages(Vec<Envelope>),
-    WouldBlock,
-    Closed,
 }
 
 pub struct Connection {

@@ -1,5 +1,6 @@
-use crate::adapters::inbound::ipc::connection::{Connection, ReadResult};
+use crate::adapters::inbound::ipc::connection::Connection;
 use crate::adapters::inbound::ipc::BusSender;
+use common::enums::ReadResult;
 use common::protocol::{Kind, Target};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;

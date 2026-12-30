@@ -10,3 +10,11 @@ pub enum PeerReadError {
     Closed,
     Failed(std::io::Error),
 }
+
+#[cfg(feature = "serde")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReadResult {
+    Messages(Vec<crate::protocol::Envelope>),
+    WouldBlock,
+    Closed,
+}

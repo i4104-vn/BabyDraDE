@@ -16,6 +16,8 @@ pub use interaction::{
     BluetoothPowerState, CaretSelection, CaretUnit, FileEntryKind, SwitcherDirection, TouchEdge,
     WindowPlacementMode,
 };
+#[cfg(feature = "serde")]
+pub use ipc::ReadResult;
 pub use ipc::{IpcPeerState, PeerReadError};
 pub use screenshot::{Drawing, ScreenshotTool, SelectionFinish};
 pub use system::{island, lock, power};
