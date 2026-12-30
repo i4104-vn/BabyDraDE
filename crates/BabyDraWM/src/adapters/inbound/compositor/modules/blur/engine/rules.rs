@@ -2,9 +2,55 @@ use super::super::config;
 use super::BlurEngine;
 use crate::adapters::inbound::compositor::modules::window::metadata;
 use smithay::desktop::Window;
+use std::borrow::Cow;
 use std::collections::HashMap;
 #[cfg(test)]
 use tracing::info;
+
+fn rule_eq_lowercase(cached_lower: &str, raw_trimmed: &str) -> bool {
+    if cached_lower.is_ascii() && raw_trimmed.is_ascii() {
+        cached_lower.eq_ignore_ascii_case(raw_trimmed)
+    } else {
+        cached_lower == raw_trimmed.to_lowercase()
+    }
+}
+
+fn normalized_rule<'a>(raw: &'a str) -> Option<Cow<'a, str>> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if trimmed
+        .bytes()
+        .all(|b| !b.is_ascii_alphabetic() || b.is_ascii_lowercase())
+        && trimmed.is_ascii()
+    {
+        Some(Cow::Borrowed(trimmed))
+    } else {
+        Some(Cow::Owned(trimmed.to_lowercase()))
+    }
+}
+
+fn layer_rule_matches(ns_lower: &str, rule: &str) -> bool {
+    rule == "*" || ns_lower == rule || ns_lower.contains(rule)
+}
+
+fn target_matches_rule(rule: &str, app_lower: Option<&str>, title_lower: Option<&str>) -> bool {
+    if rule == "*" {
+        return true;
+    }
+    if let Some(app) = app_lower {
+        if app == rule || app.contains(rule) {
+            return true;
+        }
+    }
+    if let Some(title) = title_lower {
+        if title == rule || title.contains(rule) {
+            return true;
+        }
+    }
+    false
+}
 
 impl BlurEngine {
     pub(crate) fn new() -> Self {
@@ -38,14 +84,15 @@ impl BlurEngine {
     }
 
     fn rules_current(&self) -> bool {
-        let expected: Vec<String> = self
+        let mut cached = self.rules_lower.iter();
+        let all_match = self
             .params
             .app_rules
             .iter()
-            .map(|rule| rule.trim().to_lowercase())
+            .map(|rule| rule.trim())
             .filter(|rule| !rule.is_empty())
-            .collect();
-        self.rules_lower == expected
+            .all(|rule| cached.next().is_some_and(|c| rule_eq_lowercase(c, rule)));
+        all_match && cached.next().is_none()
     }
 
     pub(crate) fn reload_config(&mut self) {
@@ -57,11 +104,10 @@ impl BlurEngine {
         if !self.params.enabled {
             return false;
         }
-
-        let app_id = self.get_window_app_id(window);
-        let title = self.get_window_title(window);
-
-        self.matches_app_or_title(app_id.as_deref(), title.as_deref())
+        match metadata::get(window) {
+            Some(info) => self.matches_app_or_title(Some(&info.app_id), Some(&info.title)),
+            None => self.matches_app_or_title(None, None),
+        }
     }
 
     pub(crate) fn matches_layer(&self, namespace: &str) -> bool {
@@ -79,23 +125,17 @@ impl BlurEngine {
         }
 
         if self.rules_current() {
-            return Self::layer_rules_match(&ns_lower, &self.rules_lower);
+            return self
+                .rules_lower
+                .iter()
+                .any(|rule| layer_rule_matches(&ns_lower, rule));
         }
 
-        let expected: Vec<String> = self
-            .params
+        self.params
             .app_rules
             .iter()
-            .map(|rule| rule.trim().to_lowercase())
-            .filter(|rule| !rule.is_empty())
-            .collect();
-        Self::layer_rules_match(&ns_lower, &expected)
-    }
-
-    fn layer_rules_match(ns_lower: &str, rules: &[String]) -> bool {
-        rules
-            .iter()
-            .any(|rule| rule == "*" || ns_lower == rule || ns_lower.contains(rule))
+            .filter_map(|rule| normalized_rule(rule))
+            .any(|rule| layer_rule_matches(&ns_lower, &rule))
     }
 
     pub(crate) fn matches_app_or_title(&self, app_id: Option<&str>, title: Option<&str>) -> bool {
@@ -105,52 +145,21 @@ impl BlurEngine {
 
         let app_lower = app_id.map(str::to_lowercase);
         let title_lower = title.map(str::to_lowercase);
+        let app_ref = app_lower.as_deref();
+        let title_ref = title_lower.as_deref();
 
-        let use_cached = self.rules_current();
-        if use_cached {
-            for rule in &self.rules_lower {
-                if rule == "*" {
-                    return true;
-                }
-                if let Some(ref app) = app_lower {
-                    if app == rule || app.contains(rule) {
-                        return true;
-                    }
-                }
-                if let Some(ref t) = title_lower {
-                    if t == rule || t.contains(rule) {
-                        return true;
-                    }
-                }
-            }
-        } else {
-            for rule in &self.params.app_rules {
-                let rule_lower = rule.trim().to_lowercase();
-                if rule_lower == "*" {
-                    return true;
-                }
-                if let Some(ref app) = app_lower {
-                    if app == &rule_lower || app.contains(&rule_lower) {
-                        return true;
-                    }
-                }
-                if let Some(ref t) = title_lower {
-                    if t == &rule_lower || t.contains(&rule_lower) {
-                        return true;
-                    }
-                }
-            }
+        if self.rules_current() {
+            return self
+                .rules_lower
+                .iter()
+                .any(|rule| target_matches_rule(rule, app_ref, title_ref));
         }
 
-        false
-    }
-
-    pub(crate) fn get_window_app_id(&self, window: &Window) -> Option<String> {
-        metadata::get(window).map(|info| info.app_id)
-    }
-
-    pub(crate) fn get_window_title(&self, window: &Window) -> Option<String> {
-        metadata::get(window).map(|info| info.title)
+        self.params
+            .app_rules
+            .iter()
+            .filter_map(|rule| normalized_rule(rule))
+            .any(|rule| target_matches_rule(&rule, app_ref, title_ref))
     }
 
     #[cfg(test)]

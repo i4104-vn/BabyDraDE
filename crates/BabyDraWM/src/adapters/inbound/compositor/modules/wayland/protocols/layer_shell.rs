@@ -11,7 +11,7 @@ use smithay::{
         KeyboardInteractivity, Layer, WlrLayerShellHandler, WlrLayerShellState,
     },
 };
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use tracing::{info, warn};
 
 #[derive(Debug)]
@@ -111,13 +111,16 @@ pub(crate) fn handle_commit(state: &mut BabydraState, surface: &WlSurface) {
     }
 }
 
-fn start_lock_enter_if_needed(layer: &LayerSurface) {
-    let lock_state = layer
+fn lock_or_init_lock_state(layer: &LayerSurface) -> MutexGuard<'_, LayerLockState> {
+    layer
         .user_data()
-        .get_or_insert_threadsafe(|| Mutex::new(LayerLockState::default()));
-    let mut guard = lock_state
+        .get_or_insert_threadsafe(|| Mutex::new(LayerLockState::default()))
         .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn start_lock_enter_if_needed(layer: &LayerSurface) {
+    let mut guard = lock_or_init_lock_state(layer);
     if guard.entered {
         return;
     }
@@ -132,12 +135,7 @@ pub(crate) fn trigger_lock_exit(state: &BabydraState) {
             if layer.namespace() != LOCK_NAMESPACE {
                 continue;
             }
-            let lock_state = layer
-                .user_data()
-                .get_or_insert_threadsafe(|| Mutex::new(LayerLockState::default()));
-            let mut guard = lock_state
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            let mut guard = lock_or_init_lock_state(layer);
             let frame = match &guard.phase {
                 Some(LayerLockPhase::Entering(effect)) => effect.frame(),
                 Some(LayerLockPhase::Exiting(_)) => continue,
