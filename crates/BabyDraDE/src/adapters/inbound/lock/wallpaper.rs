@@ -264,7 +264,6 @@ fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius: usize) {
     let mut temp = vec![0u8; buf.len()];
     let window = (radius * 2 + 1) as u32;
 
-    // Horizontal pass
     for y in 0..height {
         let row_offset = y * width * 4;
         let mut r_sum: u32 = 0;
@@ -300,7 +299,6 @@ fn box_blur_rgba(buf: &mut [u8], width: usize, height: usize, radius: usize) {
         }
     }
 
-    // Vertical pass
     for x in 0..width {
         let mut r_sum: u32 = 0;
         let mut g_sum: u32 = 0;

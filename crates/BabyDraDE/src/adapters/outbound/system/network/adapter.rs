@@ -59,7 +59,6 @@ fn parse_proc_wireless_level(output: &str, interface: &str) -> Option<i32> {
         if iface.trim() != interface {
             continue;
         }
-        // Columns after the interface name: sta_tus, link, level, noise, ...
         let level = rest.split_whitespace().nth(2)?;
         let dbm: i32 = level.trim_end_matches('.').parse().ok()?;
         return (dbm < 0).then_some(dbm);
