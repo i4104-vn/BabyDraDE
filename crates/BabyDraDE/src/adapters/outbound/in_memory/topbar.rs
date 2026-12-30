@@ -1,20 +1,13 @@
 use crate::application::ports::{
-    AudioCommandPort, AudioReadPort, BatteryReadPort, BluetoothCommandPort, BluetoothReadPort,
-    BrightnessCommandPort, BrightnessReadPort, ClipboardCommandPort, ClipboardReadPort,
-    ImeCommandPort, MediaCommandPort, MediaReadPort, MetricsReadPort, NetworkReadPort,
-    NightLightCommandPort, NightLightReadPort, SettingsCommandPort, TrayCommandPort, TrayReadPort,
-    WindowCommandPort, WindowReadPort,
+    AudioCommandPort, AudioReadPort, BrightnessCommandPort, BrightnessReadPort, NetworkReadPort,
+    NightLightCommandPort, NightLightReadPort, WindowCommandPort, WindowReadPort,
 };
-use crate::domain::island::{
-    BatteryReading, ClipboardEntry, ConnectedDevice, NetworkSnapshot, NetworkStatus, VolumeState,
-};
-use crate::domain::topbar::{
-    HostDetails, MenuItem, ProcessUsage, StorageUsage, SystemMetrics, Temperature, TrayItem,
-};
+use crate::domain::island::{BatteryReading, NetworkSnapshot, NetworkStatus, VolumeState};
+use crate::domain::topbar::{HostDetails, ProcessUsage, SystemMetrics, Temperature};
 use common::protocol::ActiveWindowInfo;
 use std::sync::{Mutex, MutexGuard};
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(super) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -165,140 +158,4 @@ impl NetworkReadPort for InMemoryTopbarAdapter {
     fn network_speed(&self) -> (f32, f32) {
         (0.0, 0.0)
     }
-}
-
-impl BluetoothReadPort for InMemoryTopbarAdapter {
-    fn connected_devices(&self) -> Vec<ConnectedDevice> {
-        Vec::new()
-    }
-
-    fn bluetooth_enabled(&self) -> bool {
-        *self
-            .bluetooth_enabled
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-}
-
-impl BluetoothCommandPort for InMemoryTopbarAdapter {
-    fn set_bluetooth_enabled(&self, enabled: bool) {
-        *self
-            .bluetooth_enabled
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = enabled;
-    }
-}
-
-impl ImeCommandPort for InMemoryTopbarAdapter {
-    fn set_ime_language(&self, language: &str) {
-        *self
-            .last_ime_language
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(language.to_string());
-    }
-
-    fn set_ime_method(&self, _method: &str) {}
-    fn set_ime_charset(&self, _charset: &str) {}
-}
-
-impl MediaReadPort for InMemoryTopbarAdapter {
-    fn media_metadata(&self) -> Option<String> {
-        None
-    }
-
-    fn media_artwork(&self, _url: &str) -> Option<Vec<u8>> {
-        None
-    }
-}
-
-impl MediaCommandPort for InMemoryTopbarAdapter {
-    fn control_media(&self, _command: &str) {}
-}
-
-impl ClipboardReadPort for InMemoryTopbarAdapter {
-    fn clipboard_revision(&self) -> u64 {
-        *self
-            .clipboard_revision
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-
-    fn clipboard_enabled(&self) -> bool {
-        *self
-            .clipboard_enabled
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-
-    fn clipboard_history(&self) -> Vec<ClipboardEntry> {
-        Vec::new()
-    }
-
-    fn clipboard_max_items(&self) -> usize {
-        20
-    }
-}
-
-impl ClipboardCommandPort for InMemoryTopbarAdapter {
-    fn copy_clipboard(&self, _entry: &ClipboardEntry) {}
-}
-
-impl MetricsReadPort for InMemoryTopbarAdapter {
-    fn system_metrics(&self) -> SystemMetrics {
-        *self
-            .metrics
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-
-    fn cpu_temperature(&self) -> Option<f32> {
-        *self
-            .cpu_temp
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-
-    fn temperatures(&self) -> Vec<Temperature> {
-        lock(&self.temperatures).clone()
-    }
-
-    fn host_details(&self) -> HostDetails {
-        lock(&self.host_details).clone()
-    }
-
-    fn root_usage(&self) -> Option<StorageUsage> {
-        None
-    }
-}
-
-impl BatteryReadPort for InMemoryTopbarAdapter {
-    fn battery(&self) -> Option<BatteryReading> {
-        lock(&self.battery).clone()
-    }
-
-    fn ac_online(&self) -> bool {
-        *self
-            .ac_online
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-}
-
-impl TrayReadPort for InMemoryTopbarAdapter {
-    fn tray_items(&self) -> Vec<TrayItem> {
-        Vec::new()
-    }
-
-    fn tray_menu_items(&self, _service: &str, _path: &str) -> Option<Vec<MenuItem>> {
-        None
-    }
-}
-
-impl TrayCommandPort for InMemoryTopbarAdapter {
-    fn activate_tray_item(&self, _item: &TrayItem, _x: i32, _y: i32, _button: u32) {}
-    fn activate_tray_menu_item(&self, _service: &str, _path: &str, _item_id: i32) {}
-}
-
-impl SettingsCommandPort for InMemoryTopbarAdapter {
-    fn launch_settings_app(&self) {}
 }
