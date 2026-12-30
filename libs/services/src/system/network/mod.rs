@@ -1,8 +1,10 @@
+mod signal;
 mod ssid;
 pub mod stats;
 
 #[cfg(test)]
 mod tests;
+pub use signal::{nmcli_signal_percent, proc_wireless_dbm};
 use ssid::wifi_ssid;
 pub use stats::{InterfaceStats, NetworkInfo, NetworkReader};
 use std::fs;

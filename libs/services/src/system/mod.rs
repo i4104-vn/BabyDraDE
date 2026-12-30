@@ -10,6 +10,7 @@ pub mod host;
 pub mod monitor;
 pub mod network;
 pub mod packages;
+pub mod power;
 pub mod resources;
 pub mod shortcuts;
 pub mod temperature;

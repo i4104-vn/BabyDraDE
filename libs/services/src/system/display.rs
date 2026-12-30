@@ -1,5 +1,6 @@
 use crate::config::models::{DisplayMonitorSetting, MonitorOrientation};
 use crate::config::{load_display_config, save_display_config};
+use common::enums::NightLightState;
 use serde::Deserialize;
 use std::process::Command;
 use tracing::warn;
@@ -248,4 +249,26 @@ pub fn apply_monitors(monitors: &[DisplayMonitorInfo]) -> Result<(), String> {
     }
     save_display_config(&config);
     Ok(())
+}
+
+pub fn is_night_light_active() -> bool {
+    let process_running = |name: &str| {
+        Command::new("pgrep")
+            .arg("-x")
+            .arg(name)
+            .status()
+            .map(|status| status.success())
+            .unwrap_or(false)
+    };
+    process_running("gammastep") || process_running("wl-gammarelay")
+}
+
+pub fn set_night_light(state: NightLightState) {
+    if matches!(state, NightLightState::Enabled) {
+        let _ = Command::new("gammastep")
+            .args(["-O", "4500", "-b", "1.0:1.0"])
+            .spawn();
+    } else {
+        let _ = Command::new("pkill").arg("-x").arg("gammastep").status();
+    }
 }
