@@ -65,14 +65,17 @@ where
         return None;
     }
 
+    // SAFETY: `renderer` owns a valid EGL context used on the compositor render thread.
     if let Err(e) = unsafe { renderer.egl_context().make_current() } {
         tracing::warn!("[screenshot] make_current failed: {:?}", e);
         return None;
     }
+    // SAFETY: the EGL context is current on this thread, so symbol lookup resolves GL fns.
     let gl = Gles2::load_with(|symbol| unsafe { get_proc_address(symbol) });
 
     let (width, height) = (raw.w as usize, raw.h as usize);
     let mut rgba = vec![0u8; width * height * 4];
+    // SAFETY: EGL context is current and `rgba` has exact capacity `width * height * 4` bytes.
     unsafe {
         gl.ReadBuffer(smithay::backend::renderer::gles::ffi::COLOR_ATTACHMENT0);
         gl.ReadPixels(

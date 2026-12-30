@@ -14,7 +14,10 @@ pub(crate) struct BlurCache {
 }
 
 impl BlurCache {
+    /// # Safety
+    /// Caller must ensure `gl` is a current, valid OpenGL context.
     pub(crate) unsafe fn new(gl: &glow::Context) -> Result<Self, String> {
+        // SAFETY: Caller guarantees `gl` is a current, valid OpenGL context.
         unsafe {
             let backdrop = gl
                 .create_texture()
@@ -50,7 +53,10 @@ impl BlurCache {
         }
     }
 
+    /// # Safety
+    /// Caller must ensure `gl` is current and the handles in `self` belong to it.
     pub(crate) unsafe fn release(&mut self, gl: &glow::Context) {
+        // SAFETY: Caller guarantees `gl` is current and owns the texture and FBO handles.
         unsafe {
             gl.delete_texture(self.backdrop);
             gl.delete_texture(self.blurred);
@@ -61,6 +67,8 @@ impl BlurCache {
         self.failed_size = None;
     }
 
+    /// # Safety
+    /// Caller must ensure `gl` is current and the handles in `self` belong to it.
     pub(crate) unsafe fn resize(&mut self, gl: &glow::Context, width: i32, height: i32) -> bool {
         let width = width.max(1);
         let height = height.max(1);
@@ -71,6 +79,7 @@ impl BlurCache {
             return false;
         }
 
+        // SAFETY: `gl` is current on this thread.
         let max_texture_size = unsafe { gl.get_parameter_i32(glow::MAX_TEXTURE_SIZE) }.max(0);
         if max_texture_size > 0 && (width > max_texture_size || height > max_texture_size) {
             self.size = (0, 0);
@@ -80,6 +89,7 @@ impl BlurCache {
         }
 
         let (result_width, result_height) = pass_dimensions(width, height, 2);
+        // SAFETY: `gl` is current and dimensions are clamped to `<= max_texture_size`.
         let complete = unsafe {
             let previous_framebuffer =
                 std::num::NonZeroU32::new(gl.get_parameter_i32(glow::FRAMEBUFFER_BINDING) as u32)
@@ -107,12 +117,15 @@ impl BlurCache {
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is current and `texture` belongs to `gl`.
 pub(crate) unsafe fn alloc_rgba_texture(
     gl: &glow::Context,
     texture: glow::Texture,
     width: i32,
     height: i32,
 ) {
+    // SAFETY: Caller guarantees `gl` and `texture` are valid; `Slice(None)` allocates uninit data.
     unsafe {
         gl.bind_texture(glow::TEXTURE_2D, Some(texture));
         gl.tex_image_2d(
@@ -130,11 +143,14 @@ pub(crate) unsafe fn alloc_rgba_texture(
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is current and `framebuffer`/`texture` belong to `gl`.
 pub(crate) unsafe fn attach_texture_to_fbo(
     gl: &glow::Context,
     framebuffer: glow::Framebuffer,
     texture: glow::Texture,
 ) -> bool {
+    // SAFETY: Caller guarantees `gl` is current and both handles belong to `gl`.
     unsafe {
         gl.bind_framebuffer(glow::FRAMEBUFFER, Some(framebuffer));
         gl.framebuffer_texture_2d(

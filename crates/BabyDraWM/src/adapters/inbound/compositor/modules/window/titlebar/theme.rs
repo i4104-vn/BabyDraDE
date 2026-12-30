@@ -35,6 +35,7 @@ fn sample_dmabuf_color(window: &Window) -> Option<[f64; 3]> {
                 smithay::backend::allocator::dmabuf::DmabufMappingMode::READ,
             )
             .ok()?;
+        // SAFETY: `mapping` holds an active DMA-BUF read mapping for `mapping.length()` bytes.
         let pixels =
             unsafe { std::slice::from_raw_parts(mapping.ptr() as *const u8, mapping.length()) };
         representative_color(pixels, size.w, size.h, stride, format)
@@ -52,6 +53,7 @@ fn sample_shm_color(window: &Window) -> Option<[f64; 3]> {
         let buffer = state.buffer()?;
         smithay::wayland::shm::with_buffer_contents(buffer, |ptr, len, data| {
             let format = smithay::wayland::shm::shm_format_to_fourcc(data.format)?;
+            // SAFETY: `with_buffer_contents` keeps `ptr` valid for `len` bytes inside closure.
             let pixels = unsafe { std::slice::from_raw_parts(ptr, len) };
             representative_color(
                 pixels,

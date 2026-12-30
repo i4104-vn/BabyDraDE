@@ -12,6 +12,7 @@ impl BlurEngine {
         if self.pipeline.is_some() || self.pipeline_failed {
             return;
         }
+        // SAFETY: `gl` is a live OpenGL ES/GL context bound on the active compositor render thread.
         unsafe {
             match BlurPipeline::new(gl) {
                 Ok(p) => self.pipeline = Some(p),
@@ -50,6 +51,7 @@ impl BlurEngine {
         self.frame = self.frame.wrapping_add(1);
 
         if !self.backdrops.contains_key(id) {
+            // SAFETY: `gl` is bound to the current render thread context.
             let cache = match unsafe { BlurCache::new(gl) } {
                 Ok(cache) => Some(cache),
                 Err(err) => {
@@ -66,6 +68,7 @@ impl BlurEngine {
         };
         cache.last_used = frame;
 
+        // SAFETY: `gl` is current and `cache` belongs to the same GL context.
         unsafe {
             pipeline.render_blur(gl, dst, corner_radius, projection, &self.params, cache);
         }
@@ -86,6 +89,7 @@ impl BlurEngine {
 
         for id in self.expired_ids.drain(..) {
             if let Some(Some(mut cache)) = self.backdrops.remove(&id) {
+                // SAFETY: `cache` was created on this active `gl` context.
                 unsafe { cache.release(gl) };
             }
         }
@@ -118,6 +122,7 @@ impl BlurEngine {
             }
             if let Some(Some(mut cache)) = self.backdrops.remove(id) {
                 total = total.saturating_sub(cache.bytes);
+                // SAFETY: `cache` was created on this active `gl` context.
                 unsafe { cache.release(gl) };
             }
         }

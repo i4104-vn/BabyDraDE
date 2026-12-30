@@ -4,7 +4,10 @@ use common::constants::visual::rendering::{
 };
 use glow::HasContext;
 
+/// # Safety
+/// Caller must ensure `gl` is a current, valid OpenGL context with a `TEXTURE_2D` bound.
 pub(crate) unsafe fn setup_tex_params(gl: &glow::Context) {
+    // SAFETY: Caller guarantees `gl` is current and has a bound `TEXTURE_2D` target.
     unsafe {
         gl.tex_parameter_i32(
             glow::TEXTURE_2D,
@@ -29,11 +32,14 @@ pub(crate) unsafe fn setup_tex_params(gl: &glow::Context) {
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is a current, valid OpenGL context.
 unsafe fn compile_shader(
     gl: &glow::Context,
     shader_type: u32,
     source: &str,
 ) -> Result<glow::Shader, String> {
+    // SAFETY: Caller guarantees `gl` is a current, valid OpenGL context.
     unsafe {
         let shader = gl.create_shader(shader_type)?;
         gl.shader_source(shader, source);
@@ -47,11 +53,14 @@ unsafe fn compile_shader(
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is a current, valid OpenGL context.
 unsafe fn link_program(
     gl: &glow::Context,
     vs_src: &str,
     fs_src: &str,
 ) -> Result<glow::Program, String> {
+    // SAFETY: Caller guarantees `gl` is a current, valid OpenGL context.
     unsafe {
         let vs = compile_shader(gl, glow::VERTEX_SHADER, vs_src)?;
         let fs = compile_shader(gl, glow::FRAGMENT_SHADER, fs_src)?;
@@ -74,7 +83,10 @@ unsafe fn link_program(
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is a current, valid OpenGL context.
 unsafe fn compile_pass(gl: &glow::Context, fs_src: &str) -> Result<PassProgram, String> {
+    // SAFETY: Caller guarantees `gl` is a current, valid OpenGL context.
     unsafe {
         let prog = link_program(gl, VERTEX_SHADER_SRC, fs_src)?;
         let u_texture = gl
@@ -104,15 +116,24 @@ unsafe fn compile_pass(gl: &glow::Context, fs_src: &str) -> Result<PassProgram, 
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is a current, valid OpenGL context.
 pub(crate) unsafe fn compile_downsample(gl: &glow::Context) -> Result<DownsampleProgram, String> {
+    // SAFETY: Caller guarantees `gl` is a current, valid OpenGL context.
     unsafe { compile_pass(gl, DOWNSAMPLE_SHADER_SRC) }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is a current, valid OpenGL context.
 pub(crate) unsafe fn compile_upsample(gl: &glow::Context) -> Result<UpsampleProgram, String> {
+    // SAFETY: Caller guarantees `gl` is a current, valid OpenGL context.
     unsafe { compile_pass(gl, UPSAMPLE_SHADER_SRC) }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is a current, valid OpenGL context.
 pub(crate) unsafe fn compile_composite(gl: &glow::Context) -> Result<CompositeProgram, String> {
+    // SAFETY: Caller guarantees `gl` is a current, valid OpenGL context.
     unsafe {
         let prog = link_program(gl, VERTEX_SHADER_SRC, COMPOSITE_SHADER_SRC)?;
         let u_texture = gl

@@ -29,7 +29,10 @@ pub(crate) struct GlStateSnapshot<'a> {
 }
 
 impl GlStateSnapshot<'_> {
+    /// # Safety
+    /// Caller must ensure `gl` is a current, valid GL context matching the snapshot lifetime.
     pub(crate) unsafe fn capture(gl: &glow::Context, locations: [u32; 3]) -> GlStateSnapshot<'_> {
+        // SAFETY: Caller guarantees `gl` is current on this thread for all state queries.
         unsafe {
             let mut viewport = [0; 4];
             gl.get_parameter_i32_slice(glow::VIEWPORT, &mut viewport);
@@ -105,6 +108,7 @@ impl GlStateSnapshot<'_> {
 
 impl Drop for GlStateSnapshot<'_> {
     fn drop(&mut self) {
+        // SAFETY: `self.gl` outlives the snapshot and remains bound for restoring GL state.
         unsafe {
             let gl = self.gl;
             gl.bind_framebuffer(glow::FRAMEBUFFER, self.framebuffer);

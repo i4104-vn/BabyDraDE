@@ -10,6 +10,8 @@ pub(crate) struct BlurPassTarget {
 
 pub(crate) type GlRect = (i32, i32, i32, i32);
 
+/// # Safety
+/// Caller must ensure `gl` is current and owns `pipeline` and `cache` GL handles.
 pub(crate) unsafe fn run_downsample(
     gl: &glow::Context,
     pipeline: &BlurPipeline,
@@ -25,6 +27,7 @@ pub(crate) unsafe fn run_downsample(
         region_h as f32 / pipeline.allocated_h as f32,
     );
 
+    // SAFETY: Caller guarantees `gl` is current and `pipeline.vbo` has 2-float vertex data.
     unsafe {
         gl.disable(glow::BLEND);
         gl.bind_buffer(glow::ARRAY_BUFFER, Some(pipeline.vbo));
@@ -91,6 +94,8 @@ pub(crate) unsafe fn run_downsample(
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is current and owns `pipeline` and `cache` GL handles.
 pub(crate) unsafe fn run_upsample(
     gl: &glow::Context,
     pipeline: &BlurPipeline,
@@ -105,6 +110,7 @@ pub(crate) unsafe fn run_upsample(
         region_h as f32 / pipeline.allocated_h as f32,
     );
 
+    // SAFETY: Caller guarantees `gl` is current and `pipeline.vbo` has 2-float vertex data.
     unsafe {
         gl.use_program(Some(pipeline.upsample_prog.program));
         gl.uniform_1_i32(Some(&pipeline.upsample_prog.u_texture), 0);

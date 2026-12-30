@@ -3,6 +3,8 @@ use super::passes::{run_downsample, run_upsample, GlRect};
 use super::{BlurCache, BlurPipeline};
 use glow::HasContext;
 
+/// # Safety
+/// Caller must ensure `gl` is current and `pipeline`/`cache` objects belong to it.
 pub(crate) unsafe fn run_blur(
     gl: &glow::Context,
     pipeline: &BlurPipeline,
@@ -11,12 +13,15 @@ pub(crate) unsafe fn run_blur(
     params: &BlurParams,
     cache: &mut BlurCache,
 ) {
+    // SAFETY: Caller guarantees `gl` is current and `pipeline`/`cache` belong to it.
     unsafe {
         run_downsample(gl, pipeline, cache, region_w, region_h, params);
         run_upsample(gl, pipeline, cache, region_w, region_h, params);
     }
 }
 
+/// # Safety
+/// Caller must ensure `gl` is current and `pipeline`/`cache`/`saved_fbo` belong to it.
 pub(crate) unsafe fn run_composite(
     gl: &glow::Context,
     pipeline: &BlurPipeline,
@@ -28,6 +33,7 @@ pub(crate) unsafe fn run_composite(
 ) {
     let (x0, y0, region_w, region_h) = region;
 
+    // SAFETY: Caller guarantees `gl` is current and all GL handles belong to `gl`.
     unsafe {
         gl.bind_framebuffer(glow::FRAMEBUFFER, saved_fbo);
         gl.viewport(x0, y0, region_w, region_h);

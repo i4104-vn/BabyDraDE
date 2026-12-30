@@ -112,6 +112,7 @@ impl BabydraState {
                 smithay::reexports::calloop::Mode::Level,
             ),
             |_, display, state| {
+                // SAFETY: `display` is owned by calloop's source and `state.state` is live.
                 let dispatch = unsafe { display.get_mut().dispatch_clients(&mut state.state) };
                 if let Err(error) = dispatch {
                     tracing::error!("Wayland client dispatch failed: {error}");

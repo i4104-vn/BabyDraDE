@@ -13,7 +13,10 @@ use glow::HasContext;
 use smithay::utils::{Physical, Rectangle};
 
 impl BlurPipeline {
+    /// # Safety
+    /// Caller must ensure `gl` is a current, valid OpenGL context.
     pub(crate) unsafe fn new(gl: &glow::Context) -> Result<Self, String> {
+        // SAFETY: Caller guarantees `gl` is current; `QUAD_VERTICES` bytes match `[f32; N]`.
         unsafe {
             let downsample_prog = compile_downsample(gl)?;
             let upsample_prog = compile_upsample(gl)?;
@@ -48,6 +51,8 @@ impl BlurPipeline {
         }
     }
 
+    /// # Safety
+    /// Caller must ensure `gl` is current and owns the pass target handles in `self`.
     pub(super) unsafe fn ensure_texture_sizes(
         &mut self,
         gl: &glow::Context,
@@ -61,6 +66,7 @@ impl BlurPipeline {
         let new_w = w.max(self.allocated_w).max(256);
         let new_h = h.max(self.allocated_h).max(256);
 
+        // SAFETY: Caller guarantees `gl` is current and owns all `self.pass_targets` handles.
         let framebuffers_complete = unsafe {
             let previous_framebuffer =
                 std::num::NonZeroU32::new(gl.get_parameter_i32(glow::FRAMEBUFFER_BINDING) as u32)
@@ -102,6 +108,8 @@ pub(crate) struct BlurPipeline {
 }
 
 impl BlurPipeline {
+    /// # Safety
+    /// Caller must ensure `gl` is current and owns `self` and `cache` GL handles.
     pub(crate) unsafe fn render_blur(
         &mut self,
         gl: &glow::Context,
@@ -116,6 +124,7 @@ impl BlurPipeline {
             return;
         }
 
+        // SAFETY: Caller guarantees `gl` is current and owns all `self` and `cache` handles.
         unsafe {
             let gl_state = GlStateSnapshot::capture(
                 gl,
