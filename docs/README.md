@@ -152,9 +152,6 @@ BabyDraDE/
 ├── README.md                   # Giới thiệu ngắn ở thư mục gốc
 ├── LICENSE                     # MIT
 ├── install.sh                  # Điểm vào cài đặt; gọi tuần tự scripts/01..07
-├── config/
-│   └── default.toml            # File cấu hình mẫu minh họa (không phải file
-│                               #   đang dùng trực tiếp; xem configuration.md)
 ├── assets/
 │   ├── wallpaper/              # Hình nền mặc định
 │   ├── gtk/{light,dark}/       # Theme GTK hệ thống mẫu

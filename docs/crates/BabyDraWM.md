@@ -62,6 +62,7 @@ crates/BabyDraWM/
 ├── Cargo.toml
 ├── README.md                      # Tài liệu kiến trúc riêng của crate này
 ├── resources/
+│   ├── default.toml               # Cấu hình mẫu cũ minh họa cho compositor
 │   ├── keymap.toml                # Mẫu keymap (mục [shortcuts] trống)
 │   └── settings/qr.svg            # Hình QR dùng trong trang cài đặt
 └── src/

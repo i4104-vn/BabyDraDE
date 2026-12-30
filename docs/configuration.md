@@ -5,8 +5,8 @@ năng là một file TOML riêng. Khi sửa file, các tiến trình liên quan 
 mà không cần khởi động lại phiên trong đa số trường hợp; thay đổi cấu hình
 được phát lên bus để shell và compositor đồng bộ.
 
-Lưu ý: `config/default.toml` ở thư mục gốc của repository là file mẫu minh
-họa định dạng cũ/ngắn gọn, không phải file được chương trình đọc trực tiếp
+Lưu ý: `crates/BabyDraWM/resources/default.toml` là file mẫu minh
+họa định dạng cũ/ngắn gọn của compositor, không phải file được chương trình đọc trực tiếp
 khi chạy. Nguồn sự thật là các model trong `libs/services/src/config/models/`
 và các đường dẫn trong `libs/services/src/config/settings/paths.rs`.
 
@@ -77,9 +77,9 @@ Về ý nghĩa, mỗi binding gồm tổ hợp phím (modifier + phím) và mộ
 đang mở cần phím tắt riêng; compositor gỡ các binding này khi owner ngắt
 kết nối.
 
-## 4. Cấu hình mẫu ở thư mục gốc
+## 4. Cấu hình mẫu của compositor
 
-`config/default.toml` cho thấy hình dạng phím tắt và màu sắc ở một thời điểm
+`crates/BabyDraWM/resources/default.toml` cho thấy hình dạng phím tắt và màu sắc ở một thời điểm
 khai báo cũ: terminal mặc định, launcher, viền/titlebar, và các binding
 `Super+Return`, `Super+Q`, `Super+F/M/H`, `Super+Tab`, `Super+1..4`,
 `Super+D`, `Super+Shift+Q`,... Đừng chép file này nguyên văn vào

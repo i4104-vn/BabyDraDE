@@ -43,6 +43,7 @@ crates/BabyDraWM/
 ├── Cargo.toml
 ├── README.md
 ├── resources/
+│   ├── default.toml
 │   └── keymap.toml
 └── src/
     ├── main.rs                         # Binary entrypoint
