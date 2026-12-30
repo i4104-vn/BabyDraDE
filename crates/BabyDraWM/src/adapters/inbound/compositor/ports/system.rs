@@ -17,7 +17,7 @@ pub(crate) trait SystemActions {
     fn shortcut_command(&self, mods: Mods, keysym: u32) -> Option<String>;
     fn registered_shortcut(&self, mods: Mods, keysym: u32) -> Option<ShortcutTarget>;
     fn reload_shortcuts(&self);
-    fn launch_command(&self, command: String);
+    fn launch_command(&self, command: &str);
     fn lock_screen(&self);
     fn trigger_screenshot(&self);
     fn open_settings(&mut self);

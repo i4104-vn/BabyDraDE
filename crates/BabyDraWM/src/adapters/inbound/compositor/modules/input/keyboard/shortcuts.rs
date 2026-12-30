@@ -158,7 +158,7 @@ pub(crate) fn execute_action<C: InputContext>(
             let selected = state.switcher_selected_window();
             if let Some(window) = selected {
                 state.unminimize_window(&window);
-                focus_window(state, window, serial);
+                focus_window(state, &window, serial);
             }
             state.switcher_begin_close();
         }

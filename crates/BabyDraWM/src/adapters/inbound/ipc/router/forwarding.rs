@@ -37,7 +37,7 @@ impl Router {
                 BusErrorCode::InvalidTarget,
                 "requests must address one peer",
             );
-            self.reject(from, origin_name.to_string(), error, envelope.id);
+            self.reject(from, origin_name, &error, envelope.id);
             return None;
         };
         let name = name.clone();
@@ -52,7 +52,7 @@ impl Router {
             BusErrorCode::PeerUnavailable,
             format!("peer '{name}' is not registered"),
         );
-        self.reject(from, origin_name.to_string(), error, envelope.id);
+        self.reject(from, origin_name, &error, envelope.id);
         None
     }
 
@@ -66,7 +66,7 @@ impl Router {
         match envelope.target.clone() {
             Target::Peer(name) => self.route_peer_event(name, envelope),
             Target::Topic(topic) => self.route_topic_event(from, topic, envelope),
-            Target::Broadcast => self.route_broadcast_event(from, envelope),
+            Target::Broadcast => self.route_broadcast_event(from, &envelope),
             Target::Router => {}
         }
     }
@@ -114,7 +114,7 @@ impl Router {
         );
     }
 
-    fn route_broadcast_event(&mut self, from: PeerId, envelope: Envelope) {
+    fn route_broadcast_event(&mut self, from: PeerId, envelope: &Envelope) {
         let recipients: Vec<PeerId> = self
             .peers
             .iter()

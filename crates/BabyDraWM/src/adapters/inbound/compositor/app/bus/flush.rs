@@ -53,7 +53,7 @@ fn dispatch_local(envelopes: Vec<Envelope>, state: &mut BabydraState) {
     for envelope in envelopes {
         if envelope.kind == Kind::Request {
             let message = Message::from_envelope(envelope);
-            bridge::dispatch(message, state);
+            bridge::dispatch(&message, state);
         }
     }
 }

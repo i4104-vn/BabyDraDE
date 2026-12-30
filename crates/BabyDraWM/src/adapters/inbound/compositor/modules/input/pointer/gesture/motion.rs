@@ -21,7 +21,7 @@ fn update_overlay_hover<C: InputContext>(state: &mut C, position: Point<f64, Log
 
 pub(crate) fn handle_pointer_motion<B: InputBackend, P: PointerMotionEvent<B>>(
     state: &mut impl InputContext,
-    event: P,
+    event: &P,
 ) {
     state.set_cursor_visible(CursorVisibility::Visible);
     let delta = event.delta();
@@ -63,10 +63,10 @@ pub(crate) fn handle_pointer_motion<B: InputBackend, P: PointerMotionEvent<B>>(
 
 pub(crate) fn handle_absolute_motion<B: InputBackend, P: AbsolutePositionEvent<B>>(
     state: &mut impl InputContext,
-    event: P,
+    event: &P,
 ) {
     state.set_cursor_visible(CursorVisibility::Visible);
-    let Some(position) = transform_absolute_position(state, &event, false) else {
+    let Some(position) = transform_absolute_position(state, event, false) else {
         return;
     };
 

@@ -15,7 +15,7 @@ impl<V: PasswordVerifier> AuthenticateHandler<V> {
         Self { verifier }
     }
 
-    pub fn execute(&self, command: AuthenticateCommand) -> LockAuthenticationOutcome {
+    pub fn execute(&self, command: &AuthenticateCommand) -> LockAuthenticationOutcome {
         if self.verifier.verify(&command.username, &command.password) {
             LockAuthenticationOutcome::Granted
         } else {
@@ -48,7 +48,7 @@ mod tests {
         let handler = AuthenticateHandler::new(FakeVerifier);
 
         assert_eq!(
-            handler.execute(command("secret")),
+            handler.execute(&command("secret")),
             LockAuthenticationOutcome::Granted
         );
     }
@@ -58,7 +58,7 @@ mod tests {
         let handler = AuthenticateHandler::new(FakeVerifier);
 
         assert_eq!(
-            handler.execute(command("wrong")),
+            handler.execute(&command("wrong")),
             LockAuthenticationOutcome::Denied
         );
     }

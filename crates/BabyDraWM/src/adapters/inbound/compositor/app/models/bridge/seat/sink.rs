@@ -210,7 +210,7 @@ impl SeatSink for BabydraState {
         ime_bridge::sync_ime_bypass(self);
     }
 
-    fn apply_ime_update(&mut self, update: EngineUpdate) -> bool {
+    fn apply_ime_update(&mut self, update: &EngineUpdate) -> bool {
         ime_bridge::apply_ime_update(self, update)
     }
 

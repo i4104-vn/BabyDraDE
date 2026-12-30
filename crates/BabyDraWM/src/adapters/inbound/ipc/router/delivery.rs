@@ -73,7 +73,7 @@ impl Router {
                     BusErrorCode::Timeout,
                     format!("request to '{}' timed out", pending.target_name),
                 );
-                self.reject(pending.origin, pending.origin_name, error, key.1);
+                self.reject(pending.origin, &pending.origin_name, &error, key.1);
             }
         }
     }
@@ -111,25 +111,26 @@ impl Router {
     pub(super) fn reject(
         &mut self,
         origin: PeerId,
-        origin_name: PeerName,
-        error: BusError,
+        origin_name: &str,
+        error: &BusError,
         id: MessageId,
     ) {
-        let Ok(payload) = serde_json::to_value(&error) else {
+        let Ok(payload) = serde_json::to_value(error) else {
             return;
         };
-        let mut envelope = self.generated(Target::Peer(origin_name), Kind::Error, payload);
+        let mut envelope =
+            self.generated(Target::Peer(origin_name.to_string()), Kind::Error, payload);
         envelope.id = id;
         self.push_to(origin, envelope);
     }
 
     pub(super) fn publish_control(
         &mut self,
-        topic: Topic,
-        control: Control,
+        topic: &Topic,
+        control: &Control,
         except: Option<PeerId>,
     ) {
-        let Ok(payload) = serde_json::to_value(&control) else {
+        let Ok(payload) = serde_json::to_value(control) else {
             return;
         };
         let envelope = self.generated(Target::Topic(topic.clone()), Kind::Event, payload);
@@ -139,7 +140,7 @@ impl Router {
             .filter(|(id, peer)| {
                 peer.state == State::Ready
                     && Some(**id) != except
-                    && peer.subscriptions.contains(&topic)
+                    && peer.subscriptions.contains(topic)
             })
             .map(|(id, _)| *id)
             .collect();

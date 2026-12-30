@@ -82,7 +82,7 @@ impl WindowControl for BabydraState {
         BabydraState::toggle_fullscreen(self, window);
     }
 
-    fn focus_window(&mut self, window: Window, serial: Serial) {
+    fn focus_window(&mut self, window: &Window, serial: Serial) {
         focus::focus_window(self, window, serial);
     }
 }

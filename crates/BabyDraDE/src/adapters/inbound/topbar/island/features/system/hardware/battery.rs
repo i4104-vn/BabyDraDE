@@ -48,7 +48,7 @@ impl BatteryFeature {
         };
         Self {
             widgets: NotchWidget::with_value(icon, &title, &value),
-            state: Rc::new(RefCell::new(BatteryWatch::new(initial, source))),
+            state: Rc::new(RefCell::new(BatteryWatch::new(initial.as_ref(), source))),
             reader,
         }
     }
@@ -87,7 +87,7 @@ impl IslandFeature for BatteryFeature {
                 } else {
                     common::enums::PowerSource::Battery
                 };
-                let notice = state.borrow_mut().observe(reading.clone(), source);
+                let notice = state.borrow_mut().observe(&reading, source);
                 let title = match notice {
                     Some(BatteryNotice::ChargingStarted) => trans("island.charging"),
                     Some(BatteryNotice::LowBattery) => trans("island.low_battery"),

@@ -32,11 +32,11 @@ pub(crate) fn cycle_window_focus<C: InputContext>(
     };
 
     state.unminimize_window(&next_window);
-    focus_window(state, next_window, serial);
+    focus_window(state, &next_window, serial);
     true
 }
 
-pub(crate) fn focus_window<C: InputContext>(state: &mut C, window: Window, serial: Serial) {
+pub(crate) fn focus_window<C: InputContext>(state: &mut C, window: &Window, serial: Serial) {
     let Some(toplevel) = window.toplevel() else {
         return;
     };
@@ -44,15 +44,15 @@ pub(crate) fn focus_window<C: InputContext>(state: &mut C, window: Window, seria
         return;
     }
 
-    state.space_mut().raise_element(&window, true);
-    state.raise_window(&window);
+    state.space_mut().raise_element(window, true);
+    state.raise_window(window);
     state.set_keyboard_focus(Some(toplevel.wl_surface().clone()), serial);
     state.space().elements().for_each(|w| {
-        let active = w == &window;
+        let active = w == window;
         w.set_activated(active);
         if let Some(toplevel) = w.toplevel() {
             toplevel.send_pending_configure();
         }
     });
-    state.update_active_window(Some(&window));
+    state.update_active_window(Some(window));
 }

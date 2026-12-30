@@ -18,9 +18,9 @@ use smithay::{
 /// Starts a contact, updates focus, and routes it to an overlay, window action, or client surface.
 pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
     state: &mut impl InputContext,
-    event: T,
+    event: &T,
 ) {
-    let Some(position) = transform_absolute_position(state, &event, true) else {
+    let Some(position) = transform_absolute_position(state, event, true) else {
         return;
     };
 
@@ -55,9 +55,9 @@ pub(crate) fn handle_touch_down<B: InputBackend, T: TouchDownEvent<B>>(
 /// Tracks motion and forwards it through overlay, resize, drag, or the focused client surface.
 pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
     state: &mut impl InputContext,
-    event: T,
+    event: &T,
 ) {
-    let Some(position) = transform_absolute_position(state, &event, true) else {
+    let Some(position) = transform_absolute_position(state, event, true) else {
         return;
     };
 
@@ -93,7 +93,7 @@ pub(crate) fn handle_touch_motion<B: InputBackend, T: TouchMotionEvent<B>>(
 /// Ends a contact, finalizing gestures when no contacts remain, then forwards the release.
 pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
     state: &mut impl InputContext,
-    event: T,
+    event: &T,
 ) {
     on_touch_up(state, event.slot(), u64::from(event.time_msec()));
 
@@ -119,7 +119,7 @@ pub(crate) fn handle_touch_up<B: InputBackend, T: TouchUpEvent<B>>(
 /// Cancels a contact and finalizes gestures when it was the last active one.
 pub(crate) fn handle_touch_cancel<B: InputBackend, T: TouchCancelEvent<B>>(
     state: &mut impl InputContext,
-    event: T,
+    event: &T,
 ) {
     gesture_state::end_contact(state, event.slot());
 

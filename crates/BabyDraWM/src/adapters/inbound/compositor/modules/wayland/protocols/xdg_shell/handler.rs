@@ -102,7 +102,7 @@ impl XdgShellHandler for BabydraState {
     fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, _serial: Serial) {}
 
     fn move_request(&mut self, surface: ToplevelSurface, _seat: wl_seat::WlSeat, _serial: Serial) {
-        window_ops::move_request(self, surface);
+        window_ops::move_request(self, &surface);
     }
 
     fn resize_request(
@@ -112,19 +112,19 @@ impl XdgShellHandler for BabydraState {
         _serial: Serial,
         edges: smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge,
     ) {
-        window_ops::resize_request(self, surface, edges);
+        window_ops::resize_request(self, &surface, edges);
     }
 
     fn maximize_request(&mut self, surface: ToplevelSurface) {
-        window_ops::maximize_request(self, surface);
+        window_ops::maximize_request(self, &surface);
     }
 
     fn unmaximize_request(&mut self, surface: ToplevelSurface) {
-        window_ops::unmaximize_request(self, surface);
+        window_ops::unmaximize_request(self, &surface);
     }
 
     fn minimize_request(&mut self, surface: ToplevelSurface) {
-        window_ops::minimize_request(self, surface);
+        window_ops::minimize_request(self, &surface);
     }
 
     fn fullscreen_request(
@@ -132,11 +132,11 @@ impl XdgShellHandler for BabydraState {
         surface: ToplevelSurface,
         output: Option<smithay::reexports::wayland_server::protocol::wl_output::WlOutput>,
     ) {
-        window_ops::fullscreen_request(self, surface, output);
+        window_ops::fullscreen_request(self, &surface, output);
     }
 
     fn unfullscreen_request(&mut self, surface: ToplevelSurface) {
-        window_ops::unfullscreen_request(self, surface);
+        window_ops::unfullscreen_request(self, &surface);
     }
 
     fn reposition_request(

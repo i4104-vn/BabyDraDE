@@ -29,7 +29,7 @@ pub(crate) fn apply_natural_scroll(
     (adj_amount, adj_v120, effective_dir)
 }
 
-pub(crate) fn handle_axis<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_axis<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: PointerAxisEvent<B>,

@@ -15,14 +15,14 @@ pub(super) fn sync_ime_bypass(state: &mut BabydraState) {
     tracing::debug!(bypass, "IME passthrough updated for text input content");
 }
 
-pub(super) fn apply_ime_update(state: &mut BabydraState, update: EngineUpdate) -> bool {
+pub(super) fn apply_ime_update(state: &mut BabydraState, update: &EngineUpdate) -> bool {
     let applied = (update.preedit.is_some() || update.commit.is_some() || update.delete_before > 0)
         && state.wayland.seat.text_input.apply(
             update.preedit.as_deref(),
             update.delete_before,
             update.commit.as_deref(),
         );
-    should_intercept_ime(&update, applied)
+    should_intercept_ime(update, applied)
 }
 
 pub(super) fn toggle_ime_language(state: &mut BabydraState) {

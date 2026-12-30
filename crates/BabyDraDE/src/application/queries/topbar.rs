@@ -18,7 +18,7 @@ where
     receiver
 }
 
-fn collect_task<T>(receiver: mpsc::Receiver<T>, deadline: Instant, fallback: T) -> T {
+fn collect_task<T>(receiver: &mpsc::Receiver<T>, deadline: Instant, fallback: T) -> T {
     let remaining = deadline.saturating_duration_since(Instant::now());
     receiver.recv_timeout(remaining).unwrap_or(fallback)
 }
@@ -72,13 +72,13 @@ impl TopbarQueryHandler {
             move || (reader.clipboard_revision(), reader.clipboard_enabled())
         });
 
-        let hardware = collect_task(hardware, deadline, (None, false, 0.0));
-        let clipboard = collect_task(clipboard, deadline, (0, false));
+        let hardware = collect_task(&hardware, deadline, (None, false, 0.0));
+        let clipboard = collect_task(&clipboard, deadline, (0, false));
 
         TopbarPreload {
-            volume: collect_task(volume, deadline, VolumeState::default()),
-            network: collect_task(network, deadline, NetworkSnapshot::disconnected()),
-            bluetooth: collect_task(devices, deadline, Vec::new()),
+            volume: collect_task(&volume, deadline, VolumeState::default()),
+            network: collect_task(&network, deadline, NetworkSnapshot::disconnected()),
+            bluetooth: collect_task(&devices, deadline, Vec::new()),
             battery: hardware.0,
             ac_plugged: hardware.1,
             brightness: hardware.2,
@@ -112,11 +112,11 @@ impl TopbarQueryHandler {
         });
 
         TopbarPreload {
-            volume: collect_task(volume, deadline, VolumeState::default()),
-            vpn_active: collect_task(vpn, deadline, false),
-            network: collect_task(network_snapshot, deadline, NetworkSnapshot::disconnected()),
-            monitor: collect_task(monitor, deadline, SystemMetrics::default()),
-            battery: collect_task(battery, deadline, None),
+            volume: collect_task(&volume, deadline, VolumeState::default()),
+            vpn_active: collect_task(&vpn, deadline, false),
+            network: collect_task(&network_snapshot, deadline, NetworkSnapshot::disconnected()),
+            monitor: collect_task(&monitor, deadline, SystemMetrics::default()),
+            battery: collect_task(&battery, deadline, None),
             ..TopbarPreload::default()
         }
     }
@@ -137,9 +137,9 @@ impl TopbarQueryHandler {
         });
 
         TopbarPreload {
-            tray_cpu_temp: collect_task(cpu_temp, deadline, None),
-            tray_temps: collect_task(temperatures, deadline, Vec::new()),
-            tray_items: collect_task(tray_items, deadline, Vec::new()),
+            tray_cpu_temp: collect_task(&cpu_temp, deadline, None),
+            tray_temps: collect_task(&temperatures, deadline, Vec::new()),
+            tray_items: collect_task(&tray_items, deadline, Vec::new()),
             ..TopbarPreload::default()
         }
     }
@@ -179,7 +179,7 @@ mod tests {
         let deadline = Instant::now() + Duration::from_millis(50);
 
         let started = Instant::now();
-        let value = collect_task(receiver, deadline, 7);
+        let value = collect_task(&receiver, deadline, 7);
 
         assert_eq!(value, 7, "timed-out task should fall back");
         assert!(

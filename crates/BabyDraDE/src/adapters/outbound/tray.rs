@@ -19,7 +19,7 @@ fn map_menu_item(item: &DbusMenuItem) -> MenuItem {
     }
 }
 
-fn map_menu(items: Vec<DbusMenuItem>) -> Vec<MenuItem> {
+fn map_menu(items: &[DbusMenuItem]) -> Vec<MenuItem> {
     items.iter().map(map_menu_item).collect()
 }
 
@@ -53,6 +53,6 @@ pub fn activate(item: &TrayItem, x: i32, y: i32, button: u32) {
 
 pub fn menu(service: &str, path: &str) -> Option<Vec<MenuItem>> {
     fetch_dbus_menu_with_prepared_submenus(service, path)
-        .map(map_menu)
+        .map(|items| map_menu(&items))
         .filter(|items| !items.is_empty())
 }

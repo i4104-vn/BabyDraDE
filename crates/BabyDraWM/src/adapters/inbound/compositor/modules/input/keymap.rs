@@ -2,7 +2,7 @@ pub(crate) use super::InputContext;
 use crate::domain::shortcuts::Mods;
 use smithay::input::keyboard::ModifiersState;
 
-pub(crate) fn spawn_command(state: &impl InputContext, command: String) {
+pub(crate) fn spawn_command(state: &impl InputContext, command: &str) {
     state.launch_command(command);
 }
 

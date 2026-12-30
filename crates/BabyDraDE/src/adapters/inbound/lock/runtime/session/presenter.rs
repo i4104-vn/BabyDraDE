@@ -121,7 +121,7 @@ impl<V: PasswordVerifier + Send + Sync + 'static> LockScreenPresenter for GtkLoc
                 });
             } else {
                 reverse_lock_transition(
-                    transitions_on_unlock.borrow().clone(),
+                    &transitions_on_unlock.borrow(),
                     Rc::new(move || {
                         let windows = windows_to_destroy.clone();
                         let on_unlocked_done = on_unlocked_done.clone();

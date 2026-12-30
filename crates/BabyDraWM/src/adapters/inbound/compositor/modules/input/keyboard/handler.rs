@@ -9,10 +9,10 @@ use smithay::{
 
 pub(crate) fn handle_keyboard<B: InputBackend, K: KeyboardKeyEvent<B>>(
     state: &mut impl InputContext,
-    event: K,
+    event: &K,
 ) {
     let serial = SERIAL_COUNTER.next_serial();
-    let time = Event::time_msec(&event);
+    let time = Event::time_msec(event);
 
     let mut action_to_execute = None;
     let mut alt_tab_hold: Option<i32> = None;

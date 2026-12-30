@@ -66,7 +66,7 @@ pub(crate) fn handle_ime<C: InputContext>(
         if ctx.state.has_active_text_input() {
             ctx.state.sync_ime_bypass();
             let update = ctx.state.ime_mut().process(KeyEvent::pressed(ctx.sym));
-            ctx.state.apply_ime_update(update);
+            ctx.state.apply_ime_update(&update);
         }
         return false;
     }
@@ -91,7 +91,7 @@ pub(crate) fn handle_ime<C: InputContext>(
         .state
         .ime_mut()
         .process(KeyEvent::pressed(ime_key_sym(handle)));
-    ctx.state.apply_ime_update(update)
+    ctx.state.apply_ime_update(&update)
 }
 
 pub(crate) fn handle_shortcuts<C: InputContext>(
@@ -121,14 +121,14 @@ pub(crate) fn handle_shortcuts<C: InputContext>(
             return true;
         }
         Some(ShortcutTarget::Command(command)) => {
-            spawn_command(&*ctx.state, command);
+            spawn_command(&*ctx.state, &command);
             return true;
         }
         None => {}
     }
 
     if let Some(command) = command_for(&*ctx.state, ctx.modifiers, raw_sym) {
-        spawn_command(&*ctx.state, command);
+        spawn_command(&*ctx.state, &command);
         return true;
     }
 

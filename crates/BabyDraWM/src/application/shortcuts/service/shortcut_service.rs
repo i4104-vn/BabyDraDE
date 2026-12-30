@@ -38,7 +38,7 @@ impl ShortcutService {
     pub(crate) fn register(
         &self,
         owner: &str,
-        binding: ShortcutBinding,
+        binding: &ShortcutBinding,
     ) -> Result<(), RegistrationError> {
         self.registry.register(owner, binding)
     }
@@ -65,8 +65,8 @@ impl ShortcutService {
         }
     }
 
-    pub(crate) fn launch(&self, command: String) {
-        if let Err(e) = self.launcher.launch(&command) {
+    pub(crate) fn launch(&self, command: &str) {
+        if let Err(e) = self.launcher.launch(command) {
             tracing::warn!("failed to launch shortcut command {command:?}: {e}");
         }
     }

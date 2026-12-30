@@ -160,7 +160,7 @@ impl ConfigSnapshot {
     pub(crate) fn register_binding(
         &self,
         owner: &str,
-        binding: ShortcutBinding,
+        binding: &ShortcutBinding,
     ) -> Result<(), RegistrationError> {
         self.shortcuts.register(owner, binding)
     }
@@ -177,7 +177,7 @@ impl ConfigSnapshot {
         self.shortcuts.reload();
     }
 
-    pub(crate) fn launch_command(&self, command: String) {
+    pub(crate) fn launch_command(&self, command: &str) {
         self.shortcuts.launch(command);
     }
 }

@@ -26,7 +26,7 @@ impl Router {
                 BusErrorCode::InvalidPayload,
                 format!("unsupported protocol version {}", envelope.version),
             );
-            self.reject(from, name, error, envelope.id);
+            self.reject(from, &name, &error, envelope.id);
             return None;
         }
         Some((state, name))
@@ -43,7 +43,7 @@ impl Router {
             BusErrorCode::InvalidTarget,
             "first frame must be a hello request to the router",
         );
-        self.reject(from, origin_name.to_string(), error, envelope.id);
+        self.reject(from, origin_name, &error, envelope.id);
         if let Some(peer) = self.peers.get_mut(&from) {
             peer.state = State::Closing;
         }
@@ -55,7 +55,7 @@ impl Router {
             return;
         }
         if envelope.target == Target::Router {
-            self.route_control(from, origin_name, envelope);
+            self.route_control(from, &origin_name, &envelope);
             return;
         }
         match envelope.kind {
@@ -65,7 +65,7 @@ impl Router {
         }
     }
 
-    fn route_control(&mut self, from: PeerId, origin_name: PeerName, envelope: Envelope) {
+    fn route_control(&mut self, from: PeerId, origin_name: &str, envelope: &Envelope) {
         match (envelope.kind, envelope.control()) {
             (Kind::Request, Some(Control::Subscribe { topic })) => {
                 let _ = self.subscribe(from, topic);
@@ -78,7 +78,7 @@ impl Router {
                     BusErrorCode::InvalidPayload,
                     "unsupported router control frame",
                 );
-                self.reject(from, origin_name, error, envelope.id);
+                self.reject(from, origin_name, &error, envelope.id);
             }
         }
     }

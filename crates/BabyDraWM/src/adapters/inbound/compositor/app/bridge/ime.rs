@@ -5,10 +5,10 @@ use std::time::Duration;
 
 pub(super) fn handle_ime_set_language(
     id: MessageId,
-    language: String,
+    language: &str,
     state: &mut BabydraState,
 ) -> Response {
-    let engine = match language.as_str() {
+    let engine = match language {
         "en" => EngineId::EN,
         "vi" => EngineId::VI,
         _ => {
@@ -33,10 +33,10 @@ pub(super) fn handle_ime_set_language(
 
 pub(super) fn handle_ime_set_method(
     id: MessageId,
-    method: String,
+    method: &str,
     state: &mut BabydraState,
 ) -> Response {
-    let method_id = match method.as_str() {
+    let method_id = match method {
         "telex" => MethodId::TELEX,
         "vni" => MethodId::VNI,
         "viqr" => MethodId::VIQR,
@@ -77,7 +77,7 @@ pub(super) fn handle_ime_set_method(
 
 pub(super) fn handle_ime_set_charset(
     id: MessageId,
-    charset: String,
+    charset: &str,
     state: &mut BabydraState,
 ) -> Response {
     let Ok(charset_id) = charset.parse::<Charset>() else {

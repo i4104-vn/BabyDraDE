@@ -157,7 +157,7 @@ pub(in crate::adapters::inbound::lock) fn create_lock_window<
     window.set_child(Some(&overlay));
     window.present();
     if !compositor_driven {
-        animate_lock_enter(transition);
+        animate_lock_enter(&transition);
     }
 
     window

@@ -3,6 +3,7 @@ use common::enums::ApplicationError;
 use common::PowerAction;
 use std::sync::Arc;
 
+#[derive(Clone, Copy)]
 pub struct ExecutePowerActionCommand {
     pub action: PowerAction,
 }

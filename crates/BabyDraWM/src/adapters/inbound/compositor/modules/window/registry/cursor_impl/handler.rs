@@ -122,7 +122,7 @@ impl Cursor {
         for frame in frames {
             let delay_ms = frame.delay_ms.max(16);
             total_delay_ms += u64::from(delay_ms);
-            uploaded.push(Self::upload_frame(frame.image, delay_ms));
+            uploaded.push(Self::upload_frame(&frame.image, delay_ms));
         }
         LoadedCursor {
             frames: uploaded,
@@ -130,7 +130,7 @@ impl Cursor {
         }
     }
 
-    fn upload_frame(image: CursorImage, delay_ms: u32) -> CursorFrameBuffer {
+    fn upload_frame(image: &CursorImage, delay_ms: u32) -> CursorFrameBuffer {
         let width = image.width as i32;
         let height = image.height as i32;
         let mut buffer = MemoryRenderBuffer::new(

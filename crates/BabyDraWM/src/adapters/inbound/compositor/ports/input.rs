@@ -57,7 +57,7 @@ pub(crate) trait WindowControl {
     fn show_desktop(&mut self) -> bool;
     fn toggle_maximize(&mut self, window: &Window);
     fn toggle_fullscreen(&mut self, window: &Window);
-    fn focus_window(&mut self, window: Window, serial: Serial);
+    fn focus_window(&mut self, window: &Window, serial: Serial);
 }
 
 pub(crate) trait HitTestQuery {
@@ -148,7 +148,7 @@ pub(crate) trait SeatSink {
     fn ime_chord_mut(&mut self) -> &mut ImeChordState;
     fn has_active_text_input(&self) -> bool;
     fn sync_ime_bypass(&mut self);
-    fn apply_ime_update(&mut self, update: EngineUpdate) -> bool;
+    fn apply_ime_update(&mut self, update: &EngineUpdate) -> bool;
     fn toggle_ime_language(&mut self);
 }
 

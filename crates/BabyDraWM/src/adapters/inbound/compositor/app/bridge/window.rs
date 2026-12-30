@@ -84,7 +84,7 @@ pub(super) fn handle_activate_targeted(
     match find_target(state, target) {
         Some(window) => {
             state.unminimize_window(&window);
-            focus::focus_window(state, window, SERIAL_COUNTER.next_serial());
+            focus::focus_window(state, &window, SERIAL_COUNTER.next_serial());
             Response::Ok { request_id: id }
         }
         None => Response::Error {

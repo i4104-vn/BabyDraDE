@@ -163,7 +163,7 @@ mod tests {
             768, 800, 1024, 1280, 1366, 1600, 1920, 2560, 3440, 3840, 5120, 7680,
         ] {
             let bars = bars_for_width(width) as f64;
-            let slot_width = width as f64 / bars;
+            let slot_width = f64::from(width) / bars;
             assert!(
                 (20.0..=32.0).contains(&slot_width),
                 "width {width}: slot width {slot_width} outside 20..=32"

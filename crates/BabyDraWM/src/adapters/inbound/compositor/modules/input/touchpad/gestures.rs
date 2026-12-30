@@ -8,7 +8,7 @@ use smithay::{
     utils::SERIAL_COUNTER,
 };
 
-pub(crate) fn handle_pinch_begin<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_pinch_begin<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GesturePinchBeginEvent<B> + GestureBeginEvent<B>,
@@ -22,7 +22,7 @@ where
     }
 }
 
-pub(crate) fn handle_pinch_update<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_pinch_update<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GesturePinchUpdateEvent<B>,
@@ -37,7 +37,7 @@ where
     }
 }
 
-pub(crate) fn handle_pinch_end<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_pinch_end<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GesturePinchEndEvent<B> + GestureEndEvent<B>,
@@ -51,7 +51,7 @@ where
     }
 }
 
-pub(crate) fn handle_hold_begin<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_hold_begin<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GestureHoldBeginEvent<B> + GestureBeginEvent<B>,
@@ -65,7 +65,7 @@ where
     }
 }
 
-pub(crate) fn handle_hold_end<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_hold_end<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GestureHoldEndEvent<B> + GestureEndEvent<B>,

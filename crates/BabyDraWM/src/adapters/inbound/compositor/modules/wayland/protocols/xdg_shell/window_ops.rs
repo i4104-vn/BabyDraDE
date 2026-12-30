@@ -10,7 +10,7 @@ use smithay::{
     wayland::shell::xdg::ToplevelSurface,
 };
 
-pub(super) fn move_request(state: &mut BabydraState, surface: ToplevelSurface) {
+pub(super) fn move_request(state: &mut BabydraState, surface: &ToplevelSurface) {
     if state.input.pointer_pressed_buttons.is_empty() && state.input.touch_slots.is_empty() {
         tracing::debug!(concat!(
             "Ignoring xdg_toplevel.move_request: ",
@@ -20,7 +20,7 @@ pub(super) fn move_request(state: &mut BabydraState, surface: ToplevelSurface) {
         return;
     }
 
-    let Some(window) = state.find_window(&surface) else {
+    let Some(window) = state.find_window(surface) else {
         return;
     };
 
@@ -52,14 +52,14 @@ pub(super) fn move_request(state: &mut BabydraState, surface: ToplevelSurface) {
 
 pub(super) fn resize_request(
     state: &mut BabydraState,
-    surface: ToplevelSurface,
+    surface: &ToplevelSurface,
     edges: ResizeEdge,
 ) {
     if state.input.pointer_pressed_buttons.is_empty() && state.input.touch_slots.is_empty() {
         return;
     }
 
-    let Some(window) = state.find_window(&surface) else {
+    let Some(window) = state.find_window(surface) else {
         return;
     };
 
@@ -91,36 +91,36 @@ pub(super) fn resize_request(
     }
 }
 
-pub(super) fn maximize_request(state: &mut BabydraState, surface: ToplevelSurface) {
-    if let Some(window) = state.find_window(&surface) {
+pub(super) fn maximize_request(state: &mut BabydraState, surface: &ToplevelSurface) {
+    if let Some(window) = state.find_window(surface) {
         state.maximize_window(&window);
     }
 }
 
-pub(super) fn unmaximize_request(state: &mut BabydraState, surface: ToplevelSurface) {
-    if let Some(window) = state.find_window(&surface) {
+pub(super) fn unmaximize_request(state: &mut BabydraState, surface: &ToplevelSurface) {
+    if let Some(window) = state.find_window(surface) {
         state.unmaximize_window(&window);
     }
 }
 
-pub(super) fn minimize_request(state: &mut BabydraState, surface: ToplevelSurface) {
-    if let Some(window) = state.find_window(&surface) {
+pub(super) fn minimize_request(state: &mut BabydraState, surface: &ToplevelSurface) {
+    if let Some(window) = state.find_window(surface) {
         state.minimize_window(&window);
     }
 }
 
 pub(super) fn fullscreen_request(
     state: &mut BabydraState,
-    surface: ToplevelSurface,
+    surface: &ToplevelSurface,
     output: Option<WlOutput>,
 ) {
-    if let Some(window) = state.find_window(&surface) {
+    if let Some(window) = state.find_window(surface) {
         state.fullscreen_window(&window, output);
     }
 }
 
-pub(super) fn unfullscreen_request(state: &mut BabydraState, surface: ToplevelSurface) {
-    if let Some(window) = state.find_window(&surface) {
+pub(super) fn unfullscreen_request(state: &mut BabydraState, surface: &ToplevelSurface) {
+    if let Some(window) = state.find_window(surface) {
         state.unfullscreen_window(&window);
     }
 }

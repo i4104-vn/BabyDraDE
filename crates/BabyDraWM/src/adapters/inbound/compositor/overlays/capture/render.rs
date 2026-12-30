@@ -98,7 +98,7 @@ where
     let save_path = get_screenshot_path();
     let worker_path = save_path.clone();
     let result = common::threading::spawn_named("babydra-screenshot-save", move || {
-        save_and_launch_editor(worker_path, rgba, width, height, transform);
+        save_and_launch_editor(&worker_path, rgba, width, height, transform);
     });
 
     if let Err(e) = result {

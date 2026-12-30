@@ -114,7 +114,7 @@ impl LockTransition {
     }
 }
 
-pub(super) fn animate_lock_enter(transition: LockTransition) {
+pub(super) fn animate_lock_enter(transition: &LockTransition) {
     let guard = transition.generation.begin();
     let now = Instant::now();
     let motion = LockScreenMotion::entering_at(now);
@@ -137,7 +137,7 @@ pub(super) fn animate_lock_enter(transition: LockTransition) {
 }
 
 pub(in crate::adapters::inbound::lock) fn reverse_lock_transition(
-    transitions: Vec<LockTransition>,
+    transitions: &[LockTransition],
     on_complete: Rc<dyn Fn()>,
 ) {
     if transitions.is_empty() {

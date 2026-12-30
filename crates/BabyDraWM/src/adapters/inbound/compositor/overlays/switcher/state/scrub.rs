@@ -28,7 +28,7 @@ impl BabydraState {
             });
         if let Some(window) = window {
             self.unminimize_window(&window);
-            self.focus_window(window, SERIAL_COUNTER.next_serial());
+            self.focus_window(&window, SERIAL_COUNTER.next_serial());
         }
         if let Some(switcher) = self.overlays.alt_tab_switcher.as_mut() {
             switcher.begin_close();

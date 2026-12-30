@@ -10,7 +10,7 @@ use smithay::{
 
 pub(crate) fn handle_pointer_button<B: InputBackend, P: PointerButtonEvent<B>>(
     state: &mut impl InputContext,
-    event: P,
+    event: &P,
 ) {
     state.set_cursor_visible(CursorVisibility::Visible);
     let serial = SERIAL_COUNTER.next_serial();

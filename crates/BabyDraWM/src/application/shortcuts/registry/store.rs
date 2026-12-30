@@ -25,8 +25,12 @@ impl ShortcutRegistry {
         self.entries.write().unwrap_or_else(|e| e.into_inner())
     }
 
-    pub fn register(&self, owner: &str, binding: ShortcutBinding) -> Result<(), RegistrationError> {
-        let entry = resolve(&binding)?;
+    pub fn register(
+        &self,
+        owner: &str,
+        binding: &ShortcutBinding,
+    ) -> Result<(), RegistrationError> {
+        let entry = resolve(binding)?;
         let mut entries = self.write_entries();
         entries.insert((owner.to_string(), binding.id.clone()), entry);
         Ok(())

@@ -67,23 +67,19 @@ pub struct BatteryWatch {
 }
 
 impl BatteryWatch {
-    pub fn new(initial: Option<BatteryReading>, power_source: PowerSource) -> Self {
+    pub fn new(initial: Option<&BatteryReading>, power_source: PowerSource) -> Self {
         let ac_online = matches!(power_source, PowerSource::Ac);
-        let powered = initial
-            .as_ref()
-            .is_some_and(|reading| reading.is_charging() || ac_online);
+        let powered = initial.is_some_and(|reading| reading.is_charging() || ac_online);
         Self {
             powered,
-            low_warned: initial
-                .as_ref()
-                .is_some_and(|reading| reading.is_low() && !ac_online),
+            low_warned: initial.is_some_and(|reading| reading.is_low() && !ac_online),
             initialized: false,
         }
     }
 
     pub fn observe(
         &mut self,
-        reading: BatteryReading,
+        reading: &BatteryReading,
         power_source: PowerSource,
     ) -> Option<BatteryNotice> {
         let ac_online = matches!(power_source, PowerSource::Ac);
@@ -135,11 +131,11 @@ mod tests {
         let mut watch = BatteryWatch::default();
 
         assert_eq!(
-            watch.observe(reading(80, false), PowerSource::Battery),
+            watch.observe(&reading(80, false), PowerSource::Battery),
             None
         );
         assert_eq!(
-            watch.observe(reading(79, false), PowerSource::Battery),
+            watch.observe(&reading(79, false), PowerSource::Battery),
             None
         );
     }
@@ -147,10 +143,10 @@ mod tests {
     #[test]
     fn plugging_in_announces_charging() {
         let mut watch = BatteryWatch::default();
-        watch.observe(reading(50, false), PowerSource::Battery);
+        watch.observe(&reading(50, false), PowerSource::Battery);
 
         assert_eq!(
-            watch.observe(reading(50, true), PowerSource::Battery),
+            watch.observe(&reading(50, true), PowerSource::Battery),
             Some(BatteryNotice::ChargingStarted)
         );
     }
@@ -158,22 +154,22 @@ mod tests {
     #[test]
     fn low_battery_is_announced_once() {
         let mut watch = BatteryWatch::default();
-        watch.observe(reading(30, false), PowerSource::Battery);
+        watch.observe(&reading(30, false), PowerSource::Battery);
 
         assert_eq!(
-            watch.observe(reading(20, false), PowerSource::Battery),
+            watch.observe(&reading(20, false), PowerSource::Battery),
             Some(BatteryNotice::LowBattery)
         );
         assert_eq!(
-            watch.observe(reading(18, false), PowerSource::Battery),
+            watch.observe(&reading(18, false), PowerSource::Battery),
             None
         );
     }
 
     #[test]
     fn ac_power_counts_as_powered() {
-        let mut watch = BatteryWatch::new(Some(reading(10, false)), PowerSource::Ac);
+        let mut watch = BatteryWatch::new(Some(&reading(10, false)), PowerSource::Ac);
 
-        assert_eq!(watch.observe(reading(10, false), PowerSource::Ac), None);
+        assert_eq!(watch.observe(&reading(10, false), PowerSource::Ac), None);
     }
 }

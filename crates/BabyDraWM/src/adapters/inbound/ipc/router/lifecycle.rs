@@ -65,8 +65,8 @@ impl Router {
         self.names.insert(name.clone(), id);
         self.flush_offline(id, &name);
         self.publish_control(
-            Topic::from(PEERS_TOPIC),
-            Control::PeerJoined { name },
+            &Topic::from(PEERS_TOPIC),
+            &Control::PeerJoined { name },
             Some(id),
         );
         Ok(())
@@ -94,7 +94,7 @@ impl Router {
             BusErrorCode::NameTaken,
             format!("peer name '{name}' is already used by connection {owner}"),
         );
-        self.reject(id, name.clone(), error.clone(), 0);
+        self.reject(id, name, &error, 0);
         if let Some(peer) = self.peers.get_mut(&id) {
             peer.state = State::Closing;
         }
@@ -118,8 +118,8 @@ impl Router {
         self.fail_pending(id);
         if let Some(name) = peer.name {
             self.publish_control(
-                Topic::from(PEERS_TOPIC),
-                Control::PeerLeft { name },
+                &Topic::from(PEERS_TOPIC),
+                &Control::PeerLeft { name },
                 Some(id),
             );
         }
@@ -148,7 +148,7 @@ impl Router {
                         BusErrorCode::PeerUnavailable,
                         format!("peer '{}' disconnected", pending.target_name),
                     );
-                    self.reject(pending.origin, pending.origin_name, error, key.1);
+                    self.reject(pending.origin, &pending.origin_name, &error, key.1);
                 }
             }
         }

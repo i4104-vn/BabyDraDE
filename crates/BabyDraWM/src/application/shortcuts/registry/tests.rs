@@ -40,7 +40,7 @@ fn registered_command_matches_only_its_exact_combo() {
     registry
         .register(
             "app",
-            binding("terminal", "W-S-t", ShortcutTarget::Command("kitty".into())),
+            &binding("terminal", "W-S-t", ShortcutTarget::Command("kitty".into())),
         )
         .unwrap();
 
@@ -66,13 +66,13 @@ fn register_accepts_both_command_and_action_targets() {
     registry
         .register(
             "app",
-            binding("terminal", "W-e", ShortcutTarget::Command("kitty".into())),
+            &binding("terminal", "W-e", ShortcutTarget::Command("kitty".into())),
         )
         .unwrap();
     registry
         .register(
             "app",
-            binding(
+            &binding(
                 "power",
                 "A-F4",
                 ShortcutTarget::Action(KeyboardAction::ToggleLauncher),
@@ -95,7 +95,7 @@ fn disabled_binding_never_matches() {
     let registry = ShortcutRegistry::new();
     let mut disabled = binding("terminal", "W-e", ShortcutTarget::Command("kitty".into()));
     disabled.enabled = false;
-    registry.register("app", disabled).unwrap();
+    registry.register("app", &disabled).unwrap();
 
     assert_eq!(registry.target_for(win(), KEY_E), None);
     assert_eq!(registry.bindings().len(), 1);
@@ -107,13 +107,13 @@ fn registering_same_owner_and_id_replaces_binding() {
     registry
         .register(
             "app",
-            binding("terminal", "W-e", ShortcutTarget::Command("kitty".into())),
+            &binding("terminal", "W-e", ShortcutTarget::Command("kitty".into())),
         )
         .unwrap();
     registry
         .register(
             "app",
-            binding(
+            &binding(
                 "terminal",
                 "W-e",
                 ShortcutTarget::Action(KeyboardAction::Screenshot),
@@ -136,7 +136,7 @@ fn invalid_combos_are_rejected_at_registration() {
     for combo in ["e", "-e", "W-", "X-e", "W-unknown"] {
         assert!(
             matches!(
-                registry.register("app", binding("bad", combo, command())),
+                registry.register("app", &binding("bad", combo, command())),
                 Err(RegistrationError::InvalidCombo(_))
             ),
             "combo {combo:?} should be rejected"
@@ -150,7 +150,7 @@ fn empty_command_is_rejected() {
     let registry = ShortcutRegistry::new();
     let result = registry.register(
         "app",
-        binding("empty", "W-e", ShortcutTarget::Command("  ".into())),
+        &binding("empty", "W-e", ShortcutTarget::Command("  ".into())),
     );
     assert!(matches!(result, Err(RegistrationError::InvalidTarget(_))));
 }
@@ -161,7 +161,7 @@ fn sync_owner_replaces_snapshot_and_skips_bad_entries() {
     registry
         .register(
             "app",
-            binding("old", "W-e", ShortcutTarget::Command("old".into())),
+            &binding("old", "W-e", ShortcutTarget::Command("old".into())),
         )
         .unwrap();
 
@@ -194,7 +194,7 @@ fn unregister_owner_and_retain_owners_remove_only_targeted_bindings() {
         registry
             .register(
                 owner,
-                binding("key", "W-e", ShortcutTarget::Command(owner.into())),
+                &binding("key", "W-e", ShortcutTarget::Command(owner.into())),
             )
             .unwrap();
     }

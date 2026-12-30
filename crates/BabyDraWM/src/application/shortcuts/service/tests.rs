@@ -167,11 +167,11 @@ fn launch_error_is_reported_without_panicking() {
     );
 
     let command = service.command_for(mods(), KEY_E).unwrap();
-    service.launch(command);
+    service.launch(&command);
 
     assert_eq!(launcher.commands(), vec!["kitty".to_string()]);
 
-    service.launch("second".into());
+    service.launch("second");
     assert_eq!(
         launcher.commands(),
         vec!["kitty".to_string(), "second".to_string()]

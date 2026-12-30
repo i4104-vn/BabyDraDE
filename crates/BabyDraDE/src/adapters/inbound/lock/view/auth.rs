@@ -58,7 +58,7 @@ pub(super) fn setup_auth_handler<V: PasswordVerifier + Send + Sync + 'static>(
 
         preload::spawn_preload(
             "babydra-lock-auth",
-            move || auth.execute(AuthenticateCommand { username, password }),
+            move || auth.execute(&AuthenticateCommand { username, password }),
             move |outcome| {
                 verifying.set(false);
                 match outcome {

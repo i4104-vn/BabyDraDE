@@ -2,10 +2,12 @@ use crate::application::ports::AudioCommandPort;
 use common::enums::MuteState;
 use std::sync::Arc;
 
+#[derive(Clone, Copy)]
 pub struct SetVolumeCommand {
     pub volume: f64,
 }
 
+#[derive(Clone, Copy)]
 pub struct SetMutedCommand {
     pub mute: MuteState,
 }

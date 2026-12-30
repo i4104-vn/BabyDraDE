@@ -12,7 +12,7 @@ use smithay::{
     utils::{Point, SERIAL_COUNTER},
 };
 
-pub(crate) fn handle_swipe_begin<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_swipe_begin<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GestureSwipeBeginEvent<B> + GestureBeginEvent<B>,
@@ -42,7 +42,7 @@ where
     }
 }
 
-pub(crate) fn handle_swipe_update<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_swipe_update<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GestureSwipeUpdateEvent<B>,
@@ -101,7 +101,7 @@ where
     }
 }
 
-pub(crate) fn handle_swipe_end<B, E>(state: &mut impl InputContext, event: E)
+pub(crate) fn handle_swipe_end<B, E>(state: &mut impl InputContext, event: &E)
 where
     B: InputBackend,
     E: smithay::backend::input::GestureSwipeEndEvent<B> + GestureEndEvent<B>,

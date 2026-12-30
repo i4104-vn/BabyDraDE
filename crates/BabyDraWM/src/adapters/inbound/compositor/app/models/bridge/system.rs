@@ -68,7 +68,7 @@ impl SystemActions for BabydraState {
         self.config.reload_shortcuts();
     }
 
-    fn launch_command(&self, command: String) {
+    fn launch_command(&self, command: &str) {
         self.config.launch_command(command);
     }
 

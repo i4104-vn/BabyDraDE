@@ -53,7 +53,7 @@ fn spawn_editor(save_path: &Path, raw: Option<(&Path, usize, usize)>) {
 }
 
 pub(super) fn save_and_launch_editor(
-    save_path: PathBuf,
+    save_path: &Path,
     mut rgba: Vec<u8>,
     width: usize,
     height: usize,
@@ -66,7 +66,7 @@ pub(super) fn save_and_launch_editor(
         None
     };
     if let Some(ref path) = raw_path {
-        spawn_editor(&save_path, Some((path, width, height)));
+        spawn_editor(save_path, Some((path, width, height)));
     }
 
     rgba_to_argb32(&mut rgba);
@@ -114,12 +114,12 @@ pub(super) fn save_and_launch_editor(
     };
 
     tracing::debug!("[screenshot] saving to {}", save_path.display());
-    if !save_png(&surface, &save_path) {
+    if !save_png(&surface, save_path) {
         return;
     }
     tracing::info!("[screenshot] saved {}", save_path.display());
 
     if raw_path.is_none() {
-        spawn_editor(&save_path, None);
+        spawn_editor(save_path, None);
     }
 }

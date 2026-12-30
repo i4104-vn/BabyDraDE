@@ -1,6 +1,7 @@
 use crate::application::ports::BrightnessCommandPort;
 use std::sync::Arc;
 
+#[derive(Clone, Copy)]
 pub struct SetBrightnessCommand {
     pub brightness: f64,
 }
