@@ -1,7 +1,6 @@
-mod black_screen;
+pub(super) mod black_screen;
 pub(super) mod media;
-mod presenter;
-pub(super) mod state;
-mod transitions;
+mod session;
 
-pub use presenter::GtkLockPresenter;
+pub(in crate::adapters::inbound::lock) use session::setup_lock_state;
+pub use session::GtkLockPresenter;

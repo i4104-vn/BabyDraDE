@@ -1,7 +1,7 @@
 use crate::application::ports::DesktopPort;
 use crate::domain::desktop::DesktopEntry;
 use gtk4::prelude::*;
-use gtk4::{Box, GestureClick, Label, Orientation};
+use gtk4::{Box, Fixed, GestureClick, Label, Orientation};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -104,4 +104,80 @@ pub fn create_icon_widget(
 
     icon_box.add_controller(click);
     icon_box
+}
+
+pub(super) fn create_desktop_context_menu(
+    parent: &Fixed,
+    parent_win: &gtk4::ApplicationWindow,
+    x: f64,
+    y: f64,
+    rebuild: &Rc<dyn Fn()>,
+    desktop: &Arc<dyn DesktopPort>,
+) {
+    let rebuild_folder = rebuild.clone();
+    let rebuild_doc = rebuild.clone();
+    let rebuild_sort = rebuild.clone();
+    let win_c = parent_win.clone();
+    let create_folder_desktop = desktop.clone();
+    let create_document_desktop = desktop.clone();
+    let sort_desktop = desktop.clone();
+    let terminal_desktop = desktop.clone();
+    let wallpaper_desktop = desktop.clone();
+
+    let menu = ContextMenu::at_coords(parent, x, y)
+        .item("New Folder", "folder-new", move || {
+            create_folder_desktop.create_folder();
+            rebuild_folder();
+        })
+        .item("New Document", "edit", move || {
+            create_document_desktop.create_document();
+            rebuild_doc();
+        })
+        .separator()
+        .item("Sort By Name", "view-grid", move || {
+            sort_desktop.clear_positions();
+            rebuild_sort();
+        })
+        .item("Change Wallpaper...", "display", move || {
+            open_wallpaper_picker(&win_c, wallpaper_desktop.clone());
+        })
+        .separator()
+        .item("Open in Terminal", "terminal", move || {
+            terminal_desktop.open_terminal_on_desktop();
+        });
+
+    menu.popup();
+}
+
+fn open_wallpaper_picker(parent_win: &gtk4::ApplicationWindow, desktop: Arc<dyn DesktopPort>) {
+    let dialog = gtk4::FileChooserNative::new(
+        Some("Select Wallpaper"),
+        Some(parent_win),
+        gtk4::FileChooserAction::Open,
+        Some("Select"),
+        Some("Cancel"),
+    );
+
+    let filter = gtk4::FileFilter::new();
+    filter.set_name(Some("Image Files (*.png, *.jpg, *.jpeg, *.svg, *.webp)"));
+    filter.add_mime_type("image/png");
+    filter.add_mime_type("image/jpeg");
+    filter.add_mime_type("image/svg+xml");
+    filter.add_mime_type("image/webp");
+    dialog.add_filter(&filter);
+
+    let win_c = parent_win.clone();
+    dialog.connect_response(move |d, response| {
+        if response == gtk4::ResponseType::Accept {
+            if let Some(file) = d.file() {
+                if let Some(path) = file.path() {
+                    if desktop.set_wallpaper(&path).is_ok() {
+                        win_c.queue_draw();
+                    }
+                }
+            }
+        }
+    });
+
+    dialog.show();
 }

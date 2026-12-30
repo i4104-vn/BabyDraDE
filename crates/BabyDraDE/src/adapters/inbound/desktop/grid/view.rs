@@ -1,4 +1,4 @@
-use super::render;
+use super::render::{self, create_desktop_context_menu};
 use crate::adapters::inbound::preload;
 use crate::application::ports::DesktopPort;
 use crate::domain::desktop::grid;
@@ -8,19 +8,9 @@ use gtk4::{Fixed, GestureClick};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
-use ui_kit::overlay::context_menu::ContextMenu;
 
 type RebuildCallback = Rc<dyn Fn()>;
 type RebuildHolder = Rc<RefCell<Option<RebuildCallback>>>;
-
-struct DesktopMenuContext {
-    parent: Fixed,
-    parent_win: gtk4::ApplicationWindow,
-    x: f64,
-    y: f64,
-    rebuild: RebuildCallback,
-    desktop: Arc<dyn DesktopPort>,
-}
 
 #[derive(Clone)]
 pub struct DesktopGrid {
@@ -159,14 +149,14 @@ pub fn create_desktop_grid(
                 }
             }
             _ if btn == 3 => {
-                show_desktop_context_menu(&DesktopMenuContext {
-                    parent: fixed_click.clone(),
-                    parent_win: win_for_menu.clone(),
+                create_desktop_context_menu(
+                    &fixed_click,
+                    &win_for_menu,
                     x,
                     y,
-                    rebuild: rebuild_for_menu.clone(),
-                    desktop: desktop_for_menu.clone(),
-                });
+                    &rebuild_for_menu,
+                    &desktop_for_menu,
+                );
             }
             _ => {}
         }
@@ -179,73 +169,4 @@ pub fn create_desktop_grid(
             apply: apply_entries,
         },
     )
-}
-
-fn show_desktop_context_menu(ctx: &DesktopMenuContext) {
-    let rebuild_folder = ctx.rebuild.clone();
-    let rebuild_doc = ctx.rebuild.clone();
-    let rebuild_sort = ctx.rebuild.clone();
-    let win_c = ctx.parent_win.clone();
-    let create_folder_desktop = ctx.desktop.clone();
-    let create_document_desktop = ctx.desktop.clone();
-    let sort_desktop = ctx.desktop.clone();
-    let terminal_desktop = ctx.desktop.clone();
-    let wallpaper_desktop = ctx.desktop.clone();
-
-    let menu = ContextMenu::at_coords(&ctx.parent, ctx.x, ctx.y)
-        .item("New Folder", "folder-new", move || {
-            create_folder_desktop.create_folder();
-            rebuild_folder();
-        })
-        .item("New Document", "edit", move || {
-            create_document_desktop.create_document();
-            rebuild_doc();
-        })
-        .separator()
-        .item("Sort By Name", "view-grid", move || {
-            sort_desktop.clear_positions();
-            rebuild_sort();
-        })
-        .item("Change Wallpaper...", "display", move || {
-            open_wallpaper_picker(&win_c, wallpaper_desktop.clone());
-        })
-        .separator()
-        .item("Open in Terminal", "terminal", move || {
-            terminal_desktop.open_terminal_on_desktop();
-        });
-
-    menu.popup();
-}
-
-fn open_wallpaper_picker(parent_win: &gtk4::ApplicationWindow, desktop: Arc<dyn DesktopPort>) {
-    let dialog = gtk4::FileChooserNative::new(
-        Some("Select Wallpaper"),
-        Some(parent_win),
-        gtk4::FileChooserAction::Open,
-        Some("Select"),
-        Some("Cancel"),
-    );
-
-    let filter = gtk4::FileFilter::new();
-    filter.set_name(Some("Image Files (*.png, *.jpg, *.jpeg, *.svg, *.webp)"));
-    filter.add_mime_type("image/png");
-    filter.add_mime_type("image/jpeg");
-    filter.add_mime_type("image/svg+xml");
-    filter.add_mime_type("image/webp");
-    dialog.add_filter(&filter);
-
-    let win_c = parent_win.clone();
-    dialog.connect_response(move |d, response| {
-        if response == gtk4::ResponseType::Accept {
-            if let Some(file) = d.file() {
-                if let Some(path) = file.path() {
-                    if desktop.set_wallpaper(&path).is_ok() {
-                        win_c.queue_draw();
-                    }
-                }
-            }
-        }
-    });
-
-    dialog.show();
 }

@@ -1,8 +1,11 @@
+use super::session::LockState;
 use animation::gtk::GpuLayerBox;
-use common::constants::lock::LOCK_BLACK_CLOCK_OPACITY;
+use common::constants::lock::{LOCK_BLACK_BATTERY_POLL_INTERVAL, LOCK_BLACK_CLOCK_OPACITY};
+use common::enums::BatteryRefreshMode;
 use gtk4::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::Instant;
 use ui_kit::drawing::draw_cairo_battery;
 
 pub(in crate::adapters::inbound::lock) struct BlackScreen {
@@ -112,5 +115,45 @@ pub(in crate::adapters::inbound::lock) fn build_black_screen(
         battery_area,
         battery_label,
         battery_cache,
+    }
+}
+
+impl LockState {
+    pub(super) fn refresh_battery(&self, mode: BatteryRefreshMode) {
+        let force = matches!(mode, BatteryRefreshMode::Force);
+        let due = {
+            let mut inner = self.inner.borrow_mut();
+            if force || inner.last_battery_at.elapsed() >= LOCK_BLACK_BATTERY_POLL_INTERVAL {
+                inner.last_battery_at = Instant::now();
+                true
+            } else {
+                false
+            }
+        };
+        if !due {
+            return;
+        }
+
+        let reading = self
+            .battery_reader
+            .borrow_mut()
+            .read()
+            .map(|info| (info.capacity, info.is_charging));
+        *self.black_battery_cache.borrow_mut() = reading;
+        match reading {
+            Some((percentage, _)) => {
+                self.black_battery_label.set_text(&format!("{percentage}%"));
+                self.black_battery_box.set_visible(true);
+                self.black_battery_area.queue_draw();
+            }
+            None => self.black_battery_box.set_visible(false),
+        }
+    }
+
+    pub(super) fn update_black_clock(&self) {
+        let now = chrono::Local::now();
+        self.black_clock.set_text(&now.format("%H:%M").to_string());
+        self.black_date
+            .set_text(&format_black_date(&now.naive_local()));
     }
 }

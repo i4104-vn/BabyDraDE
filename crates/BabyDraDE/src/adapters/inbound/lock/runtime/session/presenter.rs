@@ -1,14 +1,75 @@
-use super::super::view::transition::{reverse_lock_transition, LockTransition};
-use super::super::view::window::create_lock_window;
+use super::super::super::view::transition::{reverse_lock_transition, LockTransition};
+use super::super::super::view::widgets::PrimaryCard;
+use super::super::super::view::window::create_lock_window;
+use super::super::black_screen::BlackScreen;
+use super::state::LockState;
 use crate::application::commands::lock::AuthenticateHandler;
 use crate::application::ports::{DesktopPort, LockScreenPresenter, PasswordVerifier};
-use common::constants::lock::LOCK_FADE_OUT_DURATION;
-use common::enums::LockKeyboardRole;
+use common::constants::lock::{LOCK_FADE_OUT_DURATION, LOCK_STATE_TICK_INTERVAL};
+use common::enums::{LockEntryReveal, LockKeyboardRole};
+use gtk4::glib;
 use gtk4::prelude::*;
+use services::system::media as player_media;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
+
+pub(in crate::adapters::inbound::lock) fn setup_lock_state(
+    window: &gtk4::ApplicationWindow,
+    card: &PrimaryCard,
+    black: &BlackScreen,
+) {
+    let state = LockState::new(card, black);
+    state.tick();
+
+    {
+        let state = state.clone();
+        card.media_prev_btn.connect_clicked(move |_| {
+            state.touch();
+            player_media::control("previous");
+            state.show_password(LockEntryReveal::Reveal);
+        });
+    }
+    {
+        let state = state.clone();
+        card.media_next_btn.connect_clicked(move |_| {
+            state.touch();
+            player_media::control("next");
+            state.show_password(LockEntryReveal::Reveal);
+        });
+    }
+
+    {
+        let state = state.clone();
+        card.entry
+            .connect_changed(move |_| state.on_entry_changed());
+    }
+
+    let keys = gtk4::EventControllerKey::new();
+    keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
+    {
+        let state = state.clone();
+        keys.connect_key_pressed(move |_, keyval, _, _| state.handle_key(keyval));
+    }
+    window.add_controller(keys);
+
+    let click = gtk4::GestureClick::new();
+    {
+        let state = state.clone();
+        click.connect_pressed(move |_, _, _, _| state.on_click());
+    }
+    window.add_controller(click);
+
+    glib::timeout_add_local(LOCK_STATE_TICK_INTERVAL, move || {
+        if state.alive() {
+            state.tick();
+            glib::ControlFlow::Continue
+        } else {
+            glib::ControlFlow::Break
+        }
+    });
+}
 
 pub struct GtkLockPresenter<V: PasswordVerifier + Send + Sync + 'static> {
     app: gtk4::Application,
