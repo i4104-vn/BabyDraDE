@@ -440,12 +440,23 @@ popover.media-popover.media-player-popover>contents {
     min-height: 380px;
 }
 
+.media-player-bottom-scrim {
+    margin: 0;
+    padding: 0;
+    background-image: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(0, 0, 0, 0.50) 45%,
+        rgba(0, 0, 0, 0.88) 100%
+    );
+}
+
 .media-player-cava {
     margin: 0;
     padding: 0;
     min-width: 0;
     min-height: 0;
-    opacity: 0.45;
+    opacity: 0.8;
 }
 
 .media-player-art {
@@ -458,12 +469,7 @@ popover.media-popover.media-player-popover>contents {
 
 .media-player-bottom {
     padding: 64px 20px 18px 20px;
-    background-image: linear-gradient(
-        180deg,
-        transparent 0%,
-        rgba(0, 0, 0, 0.45) 45%,
-        rgba(0, 0, 0, 0.88) 100%
-    );
+    background-image: none;
 }
 
 .media-player-overlay .media-player-app-name {

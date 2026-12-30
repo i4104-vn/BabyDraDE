@@ -85,7 +85,7 @@ pub(crate) fn create_popover_visualizer(
         let slot_width = f64::from(width) / levels.len() as f64;
         let bar_width = (slot_width * 0.72).max(1.0);
         let max_height = f64::from(height);
-        context.set_source_rgba(1.0, 1.0, 1.0, 0.9);
+        context.set_source_rgba(1.0, 1.0, 1.0, 1.0);
         for (slot, level) in levels.iter().enumerate() {
             if !level.is_finite() || *level <= 0.0 {
                 continue;

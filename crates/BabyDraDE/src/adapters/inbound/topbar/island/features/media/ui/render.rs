@@ -26,7 +26,23 @@ impl MediaFeature {
         };
         self.track_label.set_label(&short);
 
+        // Playback status can toggle without changing the song, so keep the
+        // play/pause icon in sync before the song-key short circuit below.
         let meta = &self.cached;
+        if self.play_state.get() != Some(meta.playing) {
+            if let Some(popover) = self.popover.borrow().as_ref() {
+                let icon = if meta.playing { "pause" } else { "play" };
+                let colored = get_icon_colored(icon, super::popover::PLAY_ICON_SIZE, "#111111");
+                popover
+                    .play_btn_icon
+                    .set_paintable(colored.paintable().as_ref());
+                popover
+                    .play_btn_icon
+                    .set_pixel_size(super::popover::PLAY_ICON_SIZE);
+                self.play_state.set(Some(meta.playing));
+            }
+        }
+
         let song_key = format!(
             "{}|{}|{}|{}",
             meta.title, meta.artist, meta.player, meta.art_url
@@ -63,20 +79,6 @@ impl MediaFeature {
             } else {
                 popover.app_icon.set_icon_name(Some("audio-x-generic"));
                 popover.app_icon.set_pixel_size(14);
-            }
-        }
-
-        if self.play_state.get() != Some(meta.playing) {
-            if let Some(popover) = self.popover.borrow().as_ref() {
-                let icon = if meta.playing { "pause" } else { "play" };
-                let colored = get_icon_colored(icon, super::popover::PLAY_ICON_SIZE, "#111111");
-                popover
-                    .play_btn_icon
-                    .set_paintable(colored.paintable().as_ref());
-                popover
-                    .play_btn_icon
-                    .set_pixel_size(super::popover::PLAY_ICON_SIZE);
-                self.play_state.set(Some(meta.playing));
             }
         }
 

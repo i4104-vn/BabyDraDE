@@ -182,6 +182,16 @@ impl MediaPopover {
         art_frame.set_child(Some(&art_container));
         card.set_child(Some(&art_frame));
         card.add_overlay(&build_edge_vignette());
+        // Keep the dark gradient below the cava so the bars stay visible while
+        // the info widgets (added later) remain on top of both.
+        let bottom_scrim = gtk4::Box::builder()
+            .valign(gtk4::Align::End)
+            .hexpand(true)
+            .can_target(false)
+            .css_classes(["media-player-bottom-scrim"])
+            .build();
+        bottom_scrim.set_size_request(CARD_WIDTH, CARD_HEIGHT / 2);
+        card.add_overlay(&bottom_scrim);
         card.add_overlay(&create_popover_visualizer(cava_source, playing_state));
 
         let header = gtk4::Box::builder()
